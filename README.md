@@ -7,6 +7,10 @@ Gói dữ liệu, đặc trưng nhân quả, huấn luyện/đánh giá mô hìn
 [cấu hình GitHub dành cho Nhân](docs/contributing/github-settings.md) ghi các bước
 bật bảo vệ nhánh và đổi nhánh mặc định. File cấu hình cần được chủ repo áp dụng.
 
+**Bàn giao K1 cho backend/UI:** [hợp đồng HTTP và ERD](contracts/HTTP_API_CONTRACT.md)
+và [OpenAPI](contracts/openapi.yaml) mô tả giao diện triển khai K2/K3. Các endpoint
+còn chờ triển khai; xác nhận giảng viên về dữ liệu mô phỏng tiếp tục theo dõi ở #6.
+
 ---
 
 ## 1. Yêu cầu Hệ thống & Cài đặt trên Môi trường Sạch (`M4`)
