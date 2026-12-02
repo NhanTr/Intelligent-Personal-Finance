@@ -1,0 +1,3 @@
+# Manifest hashes refer to these exact UTF-8/LF bytes on Windows and Linux.
+/data/demo/k1_demo_transactions.csv text eol=lf
+/data/demo/k1_demo_manifest.json text eol=lf

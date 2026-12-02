@@ -149,8 +149,93 @@ def test_http_sample_maps_to_ml_without_losing_time_money_or_transfer(contract):
 def test_atomic_import_error_and_feedback_owner_boundary(contract):
     sample = contract["components"]["examples"]["csvRejected"]["value"]
     assert sample["accepted"] == 0 and sample["errors"]
-    feedback = {"is_confirmed_anomaly": True, "model_version": "v1.0.0"}
+    feedback = {"is_confirmed_anomaly": True, "model_version": "v1.0.0",
+                "transaction_fingerprint": "a" * 64}
     validate = validator(contract, {"$ref": "#/components/schemas/FeedbackInput"})
     validate.validate(feedback)
     for field in ("user_id", "transaction_id", "created_at"):
         assert list(validate.iter_errors({**feedback, field: "forged"}))
+
+
+@pytest.mark.parametrize("schema", ["TransactionCreate", "TransactionPatch"])
+def test_timestamp_precision_is_checked_on_the_original_string(contract, schema):
+    sample = deepcopy(contract["components"]["examples"]["transactionCreate"]["value"])
+    if schema == "TransactionPatch":
+        sample = {"timestamp": sample["timestamp"]}
+    check = validator(contract, {"$ref": f"#/components/schemas/{schema}"})
+    for fraction in ("", ".1", ".123456"):
+        check.validate({**sample, "timestamp": f"2026-08-21T12:00:00{fraction}+07:00"})
+    for fraction in (".1234561", ".1234560"):
+        assert list(check.iter_errors({
+            **sample, "timestamp": f"2026-08-21T12:00:00{fraction}+07:00",
+        }))
+    for offset in ("+00:60", "+07:99", "+24:00"):
+        assert list(check.iter_errors({**sample, "timestamp": f"2026-08-21T12:00:00{offset}"}))
+
+
+def test_feedback_requires_snapshot_fingerprint_and_declares_stale_error(contract):
+    schema = contract["components"]["schemas"]["FeedbackInput"]
+    assert "transaction_fingerprint" in schema["required"]
+    check = validator(contract, schema)
+    base = {"is_confirmed_anomaly": True, "model_version": "v1.0.0"}
+    assert list(check.iter_errors(base))
+    check.validate({**base, "transaction_fingerprint": "a" * 64})
+    for fingerprint in ("a" * 63, "A" * 64, "g" * 64):
+        assert list(check.iter_errors({**base, "transaction_fingerprint": fingerprint}))
+    headers = contract["paths"]["/anomalies"]["get"]["responses"]["200"]["headers"]
+    assert headers["Transaction-Fingerprint"]["schema"]["pattern"] == "^[0-9a-f]{64}$"
+    response = contract["paths"]["/anomalies/{transaction_id}/feedback"]["post"]["responses"]["409"]
+    assert response["$ref"] == "#/components/responses/FeedbackConflict"
+
+
+def test_login_failures_have_separate_errors_and_retry_after(contract):
+    responses = contract["paths"]["/auth/login"]["post"]["responses"]
+    assert responses["401"]["$ref"] == "#/components/responses/InvalidCredentials"
+    rate_limit = contract["components"]["responses"]["LoginRateLimited"]
+    assert responses["429"]["$ref"] == "#/components/responses/LoginRateLimited"
+    assert rate_limit["headers"]["Retry-After"]["schema"]["minimum"] == 1
+    invalid = contract["components"]["responses"]["InvalidCredentials"]
+    assert invalid["content"]["application/json"]["example"]["error"]["code"] == "INVALID_CREDENTIALS"
+    session = contract["components"]["responses"]["Error401"]
+    assert session["content"]["application/json"]["example"]["error"]["code"] == "UNAUTHENTICATED"
+
+
+def test_user_declares_nullable_demo_context(contract):
+    schema = contract["components"]["schemas"]["User"]
+    assert "demo_context" in schema["required"]
+    check = validator(contract, schema)
+    check.validate({"user_id": "user_001", "tracking_window": None, "demo_context": None})
+    check.validate({
+        "user_id": "user_001",
+        "tracking_window": {"start_date": "2026-01-01", "end_date": "2026-08-21"},
+        "demo_context": {
+            "dataset_id": "k1_synthetic_three_users", "dataset_version": "1.0.0",
+            "forecast_as_of_date": "2026-08-21",
+        },
+    })
+
+
+def test_single_alert_example_header_matches_its_snapshot(contract):
+    from scripts.http_contract_reference import transaction_fingerprint
+
+    response = contract["paths"]["/anomalies"]["get"]["responses"]["200"]
+    example = response["content"]["application/json"]["examples"]["singleAlert"]["value"]
+    assert example["total_evaluated"] == example["flagged_count"] == len(example["items"]) == 1
+    item = example["items"][0]
+    fingerprint = transaction_fingerprint({
+        **item, "type": "expense", "amount_vnd": int(item["amount_vnd"]),
+    })
+    assert response["headers"]["Transaction-Fingerprint"]["example"] == fingerprint
+    request = contract["paths"]["/anomalies/{transaction_id}/feedback"]["post"]["requestBody"]
+    assert request["content"]["application/json"]["example"]["transaction_fingerprint"] == fingerprint
+
+
+def test_csv_precision_example_rejects_the_whole_file(contract):
+    sample = contract["components"]["examples"]["csvTimestampRejected"]["value"]
+    validator(contract, {"$ref": "#/components/schemas/CsvImportResult"}).validate(sample)
+    assert sample["accepted"] == 0
+    assert sample["errors"][0]["line"] == 3
+    assert sample["errors"][0]["field"] == "timestamp"
+    assert set(contract["components"]["schemas"]["FeedbackRecord"]["properties"]) == {
+        "transaction_id", "user_id", "is_confirmed_anomaly", "model_version", "created_at",
+    }

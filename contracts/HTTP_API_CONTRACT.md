@@ -1,6 +1,6 @@
 # Hợp đồng HTTP và dữ liệu ứng dụng — K1
 
-Phiên bản kỹ thuật **0.1.0**, ngày 29/11/2026, liên quan [K1-01 #6](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/6).
+Phiên bản kỹ thuật **0.2.0**, cập nhật ngày 02/12/2026, liên quan [K1-01 #6](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/6).
 Khoa bàn giao; Duy review HTTP/UI, Nhân review mapping dữ liệu và ML.
 Đặc tả máy đọc: [openapi.yaml](openapi.yaml). Đây là hợp đồng cho phần triển khai
 K2/K3 tiếp theo; việc có đặc tả không có nghĩa các endpoint đã được triển khai.
@@ -48,8 +48,20 @@ issue mở đến khi đủ mục nghiệm thu. Không ghi nhận thay xác nh�
 - Backend lấy người dùng từ session; JSON request không nhận `user_id`. CSV có
   `user_id` được bỏ qua khi gán chủ sở hữu, ghi warning nếu khác tài khoản phiên.
   Mọi SELECT/UPDATE/DELETE/feedback/export đều giới hạn theo user đang đăng nhập.
-- Thiếu/sai/hết hạn/đã thu hồi token: `401`, kèm `WWW-Authenticate: Bearer`.
+- Đăng nhập với ID không tồn tại hoặc mật khẩu sai: cùng `401 INVALID_CREDENTIALS`,
+  cùng body `{"error":{"code":"INVALID_CREDENTIALS","message":"Thông tin đăng nhập không hợp lệ.","details":[]}}`.
+  Mỗi trường hợp thực hiện một lần xác minh scrypt có cùng tham số; ID không tồn tại
+  dùng hash giả đã chuẩn bị trước. Không trả thông tin phân biệt tài khoản.
+- Thiếu/sai/hết hạn/đã thu hồi token: `401 UNAUTHENTICATED`, kèm `WWW-Authenticate: Bearer`.
   Mã giao dịch không tồn tại hoặc thuộc người khác: cùng `404`, không tiết lộ owner.
+- `/auth/login` giới hạn cửa sổ trượt 60 giây: **5 lượt theo cặp (ID được gửi, IP
+  nguồn)** và **30 lượt theo IP nguồn**. Đếm mọi request đúng cấu trúc, gồm cả đăng
+  nhập thành công; cùng chính sách cho ID có/không tồn tại. Lượt thứ 6 theo cặp
+  hoặc thứ 31 theo IP bị từ chối trước xác minh mật khẩu bằng `429 RATE_LIMITED`.
+  `Retry-After` là số giây làm tròn lên đến khi cả hai cửa sổ cho gọi lại, tối thiểu 1.
+  Lượt đã bị chặn không kéo dài cửa sổ. IP lấy từ kết nối trực tiếp, bỏ qua header
+  forwarding không tin cậy. Bộ đếm dùng chung toàn tiến trình demo local một worker;
+  restart xóa bộ đếm, không coi đây là giới hạn dùng cho triển khai nhiều worker.
 - JSON request từ chối trường lạ, không ép boolean thành số tiền. Lỗi request là
   `422`; trùng khóa/tình trạng thay đổi là `409`. Không trả traceback ra client.
 - Giới hạn số dòng/dung lượng CSV trả `413 CSV_TOO_LARGE`; không có model để
@@ -69,7 +81,7 @@ Cấu trúc lỗi chung (trừ phản hồi CSV có bảng dòng lỗi riêng):
 ```
 
 Mã chung: `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `NOT_FOUND`,
-`VALIDATION_ERROR`, `DUPLICATE_TRANSACTION`, `MODEL_VERSION_CONFLICT`,
+`VALIDATION_ERROR`, `DUPLICATE_TRANSACTION`, `MODEL_VERSION_CONFLICT`, `STALE_TRANSACTION`, `RATE_LIMITED`,
 `NOT_AN_ALERT`, `INTERNAL_ERROR`. Tên trường/kiểu/response cụ thể nằm trong OpenAPI.
 Client dựa vào mã/status; thông báo tiếng Việt chỉ để hiển thị.
 
@@ -81,7 +93,7 @@ JSON canonical dùng cùng ý nghĩa với `TransactionRecord` của Nhân:
 |---|---|
 | `transaction_id` | Chuỗi 1–128 ký tự, bắt đầu bằng chữ/số ASCII, phần còn lại chỉ chữ ASCII, số, `_`, `-`, `.`. Bất biến sau tạo. |
 | `user_id` | Chỉ có trong response; server lấy từ session. |
-| `timestamp` | ISO-8601 có múi giờ; chuẩn hóa UTC+7, lưu chính xác thời điểm, hiển thị ngày theo Việt Nam. |
+| `timestamp` | ISO-8601 có múi giờ, phần giây thập phân tùy chọn 1–6 chữ số; chuẩn hóa UTC+7, hiển thị ngày theo Việt Nam. |
 | `type` | `income` hoặc `expense`; không nhận `type=transfer` ở HTTP canonical. |
 | `amount_vnd` | Số nguyên dương, tối đa 9.007.199.254.740.991; SQLite INTEGER, không float tiền giao dịch. |
 | `category` | Mã canonical; không dùng nhãn tiếng Việt làm khóa API. |
@@ -104,6 +116,12 @@ xóa toàn bộ feedback của giao dịch (mọi model version) trong cùng DB 
 nhãn cũ không được gắn sang nội dung đã sửa. Sửa note hoặc PATCH không đổi giá trị
 giữ feedback. Đây là yêu cầu K2-02 chuẩn bị và K3-01 kiểm thử khi thêm feedback.
 
+**Kiểm tra chuỗi timestamp gốc trước parse datetime** tại POST, PATCH và từng
+dòng CSV: `.123456` hợp lệ; `.1234561` và `.1234560` đều `422 VALIDATION_ERROR`
+ở trường `timestamp`, không được cắt/làm tròn. Ngày không hợp lệ, thiếu timezone
+hoặc chuỗi không khớp OpenAPI cũng bị từ chối. Với CSV, báo số dòng, `accepted=0`
+và rollback cả file. Hàm mẫu thực thi: [http_contract_reference.py](../scripts/http_contract_reference.py).
+
 ```mermaid
 erDiagram
   users ||--o{ sessions : authenticates
@@ -116,6 +134,9 @@ erDiagram
     TEXT created_at
     TEXT tracking_start_date "nullable; confirmed complete history"
     TEXT tracking_end_date "nullable; confirmed complete history"
+    TEXT demo_dataset_id "nullable; verified manifest"
+    TEXT demo_dataset_version "nullable; verified manifest"
+    TEXT demo_forecast_as_of_date "nullable; verified manifest"
   }
   sessions {
     TEXT token_hash PK
@@ -162,7 +183,7 @@ không được dùng thay ngày bắt đầu lịch sử đầy đủ.
 |---|---|
 | `GET /health` | Trạng thái dịch vụ và phiên bản contract, 200; không tiết lộ token/đường dẫn DB. |
 | `POST /auth/login` | `user_id`, `password` → token, thời điểm hết hạn, user; 200. |
-| `GET /auth/me` | User hiện tại và khoảng theo dõi đầy đủ nếu có; 200. |
+| `GET /auth/me` | User hiện tại, khoảng theo dõi đầy đủ và `demo_context` nullable; 200. |
 | `POST /auth/logout` | Thu hồi token hiện tại; 204, không JSON. |
 | `GET /categories` | Danh mục canonical cho form/filter; 200. |
 | `GET /transactions` | `start_date`, `end_date`, `type`, `category`; phân trang `limit` 1–100 (mặc định 50), `offset` >=0; 200 `{items,total,limit,offset}`. |
@@ -176,7 +197,7 @@ không được dùng thay ngày bắt đầu lịch sử đầy đủ.
 | `PUT /budget` | Lưu đủ năm giá trị F5 không âm; 200; không biến giả định thành giao dịch thu chi. |
 | `GET /forecast` | `as_of_date` tùy chọn (mặc định hôm nay Việt Nam); trả nguyên `ForecastResult`, 200. |
 | `GET /anomalies` | Query lặp `transaction_id` tùy chọn để chọn giao dịch; trả nguyên `AnomalyBatchResult`, 200. |
-| `POST /anomalies/{transaction_id}/feedback` | Boolean xác nhận + model_version; trả `FeedbackRecord`, 200. |
+| `POST /anomalies/{transaction_id}/feedback` | Boolean xác nhận + model_version + transaction_fingerprint; trả `FeedbackRecord`, 200. |
 | `GET /feedback/export` | CSV 5 trường của người dùng hiện tại; 200, kể cả chỉ header nếu chưa có. |
 
 Lọc ngày là **bao gồm hai đầu** theo UTC+7; nếu có cả start/end thì start <= end.
@@ -284,13 +305,91 @@ khoảng, truyền tracking_start_date cho predictor và chỉ dùng dữ liệu
 `/auth/me` công khai metadata này cho chính user. Thêm giao dịch/import thông thường
 không tự kéo dài khoảng đầy đủ; quy trình xác nhận bổ sung phải có bàn giao riêng.
 
-Feedback request gồm `is_confirmed_anomaly` và `model_version`, transaction_id ở
+### Manifest chung cho seed và demo F3
+
+Nguồn cố định là [k1_demo_manifest.json](../data/demo/k1_demo_manifest.json) và
+[k1_demo_transactions.csv](../data/demo/k1_demo_transactions.csv): synthetic
+`k1_synthetic_three_users` phiên bản `1.0.0`, ba tài khoản `user_001/002/003`,
+khoảng đầy đủ **01/01–21/08/2026**. Ngày gốc **21/08/2026**, dự báo **22–28/08**,
+trước tập test bắt đầu **29/08/2026** theo metadata model v1.0.0. Snapshot chứa
+mọi giao dịch của ba user trong khoảng, gồm chuyển nội bộ; ngày chi 0 được xác
+nhận từ profile window của generator, không suy từ ngày giao dịch cuối.
+
+Manifest ghi generator/revision/hash, seed/config hash, SHA-256 CSV, số dòng tổng
+và mỗi user, timezone, khoảng đầy đủ và ngày dự báo. File UTF-8/LF được khóa bằng
+`.gitattributes`. Tái lập ra **thư mục mới chưa tồn tại**:
+
+```powershell
+uv run --python 3.12 --frozen --no-sync python scripts/build_demo_snapshot.py --output-dir .cache/k1-demo-check
+```
+
+Công cụ chỉ xuất snapshot/manifest; không lưu luồng đầy đủ, không train/evaluate,
+không sửa model/registry hoặc mở khóa test. Bộ sinh gốc vẫn dùng cấu hình 300 ngày
+để giữ cùng chuỗi random; chỉ dữ liệu đã lọc trước test được xuất cho demo. Các
+con số demo không là kết quả đánh giá độc lập. CSV 200 dòng cũ giữ làm mẫu import,
+không dùng để chứng nhận lịch sử đầy đủ tới 01/05.
+
+Seed backend (#7) phải kiểm tra hash, schema, khóa, danh sách user, số dòng và
+khoảng ngày trước ghi; metadata/profile window và dữ liệu demo được ghi nguyên
+tử, lỗi thì không ghi gì. Đây là lệnh seed tin cậy riêng, không phải endpoint CSV
+của user; không tự ghi đè DB đã có. Ba cột demo trên user phải cùng null hoặc cùng
+có giá trị. Login và `/auth/me` trả:
+
+```json
+{
+  "user_id": "user_001",
+  "tracking_window": {"start_date": "2026-01-01", "end_date": "2026-08-21"},
+  "demo_context": {
+    "dataset_id": "k1_synthetic_three_users",
+    "dataset_version": "1.0.0",
+    "forecast_as_of_date": "2026-08-21"
+  }
+}
+```
+
+User không seed demo có `demo_context=null`. UI lấy ngày từ metadata này và gửi
+`GET /forecast?as_of_date=2026-08-21` khi chạy demo; không hardcode một ngày khác.
+Không truyền ngày thì API vẫn dùng hôm nay Việt Nam, ngoài khoảng đầy đủ sẽ trả
+`insufficient_data`. Nhân review nguồn/manifest tại #10, Duy nối adapter tại #21.
+`frontend/ml_demo.py` được nhắc trong review chưa có trong nhánh PR #3 remote đã
+kiểm tra; việc sửa script local/adapter của Duy cần bàn giao tiếp, chưa coi đã tích hợp.
+
+### Snapshot và lưu feedback F4
+
+Feedback request gồm `is_confirmed_anomaly`, `model_version` và
+`transaction_fingerprint`, transaction_id ở
 path, owner/created_at do server ghi. Chỉ nhận cho cảnh báo thuộc user và đúng
 model active; phiên bản khác → 409 `MODEL_VERSION_CONFLICT`, chưa phải cảnh báo
 → 409 `NOT_AN_ALERT`. Khi thiếu model, không xác nhận có cảnh báo để lưu phản hồi.
 Ghi theo khóa (owner,transaction_id,model_version); cùng lựa chọn gửi lặp trả cùng
 bản ghi, đổi đúng/sai cập nhật giá trị và created_at. Bản ghi version cũ giữ nguyên
 trừ khi xóa giao dịch hoặc đổi trường ảnh hưởng chấm điểm như mục 3.
+
+Khi mở chi tiết, UI gọi `/anomalies?transaction_id=<id>` với đúng một ID. Nếu
+`status=ok` và trả đúng item đó, API gửi header `Transaction-Fingerprint` tính từ
+**cùng snapshot DB đã dùng để chấm**. Danh sách không lọc hoặc yêu cầu nhiều ID và
+`model_unavailable` không có header này; UI phải lấy lại chi tiết trước xác nhận.
+
+Fingerprint = SHA-256 hex thường của UTF-8 JSON array
+`[timestamp,type,amount_vnd,category]`, thứ tự cố định, `ensure_ascii=False`,
+`separators=(',', ':')`. Timestamp UTC+7 luôn đúng sáu chữ số microsecond, tiền số
+nguyên, type/category canonical; không thêm note/owner/ID. Owner và ID được kiểm
+tra riêng. Cờ chuyển suy ra từ invariant category, nên không thêm vào array.
+Vector chuẩn:
+
+```text
+["2026-09-14T19:30:00.000000+07:00","expense",2450000,"shopping"]
+SHA-256 = 09e2d86981a55596fba3beb9eaa2bd40d849fddd437e11fa61f20ad149266f98
+```
+
+UI giữ fingerprint cùng model_version của lần chấm. Backend kiểm tra owner trước
+(sai/không có: 404), tiếp đến model khả dụng và đúng phiên bản (503/409). Trong
+transaction ghi SQLite (`BEGIN IMMEDIATE`), đọc nội dung hiện tại và so dấu **trước**
+kiểm tra còn là cảnh báo/upsert. Khác dấu trả `409 STALE_TRANSACTION`, không ghi
+phản hồi; lỗi này ưu tiên hơn `NOT_AN_ALERT` nếu nội dung đã đổi. Cùng dấu nhưng
+không còn cảnh báo trả `409 NOT_AN_ALERT`. Việc chấm lại dùng snapshot nhất quán;
+không cho writer khác chen giữa so dấu/chấm và ghi. UI tải lại cảnh báo, yêu cầu
+xác nhận mới. Fingerprint không được lưu thêm vào FeedbackRecord hoặc CSV.
 CSV export có đúng thứ tự:
 
 ```text
@@ -314,6 +413,14 @@ hai user trùng ID nhưng nhãn khác, không mất giao dịch hoặc ghép ch�
 Chỉ promote sau quality gate; không tự mở test cuối kỳ.
 
 ## 7. Truy vết nghiệm thu và bàn giao tiếp theo
+
+Các kiểm thử K1 chỉ chứng minh hợp đồng và mẫu thực thi. Bổ sung ca runtime cho
+issue triển khai: #7/T12 (hai lỗi login giống nhau, dummy scrypt, hạn 5/30 lượt,
+Retry-After, giả header IP, metadata seed); #8 (PATCH precision và xóa feedback);
+#15 (CSV sai precision giữa file không ghi gì); #16/T25a (dấu khớp lưu/export),
+T25b (phiên thứ hai sửa số tiền nhưng model/cờ cảnh báo giữ nguyên: dấu cũ 409 và
+không ghi), note/no-op và timezone tương đương, model đổi/thiếu. T22/T40 dùng
+manifest để tái lập ngày demo. Không ghi nhận các ca DB/API này đã đạt trong K1.
 
 | Hợp đồng/đầu ra | Issue triển khai | Ca Duy và kiểm tra cần có |
 |---|---|---|

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.1.0
+  version: 0.2.0
   description: K1 technical handoff for FastAPI/SQLite and Streamlit. Endpoints are planned, not yet implemented.
     Synthetic data demonstrates technique only; lecturer acceptance remains pending. See HTTP_API_CONTRACT.md
     for semantic invariants and review status.
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.1.0
+                contract_version: 0.2.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -56,13 +56,21 @@ paths:
                 expires_at: '2026-11-30T00:00:00+07:00'
                 user:
                   user_id: user_001
-                  tracking_window: null
+                  tracking_window:
+                    start_date: '2026-01-01'
+                    end_date: '2026-08-21'
+                  demo_context:
+                    dataset_id: k1_synthetic_three_users
+                    dataset_version: 1.0.0
+                    forecast_as_of_date: '2026-08-21'
         '401':
-          $ref: '#/components/responses/Error401'
+          $ref: '#/components/responses/InvalidCredentials'
         '422':
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '429':
+          $ref: '#/components/responses/LoginRateLimited'
       security: []
       requestBody:
         required: true
@@ -73,6 +81,11 @@ paths:
             example:
               user_id: user_001
               password: demo
+      description: Apply identical limits to every submitted ID. Source IP is the direct peer address;
+        untrusted forwarding headers are ignored. Wrong password and unknown user perform one equivalent
+        scrypt verification and return the same 401 response. Limits are process-wide for the single-process
+        local demo; restart clears them. The sixth attempt for a pair, or the thirty-first for an IP in
+        60 seconds, is denied before password verification.
   /auth/me:
     get:
       operationId: getCurrentUser
@@ -88,7 +101,13 @@ paths:
                 $ref: '#/components/schemas/User'
               example:
                 user_id: user_001
-                tracking_window: null
+                tracking_window:
+                  start_date: '2026-01-01'
+                  end_date: '2026-08-21'
+                demo_context:
+                  dataset_id: k1_synthetic_three_users
+                  dataset_version: 1.0.0
+                  forecast_as_of_date: '2026-08-21'
         '401':
           $ref: '#/components/responses/Error401'
         '500':
@@ -387,14 +406,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CsvImportResult'
-              example:
-                accepted: 0
-                errors:
-                - line: 3
-                  field: transaction_id
-                  code: DUPLICATE_TRANSACTION
-                  message: Ma giao dich da ton tai.
-                warnings: []
+              examples:
+                invalidTimestamp:
+                  value:
+                    accepted: 0
+                    errors:
+                    - line: 3
+                      field: timestamp
+                      code: VALIDATION_ERROR
+                      message: timestamp chỉ nhận tối đa sáu chữ số thập phân.
+                    warnings: []
+                invalidRows:
+                  value:
+                    accepted: 0
+                    errors:
+                    - line: 3
+                      field: transaction_id
+                      code: DUPLICATE_TRANSACTION
+                      message: Ma giao dich da ton tai.
+                    warnings: []
         '409':
           description: No rows written. Duplicate detected during DB write; transaction rolled back.
           content:
@@ -643,6 +673,10 @@ paths:
         schema:
           type: string
           format: date
+      description: Demo UI reads forecast_as_of_date from the authenticated user demo_context and passes
+        it explicitly. If omitted, the Vietnam current date still applies; dates outside confirmed history
+        return insufficient_data. Response examples illustrate the ML shape, not measured results of the
+        demo snapshot.
   /anomalies:
     get:
       operationId: getAnomalies
@@ -697,6 +731,38 @@ paths:
                     disclaimer: Điểm bất thường chỉ dùng để tham khảo xem xét, không phải xác suất gian
                       lận và hệ thống không tự xóa hoặc chặn giao dịch.
                     items: []
+                singleAlert:
+                  summary: Exactly one requested ID; Transaction-Fingerprint header applies to this scored
+                    snapshot.
+                  value:
+                    status: ok
+                    user_id: user_001
+                    model_version: v1.0.0
+                    threshold: 0.04215
+                    total_evaluated: 1
+                    flagged_count: 1
+                    disclaimer: Điểm bất thường chỉ dùng để tham khảo xem xét, không phải xác suất gian
+                      lận và hệ thống không tự xóa hoặc chặn giao dịch.
+                    items:
+                    - transaction_id: syn_user_001_00412
+                      timestamp: '2026-09-14T19:30:00+07:00'
+                      amount_vnd: 2450000.0
+                      category: shopping
+                      anomaly_score: 0.11842
+                      threshold: 0.04215
+                      is_anomaly: true
+                      reasons:
+                      - Số tiền gấp 6.8 lần mức chi tiêu trung vị lịch sử của bạn
+                      - Cao gấp 5.2 lần mức thường chi cho danh mục 'shopping'
+          headers:
+            Transaction-Fingerprint:
+              description: Only present for status=ok with exactly one requested and returned transaction
+                ID. Computed from the same immutable DB snapshot used for scoring; omitted for lists and
+                model_unavailable.
+              schema:
+                type: string
+                pattern: ^[0-9a-f]{64}$
+              example: 09e2d86981a55596fba3beb9eaa2bd40d849fddd437e11fa61f20ad149266f98
         '401':
           $ref: '#/components/responses/Error401'
         '404':
@@ -717,6 +783,9 @@ paths:
             minLength: 1
             maxLength: 128
             pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+      description: To open one alert for feedback, request exactly one transaction_id. Keep the returned
+        model_version and Transaction-Fingerprint together. A list response has no shared fingerprint;
+        fetch single-alert detail before submitting feedback.
   /anomalies/{transaction_id}/feedback:
     parameters:
     - name: transaction_id
@@ -751,7 +820,7 @@ paths:
         '404':
           $ref: '#/components/responses/Error404'
         '409':
-          $ref: '#/components/responses/Error409'
+          $ref: '#/components/responses/FeedbackConflict'
         '422':
           $ref: '#/components/responses/Error422'
         '503':
@@ -767,6 +836,12 @@ paths:
             example:
               is_confirmed_anomaly: true
               model_version: v1.0.0
+              transaction_fingerprint: 09e2d86981a55596fba3beb9eaa2bd40d849fddd437e11fa61f20ad149266f98
+      description: Check authenticated ownership first, then model availability and active version. Inside
+        a DB write transaction, compare the supplied fingerprint to the current normalized record before
+        checking alert status and upserting feedback. STALE_TRANSACTION takes precedence over NOT_AN_ALERT
+        when the record changed. A mismatch writes nothing. Keep the five-field FeedbackRecord/export
+        schema unchanged.
   /feedback/export:
     get:
       operationId: exportFeedback
@@ -827,9 +902,16 @@ components:
           anyOf:
           - $ref: '#/components/schemas/TrackingWindow'
           - type: 'null'
+        demo_context:
+          description: Verified seed metadata; null for users without a demo seed. UI passes this origin
+            explicitly to GET /forecast.
+          anyOf:
+          - $ref: '#/components/schemas/DemoContext'
+          - type: 'null'
       required:
       - user_id
       - tracking_window
+      - demo_context
     LoginInput:
       type: object
       additionalProperties: false
@@ -879,7 +961,9 @@ components:
         timestamp:
           type: string
           format: date-time
-          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$
+          description: Validate the original string before datetime parsing. Timezone required; at most
+            six fractional digits. Normalize to UTC+7.
         type:
           type: string
           enum:
@@ -952,7 +1036,9 @@ components:
         timestamp:
           type: string
           format: date-time
-          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$
+          description: Validate the original string before datetime parsing. Timezone required; at most
+            six fractional digits. Normalize to UTC+7.
         type:
           type: string
           enum:
@@ -1027,7 +1113,9 @@ components:
         timestamp:
           type: string
           format: date-time
-          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$
+          description: Validate the original string before datetime parsing. Timezone required; at most
+            six fractional digits. Normalize to UTC+7.
         type:
           type: string
           enum:
@@ -1487,9 +1575,15 @@ components:
           type: string
           minLength: 1
           maxLength: 128
+        transaction_fingerprint:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          description: SHA-256 of UTF-8 compact JSON [UTC+7 timestamp with six fractional digits,type,integer
+            amount_vnd,category] from the scored snapshot.
       required:
       - is_confirmed_anomaly
       - model_version
+      - transaction_fingerprint
     Health:
       type: object
       additionalProperties: false
@@ -1499,7 +1593,7 @@ components:
           const: ok
         contract_version:
           type: string
-          const: 0.1.0
+          const: 0.2.0
       required:
       - status
       - contract_version
@@ -1686,6 +1780,23 @@ components:
       - created_at
       title: FeedbackRecord
       type: object
+    DemoContext:
+      type: object
+      additionalProperties: false
+      properties:
+        dataset_id:
+          type: string
+          minLength: 1
+        dataset_version:
+          type: string
+          minLength: 1
+        forecast_as_of_date:
+          type: string
+          format: date
+      required:
+      - dataset_id
+      - dataset_version
+      - forecast_as_of_date
   responses:
     Error400:
       description: Bad request.
@@ -1699,7 +1810,7 @@ components:
               message: Bad request.
               details: []
     Error401:
-      description: Authentication required or invalid credentials.
+      description: Missing, invalid, expired or revoked Bearer session.
       content:
         application/json:
           schema:
@@ -1707,7 +1818,7 @@ components:
           example:
             error:
               code: UNAUTHENTICATED
-              message: Authentication required or invalid credentials.
+              message: Phiên đăng nhập không hợp lệ hoặc đã hết hạn.
               details: []
       headers:
         WWW-Authenticate:
@@ -1780,6 +1891,65 @@ components:
               code: MODEL_UNAVAILABLE
               message: Cannot validate feedback without an available model.
               details: []
+    InvalidCredentials:
+      description: Unknown user and wrong password use the same response and equivalent scrypt verification
+        cost. No session is created.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: INVALID_CREDENTIALS
+              message: Thông tin đăng nhập không hợp lệ.
+              details: []
+    LoginRateLimited:
+      description: 'Sliding 60-second windows: 5 admitted attempts per submitted user ID/source IP pair
+        and 30 per source IP. All well-formed attempts count, including successes. Denied requests do
+        not extend the window.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: RATE_LIMITED
+              message: Quá nhiều lượt đăng nhập. Vui lòng thử lại sau.
+              details: []
+      headers:
+        Retry-After:
+          description: Ceiling of seconds until both applicable windows admit another attempt; at least
+            1.
+          schema:
+            type: integer
+            minimum: 1
+          example: 60
+    FeedbackConflict:
+      description: MODEL_VERSION_CONFLICT, STALE_TRANSACTION or NOT_AN_ALERT. Reload the alert and ask
+        for confirmation again; do not retry stale input.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            stale:
+              value:
+                error:
+                  code: STALE_TRANSACTION
+                  message: Giao dịch đã thay đổi. Vui lòng tải lại cảnh báo và xác nhận lại.
+                  details: []
+            model:
+              value:
+                error:
+                  code: MODEL_VERSION_CONFLICT
+                  message: Phiên bản mô hình đã thay đổi.
+                  details: []
+            notAlert:
+              value:
+                error:
+                  code: NOT_AN_ALERT
+                  message: Giao dịch hiện không phải cảnh báo.
+                  details: []
   examples:
     transactionCreate:
       value:
@@ -1798,4 +1968,13 @@ components:
           field: transaction_id
           code: DUPLICATE_TRANSACTION
           message: Ma giao dich da ton tai.
+        warnings: []
+    csvTimestampRejected:
+      value:
+        accepted: 0
+        errors:
+        - line: 3
+          field: timestamp
+          code: VALIDATION_ERROR
+          message: timestamp chỉ nhận tối đa sáu chữ số thập phân.
         warnings: []

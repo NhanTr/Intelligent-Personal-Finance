@@ -1,0 +1,1192 @@
+transaction_id,user_id,timestamp,type,amount_vnd,category,is_internal_transfer,note
+syn_user_001_00001,user_001,2026-01-01T19:11:00.000000+07:00,expense,80000,food,false,Ăn uống hàng ngày
+syn_user_001_00003,user_001,2026-01-02T07:29:00.000000+07:00,expense,27000,food,false,Ăn uống hàng ngày
+syn_user_001_00002,user_001,2026-01-02T10:05:00.000000+07:00,expense,1809000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_001_00004,user_001,2026-01-02T12:46:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_001_00005,user_001,2026-01-05T09:37:00.000000+07:00,income,4663000,salary,false,Lương tháng
+syn_user_001_00006,user_001,2026-01-05T12:26:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_001_00007,user_001,2026-01-05T19:44:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00010,user_001,2026-01-06T07:04:00.000000+07:00,expense,27000,food,false,Ăn uống hàng ngày
+syn_user_001_00011,user_001,2026-01-06T08:27:00.000000+07:00,expense,26000,transport,false,Xăng xe / di chuyển
+syn_user_001_00009,user_001,2026-01-06T19:24:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00008,user_001,2026-01-06T20:11:00.000000+07:00,expense,245000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00012,user_001,2026-01-08T19:05:00.000000+07:00,expense,50000,food,false,Ăn uống hàng ngày
+syn_user_001_00013,user_001,2026-01-09T07:40:00.000000+07:00,expense,68000,food,false,Ăn uống hàng ngày
+syn_user_001_00014,user_001,2026-01-09T08:49:00.000000+07:00,expense,24000,transport,false,Xăng xe / di chuyển
+syn_user_001_00015,user_001,2026-01-10T07:46:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_001_00018,user_001,2026-01-12T08:32:00.000000+07:00,expense,24000,transport,false,Xăng xe / di chuyển
+syn_user_001_00017,user_001,2026-01-12T12:05:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00016,user_001,2026-01-12T12:33:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00019,user_001,2026-01-14T07:50:00.000000+07:00,expense,53000,food,false,Ăn uống hàng ngày
+syn_user_001_00020,user_001,2026-01-14T08:16:00.000000+07:00,expense,35000,transport,false,Xăng xe / di chuyển
+syn_user_001_00023,user_001,2026-01-15T08:01:00.000000+07:00,expense,36000,transport,false,Xăng xe / di chuyển
+syn_user_001_00021,user_001,2026-01-15T12:24:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00022,user_001,2026-01-15T19:19:00.000000+07:00,expense,28000,food,false,Ăn uống hàng ngày
+syn_user_001_00024,user_001,2026-01-18T12:40:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_001_00025,user_001,2026-01-18T16:06:00.000000+07:00,expense,153000,health,false,Chi tiêu cuối tuần (health)
+syn_user_001_00026,user_001,2026-01-19T07:15:00.000000+07:00,expense,87000,food,false,Ăn uống hàng ngày
+syn_user_001_00029,user_001,2026-01-20T08:47:00.000000+07:00,expense,27000,transport,false,Xăng xe / di chuyển
+syn_user_001_00027,user_001,2026-01-20T12:53:00.000000+07:00,expense,26000,food,false,Ăn uống hàng ngày
+syn_user_001_00028,user_001,2026-01-20T19:11:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_001_00031,user_001,2026-01-21T07:34:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00030,user_001,2026-01-21T12:25:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00032,user_001,2026-01-22T07:11:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00033,user_001,2026-01-22T07:39:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_001_00034,user_001,2026-01-23T12:20:00.000000+07:00,expense,60000,food,false,Ăn uống hàng ngày
+syn_user_001_00036,user_001,2026-01-24T07:28:00.000000+07:00,expense,49000,food,false,Ăn uống hàng ngày
+syn_user_001_00037,user_001,2026-01-24T12:55:00.000000+07:00,expense,77000,food,false,Ăn uống hàng ngày
+syn_user_001_00035,user_001,2026-01-24T20:08:00.000000+07:00,expense,352000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00039,user_001,2026-01-25T07:00:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_001_00040,user_001,2026-01-25T08:52:00.000000+07:00,expense,33000,transport,false,Xăng xe / di chuyển
+syn_user_001_00038,user_001,2026-01-25T12:16:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_001_00041,user_001,2026-01-25T19:07:00.000000+07:00,expense,127000,health,false,Chi tiêu cuối tuần (health)
+syn_user_001_00043,user_001,2026-01-26T07:57:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_001_00044,user_001,2026-01-26T08:13:00.000000+07:00,expense,33000,transport,false,Xăng xe / di chuyển
+syn_user_001_00042,user_001,2026-01-26T19:16:00.000000+07:00,expense,265000,utilities,false,Điện nước internet cuối tháng
+syn_user_001_00046,user_001,2026-01-27T08:56:00.000000+07:00,expense,32000,transport,false,Xăng xe / di chuyển
+syn_user_001_00045,user_001,2026-01-27T19:11:00.000000+07:00,expense,53000,food,false,Ăn uống hàng ngày
+syn_user_001_00047,user_001,2026-01-28T07:17:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_001_00048,user_001,2026-01-29T07:52:00.000000+07:00,expense,67000,food,false,Ăn uống hàng ngày
+syn_user_001_00049,user_001,2026-01-30T12:52:00.000000+07:00,expense,83000,food,false,Ăn uống hàng ngày
+syn_user_001_00050,user_001,2026-01-31T07:07:00.000000+07:00,expense,60000,food,false,Ăn uống hàng ngày
+syn_user_001_00051,user_001,2026-01-31T15:21:00.000000+07:00,expense,145000,health,false,Chi tiêu cuối tuần (health)
+syn_user_001_00052,user_001,2026-02-01T07:57:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_001_00054,user_001,2026-02-01T08:10:00.000000+07:00,expense,26000,transport,false,Xăng xe / di chuyển
+syn_user_001_00053,user_001,2026-02-01T12:08:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_001_00057,user_001,2026-02-02T07:01:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00055,user_001,2026-02-02T10:13:00.000000+07:00,expense,1786000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_001_00056,user_001,2026-02-02T19:24:00.000000+07:00,expense,25000,food,false,Ăn uống hàng ngày
+syn_user_001_00058,user_001,2026-02-04T07:28:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00059,user_001,2026-02-04T07:56:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00060,user_001,2026-02-04T08:56:00.000000+07:00,expense,24000,transport,false,Xăng xe / di chuyển
+syn_user_001_00061,user_001,2026-02-05T09:54:00.000000+07:00,income,4565000,salary,false,Lương tháng
+syn_user_001_00062,user_001,2026-02-06T19:10:00.000000+07:00,expense,98000,food,false,Ăn uống hàng ngày
+syn_user_001_00064,user_001,2026-02-07T07:47:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_001_00065,user_001,2026-02-07T08:19:00.000000+07:00,expense,34000,transport,false,Xăng xe / di chuyển
+syn_user_001_00063,user_001,2026-02-07T12:06:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00067,user_001,2026-02-08T07:26:00.000000+07:00,expense,28000,food,false,Ăn uống hàng ngày
+syn_user_001_00066,user_001,2026-02-08T07:38:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00068,user_001,2026-02-08T08:15:00.000000+07:00,expense,36000,transport,false,Xăng xe / di chuyển
+syn_user_001_00070,user_001,2026-02-11T08:09:00.000000+07:00,expense,26000,transport,false,Xăng xe / di chuyển
+syn_user_001_00069,user_001,2026-02-11T19:54:00.000000+07:00,expense,62000,food,false,Ăn uống hàng ngày
+syn_user_001_00072,user_001,2026-02-14T08:58:00.000000+07:00,expense,39000,transport,false,Xăng xe / di chuyển
+syn_user_001_00071,user_001,2026-02-14T19:23:00.000000+07:00,expense,102000,food,false,Ăn uống hàng ngày
+syn_user_001_00073,user_001,2026-02-15T20:29:00.000000+07:00,expense,254000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00074,user_001,2026-02-16T12:00:00.000000+07:00,expense,27000,food,false,Ăn uống hàng ngày
+syn_user_001_00075,user_001,2026-02-16T12:52:00.000000+07:00,expense,34000,food,false,Ăn uống hàng ngày
+syn_user_001_00076,user_001,2026-02-17T19:49:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00077,user_001,2026-02-18T19:36:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00078,user_001,2026-02-18T19:48:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_001_00080,user_001,2026-02-19T07:08:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_001_00079,user_001,2026-02-19T19:37:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_001_00081,user_001,2026-02-21T07:10:00.000000+07:00,expense,40000,food,false,Ăn uống hàng ngày
+syn_user_001_00082,user_001,2026-02-21T19:46:00.000000+07:00,expense,38000,food,false,Ăn uống hàng ngày
+syn_user_001_00084,user_001,2026-02-22T12:31:00.000000+07:00,expense,49000,food,false,Ăn uống hàng ngày
+syn_user_001_00083,user_001,2026-02-22T12:38:00.000000+07:00,expense,60000,food,false,Ăn uống hàng ngày
+syn_user_001_00085,user_001,2026-02-22T19:02:00.000000+07:00,expense,130000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_001_00088,user_001,2026-02-26T12:58:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00086,user_001,2026-02-26T19:11:00.000000+07:00,expense,276000,utilities,false,Điện nước internet cuối tháng
+syn_user_001_00087,user_001,2026-02-26T19:23:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00090,user_001,2026-02-27T07:33:00.000000+07:00,expense,28000,food,false,Ăn uống hàng ngày
+syn_user_001_00089,user_001,2026-02-27T12:36:00.000000+07:00,expense,28000,food,false,Ăn uống hàng ngày
+syn_user_001_00093,user_001,2026-02-28T08:54:00.000000+07:00,expense,25000,transport,false,Xăng xe / di chuyển
+syn_user_001_00092,user_001,2026-02-28T12:08:00.000000+07:00,expense,26000,food,false,Ăn uống hàng ngày
+syn_user_001_00091,user_001,2026-02-28T19:30:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00094,user_001,2026-02-28T19:42:00.000000+07:00,expense,137000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_001_00096,user_001,2026-03-01T08:46:00.000000+07:00,expense,29000,transport,false,Xăng xe / di chuyển
+syn_user_001_00095,user_001,2026-03-01T19:44:00.000000+07:00,expense,86000,food,false,Ăn uống hàng ngày
+syn_user_001_00097,user_001,2026-03-01T21:08:00.000000+07:00,expense,151000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_001_00098,user_001,2026-03-02T10:32:00.000000+07:00,expense,1796000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_001_00099,user_001,2026-03-02T19:55:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_001_00101,user_001,2026-03-03T19:15:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00100,user_001,2026-03-03T19:49:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_001_00104,user_001,2026-03-04T08:57:00.000000+07:00,expense,31000,transport,false,Xăng xe / di chuyển
+syn_user_001_00102,user_001,2026-03-04T12:00:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00103,user_001,2026-03-04T19:48:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_001_00106,user_001,2026-03-05T07:02:00.000000+07:00,expense,20000,food,false,Ăn uống hàng ngày
+syn_user_001_00108,user_001,2026-03-05T08:49:00.000000+07:00,expense,41000,transport,false,Xăng xe / di chuyển
+syn_user_001_00105,user_001,2026-03-05T09:27:00.000000+07:00,income,4474000,salary,false,Lương tháng
+syn_user_001_00107,user_001,2026-03-05T19:45:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00110,user_001,2026-03-06T07:26:00.000000+07:00,expense,28000,food,false,Ăn uống hàng ngày
+syn_user_001_00109,user_001,2026-03-06T07:50:00.000000+07:00,expense,34000,food,false,Ăn uống hàng ngày
+syn_user_001_00112,user_001,2026-03-07T08:09:00.000000+07:00,expense,34000,transport,false,Xăng xe / di chuyển
+syn_user_001_00111,user_001,2026-03-07T19:02:00.000000+07:00,expense,91000,food,false,Ăn uống hàng ngày
+syn_user_001_00113,user_001,2026-03-08T19:47:00.000000+07:00,expense,70000,food,false,Ăn uống hàng ngày
+syn_user_001_00114,user_001,2026-03-09T07:06:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_001_00115,user_001,2026-03-10T12:09:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_001_00117,user_001,2026-03-11T08:36:00.000000+07:00,expense,34000,transport,false,Xăng xe / di chuyển
+syn_user_001_00116,user_001,2026-03-11T19:44:00.000000+07:00,expense,95000,food,false,Ăn uống hàng ngày
+syn_user_001_00118,user_001,2026-03-12T20:12:00.000000+07:00,expense,426000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00119,user_001,2026-03-14T07:37:00.000000+07:00,expense,45000,food,false,Ăn uống hàng ngày
+syn_user_001_00120,user_001,2026-03-14T12:08:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00121,user_001,2026-03-14T18:31:00.000000+07:00,expense,126000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_001_00122,user_001,2026-03-16T07:07:00.000000+07:00,expense,50000,food,false,Ăn uống hàng ngày
+syn_user_001_00124,user_001,2026-03-16T08:36:00.000000+07:00,expense,34000,transport,false,Xăng xe / di chuyển
+syn_user_001_00123,user_001,2026-03-16T19:16:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00125,user_001,2026-03-17T19:12:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_001_00126,user_001,2026-03-19T07:20:00.000000+07:00,expense,53000,food,false,Ăn uống hàng ngày
+syn_user_001_00128,user_001,2026-03-20T07:25:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_001_00127,user_001,2026-03-20T07:46:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00131,user_001,2026-03-21T18:49:00.000000+07:00,expense,113000,health,false,Chi tiêu cuối tuần (health)
+syn_user_001_00129,user_001,2026-03-21T19:07:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_001_00130,user_001,2026-03-21T19:43:00.000000+07:00,expense,40000,food,false,Ăn uống hàng ngày
+syn_user_001_00132,user_001,2026-03-24T07:03:00.000000+07:00,expense,80000,food,false,Ăn uống hàng ngày
+syn_user_001_00133,user_001,2026-03-24T08:43:00.000000+07:00,expense,38000,transport,false,Xăng xe / di chuyển
+syn_user_001_00135,user_001,2026-03-25T07:29:00.000000+07:00,expense,17000,food,false,Ăn uống hàng ngày
+syn_user_001_00134,user_001,2026-03-25T07:39:00.000000+07:00,expense,28000,food,false,Ăn uống hàng ngày
+syn_user_001_00139,user_001,2026-03-26T08:00:00.000000+07:00,expense,33000,transport,false,Xăng xe / di chuyển
+syn_user_001_00138,user_001,2026-03-26T12:19:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00137,user_001,2026-03-26T19:44:00.000000+07:00,expense,23000,food,false,Ăn uống hàng ngày
+syn_user_001_00136,user_001,2026-03-26T19:56:00.000000+07:00,expense,267000,utilities,false,Điện nước internet cuối tháng
+syn_user_001_00140,user_001,2026-03-28T12:47:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00141,user_001,2026-03-28T19:29:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_001_00142,user_001,2026-03-28T20:44:00.000000+07:00,expense,108000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_001_00143,user_001,2026-03-30T07:11:00.000000+07:00,expense,23000,food,false,Ăn uống hàng ngày
+syn_user_001_00144,user_001,2026-03-30T07:58:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00146,user_001,2026-03-31T12:39:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_001_00145,user_001,2026-03-31T19:37:00.000000+07:00,expense,27000,food,false,Ăn uống hàng ngày
+syn_user_001_00147,user_001,2026-04-01T12:54:00.000000+07:00,expense,38000,food,false,Ăn uống hàng ngày
+syn_user_001_00148,user_001,2026-04-01T19:31:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00149,user_001,2026-04-02T10:45:00.000000+07:00,expense,1800000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_001_00150,user_001,2026-04-02T12:22:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_001_00152,user_001,2026-04-04T08:18:00.000000+07:00,expense,24000,transport,false,Xăng xe / di chuyển
+syn_user_001_00151,user_001,2026-04-04T12:10:00.000000+07:00,expense,82000,food,false,Ăn uống hàng ngày
+syn_user_001_00154,user_001,2026-04-05T07:10:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_001_00153,user_001,2026-04-05T09:11:00.000000+07:00,income,4526000,salary,false,Lương tháng
+syn_user_001_00155,user_001,2026-04-05T19:42:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_001_00156,user_001,2026-04-06T07:56:00.000000+07:00,expense,19000,food,false,Ăn uống hàng ngày
+syn_user_001_00158,user_001,2026-04-06T08:29:00.000000+07:00,expense,31000,transport,false,Xăng xe / di chuyển
+syn_user_001_00157,user_001,2026-04-06T12:51:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00159,user_001,2026-04-07T07:58:00.000000+07:00,expense,46000,food,false,Ăn uống hàng ngày
+syn_user_001_00160,user_001,2026-04-07T19:43:00.000000+07:00,expense,34000,food,false,Ăn uống hàng ngày
+syn_user_001_00163,user_001,2026-04-09T07:46:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_001_00162,user_001,2026-04-09T07:57:00.000000+07:00,expense,34000,food,false,Ăn uống hàng ngày
+syn_user_001_00164,user_001,2026-04-09T08:13:00.000000+07:00,expense,37000,transport,false,Xăng xe / di chuyển
+syn_user_001_00161,user_001,2026-04-09T20:29:00.000000+07:00,expense,354000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00165,user_001,2026-04-10T07:21:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_001_00166,user_001,2026-04-10T12:06:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00168,user_001,2026-04-11T08:47:00.000000+07:00,expense,28000,transport,false,Xăng xe / di chuyển
+syn_user_001_00167,user_001,2026-04-11T19:23:00.000000+07:00,expense,61000,food,false,Ăn uống hàng ngày
+syn_user_001_00169,user_001,2026-04-13T07:41:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00170,user_001,2026-04-13T19:15:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00171,user_001,2026-04-14T19:34:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_001_00172,user_001,2026-04-15T07:39:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00173,user_001,2026-04-15T12:25:00.000000+07:00,expense,23000,food,false,Ăn uống hàng ngày
+syn_user_001_00175,user_001,2026-04-16T07:23:00.000000+07:00,expense,22000,food,false,Ăn uống hàng ngày
+syn_user_001_00174,user_001,2026-04-16T07:33:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_001_00178,user_001,2026-04-20T08:31:00.000000+07:00,expense,39000,transport,false,Xăng xe / di chuyển
+syn_user_001_00176,user_001,2026-04-20T12:52:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00177,user_001,2026-04-20T19:29:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_001_00181,user_001,2026-04-21T08:38:00.000000+07:00,expense,28000,transport,false,Xăng xe / di chuyển
+syn_user_001_00180,user_001,2026-04-21T19:36:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_001_00179,user_001,2026-04-21T19:58:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00182,user_001,2026-04-23T12:34:00.000000+07:00,expense,71000,food,false,Ăn uống hàng ngày
+syn_user_001_00184,user_001,2026-04-24T07:46:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00183,user_001,2026-04-24T07:48:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00185,user_001,2026-04-24T08:10:00.000000+07:00,expense,25000,transport,false,Xăng xe / di chuyển
+syn_user_001_00188,user_001,2026-04-25T08:17:00.000000+07:00,expense,28000,transport,false,Xăng xe / di chuyển
+syn_user_001_00186,user_001,2026-04-25T19:25:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00187,user_001,2026-04-25T19:56:00.000000+07:00,expense,50000,food,false,Ăn uống hàng ngày
+syn_user_001_00189,user_001,2026-04-25T21:26:00.000000+07:00,expense,115000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_001_00192,user_001,2026-04-26T16:28:00.000000+07:00,expense,107000,education,false,Chi tiêu cuối tuần (education)
+syn_user_001_00191,user_001,2026-04-26T19:03:00.000000+07:00,expense,80000,food,false,Ăn uống hàng ngày
+syn_user_001_00190,user_001,2026-04-26T19:46:00.000000+07:00,expense,228000,utilities,false,Điện nước internet cuối tháng
+syn_user_001_00194,user_001,2026-04-27T07:16:00.000000+07:00,expense,62000,food,false,Ăn uống hàng ngày
+syn_user_001_00195,user_001,2026-04-27T08:28:00.000000+07:00,expense,31000,transport,false,Xăng xe / di chuyển
+syn_user_001_00193,user_001,2026-04-27T20:23:00.000000+07:00,expense,231000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00196,user_001,2026-04-28T07:35:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_001_00197,user_001,2026-04-28T07:50:00.000000+07:00,expense,23000,food,false,Ăn uống hàng ngày
+syn_user_001_00198,user_001,2026-04-28T08:40:00.000000+07:00,expense,29000,transport,false,Xăng xe / di chuyển
+syn_user_001_00199,user_001,2026-04-30T07:18:00.000000+07:00,expense,73000,food,false,Ăn uống hàng ngày
+syn_user_001_00200,user_001,2026-05-01T20:08:00.000000+07:00,expense,256000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00202,user_001,2026-05-02T07:34:00.000000+07:00,expense,106000,food,false,Ăn uống hàng ngày
+syn_user_001_00201,user_001,2026-05-02T10:09:00.000000+07:00,expense,1804000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_001_00203,user_001,2026-05-02T20:31:00.000000+07:00,expense,85000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_001_00204,user_001,2026-05-03T07:54:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_001_00205,user_001,2026-05-03T19:35:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_001_00206,user_001,2026-05-03T20:08:00.000000+07:00,expense,139000,health,false,Chi tiêu cuối tuần (health)
+syn_user_001_00207,user_001,2026-05-05T09:18:00.000000+07:00,income,4514000,salary,false,Lương tháng
+syn_user_001_00208,user_001,2026-05-06T20:43:00.000000+07:00,expense,201000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00209,user_001,2026-05-07T19:18:00.000000+07:00,expense,95000,food,false,Ăn uống hàng ngày
+syn_user_001_00210,user_001,2026-05-09T07:07:00.000000+07:00,expense,82000,food,false,Ăn uống hàng ngày
+syn_user_001_00211,user_001,2026-05-09T08:58:00.000000+07:00,expense,24000,transport,false,Xăng xe / di chuyển
+syn_user_001_00213,user_001,2026-05-11T08:16:00.000000+07:00,expense,34000,transport,false,Xăng xe / di chuyển
+syn_user_001_00212,user_001,2026-05-11T12:10:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_001_00216,user_001,2026-05-12T08:51:00.000000+07:00,expense,34000,transport,false,Xăng xe / di chuyển
+syn_user_001_00215,user_001,2026-05-12T12:49:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_001_00214,user_001,2026-05-12T19:03:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_001_00218,user_001,2026-05-13T12:42:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_001_00217,user_001,2026-05-13T19:45:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_001_00220,user_001,2026-05-15T12:23:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_001_00219,user_001,2026-05-15T19:05:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00221,user_001,2026-05-16T07:54:00.000000+07:00,expense,111000,food,false,Ăn uống hàng ngày
+syn_user_001_00222,user_001,2026-05-16T16:27:00.000000+07:00,expense,133000,education,false,Chi tiêu cuối tuần (education)
+syn_user_001_00223,user_001,2026-05-17T12:38:00.000000+07:00,expense,106000,food,false,Ăn uống hàng ngày
+syn_user_001_00225,user_001,2026-05-18T07:12:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00224,user_001,2026-05-18T19:47:00.000000+07:00,expense,28000,food,false,Ăn uống hàng ngày
+syn_user_001_00227,user_001,2026-05-19T12:23:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_001_00228,user_001,2026-05-19T12:35:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_001_00226,user_001,2026-05-19T20:12:00.000000+07:00,expense,318000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00230,user_001,2026-05-20T07:21:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00231,user_001,2026-05-20T08:23:00.000000+07:00,expense,26000,transport,false,Xăng xe / di chuyển
+syn_user_001_00229,user_001,2026-05-20T19:03:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00232,user_001,2026-05-21T19:11:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_001_00233,user_001,2026-05-22T19:10:00.000000+07:00,expense,78000,food,false,Ăn uống hàng ngày
+syn_user_001_00234,user_001,2026-05-23T07:05:00.000000+07:00,expense,65000,food,false,Ăn uống hàng ngày
+syn_user_001_00235,user_001,2026-05-24T07:45:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_001_00236,user_001,2026-05-24T19:53:00.000000+07:00,expense,40000,food,false,Ăn uống hàng ngày
+syn_user_001_00237,user_001,2026-05-26T19:24:00.000000+07:00,expense,242000,utilities,false,Điện nước internet cuối tháng
+syn_user_001_00238,user_001,2026-05-26T19:49:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00240,user_001,2026-05-29T12:06:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_001_00239,user_001,2026-05-29T19:50:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_001_00241,user_001,2026-05-30T07:52:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_001_00242,user_001,2026-05-30T12:15:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_001_00243,user_001,2026-05-30T17:03:00.000000+07:00,expense,92000,health,false,Chi tiêu cuối tuần (health)
+syn_user_001_00245,user_001,2026-05-31T08:19:00.000000+07:00,expense,26000,transport,false,Xăng xe / di chuyển
+syn_user_001_00244,user_001,2026-05-31T12:31:00.000000+07:00,expense,111000,food,false,Ăn uống hàng ngày
+syn_user_001_00246,user_001,2026-06-01T07:28:00.000000+07:00,expense,63000,food,false,Ăn uống hàng ngày
+syn_user_001_00248,user_001,2026-06-02T07:56:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00250,user_001,2026-06-02T08:21:00.000000+07:00,expense,27000,transport,false,Xăng xe / di chuyển
+syn_user_001_00247,user_001,2026-06-02T10:23:00.000000+07:00,expense,1798000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_001_00249,user_001,2026-06-02T19:56:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_001_00252,user_001,2026-06-04T19:23:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_001_00251,user_001,2026-06-04T19:35:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_001_00253,user_001,2026-06-05T09:38:00.000000+07:00,income,4721000,salary,false,Lương tháng
+syn_user_001_00254,user_001,2026-06-05T19:09:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00255,user_001,2026-06-07T12:37:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_001_00256,user_001,2026-06-07T19:12:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_001_00259,user_001,2026-06-08T07:46:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_001_00258,user_001,2026-06-08T07:47:00.000000+07:00,expense,40000,food,false,Ăn uống hàng ngày
+syn_user_001_00257,user_001,2026-06-08T20:54:00.000000+07:00,expense,518000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00261,user_001,2026-06-09T12:35:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00260,user_001,2026-06-09T19:27:00.000000+07:00,expense,26000,food,false,Ăn uống hàng ngày
+syn_user_001_00262,user_001,2026-06-10T07:58:00.000000+07:00,expense,38000,food,false,Ăn uống hàng ngày
+syn_user_001_00263,user_001,2026-06-10T19:58:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00265,user_001,2026-06-11T08:21:00.000000+07:00,expense,30000,transport,false,Xăng xe / di chuyển
+syn_user_001_00264,user_001,2026-06-11T19:38:00.000000+07:00,expense,61000,food,false,Ăn uống hàng ngày
+syn_user_001_00266,user_001,2026-06-12T07:42:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_001_00267,user_001,2026-06-12T19:53:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00269,user_001,2026-06-13T07:19:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00268,user_001,2026-06-13T12:15:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_001_00270,user_001,2026-06-14T20:39:00.000000+07:00,expense,301000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00271,user_001,2026-06-15T07:10:00.000000+07:00,expense,26000,food,false,Ăn uống hàng ngày
+syn_user_001_00272,user_001,2026-06-15T07:45:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_001_00273,user_001,2026-06-15T08:08:00.000000+07:00,expense,35000,transport,false,Xăng xe / di chuyển
+syn_user_001_00275,user_001,2026-06-17T07:03:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_001_00274,user_001,2026-06-17T19:43:00.000000+07:00,expense,20000,food,false,Ăn uống hàng ngày
+syn_user_001_00276,user_001,2026-06-18T12:23:00.000000+07:00,expense,72000,food,false,Ăn uống hàng ngày
+syn_user_001_00277,user_001,2026-06-19T19:19:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_001_00278,user_001,2026-06-20T19:14:00.000000+07:00,expense,69000,food,false,Ăn uống hàng ngày
+syn_user_001_00279,user_001,2026-06-21T19:13:00.000000+07:00,expense,78000,food,false,Ăn uống hàng ngày
+syn_user_001_00280,user_001,2026-06-22T07:15:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_001_00282,user_001,2026-06-22T08:38:00.000000+07:00,expense,39000,transport,false,Xăng xe / di chuyển
+syn_user_001_00281,user_001,2026-06-22T12:24:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_001_00283,user_001,2026-06-24T07:08:00.000000+07:00,expense,45000,food,false,Ăn uống hàng ngày
+syn_user_001_00284,user_001,2026-06-24T12:06:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_001_00286,user_001,2026-06-26T07:57:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_001_00287,user_001,2026-06-26T08:55:00.000000+07:00,expense,37000,transport,false,Xăng xe / di chuyển
+syn_user_001_00285,user_001,2026-06-26T19:55:00.000000+07:00,expense,248000,utilities,false,Điện nước internet cuối tháng
+syn_user_001_00288,user_001,2026-06-27T12:06:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_001_00289,user_001,2026-06-27T17:29:00.000000+07:00,expense,114000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_001_00291,user_001,2026-06-28T07:05:00.000000+07:00,expense,40000,food,false,Ăn uống hàng ngày
+syn_user_001_00290,user_001,2026-06-28T07:58:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_001_00292,user_001,2026-06-29T12:21:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_001_00294,user_001,2026-06-30T07:44:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_001_00293,user_001,2026-06-30T19:24:00.000000+07:00,expense,27000,food,false,Ăn uống hàng ngày
+syn_user_001_00295,user_001,2026-07-01T07:54:00.000000+07:00,expense,66000,food,false,Ăn uống hàng ngày
+syn_user_001_00296,user_001,2026-07-01T08:05:00.000000+07:00,expense,33000,transport,false,Xăng xe / di chuyển
+syn_user_001_00301,user_001,2026-07-02T08:09:00.000000+07:00,expense,39000,transport,false,Xăng xe / di chuyển
+syn_user_001_00297,user_001,2026-07-02T10:16:00.000000+07:00,expense,1784000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_001_00300,user_001,2026-07-02T12:20:00.000000+07:00,expense,48000,food,false,Ăn uống hàng ngày
+syn_user_001_00299,user_001,2026-07-02T19:19:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_001_00298,user_001,2026-07-02T20:03:00.000000+07:00,expense,337000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00302,user_001,2026-07-03T19:24:00.000000+07:00,expense,88000,food,false,Ăn uống hàng ngày
+syn_user_001_00303,user_001,2026-07-04T12:44:00.000000+07:00,expense,80000,food,false,Ăn uống hàng ngày
+syn_user_001_00304,user_001,2026-07-04T15:36:00.000000+07:00,expense,135000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_001_00305,user_001,2026-07-05T09:12:00.000000+07:00,income,4408000,salary,false,Lương tháng
+syn_user_001_00306,user_001,2026-07-06T12:50:00.000000+07:00,expense,80000,food,false,Ăn uống hàng ngày
+syn_user_001_00307,user_001,2026-07-07T19:57:00.000000+07:00,expense,65000,food,false,Ăn uống hàng ngày
+syn_user_001_00308,user_001,2026-07-09T19:44:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_001_00310,user_001,2026-07-11T07:15:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00312,user_001,2026-07-11T15:30:00.000000+07:00,expense,98000,health,false,Chi tiêu cuối tuần (health)
+syn_user_001_00311,user_001,2026-07-11T19:20:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00309,user_001,2026-07-11T20:32:00.000000+07:00,expense,391000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00313,user_001,2026-07-12T07:00:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_001_00314,user_001,2026-07-12T07:45:00.000000+07:00,expense,38000,food,false,Ăn uống hàng ngày
+syn_user_001_00315,user_001,2026-07-12T08:38:00.000000+07:00,expense,39000,transport,false,Xăng xe / di chuyển
+syn_user_001_00316,user_001,2026-07-13T07:27:00.000000+07:00,expense,99000,food,false,Ăn uống hàng ngày
+syn_user_001_00317,user_001,2026-07-13T08:34:00.000000+07:00,expense,35000,transport,false,Xăng xe / di chuyển
+syn_user_001_00318,user_001,2026-07-15T07:38:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_001_00320,user_001,2026-07-15T08:21:00.000000+07:00,expense,30000,transport,false,Xăng xe / di chuyển
+syn_user_001_00319,user_001,2026-07-15T19:20:00.000000+07:00,expense,28000,food,false,Ăn uống hàng ngày
+syn_user_001_00321,user_001,2026-07-16T07:01:00.000000+07:00,expense,62000,food,false,Ăn uống hàng ngày
+syn_user_001_00322,user_001,2026-07-16T08:54:00.000000+07:00,expense,25000,transport,false,Xăng xe / di chuyển
+syn_user_001_00323,user_001,2026-07-17T07:56:00.000000+07:00,expense,87000,food,false,Ăn uống hàng ngày
+syn_user_001_00324,user_001,2026-07-18T07:23:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00325,user_001,2026-07-18T12:55:00.000000+07:00,expense,48000,food,false,Ăn uống hàng ngày
+syn_user_001_00326,user_001,2026-07-19T12:47:00.000000+07:00,expense,83000,food,false,Ăn uống hàng ngày
+syn_user_001_00327,user_001,2026-07-19T19:18:00.000000+07:00,expense,88000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_001_00328,user_001,2026-07-20T12:39:00.000000+07:00,expense,94000,food,false,Ăn uống hàng ngày
+syn_user_001_00330,user_001,2026-07-21T08:15:00.000000+07:00,expense,33000,transport,false,Xăng xe / di chuyển
+syn_user_001_00329,user_001,2026-07-21T19:23:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00332,user_001,2026-07-22T08:04:00.000000+07:00,expense,25000,transport,false,Xăng xe / di chuyển
+syn_user_001_00331,user_001,2026-07-22T12:18:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_001_00333,user_001,2026-07-23T19:12:00.000000+07:00,expense,66000,food,false,Ăn uống hàng ngày
+syn_user_001_00335,user_001,2026-07-24T12:58:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00334,user_001,2026-07-24T19:10:00.000000+07:00,expense,38000,food,false,Ăn uống hàng ngày
+syn_user_001_00337,user_001,2026-07-25T08:55:00.000000+07:00,expense,33000,transport,false,Xăng xe / di chuyển
+syn_user_001_00338,user_001,2026-07-25T16:43:00.000000+07:00,expense,144000,health,false,Chi tiêu cuối tuần (health)
+syn_user_001_00336,user_001,2026-07-25T19:00:00.000000+07:00,expense,71000,food,false,Ăn uống hàng ngày
+syn_user_001_00341,user_001,2026-07-26T07:58:00.000000+07:00,expense,40000,food,false,Ăn uống hàng ngày
+syn_user_001_00343,user_001,2026-07-26T08:15:00.000000+07:00,expense,37000,transport,false,Xăng xe / di chuyển
+syn_user_001_00342,user_001,2026-07-26T12:03:00.000000+07:00,expense,49000,food,false,Ăn uống hàng ngày
+syn_user_001_00339,user_001,2026-07-26T19:14:00.000000+07:00,expense,251000,utilities,false,Điện nước internet cuối tháng
+syn_user_001_00340,user_001,2026-07-26T20:29:00.000000+07:00,expense,451000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00344,user_001,2026-07-27T19:50:00.000000+07:00,expense,56000,food,false,Ăn uống hàng ngày
+syn_user_001_00345,user_001,2026-07-28T12:47:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_001_00347,user_001,2026-07-29T12:07:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_001_00346,user_001,2026-07-29T12:55:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_001_00349,user_001,2026-07-30T08:55:00.000000+07:00,expense,32000,transport,false,Xăng xe / di chuyển
+syn_user_001_00348,user_001,2026-07-30T19:51:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_001_00350,user_001,2026-08-01T07:02:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_001_00352,user_001,2026-08-01T08:26:00.000000+07:00,expense,27000,transport,false,Xăng xe / di chuyển
+syn_user_001_00353,user_001,2026-08-01T15:05:00.000000+07:00,expense,152000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_001_00351,user_001,2026-08-01T19:30:00.000000+07:00,expense,50000,food,false,Ăn uống hàng ngày
+syn_user_001_00354,user_001,2026-08-02T10:11:00.000000+07:00,expense,1811000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_001_00355,user_001,2026-08-02T12:38:00.000000+07:00,expense,90000,food,false,Ăn uống hàng ngày
+syn_user_001_00356,user_001,2026-08-03T07:21:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_001_00360,user_001,2026-08-04T08:06:00.000000+07:00,expense,38000,transport,false,Xăng xe / di chuyển
+syn_user_001_00358,user_001,2026-08-04T19:18:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_001_00359,user_001,2026-08-04T19:53:00.000000+07:00,expense,24000,food,false,Ăn uống hàng ngày
+syn_user_001_00357,user_001,2026-08-04T20:58:00.000000+07:00,expense,424000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_001_00363,user_001,2026-08-05T08:10:00.000000+07:00,expense,29000,transport,false,Xăng xe / di chuyển
+syn_user_001_00361,user_001,2026-08-05T09:55:00.000000+07:00,income,4558000,salary,false,Lương tháng
+syn_user_001_00362,user_001,2026-08-05T19:26:00.000000+07:00,expense,61000,food,false,Ăn uống hàng ngày
+syn_user_001_00364,user_001,2026-08-06T07:05:00.000000+07:00,expense,25000,food,false,Ăn uống hàng ngày
+syn_user_001_00365,user_001,2026-08-06T07:41:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_001_00366,user_001,2026-08-07T19:54:00.000000+07:00,expense,65000,food,false,Ăn uống hàng ngày
+syn_user_001_00368,user_001,2026-08-08T12:26:00.000000+07:00,expense,22000,food,false,Ăn uống hàng ngày
+syn_user_001_00367,user_001,2026-08-08T12:41:00.000000+07:00,expense,56000,food,false,Ăn uống hàng ngày
+syn_user_001_00369,user_001,2026-08-08T17:06:00.000000+07:00,expense,78000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_001_00371,user_001,2026-08-09T08:18:00.000000+07:00,expense,27000,transport,false,Xăng xe / di chuyển
+syn_user_001_00370,user_001,2026-08-09T19:36:00.000000+07:00,expense,70000,food,false,Ăn uống hàng ngày
+syn_user_001_00373,user_001,2026-08-10T08:33:00.000000+07:00,expense,26000,transport,false,Xăng xe / di chuyển
+syn_user_001_00372,user_001,2026-08-10T19:57:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_001_00375,user_001,2026-08-12T08:29:00.000000+07:00,expense,34000,transport,false,Xăng xe / di chuyển
+syn_user_001_00374,user_001,2026-08-12T12:36:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_001_00376,user_001,2026-08-13T07:05:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_001_00377,user_001,2026-08-13T12:25:00.000000+07:00,expense,53000,food,false,Ăn uống hàng ngày
+syn_user_001_00378,user_001,2026-08-14T12:36:00.000000+07:00,expense,71000,food,false,Ăn uống hàng ngày
+syn_user_001_00380,user_001,2026-08-15T08:42:00.000000+07:00,expense,27000,transport,false,Xăng xe / di chuyển
+syn_user_001_00381,user_001,2026-08-15T18:29:00.000000+07:00,expense,115000,education,false,Chi tiêu cuối tuần (education)
+syn_user_001_00379,user_001,2026-08-15T19:42:00.000000+07:00,expense,100000,food,false,Ăn uống hàng ngày
+syn_user_001_00382,user_001,2026-08-16T19:30:00.000000+07:00,expense,62000,food,false,Ăn uống hàng ngày
+syn_user_001_00383,user_001,2026-08-16T19:34:00.000000+07:00,expense,91000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_001_00384,user_001,2026-08-18T19:42:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_001_00385,user_001,2026-08-19T12:37:00.000000+07:00,expense,90000,food,false,Ăn uống hàng ngày
+syn_user_001_00386,user_001,2026-08-20T12:54:00.000000+07:00,expense,80000,food,false,Ăn uống hàng ngày
+syn_user_001_00387,user_001,2026-08-21T07:43:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_001_00388,user_001,2026-08-21T12:12:00.000000+07:00,expense,24000,food,false,Ăn uống hàng ngày
+syn_user_002_00001,user_002,2026-01-01T12:30:00.000000+07:00,expense,84000,food,false,Ăn uống hàng ngày
+syn_user_002_00004,user_002,2026-01-02T07:33:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_002_00002,user_002,2026-01-02T10:47:00.000000+07:00,expense,2183000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_002_00003,user_002,2026-01-02T12:10:00.000000+07:00,expense,25000,food,false,Ăn uống hàng ngày
+syn_user_002_00005,user_002,2026-01-03T12:11:00.000000+07:00,expense,89000,food,false,Ăn uống hàng ngày
+syn_user_002_00006,user_002,2026-01-03T21:30:00.000000+07:00,expense,89000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00007,user_002,2026-01-04T07:57:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_002_00008,user_002,2026-01-04T19:04:00.000000+07:00,expense,56000,food,false,Ăn uống hàng ngày
+syn_user_002_00009,user_002,2026-01-05T09:55:00.000000+07:00,income,6020000,salary,false,Lương tháng
+syn_user_002_00010,user_002,2026-01-07T19:30:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_002_00011,user_002,2026-01-07T19:57:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_002_00013,user_002,2026-01-09T07:38:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_002_00012,user_002,2026-01-09T19:05:00.000000+07:00,expense,53000,food,false,Ăn uống hàng ngày
+syn_user_002_00014,user_002,2026-01-10T07:15:00.000000+07:00,expense,76000,food,false,Ăn uống hàng ngày
+syn_user_002_00015,user_002,2026-01-12T07:44:00.000000+07:00,expense,124000,food,false,Ăn uống hàng ngày
+syn_user_002_00016,user_002,2026-01-12T08:44:00.000000+07:00,expense,36000,transport,false,Xăng xe / di chuyển
+syn_user_002_00017,user_002,2026-01-13T19:47:00.000000+07:00,expense,98000,food,false,Ăn uống hàng ngày
+syn_user_002_00018,user_002,2026-01-14T07:08:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_002_00019,user_002,2026-01-14T07:40:00.000000+07:00,expense,38000,food,false,Ăn uống hàng ngày
+syn_user_002_00020,user_002,2026-01-14T08:31:00.000000+07:00,expense,32000,transport,false,Xăng xe / di chuyển
+syn_user_002_00021,user_002,2026-01-15T07:16:00.000000+07:00,expense,76000,food,false,Ăn uống hàng ngày
+syn_user_002_00022,user_002,2026-01-15T08:40:00.000000+07:00,expense,37000,transport,false,Xăng xe / di chuyển
+syn_user_002_00024,user_002,2026-01-17T12:00:00.000000+07:00,expense,88000,food,false,Ăn uống hàng ngày
+syn_user_002_00023,user_002,2026-01-17T20:36:00.000000+07:00,expense,339000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00026,user_002,2026-01-18T12:05:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_002_00027,user_002,2026-01-18T19:19:00.000000+07:00,expense,56000,food,false,Ăn uống hàng ngày
+syn_user_002_00025,user_002,2026-01-18T20:22:00.000000+07:00,expense,446000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00028,user_002,2026-01-19T07:54:00.000000+07:00,expense,78000,food,false,Ăn uống hàng ngày
+syn_user_002_00029,user_002,2026-01-20T20:21:00.000000+07:00,expense,459000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00030,user_002,2026-01-21T07:26:00.000000+07:00,expense,78000,food,false,Ăn uống hàng ngày
+syn_user_002_00032,user_002,2026-01-22T08:07:00.000000+07:00,expense,49000,transport,false,Xăng xe / di chuyển
+syn_user_002_00031,user_002,2026-01-22T19:01:00.000000+07:00,expense,92000,food,false,Ăn uống hàng ngày
+syn_user_002_00033,user_002,2026-01-23T07:00:00.000000+07:00,expense,91000,food,false,Ăn uống hàng ngày
+syn_user_002_00035,user_002,2026-01-24T07:16:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_002_00036,user_002,2026-01-24T18:53:00.000000+07:00,expense,107000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00034,user_002,2026-01-24T19:50:00.000000+07:00,expense,49000,food,false,Ăn uống hàng ngày
+syn_user_002_00040,user_002,2026-01-26T08:20:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_002_00038,user_002,2026-01-26T19:29:00.000000+07:00,expense,50000,food,false,Ăn uống hàng ngày
+syn_user_002_00039,user_002,2026-01-26T19:29:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00037,user_002,2026-01-26T19:57:00.000000+07:00,expense,296000,utilities,false,Điện nước internet cuối tháng
+syn_user_002_00041,user_002,2026-01-27T19:15:00.000000+07:00,expense,93000,food,false,Ăn uống hàng ngày
+syn_user_002_00042,user_002,2026-01-30T07:47:00.000000+07:00,expense,81000,food,false,Ăn uống hàng ngày
+syn_user_002_00044,user_002,2026-01-31T08:20:00.000000+07:00,expense,40000,transport,false,Xăng xe / di chuyển
+syn_user_002_00043,user_002,2026-01-31T19:28:00.000000+07:00,expense,73000,food,false,Ăn uống hàng ngày
+syn_user_002_00045,user_002,2026-02-01T07:35:00.000000+07:00,expense,112000,food,false,Ăn uống hàng ngày
+syn_user_002_00046,user_002,2026-02-01T08:15:00.000000+07:00,expense,31000,transport,false,Xăng xe / di chuyển
+syn_user_002_00047,user_002,2026-02-01T16:48:00.000000+07:00,expense,117000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00050,user_002,2026-02-02T08:19:00.000000+07:00,expense,29000,transport,false,Xăng xe / di chuyển
+syn_user_002_00048,user_002,2026-02-02T10:01:00.000000+07:00,expense,2186000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_002_00049,user_002,2026-02-02T12:20:00.000000+07:00,expense,50000,food,false,Ăn uống hàng ngày
+syn_user_002_00052,user_002,2026-02-03T12:55:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_002_00051,user_002,2026-02-03T19:02:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_002_00053,user_002,2026-02-04T07:25:00.000000+07:00,expense,82000,food,false,Ăn uống hàng ngày
+syn_user_002_00054,user_002,2026-02-05T09:42:00.000000+07:00,income,5968000,salary,false,Lương tháng
+syn_user_002_00055,user_002,2026-02-06T07:38:00.000000+07:00,expense,27000,food,false,Ăn uống hàng ngày
+syn_user_002_00056,user_002,2026-02-06T19:45:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_002_00057,user_002,2026-02-07T07:57:00.000000+07:00,expense,105000,food,false,Ăn uống hàng ngày
+syn_user_002_00058,user_002,2026-02-07T08:24:00.000000+07:00,expense,38000,transport,false,Xăng xe / di chuyển
+syn_user_002_00059,user_002,2026-02-07T17:50:00.000000+07:00,expense,179000,education,false,Chi tiêu cuối tuần (education)
+syn_user_002_00061,user_002,2026-02-08T16:22:00.000000+07:00,expense,104000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00060,user_002,2026-02-08T19:19:00.000000+07:00,expense,119000,food,false,Ăn uống hàng ngày
+syn_user_002_00062,user_002,2026-02-09T12:48:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_002_00063,user_002,2026-02-09T19:57:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_002_00064,user_002,2026-02-10T07:32:00.000000+07:00,expense,85000,food,false,Ăn uống hàng ngày
+syn_user_002_00065,user_002,2026-02-11T19:06:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_002_00066,user_002,2026-02-13T07:17:00.000000+07:00,expense,82000,food,false,Ăn uống hàng ngày
+syn_user_002_00067,user_002,2026-02-14T07:10:00.000000+07:00,expense,105000,food,false,Ăn uống hàng ngày
+syn_user_002_00068,user_002,2026-02-14T08:07:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_002_00069,user_002,2026-02-14T17:09:00.000000+07:00,expense,99000,health,false,Chi tiêu cuối tuần (health)
+syn_user_002_00071,user_002,2026-02-15T08:54:00.000000+07:00,expense,31000,transport,false,Xăng xe / di chuyển
+syn_user_002_00070,user_002,2026-02-15T19:45:00.000000+07:00,expense,115000,food,false,Ăn uống hàng ngày
+syn_user_002_00073,user_002,2026-02-16T08:24:00.000000+07:00,expense,48000,transport,false,Xăng xe / di chuyển
+syn_user_002_00072,user_002,2026-02-16T12:43:00.000000+07:00,expense,63000,food,false,Ăn uống hàng ngày
+syn_user_002_00074,user_002,2026-02-17T07:06:00.000000+07:00,expense,46000,food,false,Ăn uống hàng ngày
+syn_user_002_00076,user_002,2026-02-17T08:38:00.000000+07:00,expense,49000,transport,false,Xăng xe / di chuyển
+syn_user_002_00075,user_002,2026-02-17T12:34:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_002_00077,user_002,2026-02-18T07:55:00.000000+07:00,expense,72000,food,false,Ăn uống hàng ngày
+syn_user_002_00078,user_002,2026-02-20T07:11:00.000000+07:00,expense,83000,food,false,Ăn uống hàng ngày
+syn_user_002_00079,user_002,2026-02-20T08:18:00.000000+07:00,expense,37000,transport,false,Xăng xe / di chuyển
+syn_user_002_00080,user_002,2026-02-21T07:22:00.000000+07:00,expense,48000,food,false,Ăn uống hàng ngày
+syn_user_002_00081,user_002,2026-02-21T07:57:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_002_00083,user_002,2026-02-23T07:01:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_002_00082,user_002,2026-02-23T19:01:00.000000+07:00,expense,53000,food,false,Ăn uống hàng ngày
+syn_user_002_00084,user_002,2026-02-24T12:37:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_002_00086,user_002,2026-02-25T12:09:00.000000+07:00,expense,45000,food,false,Ăn uống hàng ngày
+syn_user_002_00085,user_002,2026-02-25T19:05:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_002_00089,user_002,2026-02-26T07:29:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_002_00088,user_002,2026-02-26T12:18:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_002_00087,user_002,2026-02-26T19:50:00.000000+07:00,expense,298000,utilities,false,Điện nước internet cuối tháng
+syn_user_002_00091,user_002,2026-02-27T07:18:00.000000+07:00,expense,29000,food,false,Ăn uống hàng ngày
+syn_user_002_00090,user_002,2026-02-27T07:41:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_002_00092,user_002,2026-02-27T08:40:00.000000+07:00,expense,45000,transport,false,Xăng xe / di chuyển
+syn_user_002_00096,user_002,2026-02-28T08:25:00.000000+07:00,expense,40000,transport,false,Xăng xe / di chuyển
+syn_user_002_00095,user_002,2026-02-28T12:51:00.000000+07:00,expense,30000,food,false,Ăn uống hàng ngày
+syn_user_002_00097,user_002,2026-02-28T18:37:00.000000+07:00,expense,191000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00094,user_002,2026-02-28T19:12:00.000000+07:00,expense,49000,food,false,Ăn uống hàng ngày
+syn_user_002_00093,user_002,2026-02-28T20:02:00.000000+07:00,expense,242000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00099,user_002,2026-03-01T07:10:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_002_00098,user_002,2026-03-01T19:20:00.000000+07:00,expense,48000,food,false,Ăn uống hàng ngày
+syn_user_002_00103,user_002,2026-03-02T08:07:00.000000+07:00,expense,41000,transport,false,Xăng xe / di chuyển
+syn_user_002_00100,user_002,2026-03-02T10:36:00.000000+07:00,expense,2179000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_002_00102,user_002,2026-03-02T12:58:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_002_00101,user_002,2026-03-02T19:04:00.000000+07:00,expense,46000,food,false,Ăn uống hàng ngày
+syn_user_002_00104,user_002,2026-03-03T07:48:00.000000+07:00,expense,80000,food,false,Ăn uống hàng ngày
+syn_user_002_00105,user_002,2026-03-03T08:43:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_002_00107,user_002,2026-03-04T08:41:00.000000+07:00,expense,45000,transport,false,Xăng xe / di chuyển
+syn_user_002_00106,user_002,2026-03-04T12:04:00.000000+07:00,expense,99000,food,false,Ăn uống hàng ngày
+syn_user_002_00108,user_002,2026-03-05T09:04:00.000000+07:00,income,5958000,salary,false,Lương tháng
+syn_user_002_00109,user_002,2026-03-06T07:52:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_002_00110,user_002,2026-03-07T07:46:00.000000+07:00,expense,108000,food,false,Ăn uống hàng ngày
+syn_user_002_00111,user_002,2026-03-10T12:45:00.000000+07:00,expense,87000,food,false,Ăn uống hàng ngày
+syn_user_002_00113,user_002,2026-03-11T08:45:00.000000+07:00,expense,37000,transport,false,Xăng xe / di chuyển
+syn_user_002_00112,user_002,2026-03-11T12:19:00.000000+07:00,expense,88000,food,false,Ăn uống hàng ngày
+syn_user_002_00114,user_002,2026-03-12T12:07:00.000000+07:00,expense,111000,food,false,Ăn uống hàng ngày
+syn_user_002_00115,user_002,2026-03-13T07:06:00.000000+07:00,expense,79000,food,false,Ăn uống hàng ngày
+syn_user_002_00116,user_002,2026-03-16T12:00:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_002_00117,user_002,2026-03-17T07:23:00.000000+07:00,expense,111000,food,false,Ăn uống hàng ngày
+syn_user_002_00120,user_002,2026-03-18T08:51:00.000000+07:00,expense,49000,transport,false,Xăng xe / di chuyển
+syn_user_002_00119,user_002,2026-03-18T12:32:00.000000+07:00,expense,25000,food,false,Ăn uống hàng ngày
+syn_user_002_00118,user_002,2026-03-18T12:47:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_002_00121,user_002,2026-03-19T07:31:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_002_00122,user_002,2026-03-20T12:50:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_002_00123,user_002,2026-03-20T19:05:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_002_00124,user_002,2026-03-21T07:04:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_002_00126,user_002,2026-03-22T07:11:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_002_00125,user_002,2026-03-22T19:27:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_002_00127,user_002,2026-03-23T12:09:00.000000+07:00,expense,26000,food,false,Ăn uống hàng ngày
+syn_user_002_00128,user_002,2026-03-23T19:31:00.000000+07:00,expense,28000,food,false,Ăn uống hàng ngày
+syn_user_002_00129,user_002,2026-03-25T12:36:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_002_00130,user_002,2026-03-25T19:16:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00132,user_002,2026-03-26T07:49:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00134,user_002,2026-03-26T08:40:00.000000+07:00,expense,42000,transport,false,Xăng xe / di chuyển
+syn_user_002_00133,user_002,2026-03-26T12:32:00.000000+07:00,expense,24000,food,false,Ăn uống hàng ngày
+syn_user_002_00131,user_002,2026-03-26T19:46:00.000000+07:00,expense,305000,utilities,false,Điện nước internet cuối tháng
+syn_user_002_00136,user_002,2026-03-27T12:42:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_002_00135,user_002,2026-03-27T19:56:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_002_00137,user_002,2026-03-28T07:02:00.000000+07:00,expense,141000,food,false,Ăn uống hàng ngày
+syn_user_002_00138,user_002,2026-03-28T08:22:00.000000+07:00,expense,37000,transport,false,Xăng xe / di chuyển
+syn_user_002_00139,user_002,2026-03-29T07:19:00.000000+07:00,expense,72000,food,false,Ăn uống hàng ngày
+syn_user_002_00140,user_002,2026-03-29T20:47:00.000000+07:00,expense,100000,education,false,Chi tiêu cuối tuần (education)
+syn_user_002_00141,user_002,2026-03-30T07:03:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00142,user_002,2026-03-30T19:52:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_002_00143,user_002,2026-04-01T07:45:00.000000+07:00,expense,72000,food,false,Ăn uống hàng ngày
+syn_user_002_00144,user_002,2026-04-02T10:56:00.000000+07:00,expense,2190000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_002_00146,user_002,2026-04-02T12:51:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_002_00145,user_002,2026-04-02T19:03:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_002_00147,user_002,2026-04-04T07:13:00.000000+07:00,expense,97000,food,false,Ăn uống hàng ngày
+syn_user_002_00148,user_002,2026-04-04T15:23:00.000000+07:00,expense,126000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00149,user_002,2026-04-05T09:33:00.000000+07:00,income,6121000,salary,false,Lương tháng
+syn_user_002_00152,user_002,2026-04-06T08:40:00.000000+07:00,expense,49000,transport,false,Xăng xe / di chuyển
+syn_user_002_00151,user_002,2026-04-06T12:30:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_002_00150,user_002,2026-04-06T19:31:00.000000+07:00,expense,40000,food,false,Ăn uống hàng ngày
+syn_user_002_00153,user_002,2026-04-07T12:47:00.000000+07:00,expense,78000,food,false,Ăn uống hàng ngày
+syn_user_002_00154,user_002,2026-04-08T07:57:00.000000+07:00,expense,40000,food,false,Ăn uống hàng ngày
+syn_user_002_00156,user_002,2026-04-08T08:32:00.000000+07:00,expense,40000,transport,false,Xăng xe / di chuyển
+syn_user_002_00155,user_002,2026-04-08T12:18:00.000000+07:00,expense,34000,food,false,Ăn uống hàng ngày
+syn_user_002_00158,user_002,2026-04-09T07:15:00.000000+07:00,expense,45000,food,false,Ăn uống hàng ngày
+syn_user_002_00157,user_002,2026-04-09T12:40:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_002_00162,user_002,2026-04-10T08:27:00.000000+07:00,expense,50000,transport,false,Xăng xe / di chuyển
+syn_user_002_00161,user_002,2026-04-10T12:02:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_002_00160,user_002,2026-04-10T19:35:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00159,user_002,2026-04-10T20:48:00.000000+07:00,expense,511000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00164,user_002,2026-04-11T19:09:00.000000+07:00,expense,113000,food,false,Ăn uống hàng ngày
+syn_user_002_00163,user_002,2026-04-11T20:38:00.000000+07:00,expense,463000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00165,user_002,2026-04-12T07:49:00.000000+07:00,expense,48000,food,false,Ăn uống hàng ngày
+syn_user_002_00167,user_002,2026-04-12T08:35:00.000000+07:00,expense,36000,transport,false,Xăng xe / di chuyển
+syn_user_002_00168,user_002,2026-04-12T15:26:00.000000+07:00,expense,130000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00166,user_002,2026-04-12T19:11:00.000000+07:00,expense,76000,food,false,Ăn uống hàng ngày
+syn_user_002_00169,user_002,2026-04-13T12:43:00.000000+07:00,expense,50000,food,false,Ăn uống hàng ngày
+syn_user_002_00170,user_002,2026-04-13T19:21:00.000000+07:00,expense,28000,food,false,Ăn uống hàng ngày
+syn_user_002_00171,user_002,2026-04-14T12:26:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_002_00173,user_002,2026-04-15T07:20:00.000000+07:00,expense,89000,food,false,Ăn uống hàng ngày
+syn_user_002_00172,user_002,2026-04-15T20:06:00.000000+07:00,expense,486000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00175,user_002,2026-04-16T08:29:00.000000+07:00,expense,47000,transport,false,Xăng xe / di chuyển
+syn_user_002_00174,user_002,2026-04-16T19:07:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_002_00176,user_002,2026-04-17T19:20:00.000000+07:00,expense,107000,food,false,Ăn uống hàng ngày
+syn_user_002_00178,user_002,2026-04-18T08:39:00.000000+07:00,expense,31000,transport,false,Xăng xe / di chuyển
+syn_user_002_00177,user_002,2026-04-18T12:20:00.000000+07:00,expense,110000,food,false,Ăn uống hàng ngày
+syn_user_002_00179,user_002,2026-04-19T07:25:00.000000+07:00,expense,109000,food,false,Ăn uống hàng ngày
+syn_user_002_00180,user_002,2026-04-19T20:22:00.000000+07:00,expense,163000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_002_00181,user_002,2026-04-20T07:17:00.000000+07:00,expense,89000,food,false,Ăn uống hàng ngày
+syn_user_002_00182,user_002,2026-04-21T12:03:00.000000+07:00,expense,67000,food,false,Ăn uống hàng ngày
+syn_user_002_00185,user_002,2026-04-22T08:44:00.000000+07:00,expense,47000,transport,false,Xăng xe / di chuyển
+syn_user_002_00184,user_002,2026-04-22T12:33:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00183,user_002,2026-04-22T19:54:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_002_00186,user_002,2026-04-23T07:29:00.000000+07:00,expense,104000,food,false,Ăn uống hàng ngày
+syn_user_002_00187,user_002,2026-04-25T12:16:00.000000+07:00,expense,88000,food,false,Ăn uống hàng ngày
+syn_user_002_00191,user_002,2026-04-26T08:50:00.000000+07:00,expense,41000,transport,false,Xăng xe / di chuyển
+syn_user_002_00190,user_002,2026-04-26T12:34:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00189,user_002,2026-04-26T19:03:00.000000+07:00,expense,72000,food,false,Ăn uống hàng ngày
+syn_user_002_00192,user_002,2026-04-26T19:21:00.000000+07:00,expense,158000,education,false,Chi tiêu cuối tuần (education)
+syn_user_002_00188,user_002,2026-04-26T19:23:00.000000+07:00,expense,303000,utilities,false,Điện nước internet cuối tháng
+syn_user_002_00193,user_002,2026-04-27T12:22:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_002_00194,user_002,2026-04-28T07:32:00.000000+07:00,expense,104000,food,false,Ăn uống hàng ngày
+syn_user_002_00195,user_002,2026-04-29T07:22:00.000000+07:00,expense,91000,food,false,Ăn uống hàng ngày
+syn_user_002_00197,user_002,2026-04-30T07:47:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00198,user_002,2026-04-30T08:57:00.000000+07:00,expense,34000,transport,false,Xăng xe / di chuyển
+syn_user_002_00196,user_002,2026-04-30T19:20:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_002_00199,user_002,2026-05-01T07:31:00.000000+07:00,expense,40000,food,false,Ăn uống hàng ngày
+syn_user_002_00200,user_002,2026-05-01T19:24:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_002_00201,user_002,2026-05-02T10:32:00.000000+07:00,expense,2214000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_002_00202,user_002,2026-05-02T12:15:00.000000+07:00,expense,46000,food,false,Ăn uống hàng ngày
+syn_user_002_00203,user_002,2026-05-02T19:18:00.000000+07:00,expense,46000,food,false,Ăn uống hàng ngày
+syn_user_002_00206,user_002,2026-05-03T08:27:00.000000+07:00,expense,40000,transport,false,Xăng xe / di chuyển
+syn_user_002_00205,user_002,2026-05-03T12:35:00.000000+07:00,expense,90000,food,false,Ăn uống hàng ngày
+syn_user_002_00204,user_002,2026-05-03T20:08:00.000000+07:00,expense,360000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00208,user_002,2026-05-05T07:12:00.000000+07:00,expense,34000,food,false,Ăn uống hàng ngày
+syn_user_002_00210,user_002,2026-05-05T08:55:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_002_00207,user_002,2026-05-05T09:17:00.000000+07:00,income,5904000,salary,false,Lương tháng
+syn_user_002_00209,user_002,2026-05-05T19:29:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_002_00211,user_002,2026-05-07T12:41:00.000000+07:00,expense,109000,food,false,Ăn uống hàng ngày
+syn_user_002_00213,user_002,2026-05-08T07:34:00.000000+07:00,expense,48000,food,false,Ăn uống hàng ngày
+syn_user_002_00212,user_002,2026-05-08T19:34:00.000000+07:00,expense,48000,food,false,Ăn uống hàng ngày
+syn_user_002_00214,user_002,2026-05-09T07:09:00.000000+07:00,expense,27000,food,false,Ăn uống hàng ngày
+syn_user_002_00215,user_002,2026-05-09T07:52:00.000000+07:00,expense,49000,food,false,Ăn uống hàng ngày
+syn_user_002_00216,user_002,2026-05-09T08:12:00.000000+07:00,expense,36000,transport,false,Xăng xe / di chuyển
+syn_user_002_00218,user_002,2026-05-10T07:37:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_002_00217,user_002,2026-05-10T12:06:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_002_00219,user_002,2026-05-10T19:14:00.000000+07:00,expense,144000,education,false,Chi tiêu cuối tuần (education)
+syn_user_002_00221,user_002,2026-05-11T07:58:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_002_00220,user_002,2026-05-11T19:04:00.000000+07:00,expense,60000,food,false,Ăn uống hàng ngày
+syn_user_002_00224,user_002,2026-05-12T08:29:00.000000+07:00,expense,42000,transport,false,Xăng xe / di chuyển
+syn_user_002_00222,user_002,2026-05-12T12:44:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_002_00223,user_002,2026-05-12T19:00:00.000000+07:00,expense,69000,food,false,Ăn uống hàng ngày
+syn_user_002_00226,user_002,2026-05-13T07:01:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_002_00225,user_002,2026-05-13T07:47:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_002_00230,user_002,2026-05-15T08:40:00.000000+07:00,expense,49000,transport,false,Xăng xe / di chuyển
+syn_user_002_00228,user_002,2026-05-15T12:06:00.000000+07:00,expense,31000,food,false,Ăn uống hàng ngày
+syn_user_002_00229,user_002,2026-05-15T19:39:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00227,user_002,2026-05-15T20:02:00.000000+07:00,expense,463000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00231,user_002,2026-05-16T12:49:00.000000+07:00,expense,89000,food,false,Ăn uống hàng ngày
+syn_user_002_00232,user_002,2026-05-16T20:26:00.000000+07:00,expense,136000,education,false,Chi tiêu cuối tuần (education)
+syn_user_002_00233,user_002,2026-05-17T12:29:00.000000+07:00,expense,96000,food,false,Ăn uống hàng ngày
+syn_user_002_00234,user_002,2026-05-17T15:46:00.000000+07:00,expense,133000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00236,user_002,2026-05-18T07:04:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_002_00235,user_002,2026-05-18T07:52:00.000000+07:00,expense,45000,food,false,Ăn uống hàng ngày
+syn_user_002_00238,user_002,2026-05-19T07:55:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_002_00237,user_002,2026-05-19T12:18:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_002_00240,user_002,2026-05-20T08:30:00.000000+07:00,expense,31000,transport,false,Xăng xe / di chuyển
+syn_user_002_00239,user_002,2026-05-20T12:40:00.000000+07:00,expense,90000,food,false,Ăn uống hàng ngày
+syn_user_002_00241,user_002,2026-05-22T19:44:00.000000+07:00,expense,82000,food,false,Ăn uống hàng ngày
+syn_user_002_00242,user_002,2026-05-23T20:36:00.000000+07:00,expense,340000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00244,user_002,2026-05-24T08:00:00.000000+07:00,expense,31000,transport,false,Xăng xe / di chuyển
+syn_user_002_00243,user_002,2026-05-24T12:31:00.000000+07:00,expense,89000,food,false,Ăn uống hàng ngày
+syn_user_002_00245,user_002,2026-05-25T07:29:00.000000+07:00,expense,85000,food,false,Ăn uống hàng ngày
+syn_user_002_00246,user_002,2026-05-25T08:55:00.000000+07:00,expense,32000,transport,false,Xăng xe / di chuyển
+syn_user_002_00249,user_002,2026-05-26T08:23:00.000000+07:00,expense,33000,transport,false,Xăng xe / di chuyển
+syn_user_002_00248,user_002,2026-05-26T12:58:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_002_00247,user_002,2026-05-26T19:11:00.000000+07:00,expense,335000,utilities,false,Điện nước internet cuối tháng
+syn_user_002_00250,user_002,2026-05-27T12:54:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_002_00251,user_002,2026-05-27T12:58:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_002_00252,user_002,2026-05-28T07:23:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_002_00253,user_002,2026-05-28T12:51:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_002_00254,user_002,2026-05-29T19:14:00.000000+07:00,expense,77000,food,false,Ăn uống hàng ngày
+syn_user_002_00255,user_002,2026-05-30T20:16:00.000000+07:00,expense,640000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00256,user_002,2026-05-31T07:34:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_002_00257,user_002,2026-05-31T12:34:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_002_00261,user_002,2026-06-02T08:09:00.000000+07:00,expense,34000,transport,false,Xăng xe / di chuyển
+syn_user_002_00258,user_002,2026-06-02T10:53:00.000000+07:00,expense,2217000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_002_00260,user_002,2026-06-02T19:14:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_002_00259,user_002,2026-06-02T19:18:00.000000+07:00,expense,27000,food,false,Ăn uống hàng ngày
+syn_user_002_00264,user_002,2026-06-04T08:05:00.000000+07:00,expense,32000,transport,false,Xăng xe / di chuyển
+syn_user_002_00262,user_002,2026-06-04T12:47:00.000000+07:00,expense,49000,food,false,Ăn uống hàng ngày
+syn_user_002_00263,user_002,2026-06-04T12:51:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_002_00267,user_002,2026-06-05T07:08:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_002_00266,user_002,2026-06-05T07:19:00.000000+07:00,expense,39000,food,false,Ăn uống hàng ngày
+syn_user_002_00265,user_002,2026-06-05T09:45:00.000000+07:00,income,6258000,salary,false,Lương tháng
+syn_user_002_00270,user_002,2026-06-06T17:11:00.000000+07:00,expense,101000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00269,user_002,2026-06-06T19:16:00.000000+07:00,expense,60000,food,false,Ăn uống hàng ngày
+syn_user_002_00268,user_002,2026-06-06T19:32:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_002_00271,user_002,2026-06-07T07:38:00.000000+07:00,expense,38000,food,false,Ăn uống hàng ngày
+syn_user_002_00272,user_002,2026-06-07T07:42:00.000000+07:00,expense,45000,food,false,Ăn uống hàng ngày
+syn_user_002_00274,user_002,2026-06-12T12:02:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00273,user_002,2026-06-12T19:53:00.000000+07:00,expense,49000,food,false,Ăn uống hàng ngày
+syn_user_002_00275,user_002,2026-06-13T12:48:00.000000+07:00,expense,130000,food,false,Ăn uống hàng ngày
+syn_user_002_00276,user_002,2026-06-13T19:04:00.000000+07:00,expense,169000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00277,user_002,2026-06-15T07:52:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_002_00279,user_002,2026-06-16T07:25:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_002_00278,user_002,2026-06-16T19:14:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_002_00280,user_002,2026-06-17T07:18:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_002_00281,user_002,2026-06-17T08:22:00.000000+07:00,expense,47000,transport,false,Xăng xe / di chuyển
+syn_user_002_00283,user_002,2026-06-18T08:22:00.000000+07:00,expense,50000,transport,false,Xăng xe / di chuyển
+syn_user_002_00282,user_002,2026-06-18T12:03:00.000000+07:00,expense,86000,food,false,Ăn uống hàng ngày
+syn_user_002_00284,user_002,2026-06-19T07:10:00.000000+07:00,expense,79000,food,false,Ăn uống hàng ngày
+syn_user_002_00286,user_002,2026-06-20T19:10:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_002_00285,user_002,2026-06-20T19:22:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_002_00287,user_002,2026-06-21T19:38:00.000000+07:00,expense,140000,food,false,Ăn uống hàng ngày
+syn_user_002_00288,user_002,2026-06-22T07:29:00.000000+07:00,expense,113000,food,false,Ăn uống hàng ngày
+syn_user_002_00289,user_002,2026-06-23T07:22:00.000000+07:00,expense,79000,food,false,Ăn uống hàng ngày
+syn_user_002_00290,user_002,2026-06-25T07:04:00.000000+07:00,expense,105000,food,false,Ăn uống hàng ngày
+syn_user_002_00294,user_002,2026-06-26T08:13:00.000000+07:00,expense,43000,transport,false,Xăng xe / di chuyển
+syn_user_002_00292,user_002,2026-06-26T12:05:00.000000+07:00,expense,26000,food,false,Ăn uống hàng ngày
+syn_user_002_00293,user_002,2026-06-26T12:14:00.000000+07:00,expense,38000,food,false,Ăn uống hàng ngày
+syn_user_002_00291,user_002,2026-06-26T19:48:00.000000+07:00,expense,327000,utilities,false,Điện nước internet cuối tháng
+syn_user_002_00295,user_002,2026-06-27T07:27:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_002_00296,user_002,2026-06-27T12:47:00.000000+07:00,expense,63000,food,false,Ăn uống hàng ngày
+syn_user_002_00298,user_002,2026-06-28T07:23:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_002_00299,user_002,2026-06-28T08:09:00.000000+07:00,expense,49000,transport,false,Xăng xe / di chuyển
+syn_user_002_00300,user_002,2026-06-28T14:56:00.000000+07:00,expense,167000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_002_00297,user_002,2026-06-28T19:02:00.000000+07:00,expense,70000,food,false,Ăn uống hàng ngày
+syn_user_002_00302,user_002,2026-06-29T07:16:00.000000+07:00,expense,45000,food,false,Ăn uống hàng ngày
+syn_user_002_00301,user_002,2026-06-29T07:25:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00303,user_002,2026-06-29T08:17:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_002_00305,user_002,2026-06-30T08:39:00.000000+07:00,expense,35000,transport,false,Xăng xe / di chuyển
+syn_user_002_00304,user_002,2026-06-30T12:44:00.000000+07:00,expense,66000,food,false,Ăn uống hàng ngày
+syn_user_002_00306,user_002,2026-07-01T07:03:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_002_00307,user_002,2026-07-01T07:16:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_002_00308,user_002,2026-07-01T08:31:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_002_00309,user_002,2026-07-02T10:43:00.000000+07:00,expense,2197000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_002_00311,user_002,2026-07-02T12:44:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_002_00310,user_002,2026-07-02T19:02:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_002_00312,user_002,2026-07-03T12:35:00.000000+07:00,expense,85000,food,false,Ăn uống hàng ngày
+syn_user_002_00313,user_002,2026-07-04T07:43:00.000000+07:00,expense,105000,food,false,Ăn uống hàng ngày
+syn_user_002_00316,user_002,2026-07-05T08:02:00.000000+07:00,expense,30000,transport,false,Xăng xe / di chuyển
+syn_user_002_00314,user_002,2026-07-05T09:17:00.000000+07:00,income,5820000,salary,false,Lương tháng
+syn_user_002_00315,user_002,2026-07-05T12:10:00.000000+07:00,expense,126000,food,false,Ăn uống hàng ngày
+syn_user_002_00317,user_002,2026-07-06T19:08:00.000000+07:00,expense,66000,food,false,Ăn uống hàng ngày
+syn_user_002_00318,user_002,2026-07-07T07:31:00.000000+07:00,expense,67000,food,false,Ăn uống hàng ngày
+syn_user_002_00319,user_002,2026-07-08T12:58:00.000000+07:00,expense,125000,food,false,Ăn uống hàng ngày
+syn_user_002_00320,user_002,2026-07-09T20:07:00.000000+07:00,expense,386000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_002_00322,user_002,2026-07-10T07:03:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_002_00323,user_002,2026-07-10T08:55:00.000000+07:00,expense,47000,transport,false,Xăng xe / di chuyển
+syn_user_002_00321,user_002,2026-07-10T19:28:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_002_00324,user_002,2026-07-11T12:01:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_002_00325,user_002,2026-07-11T12:41:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_002_00326,user_002,2026-07-11T18:34:00.000000+07:00,expense,104000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00327,user_002,2026-07-12T19:54:00.000000+07:00,expense,110000,food,false,Ăn uống hàng ngày
+syn_user_002_00329,user_002,2026-07-15T08:34:00.000000+07:00,expense,45000,transport,false,Xăng xe / di chuyển
+syn_user_002_00328,user_002,2026-07-15T19:57:00.000000+07:00,expense,90000,food,false,Ăn uống hàng ngày
+syn_user_002_00330,user_002,2026-07-17T07:01:00.000000+07:00,expense,48000,food,false,Ăn uống hàng ngày
+syn_user_002_00331,user_002,2026-07-17T19:11:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_002_00332,user_002,2026-07-19T07:06:00.000000+07:00,expense,84000,food,false,Ăn uống hàng ngày
+syn_user_002_00333,user_002,2026-07-19T15:00:00.000000+07:00,expense,187000,health,false,Chi tiêu cuối tuần (health)
+syn_user_002_00334,user_002,2026-07-20T12:52:00.000000+07:00,expense,69000,food,false,Ăn uống hàng ngày
+syn_user_002_00335,user_002,2026-07-21T07:17:00.000000+07:00,expense,101000,food,false,Ăn uống hàng ngày
+syn_user_002_00337,user_002,2026-07-22T08:55:00.000000+07:00,expense,30000,transport,false,Xăng xe / di chuyển
+syn_user_002_00336,user_002,2026-07-22T12:32:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_002_00338,user_002,2026-07-24T07:04:00.000000+07:00,expense,93000,food,false,Ăn uống hàng ngày
+syn_user_002_00340,user_002,2026-07-25T07:20:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_002_00341,user_002,2026-07-25T08:56:00.000000+07:00,expense,50000,transport,false,Xăng xe / di chuyển
+syn_user_002_00339,user_002,2026-07-25T12:29:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_002_00344,user_002,2026-07-26T07:19:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_002_00343,user_002,2026-07-26T07:28:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_002_00345,user_002,2026-07-26T08:37:00.000000+07:00,expense,30000,transport,false,Xăng xe / di chuyển
+syn_user_002_00346,user_002,2026-07-26T14:05:00.000000+07:00,expense,108000,health,false,Chi tiêu cuối tuần (health)
+syn_user_002_00342,user_002,2026-07-26T19:10:00.000000+07:00,expense,317000,utilities,false,Điện nước internet cuối tháng
+syn_user_002_00347,user_002,2026-07-27T12:07:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_002_00348,user_002,2026-07-28T07:28:00.000000+07:00,expense,131000,food,false,Ăn uống hàng ngày
+syn_user_002_00349,user_002,2026-07-29T12:08:00.000000+07:00,expense,42000,food,false,Ăn uống hàng ngày
+syn_user_002_00350,user_002,2026-07-29T19:26:00.000000+07:00,expense,33000,food,false,Ăn uống hàng ngày
+syn_user_002_00353,user_002,2026-08-02T07:11:00.000000+07:00,expense,61000,food,false,Ăn uống hàng ngày
+syn_user_002_00354,user_002,2026-08-02T08:43:00.000000+07:00,expense,31000,transport,false,Xăng xe / di chuyển
+syn_user_002_00351,user_002,2026-08-02T10:15:00.000000+07:00,expense,2219000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_002_00352,user_002,2026-08-02T12:25:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_002_00355,user_002,2026-08-02T14:57:00.000000+07:00,expense,162000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_002_00356,user_002,2026-08-03T19:23:00.000000+07:00,expense,97000,food,false,Ăn uống hàng ngày
+syn_user_002_00358,user_002,2026-08-04T08:01:00.000000+07:00,expense,37000,transport,false,Xăng xe / di chuyển
+syn_user_002_00357,user_002,2026-08-04T19:40:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_002_00360,user_002,2026-08-05T07:20:00.000000+07:00,expense,86000,food,false,Ăn uống hàng ngày
+syn_user_002_00359,user_002,2026-08-05T09:11:00.000000+07:00,income,6072000,salary,false,Lương tháng
+syn_user_002_00363,user_002,2026-08-07T08:01:00.000000+07:00,expense,30000,transport,false,Xăng xe / di chuyển
+syn_user_002_00361,user_002,2026-08-07T19:52:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_002_00362,user_002,2026-08-07T19:52:00.000000+07:00,expense,38000,food,false,Ăn uống hàng ngày
+syn_user_002_00364,user_002,2026-08-08T12:55:00.000000+07:00,expense,92000,food,false,Ăn uống hàng ngày
+syn_user_002_00366,user_002,2026-08-09T08:40:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_002_00365,user_002,2026-08-09T19:35:00.000000+07:00,expense,125000,food,false,Ăn uống hàng ngày
+syn_user_002_00367,user_002,2026-08-10T12:02:00.000000+07:00,expense,90000,food,false,Ăn uống hàng ngày
+syn_user_002_00370,user_002,2026-08-11T08:56:00.000000+07:00,expense,48000,transport,false,Xăng xe / di chuyển
+syn_user_002_00368,user_002,2026-08-11T12:38:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_002_00369,user_002,2026-08-11T19:17:00.000000+07:00,expense,63000,food,false,Ăn uống hàng ngày
+syn_user_002_00371,user_002,2026-08-12T07:56:00.000000+07:00,expense,32000,food,false,Ăn uống hàng ngày
+syn_user_002_00373,user_002,2026-08-12T08:25:00.000000+07:00,expense,32000,transport,false,Xăng xe / di chuyển
+syn_user_002_00372,user_002,2026-08-12T12:30:00.000000+07:00,expense,36000,food,false,Ăn uống hàng ngày
+syn_user_002_00374,user_002,2026-08-13T07:50:00.000000+07:00,expense,35000,food,false,Ăn uống hàng ngày
+syn_user_002_00375,user_002,2026-08-13T19:43:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_002_00376,user_002,2026-08-15T07:51:00.000000+07:00,expense,114000,food,false,Ăn uống hàng ngày
+syn_user_002_00378,user_002,2026-08-16T07:31:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_002_00377,user_002,2026-08-16T07:58:00.000000+07:00,expense,46000,food,false,Ăn uống hàng ngày
+syn_user_002_00379,user_002,2026-08-16T08:03:00.000000+07:00,expense,34000,transport,false,Xăng xe / di chuyển
+syn_user_002_00381,user_002,2026-08-18T08:23:00.000000+07:00,expense,40000,transport,false,Xăng xe / di chuyển
+syn_user_002_00380,user_002,2026-08-18T12:06:00.000000+07:00,expense,76000,food,false,Ăn uống hàng ngày
+syn_user_002_00384,user_002,2026-08-19T08:58:00.000000+07:00,expense,30000,transport,false,Xăng xe / di chuyển
+syn_user_002_00383,user_002,2026-08-19T12:53:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_002_00382,user_002,2026-08-19T19:42:00.000000+07:00,expense,48000,food,false,Ăn uống hàng ngày
+syn_user_002_00385,user_002,2026-08-20T07:35:00.000000+07:00,expense,79000,food,false,Ăn uống hàng ngày
+syn_user_002_00386,user_002,2026-08-20T08:35:00.000000+07:00,expense,33000,transport,false,Xăng xe / di chuyển
+syn_user_002_00389,user_002,2026-08-21T08:55:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_002_00388,user_002,2026-08-21T19:44:00.000000+07:00,expense,86000,food,false,Ăn uống hàng ngày
+syn_user_002_00387,user_002,2026-08-21T20:52:00.000000+07:00,expense,592000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_003_00002,user_003,2026-01-01T07:22:00.000000+07:00,expense,79000,food,false,Ăn uống hàng ngày
+syn_user_003_00001,user_003,2026-01-01T07:27:00.000000+07:00,expense,56000,food,false,Ăn uống hàng ngày
+syn_user_003_00005,user_003,2026-01-02T08:51:00.000000+07:00,expense,54000,transport,false,Xăng xe / di chuyển
+syn_user_003_00003,user_003,2026-01-02T10:10:00.000000+07:00,expense,3801000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_003_00004,user_003,2026-01-02T19:25:00.000000+07:00,expense,126000,food,false,Ăn uống hàng ngày
+syn_user_003_00007,user_003,2026-01-03T07:08:00.000000+07:00,expense,85000,food,false,Ăn uống hàng ngày
+syn_user_003_00006,user_003,2026-01-03T07:31:00.000000+07:00,expense,103000,food,false,Ăn uống hàng ngày
+syn_user_003_00008,user_003,2026-01-04T07:04:00.000000+07:00,expense,113000,food,false,Ăn uống hàng ngày
+syn_user_003_00009,user_003,2026-01-04T07:17:00.000000+07:00,expense,45000,food,false,Ăn uống hàng ngày
+syn_user_003_00010,user_003,2026-01-04T16:04:00.000000+07:00,expense,161000,health,false,Chi tiêu cuối tuần (health)
+syn_user_003_00011,user_003,2026-01-05T09:48:00.000000+07:00,income,12224000,salary,false,Lương tháng
+syn_user_003_00012,user_003,2026-01-05T19:05:00.000000+07:00,expense,79000,food,false,Ăn uống hàng ngày
+syn_user_003_00014,user_003,2026-01-06T08:42:00.000000+07:00,expense,62000,transport,false,Xăng xe / di chuyển
+syn_user_003_00013,user_003,2026-01-06T19:44:00.000000+07:00,expense,140000,food,false,Ăn uống hàng ngày
+syn_user_003_00016,user_003,2026-01-07T07:07:00.000000+07:00,expense,60000,food,false,Ăn uống hàng ngày
+syn_user_003_00015,user_003,2026-01-07T07:19:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_003_00017,user_003,2026-01-07T08:40:00.000000+07:00,expense,54000,transport,false,Xăng xe / di chuyển
+syn_user_003_00018,user_003,2026-01-08T07:04:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_003_00019,user_003,2026-01-08T07:33:00.000000+07:00,expense,45000,food,false,Ăn uống hàng ngày
+syn_user_003_00020,user_003,2026-01-11T12:05:00.000000+07:00,expense,137000,food,false,Ăn uống hàng ngày
+syn_user_003_00021,user_003,2026-01-12T07:07:00.000000+07:00,expense,138000,food,false,Ăn uống hàng ngày
+syn_user_003_00023,user_003,2026-01-13T08:00:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_003_00022,user_003,2026-01-13T19:04:00.000000+07:00,expense,129000,food,false,Ăn uống hàng ngày
+syn_user_003_00024,user_003,2026-01-14T07:10:00.000000+07:00,expense,84000,food,false,Ăn uống hàng ngày
+syn_user_003_00025,user_003,2026-01-15T07:33:00.000000+07:00,expense,108000,food,false,Ăn uống hàng ngày
+syn_user_003_00026,user_003,2026-01-17T07:54:00.000000+07:00,expense,164000,food,false,Ăn uống hàng ngày
+syn_user_003_00027,user_003,2026-01-17T08:25:00.000000+07:00,expense,61000,transport,false,Xăng xe / di chuyển
+syn_user_003_00028,user_003,2026-01-17T20:26:00.000000+07:00,expense,146000,health,false,Chi tiêu cuối tuần (health)
+syn_user_003_00029,user_003,2026-01-18T07:25:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_003_00030,user_003,2026-01-18T19:14:00.000000+07:00,expense,81000,food,false,Ăn uống hàng ngày
+syn_user_003_00031,user_003,2026-01-19T07:20:00.000000+07:00,expense,61000,food,false,Ăn uống hàng ngày
+syn_user_003_00032,user_003,2026-01-19T07:32:00.000000+07:00,expense,62000,food,false,Ăn uống hàng ngày
+syn_user_003_00033,user_003,2026-01-19T08:03:00.000000+07:00,expense,53000,transport,false,Xăng xe / di chuyển
+syn_user_003_00034,user_003,2026-01-20T19:26:00.000000+07:00,expense,160000,food,false,Ăn uống hàng ngày
+syn_user_003_00036,user_003,2026-01-21T07:04:00.000000+07:00,expense,60000,food,false,Ăn uống hàng ngày
+syn_user_003_00035,user_003,2026-01-21T12:38:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_003_00038,user_003,2026-01-22T07:17:00.000000+07:00,expense,81000,food,false,Ăn uống hàng ngày
+syn_user_003_00037,user_003,2026-01-22T12:48:00.000000+07:00,expense,50000,food,false,Ăn uống hàng ngày
+syn_user_003_00039,user_003,2026-01-23T19:44:00.000000+07:00,expense,95000,food,false,Ăn uống hàng ngày
+syn_user_003_00041,user_003,2026-01-24T17:23:00.000000+07:00,expense,197000,education,false,Chi tiêu cuối tuần (education)
+syn_user_003_00040,user_003,2026-01-24T19:41:00.000000+07:00,expense,158000,food,false,Ăn uống hàng ngày
+syn_user_003_00043,user_003,2026-01-26T12:54:00.000000+07:00,expense,101000,food,false,Ăn uống hàng ngày
+syn_user_003_00042,user_003,2026-01-26T19:38:00.000000+07:00,expense,544000,utilities,false,Điện nước internet cuối tháng
+syn_user_003_00044,user_003,2026-01-27T12:31:00.000000+07:00,expense,98000,food,false,Ăn uống hàng ngày
+syn_user_003_00045,user_003,2026-01-28T07:28:00.000000+07:00,expense,103000,food,false,Ăn uống hàng ngày
+syn_user_003_00046,user_003,2026-01-30T07:36:00.000000+07:00,expense,127000,food,false,Ăn uống hàng ngày
+syn_user_003_00048,user_003,2026-01-31T07:39:00.000000+07:00,expense,81000,food,false,Ăn uống hàng ngày
+syn_user_003_00047,user_003,2026-01-31T12:27:00.000000+07:00,expense,62000,food,false,Ăn uống hàng ngày
+syn_user_003_00049,user_003,2026-02-01T12:48:00.000000+07:00,expense,209000,food,false,Ăn uống hàng ngày
+syn_user_003_00050,user_003,2026-02-02T10:20:00.000000+07:00,expense,3782000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_003_00051,user_003,2026-02-02T19:18:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_003_00052,user_003,2026-02-02T19:56:00.000000+07:00,expense,49000,food,false,Ăn uống hàng ngày
+syn_user_003_00053,user_003,2026-02-03T19:02:00.000000+07:00,expense,108000,food,false,Ăn uống hàng ngày
+syn_user_003_00055,user_003,2026-02-04T07:30:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_003_00054,user_003,2026-02-04T19:36:00.000000+07:00,expense,97000,food,false,Ăn uống hàng ngày
+syn_user_003_00056,user_003,2026-02-05T09:20:00.000000+07:00,income,12123000,salary,false,Lương tháng
+syn_user_003_00057,user_003,2026-02-05T12:23:00.000000+07:00,expense,116000,food,false,Ăn uống hàng ngày
+syn_user_003_00059,user_003,2026-02-06T07:40:00.000000+07:00,expense,131000,food,false,Ăn uống hàng ngày
+syn_user_003_00058,user_003,2026-02-06T20:03:00.000000+07:00,expense,645000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_003_00060,user_003,2026-02-07T12:27:00.000000+07:00,expense,181000,food,false,Ăn uống hàng ngày
+syn_user_003_00061,user_003,2026-02-07T17:53:00.000000+07:00,expense,143000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_003_00064,user_003,2026-02-08T08:37:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_003_00062,user_003,2026-02-08T12:31:00.000000+07:00,expense,82000,food,false,Ăn uống hàng ngày
+syn_user_003_00065,user_003,2026-02-08T18:37:00.000000+07:00,expense,282000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_003_00063,user_003,2026-02-08T19:09:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_003_00066,user_003,2026-02-09T19:46:00.000000+07:00,expense,108000,food,false,Ăn uống hàng ngày
+syn_user_003_00067,user_003,2026-02-10T12:10:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_003_00068,user_003,2026-02-10T19:51:00.000000+07:00,expense,60000,food,false,Ăn uống hàng ngày
+syn_user_003_00071,user_003,2026-02-11T08:24:00.000000+07:00,expense,61000,transport,false,Xăng xe / di chuyển
+syn_user_003_00069,user_003,2026-02-11T19:07:00.000000+07:00,expense,99000,food,false,Ăn uống hàng ngày
+syn_user_003_00070,user_003,2026-02-11T19:29:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_003_00074,user_003,2026-02-12T08:40:00.000000+07:00,expense,69000,transport,false,Xăng xe / di chuyển
+syn_user_003_00072,user_003,2026-02-12T19:06:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_003_00073,user_003,2026-02-12T19:10:00.000000+07:00,expense,62000,food,false,Ăn uống hàng ngày
+syn_user_003_00076,user_003,2026-02-13T08:40:00.000000+07:00,expense,58000,transport,false,Xăng xe / di chuyển
+syn_user_003_00075,user_003,2026-02-13T19:44:00.000000+07:00,expense,166000,food,false,Ăn uống hàng ngày
+syn_user_003_00077,user_003,2026-02-14T07:26:00.000000+07:00,expense,131000,food,false,Ăn uống hàng ngày
+syn_user_003_00078,user_003,2026-02-14T08:33:00.000000+07:00,expense,49000,transport,false,Xăng xe / di chuyển
+syn_user_003_00081,user_003,2026-02-15T08:48:00.000000+07:00,expense,71000,transport,false,Xăng xe / di chuyển
+syn_user_003_00079,user_003,2026-02-15T12:10:00.000000+07:00,expense,81000,food,false,Ăn uống hàng ngày
+syn_user_003_00080,user_003,2026-02-15T19:19:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_003_00083,user_003,2026-02-16T08:27:00.000000+07:00,expense,68000,transport,false,Xăng xe / di chuyển
+syn_user_003_00082,user_003,2026-02-16T19:57:00.000000+07:00,expense,118000,food,false,Ăn uống hàng ngày
+syn_user_003_00084,user_003,2026-02-18T12:38:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_003_00085,user_003,2026-02-18T19:48:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_003_00086,user_003,2026-02-19T07:18:00.000000+07:00,expense,82000,food,false,Ăn uống hàng ngày
+syn_user_003_00087,user_003,2026-02-19T08:01:00.000000+07:00,expense,69000,transport,false,Xăng xe / di chuyển
+syn_user_003_00088,user_003,2026-02-21T19:49:00.000000+07:00,expense,189000,food,false,Ăn uống hàng ngày
+syn_user_003_00089,user_003,2026-02-22T12:16:00.000000+07:00,expense,143000,food,false,Ăn uống hàng ngày
+syn_user_003_00090,user_003,2026-02-23T19:01:00.000000+07:00,expense,137000,food,false,Ăn uống hàng ngày
+syn_user_003_00091,user_003,2026-02-24T07:12:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_003_00092,user_003,2026-02-24T12:23:00.000000+07:00,expense,66000,food,false,Ăn uống hàng ngày
+syn_user_003_00093,user_003,2026-02-25T07:07:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_003_00095,user_003,2026-02-25T08:52:00.000000+07:00,expense,73000,transport,false,Xăng xe / di chuyển
+syn_user_003_00094,user_003,2026-02-25T12:02:00.000000+07:00,expense,60000,food,false,Ăn uống hàng ngày
+syn_user_003_00097,user_003,2026-02-26T07:03:00.000000+07:00,expense,144000,food,false,Ăn uống hàng ngày
+syn_user_003_00098,user_003,2026-02-26T08:44:00.000000+07:00,expense,69000,transport,false,Xăng xe / di chuyển
+syn_user_003_00096,user_003,2026-02-26T19:58:00.000000+07:00,expense,615000,utilities,false,Điện nước internet cuối tháng
+syn_user_003_00100,user_003,2026-02-27T19:27:00.000000+07:00,expense,50000,food,false,Ăn uống hàng ngày
+syn_user_003_00099,user_003,2026-02-27T19:31:00.000000+07:00,expense,38000,food,false,Ăn uống hàng ngày
+syn_user_003_00101,user_003,2026-02-28T07:23:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_003_00102,user_003,2026-02-28T12:45:00.000000+07:00,expense,96000,food,false,Ăn uống hàng ngày
+syn_user_003_00103,user_003,2026-03-01T12:36:00.000000+07:00,expense,73000,food,false,Ăn uống hàng ngày
+syn_user_003_00104,user_003,2026-03-01T19:46:00.000000+07:00,expense,98000,food,false,Ăn uống hàng ngày
+syn_user_003_00105,user_003,2026-03-01T20:53:00.000000+07:00,expense,228000,health,false,Chi tiêu cuối tuần (health)
+syn_user_003_00109,user_003,2026-03-02T08:54:00.000000+07:00,expense,74000,transport,false,Xăng xe / di chuyển
+syn_user_003_00106,user_003,2026-03-02T10:32:00.000000+07:00,expense,3766000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_003_00107,user_003,2026-03-02T12:01:00.000000+07:00,expense,65000,food,false,Ăn uống hàng ngày
+syn_user_003_00108,user_003,2026-03-02T19:13:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_003_00111,user_003,2026-03-03T08:01:00.000000+07:00,expense,60000,transport,false,Xăng xe / di chuyển
+syn_user_003_00110,user_003,2026-03-03T19:15:00.000000+07:00,expense,137000,food,false,Ăn uống hàng ngày
+syn_user_003_00112,user_003,2026-03-05T09:01:00.000000+07:00,income,12186000,salary,false,Lương tháng
+syn_user_003_00113,user_003,2026-03-05T19:45:00.000000+07:00,expense,102000,food,false,Ăn uống hàng ngày
+syn_user_003_00114,user_003,2026-03-06T07:41:00.000000+07:00,expense,83000,food,false,Ăn uống hàng ngày
+syn_user_003_00115,user_003,2026-03-06T12:29:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_003_00116,user_003,2026-03-07T12:43:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_003_00117,user_003,2026-03-07T19:31:00.000000+07:00,expense,105000,food,false,Ăn uống hàng ngày
+syn_user_003_00118,user_003,2026-03-09T07:02:00.000000+07:00,expense,101000,food,false,Ăn uống hàng ngày
+syn_user_003_00119,user_003,2026-03-09T08:16:00.000000+07:00,expense,60000,transport,false,Xăng xe / di chuyển
+syn_user_003_00120,user_003,2026-03-10T07:43:00.000000+07:00,expense,180000,food,false,Ăn uống hàng ngày
+syn_user_003_00122,user_003,2026-03-11T07:06:00.000000+07:00,expense,164000,food,false,Ăn uống hàng ngày
+syn_user_003_00121,user_003,2026-03-11T20:11:00.000000+07:00,expense,673000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_003_00124,user_003,2026-03-13T07:38:00.000000+07:00,expense,66000,food,false,Ăn uống hàng ngày
+syn_user_003_00123,user_003,2026-03-13T07:44:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_003_00126,user_003,2026-03-16T07:53:00.000000+07:00,expense,76000,food,false,Ăn uống hàng ngày
+syn_user_003_00125,user_003,2026-03-16T19:35:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_003_00129,user_003,2026-03-17T08:37:00.000000+07:00,expense,68000,transport,false,Xăng xe / di chuyển
+syn_user_003_00127,user_003,2026-03-17T12:21:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_003_00128,user_003,2026-03-17T19:43:00.000000+07:00,expense,65000,food,false,Ăn uống hàng ngày
+syn_user_003_00131,user_003,2026-03-19T07:14:00.000000+07:00,expense,49000,food,false,Ăn uống hàng ngày
+syn_user_003_00132,user_003,2026-03-19T07:15:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_003_00133,user_003,2026-03-19T08:22:00.000000+07:00,expense,48000,transport,false,Xăng xe / di chuyển
+syn_user_003_00130,user_003,2026-03-19T20:15:00.000000+07:00,expense,666000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_003_00136,user_003,2026-03-21T08:48:00.000000+07:00,expense,53000,transport,false,Xăng xe / di chuyển
+syn_user_003_00135,user_003,2026-03-21T12:47:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_003_00137,user_003,2026-03-21T14:16:00.000000+07:00,expense,269000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_003_00134,user_003,2026-03-21T19:44:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_003_00138,user_003,2026-03-23T07:32:00.000000+07:00,expense,108000,food,false,Ăn uống hàng ngày
+syn_user_003_00139,user_003,2026-03-23T08:07:00.000000+07:00,expense,75000,transport,false,Xăng xe / di chuyển
+syn_user_003_00140,user_003,2026-03-24T07:19:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_003_00142,user_003,2026-03-24T08:41:00.000000+07:00,expense,57000,transport,false,Xăng xe / di chuyển
+syn_user_003_00141,user_003,2026-03-24T19:34:00.000000+07:00,expense,61000,food,false,Ăn uống hàng ngày
+syn_user_003_00144,user_003,2026-03-25T12:09:00.000000+07:00,expense,65000,food,false,Ăn uống hàng ngày
+syn_user_003_00143,user_003,2026-03-25T12:10:00.000000+07:00,expense,92000,food,false,Ăn uống hàng ngày
+syn_user_003_00146,user_003,2026-03-26T07:38:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_003_00147,user_003,2026-03-26T19:29:00.000000+07:00,expense,71000,food,false,Ăn uống hàng ngày
+syn_user_003_00145,user_003,2026-03-26T19:58:00.000000+07:00,expense,523000,utilities,false,Điện nước internet cuối tháng
+syn_user_003_00150,user_003,2026-03-27T08:46:00.000000+07:00,expense,71000,transport,false,Xăng xe / di chuyển
+syn_user_003_00149,user_003,2026-03-27T12:51:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_003_00148,user_003,2026-03-27T19:26:00.000000+07:00,expense,37000,food,false,Ăn uống hàng ngày
+syn_user_003_00151,user_003,2026-03-28T07:45:00.000000+07:00,expense,176000,food,false,Ăn uống hàng ngày
+syn_user_003_00152,user_003,2026-03-30T07:29:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_003_00153,user_003,2026-03-30T07:45:00.000000+07:00,expense,46000,food,false,Ăn uống hàng ngày
+syn_user_003_00154,user_003,2026-03-30T08:39:00.000000+07:00,expense,63000,transport,false,Xăng xe / di chuyển
+syn_user_003_00156,user_003,2026-04-01T08:44:00.000000+07:00,expense,60000,transport,false,Xăng xe / di chuyển
+syn_user_003_00155,user_003,2026-04-01T12:44:00.000000+07:00,expense,169000,food,false,Ăn uống hàng ngày
+syn_user_003_00158,user_003,2026-04-02T07:38:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_003_00160,user_003,2026-04-02T08:45:00.000000+07:00,expense,46000,transport,false,Xăng xe / di chuyển
+syn_user_003_00157,user_003,2026-04-02T10:34:00.000000+07:00,expense,3829000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_003_00159,user_003,2026-04-02T12:36:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_003_00163,user_003,2026-04-03T08:40:00.000000+07:00,expense,61000,transport,false,Xăng xe / di chuyển
+syn_user_003_00162,user_003,2026-04-03T12:57:00.000000+07:00,expense,44000,food,false,Ăn uống hàng ngày
+syn_user_003_00161,user_003,2026-04-03T19:01:00.000000+07:00,expense,77000,food,false,Ăn uống hàng ngày
+syn_user_003_00165,user_003,2026-04-04T12:01:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_003_00164,user_003,2026-04-04T12:29:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_003_00166,user_003,2026-04-04T14:21:00.000000+07:00,expense,140000,health,false,Chi tiêu cuối tuần (health)
+syn_user_003_00169,user_003,2026-04-05T08:07:00.000000+07:00,expense,52000,transport,false,Xăng xe / di chuyển
+syn_user_003_00167,user_003,2026-04-05T09:11:00.000000+07:00,income,12590000,salary,false,Lương tháng
+syn_user_003_00170,user_003,2026-04-05T17:40:00.000000+07:00,expense,132000,health,false,Chi tiêu cuối tuần (health)
+syn_user_003_00168,user_003,2026-04-05T19:57:00.000000+07:00,expense,161000,food,false,Ăn uống hàng ngày
+syn_user_003_00172,user_003,2026-04-06T08:42:00.000000+07:00,expense,66000,transport,false,Xăng xe / di chuyển
+syn_user_003_00171,user_003,2026-04-06T19:30:00.000000+07:00,expense,114000,food,false,Ăn uống hàng ngày
+syn_user_003_00173,user_003,2026-04-07T07:05:00.000000+07:00,expense,106000,food,false,Ăn uống hàng ngày
+syn_user_003_00174,user_003,2026-04-09T07:51:00.000000+07:00,expense,135000,food,false,Ăn uống hàng ngày
+syn_user_003_00175,user_003,2026-04-09T08:41:00.000000+07:00,expense,71000,transport,false,Xăng xe / di chuyển
+syn_user_003_00177,user_003,2026-04-10T08:40:00.000000+07:00,expense,69000,transport,false,Xăng xe / di chuyển
+syn_user_003_00176,user_003,2026-04-10T19:28:00.000000+07:00,expense,178000,food,false,Ăn uống hàng ngày
+syn_user_003_00178,user_003,2026-04-11T12:45:00.000000+07:00,expense,82000,food,false,Ăn uống hàng ngày
+syn_user_003_00179,user_003,2026-04-11T12:53:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_003_00181,user_003,2026-04-12T07:51:00.000000+07:00,expense,110000,food,false,Ăn uống hàng ngày
+syn_user_003_00182,user_003,2026-04-12T08:25:00.000000+07:00,expense,54000,transport,false,Xăng xe / di chuyển
+syn_user_003_00183,user_003,2026-04-12T18:19:00.000000+07:00,expense,286000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_003_00180,user_003,2026-04-12T19:23:00.000000+07:00,expense,82000,food,false,Ăn uống hàng ngày
+syn_user_003_00185,user_003,2026-04-13T19:06:00.000000+07:00,expense,45000,food,false,Ăn uống hàng ngày
+syn_user_003_00184,user_003,2026-04-13T19:50:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_003_00187,user_003,2026-04-14T08:19:00.000000+07:00,expense,48000,transport,false,Xăng xe / di chuyển
+syn_user_003_00186,user_003,2026-04-14T19:47:00.000000+07:00,expense,98000,food,false,Ăn uống hàng ngày
+syn_user_003_00190,user_003,2026-04-15T08:53:00.000000+07:00,expense,63000,transport,false,Xăng xe / di chuyển
+syn_user_003_00188,user_003,2026-04-15T12:38:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_003_00189,user_003,2026-04-15T19:54:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_003_00191,user_003,2026-04-16T07:21:00.000000+07:00,expense,116000,food,false,Ăn uống hàng ngày
+syn_user_003_00193,user_003,2026-04-17T08:03:00.000000+07:00,expense,49000,transport,false,Xăng xe / di chuyển
+syn_user_003_00192,user_003,2026-04-17T19:03:00.000000+07:00,expense,125000,food,false,Ăn uống hàng ngày
+syn_user_003_00194,user_003,2026-04-18T07:27:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_003_00195,user_003,2026-04-18T12:16:00.000000+07:00,expense,61000,food,false,Ăn uống hàng ngày
+syn_user_003_00196,user_003,2026-04-19T12:32:00.000000+07:00,expense,61000,food,false,Ăn uống hàng ngày
+syn_user_003_00197,user_003,2026-04-19T19:40:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_003_00198,user_003,2026-04-22T07:04:00.000000+07:00,expense,178000,food,false,Ăn uống hàng ngày
+syn_user_003_00200,user_003,2026-04-23T07:50:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_003_00199,user_003,2026-04-23T12:26:00.000000+07:00,expense,69000,food,false,Ăn uống hàng ngày
+syn_user_003_00202,user_003,2026-04-26T07:20:00.000000+07:00,expense,73000,food,false,Ăn uống hàng ngày
+syn_user_003_00201,user_003,2026-04-26T19:16:00.000000+07:00,expense,601000,utilities,false,Điện nước internet cuối tháng
+syn_user_003_00203,user_003,2026-04-26T19:16:00.000000+07:00,expense,80000,food,false,Ăn uống hàng ngày
+syn_user_003_00204,user_003,2026-04-27T19:50:00.000000+07:00,expense,108000,food,false,Ăn uống hàng ngày
+syn_user_003_00205,user_003,2026-04-28T12:52:00.000000+07:00,expense,112000,food,false,Ăn uống hàng ngày
+syn_user_003_00208,user_003,2026-04-29T08:04:00.000000+07:00,expense,69000,transport,false,Xăng xe / di chuyển
+syn_user_003_00207,user_003,2026-04-29T12:25:00.000000+07:00,expense,84000,food,false,Ăn uống hàng ngày
+syn_user_003_00206,user_003,2026-04-29T19:17:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_003_00210,user_003,2026-04-30T08:50:00.000000+07:00,expense,62000,transport,false,Xăng xe / di chuyển
+syn_user_003_00209,user_003,2026-04-30T12:33:00.000000+07:00,expense,111000,food,false,Ăn uống hàng ngày
+syn_user_003_00213,user_003,2026-05-02T07:41:00.000000+07:00,expense,58000,food,false,Ăn uống hàng ngày
+syn_user_003_00212,user_003,2026-05-02T07:45:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_003_00214,user_003,2026-05-02T08:47:00.000000+07:00,expense,63000,transport,false,Xăng xe / di chuyển
+syn_user_003_00211,user_003,2026-05-02T10:20:00.000000+07:00,expense,3796000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_003_00215,user_003,2026-05-02T16:23:00.000000+07:00,expense,186000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_003_00217,user_003,2026-05-03T12:07:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_003_00218,user_003,2026-05-03T15:26:00.000000+07:00,expense,177000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_003_00216,user_003,2026-05-03T19:40:00.000000+07:00,expense,137000,food,false,Ăn uống hàng ngày
+syn_user_003_00220,user_003,2026-05-05T07:14:00.000000+07:00,expense,46000,food,false,Ăn uống hàng ngày
+syn_user_003_00219,user_003,2026-05-05T09:45:00.000000+07:00,income,12065000,salary,false,Lương tháng
+syn_user_003_00221,user_003,2026-05-05T12:11:00.000000+07:00,expense,46000,food,false,Ăn uống hàng ngày
+syn_user_003_00222,user_003,2026-05-06T12:03:00.000000+07:00,expense,168000,food,false,Ăn uống hàng ngày
+syn_user_003_00224,user_003,2026-05-07T08:25:00.000000+07:00,expense,65000,transport,false,Xăng xe / di chuyển
+syn_user_003_00223,user_003,2026-05-07T19:09:00.000000+07:00,expense,118000,food,false,Ăn uống hàng ngày
+syn_user_003_00227,user_003,2026-05-08T08:26:00.000000+07:00,expense,46000,transport,false,Xăng xe / di chuyển
+syn_user_003_00226,user_003,2026-05-08T12:00:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_003_00225,user_003,2026-05-08T19:15:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_003_00228,user_003,2026-05-10T07:54:00.000000+07:00,expense,131000,food,false,Ăn uống hàng ngày
+syn_user_003_00229,user_003,2026-05-10T19:23:00.000000+07:00,expense,100000,food,false,Ăn uống hàng ngày
+syn_user_003_00230,user_003,2026-05-10T19:44:00.000000+07:00,expense,153000,education,false,Chi tiêu cuối tuần (education)
+syn_user_003_00231,user_003,2026-05-11T07:54:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_003_00233,user_003,2026-05-11T08:10:00.000000+07:00,expense,59000,transport,false,Xăng xe / di chuyển
+syn_user_003_00232,user_003,2026-05-11T19:13:00.000000+07:00,expense,65000,food,false,Ăn uống hàng ngày
+syn_user_003_00235,user_003,2026-05-12T07:27:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_003_00234,user_003,2026-05-12T12:25:00.000000+07:00,expense,52000,food,false,Ăn uống hàng ngày
+syn_user_003_00237,user_003,2026-05-13T07:40:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_003_00236,user_003,2026-05-13T12:34:00.000000+07:00,expense,77000,food,false,Ăn uống hàng ngày
+syn_user_003_00238,user_003,2026-05-14T07:42:00.000000+07:00,expense,152000,food,false,Ăn uống hàng ngày
+syn_user_003_00239,user_003,2026-05-15T12:39:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_003_00240,user_003,2026-05-15T19:24:00.000000+07:00,expense,68000,food,false,Ăn uống hàng ngày
+syn_user_003_00242,user_003,2026-05-16T12:02:00.000000+07:00,expense,62000,food,false,Ăn uống hàng ngày
+syn_user_003_00241,user_003,2026-05-16T19:10:00.000000+07:00,expense,66000,food,false,Ăn uống hàng ngày
+syn_user_003_00243,user_003,2026-05-16T19:48:00.000000+07:00,expense,143000,health,false,Chi tiêu cuối tuần (health)
+syn_user_003_00245,user_003,2026-05-17T12:16:00.000000+07:00,expense,139000,food,false,Ăn uống hàng ngày
+syn_user_003_00246,user_003,2026-05-17T16:34:00.000000+07:00,expense,234000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_003_00244,user_003,2026-05-17T20:48:00.000000+07:00,expense,454000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_003_00247,user_003,2026-05-18T12:43:00.000000+07:00,expense,197000,food,false,Ăn uống hàng ngày
+syn_user_003_00249,user_003,2026-05-20T07:07:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_003_00250,user_003,2026-05-20T08:52:00.000000+07:00,expense,68000,transport,false,Xăng xe / di chuyển
+syn_user_003_00248,user_003,2026-05-20T12:32:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_003_00252,user_003,2026-05-22T08:25:00.000000+07:00,expense,66000,transport,false,Xăng xe / di chuyển
+syn_user_003_00251,user_003,2026-05-22T12:20:00.000000+07:00,expense,127000,food,false,Ăn uống hàng ngày
+syn_user_003_00253,user_003,2026-05-23T12:33:00.000000+07:00,expense,121000,food,false,Ăn uống hàng ngày
+syn_user_003_00254,user_003,2026-05-23T18:08:00.000000+07:00,expense,225000,health,false,Chi tiêu cuối tuần (health)
+syn_user_003_00256,user_003,2026-05-24T07:49:00.000000+07:00,expense,107000,food,false,Ăn uống hàng ngày
+syn_user_003_00255,user_003,2026-05-24T19:48:00.000000+07:00,expense,95000,food,false,Ăn uống hàng ngày
+syn_user_003_00257,user_003,2026-05-24T21:16:00.000000+07:00,expense,201000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_003_00258,user_003,2026-05-25T12:58:00.000000+07:00,expense,90000,food,false,Ăn uống hàng ngày
+syn_user_003_00260,user_003,2026-05-26T07:52:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_003_00259,user_003,2026-05-26T19:29:00.000000+07:00,expense,591000,utilities,false,Điện nước internet cuối tháng
+syn_user_003_00261,user_003,2026-05-26T19:58:00.000000+07:00,expense,43000,food,false,Ăn uống hàng ngày
+syn_user_003_00263,user_003,2026-05-27T07:22:00.000000+07:00,expense,71000,food,false,Ăn uống hàng ngày
+syn_user_003_00262,user_003,2026-05-27T19:07:00.000000+07:00,expense,41000,food,false,Ăn uống hàng ngày
+syn_user_003_00264,user_003,2026-05-28T19:34:00.000000+07:00,expense,133000,food,false,Ăn uống hàng ngày
+syn_user_003_00265,user_003,2026-05-30T07:20:00.000000+07:00,expense,93000,food,false,Ăn uống hàng ngày
+syn_user_003_00266,user_003,2026-05-30T12:28:00.000000+07:00,expense,56000,food,false,Ăn uống hàng ngày
+syn_user_003_00267,user_003,2026-05-30T20:50:00.000000+07:00,expense,255000,health,false,Chi tiêu cuối tuần (health)
+syn_user_003_00270,user_003,2026-05-31T08:23:00.000000+07:00,expense,45000,transport,false,Xăng xe / di chuyển
+syn_user_003_00268,user_003,2026-05-31T19:21:00.000000+07:00,expense,78000,food,false,Ăn uống hàng ngày
+syn_user_003_00269,user_003,2026-05-31T19:37:00.000000+07:00,expense,113000,food,false,Ăn uống hàng ngày
+syn_user_003_00271,user_003,2026-06-01T07:35:00.000000+07:00,expense,71000,food,false,Ăn uống hàng ngày
+syn_user_003_00272,user_003,2026-06-01T19:38:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_003_00275,user_003,2026-06-02T08:25:00.000000+07:00,expense,51000,transport,false,Xăng xe / di chuyển
+syn_user_003_00273,user_003,2026-06-02T10:34:00.000000+07:00,expense,3818000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_003_00274,user_003,2026-06-02T12:13:00.000000+07:00,expense,94000,food,false,Ăn uống hàng ngày
+syn_user_003_00278,user_003,2026-06-03T08:20:00.000000+07:00,expense,55000,transport,false,Xăng xe / di chuyển
+syn_user_003_00277,user_003,2026-06-03T12:14:00.000000+07:00,expense,48000,food,false,Ăn uống hàng ngày
+syn_user_003_00276,user_003,2026-06-03T19:09:00.000000+07:00,expense,66000,food,false,Ăn uống hàng ngày
+syn_user_003_00279,user_003,2026-06-05T09:00:00.000000+07:00,income,12236000,salary,false,Lương tháng
+syn_user_003_00280,user_003,2026-06-06T12:03:00.000000+07:00,expense,71000,food,false,Ăn uống hàng ngày
+syn_user_003_00281,user_003,2026-06-06T12:45:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_003_00282,user_003,2026-06-07T07:18:00.000000+07:00,expense,87000,food,false,Ăn uống hàng ngày
+syn_user_003_00284,user_003,2026-06-07T08:11:00.000000+07:00,expense,47000,transport,false,Xăng xe / di chuyển
+syn_user_003_00283,user_003,2026-06-07T12:37:00.000000+07:00,expense,62000,food,false,Ăn uống hàng ngày
+syn_user_003_00285,user_003,2026-06-07T16:50:00.000000+07:00,expense,242000,education,false,Chi tiêu cuối tuần (education)
+syn_user_003_00286,user_003,2026-06-08T07:56:00.000000+07:00,expense,109000,food,false,Ăn uống hàng ngày
+syn_user_003_00287,user_003,2026-06-09T07:45:00.000000+07:00,expense,107000,food,false,Ăn uống hàng ngày
+syn_user_003_00288,user_003,2026-06-09T08:55:00.000000+07:00,expense,57000,transport,false,Xăng xe / di chuyển
+syn_user_003_00290,user_003,2026-06-10T08:36:00.000000+07:00,expense,50000,transport,false,Xăng xe / di chuyển
+syn_user_003_00289,user_003,2026-06-10T19:23:00.000000+07:00,expense,170000,food,false,Ăn uống hàng ngày
+syn_user_003_00291,user_003,2026-06-12T12:35:00.000000+07:00,expense,69000,food,false,Ăn uống hàng ngày
+syn_user_003_00292,user_003,2026-06-12T12:54:00.000000+07:00,expense,64000,food,false,Ăn uống hàng ngày
+syn_user_003_00294,user_003,2026-06-13T08:25:00.000000+07:00,expense,62000,transport,false,Xăng xe / di chuyển
+syn_user_003_00293,user_003,2026-06-13T12:46:00.000000+07:00,expense,238000,food,false,Ăn uống hàng ngày
+syn_user_003_00295,user_003,2026-06-13T14:50:00.000000+07:00,expense,139000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_003_00296,user_003,2026-06-14T12:52:00.000000+07:00,expense,98000,food,false,Ăn uống hàng ngày
+syn_user_003_00297,user_003,2026-06-14T12:52:00.000000+07:00,expense,51000,food,false,Ăn uống hàng ngày
+syn_user_003_00298,user_003,2026-06-14T15:10:00.000000+07:00,expense,194000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_003_00300,user_003,2026-06-15T08:37:00.000000+07:00,expense,51000,transport,false,Xăng xe / di chuyển
+syn_user_003_00299,user_003,2026-06-15T19:49:00.000000+07:00,expense,154000,food,false,Ăn uống hàng ngày
+syn_user_003_00302,user_003,2026-06-16T07:32:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_003_00301,user_003,2026-06-16T12:48:00.000000+07:00,expense,88000,food,false,Ăn uống hàng ngày
+syn_user_003_00304,user_003,2026-06-20T07:22:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_003_00305,user_003,2026-06-20T08:17:00.000000+07:00,expense,58000,transport,false,Xăng xe / di chuyển
+syn_user_003_00303,user_003,2026-06-20T12:22:00.000000+07:00,expense,102000,food,false,Ăn uống hàng ngày
+syn_user_003_00306,user_003,2026-06-21T12:06:00.000000+07:00,expense,153000,food,false,Ăn uống hàng ngày
+syn_user_003_00307,user_003,2026-06-21T17:34:00.000000+07:00,expense,197000,entertainment,false,Chi tiêu cuối tuần (entertainment)
+syn_user_003_00308,user_003,2026-06-22T12:58:00.000000+07:00,expense,123000,food,false,Ăn uống hàng ngày
+syn_user_003_00309,user_003,2026-06-23T19:20:00.000000+07:00,expense,115000,food,false,Ăn uống hàng ngày
+syn_user_003_00310,user_003,2026-06-24T19:35:00.000000+07:00,expense,124000,food,false,Ăn uống hàng ngày
+syn_user_003_00312,user_003,2026-06-25T07:26:00.000000+07:00,expense,91000,food,false,Ăn uống hàng ngày
+syn_user_003_00313,user_003,2026-06-25T08:48:00.000000+07:00,expense,60000,transport,false,Xăng xe / di chuyển
+syn_user_003_00311,user_003,2026-06-25T19:36:00.000000+07:00,expense,63000,food,false,Ăn uống hàng ngày
+syn_user_003_00316,user_003,2026-06-26T08:55:00.000000+07:00,expense,73000,transport,false,Xăng xe / di chuyển
+syn_user_003_00315,user_003,2026-06-26T12:20:00.000000+07:00,expense,118000,food,false,Ăn uống hàng ngày
+syn_user_003_00314,user_003,2026-06-26T19:16:00.000000+07:00,expense,596000,utilities,false,Điện nước internet cuối tháng
+syn_user_003_00317,user_003,2026-06-27T07:41:00.000000+07:00,expense,76000,food,false,Ăn uống hàng ngày
+syn_user_003_00318,user_003,2026-06-27T12:06:00.000000+07:00,expense,71000,food,false,Ăn uống hàng ngày
+syn_user_003_00321,user_003,2026-06-28T07:38:00.000000+07:00,expense,89000,food,false,Ăn uống hàng ngày
+syn_user_003_00320,user_003,2026-06-28T19:10:00.000000+07:00,expense,63000,food,false,Ăn uống hàng ngày
+syn_user_003_00319,user_003,2026-06-28T20:25:00.000000+07:00,expense,624000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_003_00324,user_003,2026-06-30T07:15:00.000000+07:00,expense,76000,food,false,Ăn uống hàng ngày
+syn_user_003_00323,user_003,2026-06-30T12:33:00.000000+07:00,expense,73000,food,false,Ăn uống hàng ngày
+syn_user_003_00322,user_003,2026-06-30T20:12:00.000000+07:00,expense,496000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_003_00325,user_003,2026-07-01T19:16:00.000000+07:00,expense,117000,food,false,Ăn uống hàng ngày
+syn_user_003_00328,user_003,2026-07-02T08:31:00.000000+07:00,expense,58000,transport,false,Xăng xe / di chuyển
+syn_user_003_00326,user_003,2026-07-02T10:08:00.000000+07:00,expense,3798000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_003_00327,user_003,2026-07-02T12:00:00.000000+07:00,expense,158000,food,false,Ăn uống hàng ngày
+syn_user_003_00329,user_003,2026-07-03T12:07:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_003_00330,user_003,2026-07-03T12:38:00.000000+07:00,expense,50000,food,false,Ăn uống hàng ngày
+syn_user_003_00331,user_003,2026-07-04T07:37:00.000000+07:00,expense,120000,food,false,Ăn uống hàng ngày
+syn_user_003_00332,user_003,2026-07-05T09:42:00.000000+07:00,income,11685000,salary,false,Lương tháng
+syn_user_003_00333,user_003,2026-07-07T12:34:00.000000+07:00,expense,122000,food,false,Ăn uống hàng ngày
+syn_user_003_00334,user_003,2026-07-08T19:31:00.000000+07:00,expense,114000,food,false,Ăn uống hàng ngày
+syn_user_003_00335,user_003,2026-07-09T19:09:00.000000+07:00,expense,157000,food,false,Ăn uống hàng ngày
+syn_user_003_00338,user_003,2026-07-10T08:49:00.000000+07:00,expense,58000,transport,false,Xăng xe / di chuyển
+syn_user_003_00337,user_003,2026-07-10T19:15:00.000000+07:00,expense,66000,food,false,Ăn uống hàng ngày
+syn_user_003_00336,user_003,2026-07-10T19:44:00.000000+07:00,expense,79000,food,false,Ăn uống hàng ngày
+syn_user_003_00339,user_003,2026-07-12T19:04:00.000000+07:00,expense,200000,food,false,Ăn uống hàng ngày
+syn_user_003_00340,user_003,2026-07-12T21:44:00.000000+07:00,expense,195000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_003_00342,user_003,2026-07-13T12:06:00.000000+07:00,expense,76000,food,false,Ăn uống hàng ngày
+syn_user_003_00341,user_003,2026-07-13T12:17:00.000000+07:00,expense,67000,food,false,Ăn uống hàng ngày
+syn_user_003_00343,user_003,2026-07-15T07:21:00.000000+07:00,expense,60000,food,false,Ăn uống hàng ngày
+syn_user_003_00344,user_003,2026-07-15T07:57:00.000000+07:00,expense,73000,food,false,Ăn uống hàng ngày
+syn_user_003_00346,user_003,2026-07-16T12:06:00.000000+07:00,expense,71000,food,false,Ăn uống hàng ngày
+syn_user_003_00345,user_003,2026-07-16T12:36:00.000000+07:00,expense,57000,food,false,Ăn uống hàng ngày
+syn_user_003_00347,user_003,2026-07-18T07:50:00.000000+07:00,expense,55000,food,false,Ăn uống hàng ngày
+syn_user_003_00349,user_003,2026-07-18T08:11:00.000000+07:00,expense,70000,transport,false,Xăng xe / di chuyển
+syn_user_003_00348,user_003,2026-07-18T12:24:00.000000+07:00,expense,74000,food,false,Ăn uống hàng ngày
+syn_user_003_00350,user_003,2026-07-19T19:34:00.000000+07:00,expense,150000,food,false,Ăn uống hàng ngày
+syn_user_003_00351,user_003,2026-07-19T20:25:00.000000+07:00,expense,162000,education,false,Chi tiêu cuối tuần (education)
+syn_user_003_00352,user_003,2026-07-20T07:49:00.000000+07:00,expense,115000,food,false,Ăn uống hàng ngày
+syn_user_003_00353,user_003,2026-07-20T08:21:00.000000+07:00,expense,54000,transport,false,Xăng xe / di chuyển
+syn_user_003_00354,user_003,2026-07-21T12:38:00.000000+07:00,expense,102000,food,false,Ăn uống hàng ngày
+syn_user_003_00356,user_003,2026-07-22T19:10:00.000000+07:00,expense,69000,food,false,Ăn uống hàng ngày
+syn_user_003_00355,user_003,2026-07-22T19:34:00.000000+07:00,expense,61000,food,false,Ăn uống hàng ngày
+syn_user_003_00358,user_003,2026-07-23T07:10:00.000000+07:00,expense,86000,food,false,Ăn uống hàng ngày
+syn_user_003_00357,user_003,2026-07-23T19:55:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_003_00359,user_003,2026-07-24T12:26:00.000000+07:00,expense,47000,food,false,Ăn uống hàng ngày
+syn_user_003_00360,user_003,2026-07-24T12:39:00.000000+07:00,expense,98000,food,false,Ăn uống hàng ngày
+syn_user_003_00362,user_003,2026-07-25T07:04:00.000000+07:00,expense,102000,food,false,Ăn uống hàng ngày
+syn_user_003_00361,user_003,2026-07-25T07:49:00.000000+07:00,expense,72000,food,false,Ăn uống hàng ngày
+syn_user_003_00363,user_003,2026-07-25T15:00:00.000000+07:00,expense,231000,health,false,Chi tiêu cuối tuần (health)
+syn_user_003_00366,user_003,2026-07-26T07:37:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_003_00367,user_003,2026-07-26T08:07:00.000000+07:00,expense,44000,transport,false,Xăng xe / di chuyển
+syn_user_003_00365,user_003,2026-07-26T12:25:00.000000+07:00,expense,79000,food,false,Ăn uống hàng ngày
+syn_user_003_00364,user_003,2026-07-26T19:02:00.000000+07:00,expense,531000,utilities,false,Điện nước internet cuối tháng
+syn_user_003_00368,user_003,2026-07-27T19:37:00.000000+07:00,expense,147000,food,false,Ăn uống hàng ngày
+syn_user_003_00371,user_003,2026-07-28T08:34:00.000000+07:00,expense,67000,transport,false,Xăng xe / di chuyển
+syn_user_003_00370,user_003,2026-07-28T19:25:00.000000+07:00,expense,98000,food,false,Ăn uống hàng ngày
+syn_user_003_00369,user_003,2026-07-28T20:20:00.000000+07:00,expense,448000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_003_00373,user_003,2026-07-30T07:16:00.000000+07:00,expense,54000,food,false,Ăn uống hàng ngày
+syn_user_003_00374,user_003,2026-07-30T08:41:00.000000+07:00,expense,71000,transport,false,Xăng xe / di chuyển
+syn_user_003_00372,user_003,2026-07-30T19:39:00.000000+07:00,expense,71000,food,false,Ăn uống hàng ngày
+syn_user_003_00375,user_003,2026-07-31T19:42:00.000000+07:00,expense,147000,food,false,Ăn uống hàng ngày
+syn_user_003_00376,user_003,2026-08-01T19:31:00.000000+07:00,expense,152000,food,false,Ăn uống hàng ngày
+syn_user_003_00377,user_003,2026-08-02T10:38:00.000000+07:00,expense,3833000,housing,false,Tiền thuê nhà đầu tháng
+syn_user_003_00378,user_003,2026-08-02T12:16:00.000000+07:00,expense,235000,food,false,Ăn uống hàng ngày
+syn_user_003_00379,user_003,2026-08-02T20:08:00.000000+07:00,expense,272000,education,false,Chi tiêu cuối tuần (education)
+syn_user_003_00381,user_003,2026-08-03T08:48:00.000000+07:00,expense,48000,transport,false,Xăng xe / di chuyển
+syn_user_003_00380,user_003,2026-08-03T12:02:00.000000+07:00,expense,143000,food,false,Ăn uống hàng ngày
+syn_user_003_00383,user_003,2026-08-05T07:12:00.000000+07:00,expense,82000,food,false,Ăn uống hàng ngày
+syn_user_003_00384,user_003,2026-08-05T07:12:00.000000+07:00,expense,83000,food,false,Ăn uống hàng ngày
+syn_user_003_00382,user_003,2026-08-05T09:34:00.000000+07:00,income,12264000,salary,false,Lương tháng
+syn_user_003_00385,user_003,2026-08-07T07:23:00.000000+07:00,expense,73000,food,false,Ăn uống hàng ngày
+syn_user_003_00386,user_003,2026-08-07T12:12:00.000000+07:00,expense,67000,food,false,Ăn uống hàng ngày
+syn_user_003_00388,user_003,2026-08-08T07:19:00.000000+07:00,expense,91000,food,false,Ăn uống hàng ngày
+syn_user_003_00387,user_003,2026-08-08T12:24:00.000000+07:00,expense,88000,food,false,Ăn uống hàng ngày
+syn_user_003_00389,user_003,2026-08-08T19:15:00.000000+07:00,expense,192000,health,false,Chi tiêu cuối tuần (health)
+syn_user_003_00391,user_003,2026-08-09T08:44:00.000000+07:00,expense,70000,transport,false,Xăng xe / di chuyển
+syn_user_003_00390,user_003,2026-08-09T12:20:00.000000+07:00,expense,232000,food,false,Ăn uống hàng ngày
+syn_user_003_00392,user_003,2026-08-09T14:45:00.000000+07:00,expense,184000,shopping,false,Chi tiêu cuối tuần (shopping)
+syn_user_003_00394,user_003,2026-08-10T08:56:00.000000+07:00,expense,55000,transport,false,Xăng xe / di chuyển
+syn_user_003_00393,user_003,2026-08-10T12:07:00.000000+07:00,expense,133000,food,false,Ăn uống hàng ngày
+syn_user_003_00395,user_003,2026-08-11T19:54:00.000000+07:00,expense,59000,food,false,Ăn uống hàng ngày
+syn_user_003_00396,user_003,2026-08-11T19:54:00.000000+07:00,expense,65000,food,false,Ăn uống hàng ngày
+syn_user_003_00398,user_003,2026-08-12T07:25:00.000000+07:00,expense,62000,food,false,Ăn uống hàng ngày
+syn_user_003_00397,user_003,2026-08-12T07:26:00.000000+07:00,expense,84000,food,false,Ăn uống hàng ngày
+syn_user_003_00399,user_003,2026-08-13T07:44:00.000000+07:00,expense,134000,food,false,Ăn uống hàng ngày
+syn_user_003_00400,user_003,2026-08-13T08:09:00.000000+07:00,expense,70000,transport,false,Xăng xe / di chuyển
+syn_user_003_00401,user_003,2026-08-14T19:14:00.000000+07:00,expense,127000,food,false,Ăn uống hàng ngày
+syn_user_003_00402,user_003,2026-08-15T07:33:00.000000+07:00,expense,75000,food,false,Ăn uống hàng ngày
+syn_user_003_00403,user_003,2026-08-15T19:10:00.000000+07:00,expense,117000,food,false,Ăn uống hàng ngày
+syn_user_003_00404,user_003,2026-08-16T07:37:00.000000+07:00,expense,217000,food,false,Ăn uống hàng ngày
+syn_user_003_00405,user_003,2026-08-16T08:40:00.000000+07:00,expense,47000,transport,false,Xăng xe / di chuyển
+syn_user_003_00407,user_003,2026-08-17T08:30:00.000000+07:00,expense,64000,transport,false,Xăng xe / di chuyển
+syn_user_003_00406,user_003,2026-08-17T19:55:00.000000+07:00,expense,125000,food,false,Ăn uống hàng ngày
+syn_user_003_00408,user_003,2026-08-18T07:03:00.000000+07:00,expense,67000,food,false,Ăn uống hàng ngày
+syn_user_003_00409,user_003,2026-08-18T07:05:00.000000+07:00,expense,53000,food,false,Ăn uống hàng ngày
+syn_user_003_00412,user_003,2026-08-20T08:51:00.000000+07:00,expense,57000,transport,false,Xăng xe / di chuyển
+syn_user_003_00411,user_003,2026-08-20T19:45:00.000000+07:00,expense,109000,food,false,Ăn uống hàng ngày
+syn_user_003_00410,user_003,2026-08-20T20:26:00.000000+07:00,expense,570000,transfer,true,Chuyển tiền ví nội bộ / tiết kiệm
+syn_user_003_00414,user_003,2026-08-21T07:20:00.000000+07:00,expense,89000,food,false,Ăn uống hàng ngày
+syn_user_003_00413,user_003,2026-08-21T12:49:00.000000+07:00,expense,93000,food,false,Ăn uống hàng ngày
