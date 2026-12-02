@@ -1,0 +1,48 @@
+{
+  "manifest_version": "1.0.0",
+  "dataset_id": "k1_synthetic_three_users",
+  "dataset_version": "1.0.0",
+  "source_type": "synthetic",
+  "source": {
+    "generator": "finance_ml.data.synthetic.generate_synthetic_dataset",
+    "revision": "704dbf028345f03f18281fa5683ffe5c11a7e560",
+    "generator_sha256": "9e1320362b28ef0918e2123332c67de257cd86971800e4e26e1ec5ac74a8f7b0",
+    "config_path": "configs/default.yaml",
+    "config_hash": "1968cd04cb6f343d",
+    "seed": 42
+  },
+  "timezone": "Asia/Ho_Chi_Minh",
+  "currency_unit": "VND",
+  "csv": {
+    "path": "k1_demo_transactions.csv",
+    "sha256": "9f5f9dba17c72649ea803341a686c8c1257e9763f2a1f4e655cb037725f67252",
+    "encoding": "UTF-8",
+    "line_ending": "LF",
+    "transaction_count": 1191
+  },
+  "profiles": [
+    {
+      "user_id": "user_001",
+      "tracking_start_date": "2026-01-01",
+      "tracking_end_date": "2026-08-21",
+      "transaction_count": 388
+    },
+    {
+      "user_id": "user_002",
+      "tracking_start_date": "2026-01-01",
+      "tracking_end_date": "2026-08-21",
+      "transaction_count": 389
+    },
+    {
+      "user_id": "user_003",
+      "tracking_start_date": "2026-01-01",
+      "tracking_end_date": "2026-08-21",
+      "transaction_count": 414
+    }
+  ],
+  "forecast_as_of_date": "2026-08-21",
+  "forecast_start_date": "2026-08-22",
+  "forecast_end_date": "2026-08-28",
+  "final_test_start_date": "2026-08-29",
+  "usage": "Technical demo only; lecturer acceptance pending. Not independent evaluation evidence."
+}

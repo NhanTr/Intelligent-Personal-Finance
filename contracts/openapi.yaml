@@ -1,0 +1,1980 @@
+openapi: 3.1.0
+info:
+  title: Intelligent Personal Finance HTTP Contract
+  version: 0.2.0
+  description: K1 technical handoff for FastAPI/SQLite and Streamlit. Endpoints are planned, not yet implemented.
+    Synthetic data demonstrates technique only; lecturer acceptance remains pending. See HTTP_API_CONTRACT.md
+    for semantic invariants and review status.
+servers:
+- url: http://127.0.0.1:8000
+  description: Local demo
+security:
+- bearerAuth: []
+tags:
+- name: Health
+- name: Auth
+- name: Transactions
+- name: Statistics
+- name: Budget
+- name: ML
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Service health, no private details
+      tags:
+      - Health
+      responses:
+        '200':
+          description: Service available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example:
+                status: ok
+                contract_version: 0.2.0
+        '500':
+          $ref: '#/components/responses/Error500'
+      security: []
+  /auth/login:
+    post:
+      operationId: login
+      summary: Create an eight-hour demo session
+      tags:
+      - Auth
+      responses:
+        '200':
+          description: Authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+              example:
+                access_token: example-only-token-do-not-use-0123456789abcdef
+                token_type: bearer
+                expires_at: '2026-11-30T00:00:00+07:00'
+                user:
+                  user_id: user_001
+                  tracking_window:
+                    start_date: '2026-01-01'
+                    end_date: '2026-08-21'
+                  demo_context:
+                    dataset_id: k1_synthetic_three_users
+                    dataset_version: 1.0.0
+                    forecast_as_of_date: '2026-08-21'
+        '401':
+          $ref: '#/components/responses/InvalidCredentials'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '429':
+          $ref: '#/components/responses/LoginRateLimited'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+            example:
+              user_id: user_001
+              password: demo
+      description: Apply identical limits to every submitted ID. Source IP is the direct peer address;
+        untrusted forwarding headers are ignored. Wrong password and unknown user perform one equivalent
+        scrypt verification and return the same 401 response. Limits are process-wide for the single-process
+        local demo; restart clears them. The sixth attempt for a pair, or the thirty-first for an IP in
+        60 seconds, is denied before password verification.
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: Current user and confirmed history metadata
+      tags:
+      - Auth
+      responses:
+        '200':
+          description: Current user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                user_id: user_001
+                tracking_window:
+                  start_date: '2026-01-01'
+                  end_date: '2026-08-21'
+                demo_context:
+                  dataset_id: k1_synthetic_three_users
+                  dataset_version: 1.0.0
+                  forecast_as_of_date: '2026-08-21'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Revoke the current session
+      tags:
+      - Auth
+      responses:
+        '204':
+          description: Session revoked; empty response body.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /categories:
+    get:
+      operationId: listCategories
+      summary: Canonical category codes and Vietnamese labels
+      tags:
+      - Transactions
+      responses:
+        '200':
+          description: Canonical dictionary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryList'
+              example:
+                items:
+                - code: food
+                  label: An uong
+                  is_essential: true
+                - code: transfer
+                  label: Chuyen noi bo
+                  is_essential: false
+        '401':
+          $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /transactions:
+    get:
+      operationId: listTransactions
+      summary: Filter and page the current user's transactions
+      tags:
+      - Transactions
+      responses:
+        '200':
+          description: Newest timestamps first, then transaction_id ascending.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionPage'
+              example:
+                items:
+                - transaction_id: http_food_001
+                  timestamp: '2026-11-02T12:00:00+07:00'
+                  type: expense
+                  amount_vnd: 500000
+                  category: food
+                  is_internal_transfer: false
+                  note: Chi tieu demo
+                  user_id: user_001
+                total: 1
+                limit: 50
+                offset: 0
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+      parameters:
+      - name: start_date
+        in: query
+        required: false
+        description: Inclusive Vietnam date.
+        schema:
+          type: string
+          format: date
+      - name: end_date
+        in: query
+        required: false
+        description: Inclusive Vietnam date; cannot precede start_date.
+        schema:
+          type: string
+          format: date
+      - name: type
+        in: query
+        required: false
+        description: Income or expense.
+        schema:
+          type: string
+          enum:
+          - income
+          - expense
+      - name: category
+        in: query
+        required: false
+        description: Canonical category code.
+        schema:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+      - name: limit
+        in: query
+        required: false
+        description: Page size.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: offset
+        in: query
+        required: false
+        description: Rows to skip.
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+    post:
+      operationId: createTransaction
+      summary: Create a transaction owned by the session user
+      tags:
+      - Transactions
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+              example:
+                transaction_id: http_food_001
+                timestamp: '2026-11-02T12:00:00+07:00'
+                type: expense
+                amount_vnd: 500000
+                category: food
+                is_internal_transfer: false
+                note: Chi tieu demo
+                user_id: user_001
+          headers:
+            Location:
+              schema:
+                type: string
+              example: /transactions/http_food_001
+        '401':
+          $ref: '#/components/responses/Error401'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+            example:
+              transaction_id: http_food_001
+              timestamp: '2026-11-02T12:00:00+07:00'
+              type: expense
+              amount_vnd: 500000
+              category: food
+              is_internal_transfer: false
+              note: Chi tieu demo
+  /transactions/{transaction_id}:
+    parameters:
+    - name: transaction_id
+      in: path
+      required: true
+      description: Transaction ID in the authenticated user's scope.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+    get:
+      operationId: getTransaction
+      summary: Read an owned transaction
+      tags:
+      - Transactions
+      responses:
+        '200':
+          description: Owned transaction.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+              example:
+                transaction_id: http_food_001
+                timestamp: '2026-11-02T12:00:00+07:00'
+                type: expense
+                amount_vnd: 500000
+                category: food
+                is_internal_transfer: false
+                note: Chi tieu demo
+                user_id: user_001
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    patch:
+      operationId: updateTransaction
+      summary: Update mutable fields; scoring-field changes atomically invalidate this transaction's feedback
+      tags:
+      - Transactions
+      responses:
+        '200':
+          description: Updated transaction.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+              example:
+                transaction_id: http_food_001
+                timestamp: '2026-11-02T12:00:00+07:00'
+                type: expense
+                amount_vnd: 500000
+                category: food
+                is_internal_transfer: false
+                note: Ghi chu da sua
+                user_id: user_001
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionPatch'
+            example:
+              note: Ghi chu da sua
+    delete:
+      operationId: deleteTransaction
+      summary: Delete owned transaction and its feedback atomically
+      tags:
+      - Transactions
+      responses:
+        '204':
+          description: Deleted; empty response body.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /transactions/import:
+    post:
+      operationId: importTransactions
+      summary: Atomic canonical CSV import; any invalid or duplicate row rejects the entire file
+      tags:
+      - Transactions
+      responses:
+        '200':
+          description: All rows imported.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsvImportResult'
+              example:
+                accepted: 4
+                errors: []
+                warnings: []
+        '422':
+          description: No rows written. Parse or validation errors by CSV line.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsvImportResult'
+              examples:
+                invalidTimestamp:
+                  value:
+                    accepted: 0
+                    errors:
+                    - line: 3
+                      field: timestamp
+                      code: VALIDATION_ERROR
+                      message: timestamp chỉ nhận tối đa sáu chữ số thập phân.
+                    warnings: []
+                invalidRows:
+                  value:
+                    accepted: 0
+                    errors:
+                    - line: 3
+                      field: transaction_id
+                      code: DUPLICATE_TRANSACTION
+                      message: Ma giao dich da ton tai.
+                    warnings: []
+        '409':
+          description: No rows written. Duplicate detected during DB write; transaction rolled back.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsvImportResult'
+              example:
+                accepted: 0
+                errors:
+                - line: 3
+                  field: transaction_id
+                  code: DUPLICATE_TRANSACTION
+                  message: Ma giao dich da ton tai.
+                warnings: []
+        '401':
+          $ref: '#/components/responses/Error401'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '500':
+          $ref: '#/components/responses/Error500'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: UTF-8 canonical CSV, max 5 MiB / 10000 rows.
+              required:
+              - file
+  /stats:
+    get:
+      operationId: getStats
+      summary: Descriptive period statistics excluding internal transfers
+      tags:
+      - Statistics
+      responses:
+        '200':
+          description: Period cash-flow difference, categories, ISO weeks and preceding equal-length comparison.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsResult'
+              example:
+                user_id: user_001
+                unit: VND
+                period:
+                  start_date: '2026-11-01'
+                  end_date: '2026-11-04'
+                totals:
+                  income_vnd: 8000000
+                  expense_vnd: 750000
+                  balance_vnd: 7250000
+                categories:
+                - category: food
+                  expense_vnd: 500000
+                  share: 0.6666666666666666
+                - category: transport
+                  expense_vnd: 250000
+                  share: 0.3333333333333333
+                weeks:
+                - week_start_date: '2026-10-26'
+                  income_vnd: 8000000
+                  expense_vnd: 0
+                - week_start_date: '2026-11-02'
+                  income_vnd: 0
+                  expense_vnd: 750000
+                comparison:
+                  previous_period:
+                    start_date: '2026-10-28'
+                    end_date: '2026-10-31'
+                  previous_expense_vnd: 0
+                  current_expense_vnd: 750000
+                  change_percent: null
+                  status: new_spending
+                  categories:
+                  - category: food
+                    previous_expense_vnd: 0
+                    current_expense_vnd: 500000
+                    change_percent: null
+                    status: new_spending
+                    is_strong_increase: false
+                  - category: transport
+                    previous_expense_vnd: 0
+                    current_expense_vnd: 250000
+                    change_percent: null
+                    status: new_spending
+                    is_strong_increase: false
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+      parameters:
+      - name: start_date
+        in: query
+        required: false
+        description: Inclusive Vietnam date.
+        schema:
+          type: string
+          format: date
+      - name: end_date
+        in: query
+        required: false
+        description: Inclusive Vietnam date; cannot precede start_date.
+        schema:
+          type: string
+          format: date
+  /budget:
+    get:
+      operationId: getBudget
+      summary: Read saved monthly savings assumptions
+      tags:
+      - Budget
+      responses:
+        '200':
+          description: Configured budget or explicit absence.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetResult'
+              example:
+                status: not_configured
+                budget: null
+        '401':
+          $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      operationId: setBudget
+      summary: Replace all five monthly savings assumptions
+      tags:
+      - Budget
+      responses:
+        '200':
+          description: Saved assumptions, not transactions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetResult'
+              example:
+                status: configured
+                budget:
+                  monthly_income_vnd: 8000000
+                  essential_expense_vnd: 4000000
+                  discretionary_expense_vnd: 3000000
+                  target_vnd: 12000000
+                  current_savings_vnd: 2000000
+                  user_id: user_001
+                  updated_at: '2026-11-29T16:00:00+07:00'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetInput'
+            example:
+              monthly_income_vnd: 8000000
+              essential_expense_vnd: 4000000
+              discretionary_expense_vnd: 3000000
+              target_vnd: 12000000
+              current_savings_vnd: 2000000
+  /forecast:
+    get:
+      operationId: getForecast
+      summary: Next-seven-day expense total from confirmed complete history
+      tags:
+      - ML
+      responses:
+        '200':
+          description: ML contract unchanged. Insufficient history is a 200 result with a null prediction.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForecastResult'
+              examples:
+                ok:
+                  value:
+                    status: ok
+                    user_id: user_001
+                    as_of_date: '2026-09-15'
+                    horizon_days: 7
+                    forecast_start_date: '2026-09-16'
+                    forecast_end_date: '2026-09-22'
+                    predicted_total_vnd: 845000.0
+                    unit: VND
+                    model_name: random_forest
+                    model_version: v1.0.0
+                    days_available: 258
+                    min_days_required: 28
+                    limitations_note: Dự báo 7 ngày tới dựa trên hành vi lịch sử (đơn vị VND); không tự
+                      quy đổi thành dự báo tháng.
+                insufficient:
+                  value:
+                    status: insufficient_data
+                    user_id: user_short_001
+                    as_of_date: '2026-01-14'
+                    horizon_days: 7
+                    forecast_start_date: '2026-01-15'
+                    forecast_end_date: '2026-01-21'
+                    predicted_total_vnd: null
+                    unit: VND
+                    model_name: none
+                    model_version: v1.0.0
+                    days_available: 14
+                    min_days_required: 28
+                    limitations_note: 'Chưa đủ lịch sử giao dịch để dự báo: hiện có 14 ngày, cần tối thiểu
+                      28 ngày.'
+                fallback:
+                  value:
+                    status: fallback_baseline
+                    user_id: user_001
+                    as_of_date: '2026-09-15'
+                    horizon_days: 7
+                    forecast_start_date: '2026-09-16'
+                    forecast_end_date: '2026-09-22'
+                    predicted_total_vnd: 845000.0
+                    unit: VND
+                    model_name: baseline_last_7d
+                    model_version: fallback-baseline
+                    days_available: 258
+                    min_days_required: 28
+                    limitations_note: Using the last-seven-day baseline because the model is unavailable.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+      parameters:
+      - name: as_of_date
+        in: query
+        required: false
+        description: Defaults to today's Vietnam date; must fall in the user's confirmed history to predict.
+        schema:
+          type: string
+          format: date
+      description: Demo UI reads forecast_as_of_date from the authenticated user demo_context and passes
+        it explicitly. If omitted, the Vietnam current date still applies; dates outside confirmed history
+        return insufficient_data. Response examples illustrate the ML shape, not measured results of the
+        demo snapshot.
+  /anomalies:
+    get:
+      operationId: getAnomalies
+      summary: Score expense transactions using the user's own causal history
+      tags:
+      - ML
+      responses:
+        '200':
+          description: ML AnomalyBatchResult unchanged, including unflagged items and model_unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnomalyBatchResult'
+              examples:
+                ok:
+                  value:
+                    status: ok
+                    user_id: user_001
+                    model_version: v1.0.0
+                    threshold: 0.04215
+                    total_evaluated: 2
+                    flagged_count: 1
+                    disclaimer: Điểm bất thường chỉ dùng để tham khảo xem xét, không phải xác suất gian
+                      lận và hệ thống không tự xóa hoặc chặn giao dịch.
+                    items:
+                    - transaction_id: syn_user_001_00412
+                      timestamp: '2026-09-14T19:30:00+07:00'
+                      amount_vnd: 2450000.0
+                      category: shopping
+                      anomaly_score: 0.11842
+                      threshold: 0.04215
+                      is_anomaly: true
+                      reasons:
+                      - Số tiền gấp 6.8 lần mức chi tiêu trung vị lịch sử của bạn
+                      - Cao gấp 5.2 lần mức thường chi cho danh mục 'shopping'
+                    - transaction_id: syn_user_001_00413
+                      timestamp: '2026-09-15T12:15:00+07:00'
+                      amount_vnd: 55000.0
+                      category: food
+                      anomaly_score: -0.0841
+                      threshold: 0.04215
+                      is_anomaly: false
+                      reasons: []
+                unavailable:
+                  value:
+                    status: model_unavailable
+                    user_id: user_001
+                    model_version: fallback-baseline
+                    threshold: null
+                    total_evaluated: 0
+                    flagged_count: 0
+                    disclaimer: Điểm bất thường chỉ dùng để tham khảo xem xét, không phải xác suất gian
+                      lận và hệ thống không tự xóa hoặc chặn giao dịch.
+                    items: []
+                singleAlert:
+                  summary: Exactly one requested ID; Transaction-Fingerprint header applies to this scored
+                    snapshot.
+                  value:
+                    status: ok
+                    user_id: user_001
+                    model_version: v1.0.0
+                    threshold: 0.04215
+                    total_evaluated: 1
+                    flagged_count: 1
+                    disclaimer: Điểm bất thường chỉ dùng để tham khảo xem xét, không phải xác suất gian
+                      lận và hệ thống không tự xóa hoặc chặn giao dịch.
+                    items:
+                    - transaction_id: syn_user_001_00412
+                      timestamp: '2026-09-14T19:30:00+07:00'
+                      amount_vnd: 2450000.0
+                      category: shopping
+                      anomaly_score: 0.11842
+                      threshold: 0.04215
+                      is_anomaly: true
+                      reasons:
+                      - Số tiền gấp 6.8 lần mức chi tiêu trung vị lịch sử của bạn
+                      - Cao gấp 5.2 lần mức thường chi cho danh mục 'shopping'
+          headers:
+            Transaction-Fingerprint:
+              description: Only present for status=ok with exactly one requested and returned transaction
+                ID. Computed from the same immutable DB snapshot used for scoring; omitted for lists and
+                model_unavailable.
+              schema:
+                type: string
+                pattern: ^[0-9a-f]{64}$
+              example: 09e2d86981a55596fba3beb9eaa2bd40d849fddd437e11fa61f20ad149266f98
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+      parameters:
+      - name: transaction_id
+        in: query
+        required: false
+        description: Optional repeated query parameter; target filtering follows feature construction.
+        schema:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+      description: To open one alert for feedback, request exactly one transaction_id. Keep the returned
+        model_version and Transaction-Fingerprint together. A list response has no shared fingerprint;
+        fetch single-alert detail before submitting feedback.
+  /anomalies/{transaction_id}/feedback:
+    parameters:
+    - name: transaction_id
+      in: path
+      required: true
+      description: Transaction ID in the authenticated user's scope.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+    post:
+      operationId: saveAnomalyFeedback
+      summary: Upsert the current user's confirmation for an active-model alert
+      tags:
+      - ML
+      responses:
+        '200':
+          description: Persisted record. Identical retries return the existing created_at.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackRecord'
+              example:
+                transaction_id: syn_user_001_00412
+                user_id: user_001
+                is_confirmed_anomaly: true
+                model_version: v1.0.0
+                created_at: '2026-11-29T16:00:00+07:00'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/FeedbackConflict'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '500':
+          $ref: '#/components/responses/Error500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackInput'
+            example:
+              is_confirmed_anomaly: true
+              model_version: v1.0.0
+              transaction_fingerprint: 09e2d86981a55596fba3beb9eaa2bd40d849fddd437e11fa61f20ad149266f98
+      description: Check authenticated ownership first, then model availability and active version. Inside
+        a DB write transaction, compare the supplied fingerprint to the current normalized record before
+        checking alert status and upserting feedback. STALE_TRANSACTION takes precedence over NOT_AN_ALERT
+        when the record changed. A mismatch writes nothing. Keep the five-field FeedbackRecord/export
+        schema unchanged.
+  /feedback/export:
+    get:
+      operationId: exportFeedback
+      summary: Export only the current user's five-field feedback CSV
+      tags:
+      - ML
+      responses:
+        '200':
+          description: UTF-8 CSV; header only when there are no records.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              example: attachment; filename="feedback.csv"
+          content:
+            text/csv:
+              schema:
+                type: string
+              example: 'transaction_id,user_id,is_confirmed_anomaly,model_version,created_at
+
+                syn_user_001_00412,user_001,true,v1.0.0,2026-11-29T16:00:00+07:00
+
+                '
+        '401':
+          $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque session token
+  schemas:
+    TrackingWindow:
+      type: object
+      additionalProperties: false
+      properties:
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+      required:
+      - start_date
+      - end_date
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        user_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+        tracking_window:
+          anyOf:
+          - $ref: '#/components/schemas/TrackingWindow'
+          - type: 'null'
+        demo_context:
+          description: Verified seed metadata; null for users without a demo seed. UI passes this origin
+            explicitly to GET /forecast.
+          anyOf:
+          - $ref: '#/components/schemas/DemoContext'
+          - type: 'null'
+      required:
+      - user_id
+      - tracking_window
+      - demo_context
+    LoginInput:
+      type: object
+      additionalProperties: false
+      properties:
+        user_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+      - user_id
+      - password
+    LoginResult:
+      type: object
+      additionalProperties: false
+      properties:
+        access_token:
+          type: string
+          minLength: 32
+        token_type:
+          type: string
+          const: bearer
+        expires_at:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - access_token
+      - token_type
+      - expires_at
+      - user
+    TransactionCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        transaction_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+        timestamp:
+          type: string
+          format: date-time
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$
+          description: Validate the original string before datetime parsing. Timezone required; at most
+            six fractional digits. Normalize to UTC+7.
+        type:
+          type: string
+          enum:
+          - income
+          - expense
+        amount_vnd:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+        is_internal_transfer:
+          type: boolean
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+          default: null
+      required:
+      - transaction_id
+      - timestamp
+      - type
+      - amount_vnd
+      - category
+      - is_internal_transfer
+      allOf:
+      - if:
+          properties:
+            is_internal_transfer:
+              const: true
+          required:
+          - is_internal_transfer
+        then:
+          properties:
+            category:
+              const: transfer
+      - if:
+          properties:
+            category:
+              const: transfer
+          required:
+          - category
+        then:
+          properties:
+            is_internal_transfer:
+              const: true
+    Transaction:
+      type: object
+      additionalProperties: false
+      properties:
+        transaction_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+        timestamp:
+          type: string
+          format: date-time
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$
+          description: Validate the original string before datetime parsing. Timezone required; at most
+            six fractional digits. Normalize to UTC+7.
+        type:
+          type: string
+          enum:
+          - income
+          - expense
+        amount_vnd:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+        is_internal_transfer:
+          type: boolean
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+          default: null
+        user_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+      required:
+      - transaction_id
+      - timestamp
+      - type
+      - amount_vnd
+      - category
+      - is_internal_transfer
+      - note
+      - user_id
+      allOf:
+      - if:
+          properties:
+            is_internal_transfer:
+              const: true
+          required:
+          - is_internal_transfer
+        then:
+          properties:
+            category:
+              const: transfer
+      - if:
+          properties:
+            category:
+              const: transfer
+          required:
+          - category
+        then:
+          properties:
+            is_internal_transfer:
+              const: true
+    TransactionPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$
+          description: Validate the original string before datetime parsing. Timezone required; at most
+            six fractional digits. Normalize to UTC+7.
+        type:
+          type: string
+          enum:
+          - income
+          - expense
+        amount_vnd:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+        is_internal_transfer:
+          type: boolean
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+          default: null
+      required: []
+      minProperties: 1
+      description: Validate the complete transaction after applying this patch, including the transfer
+        invariant.
+    TransactionPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transaction'
+        total:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        offset:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - total
+      - limit
+      - offset
+    FieldError:
+      type: object
+      additionalProperties: false
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+      required:
+      - field
+      - message
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+          - details
+      required:
+      - error
+    CsvIssue:
+      type: object
+      additionalProperties: false
+      properties:
+        line:
+          type: integer
+          minimum: 1
+          description: Header/file-level errors use line 1.
+        field:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - line
+      - field
+      - code
+      - message
+    CsvImportResult:
+      type: object
+      additionalProperties: false
+      properties:
+        accepted:
+          type: integer
+          minimum: 0
+          maximum: 10000
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/CsvIssue'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/CsvIssue'
+      required:
+      - accepted
+      - errors
+      - warnings
+    Category:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+        label:
+          type: string
+        is_essential:
+          type: boolean
+      required:
+      - code
+      - label
+      - is_essential
+    CategoryList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+      required:
+      - items
+    Period:
+      type: object
+      additionalProperties: false
+      properties:
+        start_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        end_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+      required:
+      - start_date
+      - end_date
+    Totals:
+      type: object
+      additionalProperties: false
+      properties:
+        income_vnd:
+          type: integer
+          minimum: 0
+        expense_vnd:
+          type: integer
+          minimum: 0
+        balance_vnd:
+          type: integer
+          description: Income minus expenses in the selected period; not account balance.
+      required:
+      - income_vnd
+      - expense_vnd
+      - balance_vnd
+    CategoryStat:
+      type: object
+      additionalProperties: false
+      properties:
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+        expense_vnd:
+          type: integer
+          minimum: 0
+        share:
+          type: number
+          minimum: 0
+          maximum: 1
+      required:
+      - category
+      - expense_vnd
+      - share
+    WeeklyStat:
+      type: object
+      additionalProperties: false
+      properties:
+        week_start_date:
+          type: string
+          format: date
+        income_vnd:
+          type: integer
+          minimum: 0
+        expense_vnd:
+          type: integer
+          minimum: 0
+      required:
+      - week_start_date
+      - income_vnd
+      - expense_vnd
+    CategoryChange:
+      type: object
+      additionalProperties: false
+      properties:
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+        previous_expense_vnd:
+          type: integer
+          minimum: 0
+        current_expense_vnd:
+          type: integer
+          minimum: 0
+        change_percent:
+          type:
+          - number
+          - 'null'
+        status:
+          type: string
+          enum:
+          - comparable
+          - no_previous_spending
+          - new_spending
+        is_strong_increase:
+          type: boolean
+      required:
+      - category
+      - previous_expense_vnd
+      - current_expense_vnd
+      - change_percent
+      - status
+      - is_strong_increase
+    Comparison:
+      type: object
+      additionalProperties: false
+      properties:
+        previous_period:
+          $ref: '#/components/schemas/Period'
+        previous_expense_vnd:
+          type: integer
+          minimum: 0
+        current_expense_vnd:
+          type: integer
+          minimum: 0
+        change_percent:
+          type:
+          - number
+          - 'null'
+        status:
+          type: string
+          enum:
+          - comparable
+          - no_previous_spending
+          - new_spending
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryChange'
+      required:
+      - previous_period
+      - previous_expense_vnd
+      - current_expense_vnd
+      - change_percent
+      - status
+      - categories
+    StatsResult:
+      type: object
+      additionalProperties: false
+      properties:
+        user_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+        unit:
+          type: string
+          const: VND
+        period:
+          $ref: '#/components/schemas/Period'
+        totals:
+          $ref: '#/components/schemas/Totals'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryStat'
+        weeks:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeeklyStat'
+        comparison:
+          anyOf:
+          - $ref: '#/components/schemas/Comparison'
+          - type: 'null'
+      required:
+      - user_id
+      - unit
+      - period
+      - totals
+      - categories
+      - weeks
+      - comparison
+    BudgetInput:
+      type: object
+      additionalProperties: false
+      properties:
+        monthly_income_vnd:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        essential_expense_vnd:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        discretionary_expense_vnd:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        target_vnd:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        current_savings_vnd:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      required:
+      - monthly_income_vnd
+      - essential_expense_vnd
+      - discretionary_expense_vnd
+      - target_vnd
+      - current_savings_vnd
+    Budget:
+      type: object
+      additionalProperties: false
+      properties:
+        monthly_income_vnd:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        essential_expense_vnd:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        discretionary_expense_vnd:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        target_vnd:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        current_savings_vnd:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        user_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+        updated_at:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$
+      required:
+      - monthly_income_vnd
+      - essential_expense_vnd
+      - discretionary_expense_vnd
+      - target_vnd
+      - current_savings_vnd
+      - user_id
+      - updated_at
+    BudgetResult:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+          - configured
+          - not_configured
+        budget:
+          anyOf:
+          - $ref: '#/components/schemas/Budget'
+          - type: 'null'
+      required:
+      - status
+      - budget
+    FeedbackInput:
+      type: object
+      additionalProperties: false
+      properties:
+        is_confirmed_anomaly:
+          type: boolean
+        model_version:
+          type: string
+          minLength: 1
+          maxLength: 128
+        transaction_fingerprint:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          description: SHA-256 of UTF-8 compact JSON [UTC+7 timestamp with six fractional digits,type,integer
+            amount_vnd,category] from the scored snapshot.
+      required:
+      - is_confirmed_anomaly
+      - model_version
+      - transaction_fingerprint
+    Health:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          const: ok
+        contract_version:
+          type: string
+          const: 0.2.0
+      required:
+      - status
+      - contract_version
+    ForecastResult:
+      properties:
+        status:
+          enum:
+          - ok
+          - insufficient_data
+          - fallback_baseline
+          title: Status
+          type: string
+        user_id:
+          title: User Id
+          type: string
+        as_of_date:
+          format: date
+          title: As Of Date
+          type: string
+        horizon_days:
+          default: 7
+          title: Horizon Days
+          type: integer
+        forecast_start_date:
+          format: date
+          title: Forecast Start Date
+          type: string
+        forecast_end_date:
+          format: date
+          title: Forecast End Date
+          type: string
+        predicted_total_vnd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Predicted Total Vnd
+        unit:
+          const: VND
+          default: VND
+          title: Unit
+          type: string
+        model_name:
+          title: Model Name
+          type: string
+        model_version:
+          title: Model Version
+          type: string
+        days_available:
+          minimum: 0
+          title: Days Available
+          type: integer
+        min_days_required:
+          default: 28
+          title: Min Days Required
+          type: integer
+        limitations_note:
+          title: Limitations Note
+          type: string
+      required:
+      - status
+      - user_id
+      - as_of_date
+      - forecast_start_date
+      - forecast_end_date
+      - model_name
+      - model_version
+      - days_available
+      - limitations_note
+      title: ForecastResult
+      type: object
+    AnomalyItem:
+      properties:
+        transaction_id:
+          title: Transaction Id
+          type: string
+        timestamp:
+          format: date-time
+          title: Timestamp
+          type: string
+        amount_vnd:
+          exclusiveMinimum: 0.0
+          title: Amount Vnd
+          type: number
+        category:
+          title: Category
+          type: string
+        anomaly_score:
+          title: Anomaly Score
+          type: number
+        threshold:
+          title: Threshold
+          type: number
+        is_anomaly:
+          title: Is Anomaly
+          type: boolean
+        reasons:
+          items:
+            type: string
+          title: Reasons
+          type: array
+      required:
+      - transaction_id
+      - timestamp
+      - amount_vnd
+      - category
+      - anomaly_score
+      - threshold
+      - is_anomaly
+      title: AnomalyItem
+      type: object
+    AnomalyBatchResult:
+      properties:
+        status:
+          default: ok
+          enum:
+          - ok
+          - model_unavailable
+          title: Status
+          type: string
+        user_id:
+          title: User Id
+          type: string
+        model_version:
+          title: Model Version
+          type: string
+        threshold:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Threshold
+        total_evaluated:
+          minimum: 0
+          title: Total Evaluated
+          type: integer
+        flagged_count:
+          minimum: 0
+          title: Flagged Count
+          type: integer
+        disclaimer:
+          default: Điểm bất thường chỉ dùng để tham khảo xem xét, không phải xác suất gian lận và hệ thống
+            không tự xóa hoặc chặn giao dịch.
+          title: Disclaimer
+          type: string
+        items:
+          items:
+            $ref: '#/components/schemas/AnomalyItem'
+          title: Items
+          type: array
+      required:
+      - user_id
+      - model_version
+      - total_evaluated
+      - flagged_count
+      title: AnomalyBatchResult
+      type: object
+    FeedbackRecord:
+      properties:
+        transaction_id:
+          minLength: 1
+          title: Transaction Id
+          type: string
+        user_id:
+          minLength: 1
+          title: User Id
+          type: string
+        is_confirmed_anomaly:
+          title: Is Confirmed Anomaly
+          type: boolean
+        model_version:
+          minLength: 1
+          title: Model Version
+          type: string
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+      required:
+      - transaction_id
+      - user_id
+      - is_confirmed_anomaly
+      - model_version
+      - created_at
+      title: FeedbackRecord
+      type: object
+    DemoContext:
+      type: object
+      additionalProperties: false
+      properties:
+        dataset_id:
+          type: string
+          minLength: 1
+        dataset_version:
+          type: string
+          minLength: 1
+        forecast_as_of_date:
+          type: string
+          format: date
+      required:
+      - dataset_id
+      - dataset_version
+      - forecast_as_of_date
+  responses:
+    Error400:
+      description: Bad request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: BAD_REQUEST
+              message: Bad request.
+              details: []
+    Error401:
+      description: Missing, invalid, expired or revoked Bearer session.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: UNAUTHENTICATED
+              message: Phiên đăng nhập không hợp lệ hoặc đã hết hạn.
+              details: []
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+          example: Bearer
+    Error404:
+      description: Not found in the authenticated user's scope.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: NOT_FOUND
+              message: Not found in the authenticated user's scope.
+              details: []
+    Error409:
+      description: Conflict; do not retry blindly.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: DUPLICATE_TRANSACTION
+              message: Conflict; do not retry blindly.
+              details: []
+    Error413:
+      description: CSV exceeds the 5 MiB or 10000-row limit.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: CSV_TOO_LARGE
+              message: CSV exceeds the 5 MiB or 10000-row limit.
+              details: []
+    Error422:
+      description: Invalid input.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: Invalid input.
+              details: []
+    Error500:
+      description: Internal error, no implementation details disclosed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: INTERNAL_ERROR
+              message: Internal error, no implementation details disclosed.
+              details: []
+    Error503:
+      description: Cannot validate feedback without an available model.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: MODEL_UNAVAILABLE
+              message: Cannot validate feedback without an available model.
+              details: []
+    InvalidCredentials:
+      description: Unknown user and wrong password use the same response and equivalent scrypt verification
+        cost. No session is created.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: INVALID_CREDENTIALS
+              message: Thông tin đăng nhập không hợp lệ.
+              details: []
+    LoginRateLimited:
+      description: 'Sliding 60-second windows: 5 admitted attempts per submitted user ID/source IP pair
+        and 30 per source IP. All well-formed attempts count, including successes. Denied requests do
+        not extend the window.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: RATE_LIMITED
+              message: Quá nhiều lượt đăng nhập. Vui lòng thử lại sau.
+              details: []
+      headers:
+        Retry-After:
+          description: Ceiling of seconds until both applicable windows admit another attempt; at least
+            1.
+          schema:
+            type: integer
+            minimum: 1
+          example: 60
+    FeedbackConflict:
+      description: MODEL_VERSION_CONFLICT, STALE_TRANSACTION or NOT_AN_ALERT. Reload the alert and ask
+        for confirmation again; do not retry stale input.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            stale:
+              value:
+                error:
+                  code: STALE_TRANSACTION
+                  message: Giao dịch đã thay đổi. Vui lòng tải lại cảnh báo và xác nhận lại.
+                  details: []
+            model:
+              value:
+                error:
+                  code: MODEL_VERSION_CONFLICT
+                  message: Phiên bản mô hình đã thay đổi.
+                  details: []
+            notAlert:
+              value:
+                error:
+                  code: NOT_AN_ALERT
+                  message: Giao dịch hiện không phải cảnh báo.
+                  details: []
+  examples:
+    transactionCreate:
+      value:
+        transaction_id: http_food_001
+        timestamp: '2026-11-02T12:00:00+07:00'
+        type: expense
+        amount_vnd: 500000
+        category: food
+        is_internal_transfer: false
+        note: Chi tieu demo
+    csvRejected:
+      value:
+        accepted: 0
+        errors:
+        - line: 3
+          field: transaction_id
+          code: DUPLICATE_TRANSACTION
+          message: Ma giao dich da ton tai.
+        warnings: []
+    csvTimestampRejected:
+      value:
+        accepted: 0
+        errors:
+        - line: 3
+          field: timestamp
+          code: VALIDATION_ERROR
+          message: timestamp chỉ nhận tối đa sáu chữ số thập phân.
+        warnings: []

@@ -1,0 +1,5 @@
+transaction_id,timestamp,type,amount_vnd,category,is_internal_transfer,note
+http_salary_001,2026-11-01T09:00:00+07:00,income,8000000,salary,false,Thu nhập demo
+http_food_001,2026-11-02T12:00:00+07:00,expense,500000,food,false,Chi tiêu demo
+http_transport_001,2026-11-03T08:00:00+07:00,expense,250000,transport,false,Di chuyển demo
+http_transfer_001,2026-11-04T10:00:00+07:00,expense,500000,transfer,true,Chuyển nội bộ demo

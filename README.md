@@ -7,6 +7,14 @@ Gói dữ liệu, đặc trưng nhân quả, huấn luyện/đánh giá mô hìn
 [cấu hình GitHub dành cho Nhân](docs/contributing/github-settings.md) ghi các bước
 bật bảo vệ nhánh và đổi nhánh mặc định. File cấu hình cần được chủ repo áp dụng.
 
+**Bàn giao K1 cho backend/UI:** [hợp đồng HTTP và ERD](contracts/HTTP_API_CONTRACT.md)
+và [OpenAPI](contracts/openapi.yaml) mô tả giao diện triển khai K2/K3. Các endpoint
+còn chờ triển khai; xác nhận giảng viên về dữ liệu mô phỏng tiếp tục theo dõi ở #6.
+Hợp đồng 0.2.0 bổ sung kiểm tra feedback cũ, precision timestamp, lỗi/rate limit
+đăng nhập và [manifest demo ba tài khoản](data/demo/k1_demo_manifest.json). Backend
+seed và UI cùng dùng ngày gốc 21/08/2026 từ manifest; CSV demo 200 dòng giữ để thử
+import. Lệnh tái lập snapshot ra thư mục mới nằm trong hợp đồng HTTP.
+
 ---
 
 ## 1. Yêu cầu Hệ thống & Cài đặt trên Môi trường Sạch (`M4`)
