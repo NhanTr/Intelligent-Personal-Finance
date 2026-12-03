@@ -100,6 +100,19 @@ def test_weeks_are_chronological_after_backdated_and_future_transactions():
 
 
 def test_savings_whole_month_boundary():
-    # The 10% scenario saves exactly 0.1 VND a month; float math gave 11.
-    assert savings(1, 0, 1, 0, 1)[1]["months"] == 10
     assert savings(10000000, 0, 10000000, 0, 10000000)[1]["months"] == 10
+
+
+def test_savings_rounds_discounted_discretionary_expense_up_to_whole_vnd():
+    rows = savings(11, 0, 2, 0, 1)
+    assert [row["cost"] for row in rows] == [1, 1, 1]
+    assert [row["monthly"] for row in rows] == [1, 1, 1]
+    assert [row["months"] for row in rows] == [11, 11, 11]
+
+    rows = savings(1, 0, 1, 0, 1)
+    assert [row["monthly"] for row in rows] == [0, 0, 0]
+    assert [row["months"] for row in rows] == [None, None, None]
+
+    rows = savings(11, 0, 7, 0, 6)
+    assert [row["cost"] for row in rows] == [6, 6, 5]
+    assert [row["months"] for row in rows] == [11, 11, 6]

@@ -47,7 +47,8 @@ def savings(goal, saved, income, essential, optional):
     )
     rows = []
     for label, pct in [("Giữ nguyên", Decimal("0")), ("Giảm 10% chi tùy chọn", Decimal("0.1")), ("Giảm 20% chi tùy chọn", Decimal("0.2"))]:
-        cost = essential + optional * (1 - pct)
+        discounted_optional = (optional * (1 - pct)).to_integral_value(rounding=ROUND_CEILING)
+        cost = essential + discounted_optional
         monthly = income - cost
         remaining = max(Decimal(0), goal - saved)
         months = 0 if remaining == 0 else int((remaining / monthly).to_integral_value(rounding=ROUND_CEILING)) if monthly > 0 else None
