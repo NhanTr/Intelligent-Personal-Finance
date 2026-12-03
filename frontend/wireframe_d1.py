@@ -458,7 +458,11 @@ try:
                             st.caption(f"{months - base:+d} tháng so với giữ nguyên")
             st.caption("Nếu đã đủ mục tiêu, thời gian bằng 0. Nếu chưa đủ và mức tiết kiệm không dương, mục tiêu chưa thể đạt với giả định này.")
             st.markdown("**Cách tính**")
-            st.caption("Số tiền còn thiếu ÷ số tiền tiết kiệm mỗi tháng, làm tròn lên. Kết quả dùng để tham khảo và không bao gồm lãi suất.")
+            st.caption(
+                "Chi tùy chọn sau giảm được làm tròn lên đến VND nguyên trước khi tính tiết kiệm. "
+                "Số tiền còn thiếu ÷ số tiền tiết kiệm mỗi tháng, làm tròn lên đến tháng. "
+                "Kết quả dùng để tham khảo và không bao gồm lãi suất."
+            )
 except (ApiError, MLContractError):
     st.error("Không tải được dữ liệu hoặc dữ liệu trả về không hợp lệ. Vui lòng kiểm tra và thử lại.")
     if st.button("Thử lại"): st.rerun()

@@ -312,3 +312,10 @@ def test_ui_savings_displays_three_correct_scenarios():
     assert all(name in markup for name in ['Giữ nguyên', 'Giảm 10% chi tùy chọn', 'Giảm 20% chi tùy chọn'])
     assert [element.value for element in app.metric] == ['10 tháng', '8 tháng', '7 tháng']
     assert not app.exception
+
+    for field, value in zip(app.number_input, (11, 0, 2, 0, 1), strict=True):
+        field.set_value(value)
+    app.run()
+
+    assert [element.value for element in app.metric] == ['11 tháng'] * 3
+    assert not app.exception
