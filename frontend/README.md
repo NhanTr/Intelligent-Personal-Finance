@@ -20,6 +20,8 @@ uv run --python 3.12 --frozen --extra ui python -m streamlit run frontend/app.py
 
 Vào http://127.0.0.1:8501, chọn U001/U002/U003 và mật khẩu `demo`. Bản tích hợp gọi API có Bearer token riêng theo phiên; backend gán owner. CRUD/lọc/phân trang và CSV canonical dùng SQLite thật. Mất kết nối hiển thị lỗi; thao tác ghi không tự gửi lại. CSV cũ của D1 chỉ có ngày cần bổ sung timestamp có giờ/múi giờ và chiều chuyển nội bộ trước khi dùng.
 
+Dashboard lấy thống kê, tuần và hai kỳ cùng số ngày từ `/stats`; chênh lệch là thu trừ chi trong kỳ. Trang Tiết kiệm đọc/lưu năm giả định qua `/budget`, tính ba kịch bản 0%/10%/20% bằng Decimal. Các số tháng chỉ xuất hiện từ giả định đã được API xác nhận lưu; tài khoản chưa cấu hình được ghi rõ. Dự báo 7 ngày không được đổi thành giả định tháng.
+
 Các hướng dẫn phía dưới dành riêng cho wireframe mock D1 ở cổng 8502.
 
 ## Cài lần đầu

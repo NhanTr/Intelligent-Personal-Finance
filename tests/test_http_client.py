@@ -95,3 +95,22 @@ def test_invalid_response_is_rejected_and_401_clears_session():
         with pytest.raises(HttpApiError):
             client.transactions()
         assert client.token is None and client.user is None
+
+
+def test_stats_and_budget_are_owner_scoped_http_data(ui_client):
+    client, _ = ui_client
+    from pathlib import Path
+    client.import_csv("stats.csv", Path("contracts/samples/http_stats_duy.csv").read_bytes())
+    result = client.stats("2026-11-01", "2026-11-30")
+    assert result["totals"] == {"income_vnd": 8000000, "expense_vnd": 750000, "balance_vnd": 7250000}
+    assert {r["category"]: r["expense_vnd"] for r in result["categories"]} == {"food": 300000, "transport": 150000, "shopping": 300000}
+    assert result["comparison"]["previous_period"] == {"start_date": "2026-10-02", "end_date": "2026-10-31"}
+    assert client.budget()["status"] == "not_configured"
+    values = {"monthly_income_vnd": 8000000, "essential_expense_vnd": 4000000,
+              "discretionary_expense_vnd": 3000000, "target_vnd": 12000000, "current_savings_vnd": 2000000}
+    saved = client.save_budget(values)
+    assert all(saved["budget"][key] == value for key, value in values.items())
+    assert client.budget() == saved
+    client.login("U002", "demo")
+    assert client.budget()["status"] == "not_configured"
+    assert client.stats("2026-11-01", "2026-11-30")["totals"]["expense_vnd"] == 0

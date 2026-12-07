@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from finance_api.csv_import import CsvImportResult
 from finance_api.models import CategoryList, ErrorResponse, LoginResult, Transaction, TransactionPage, User
+from finance_api.reporting_models import BudgetResult, StatsResult
 
 
 class HttpApiError(Exception):
@@ -129,3 +130,22 @@ class HttpApiClient:
 
     def import_csv(self, filename: str, content: bytes) -> dict:
         return self._parse(self._request("POST", "/transactions/import", files={"file": (filename, content, "text/csv")}), CsvImportResult)
+
+    def stats(self, start_date: str | None = None, end_date: str | None = None) -> dict:
+        params = {key: value for key, value in (("start_date", start_date), ("end_date", end_date)) if value}
+        return self._owned(self._parse(self._request("GET", "/stats", params=params), StatsResult))
+
+    def budget(self) -> dict:
+        result = self._parse(self._request("GET", "/budget"), BudgetResult)
+        if (result["status"] == "configured") != (result["budget"] is not None):
+            raise HttpApiError(200, "INVALID_RESPONSE", "Trạng thái ngân sách API không hợp lệ.")
+        if result["budget"]:
+            self._owned(result["budget"])
+        return result
+
+    def save_budget(self, values: dict) -> dict:
+        result = self._parse(self._request("PUT", "/budget", json=values), BudgetResult)
+        if result["status"] != "configured" or result["budget"] is None:
+            raise HttpApiError(200, "INVALID_RESPONSE", "API chưa xác nhận lưu ngân sách.")
+        self._owned(result["budget"])
+        return result
