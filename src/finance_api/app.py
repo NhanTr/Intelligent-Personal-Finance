@@ -1,4 +1,4 @@
-"""Health, auth, owner-scoped transaction CRUD and atomic CSV import endpoints."""
+"""Authenticated transaction CRUD, CSV import, descriptive stats and budgets."""
 
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -26,6 +26,8 @@ from .models import (Category, CategoryList, ErrorResponse, Health, ID_PATTERN, 
                      LoginResult, Transaction, TransactionCreate, TransactionFilters,
                      TransactionPage, TransactionPatch, User)
 from .rate_limit import LoginLimiter
+from .reporting import InvalidStatsPeriod, OwnedReports
+from .reporting_models import BudgetInput, BudgetResult, StatsFilters, StatsResult
 from .repository import CurrentUser, DuplicateTransaction, OwnedTransactions, public_user
 from .security import hash_password, token_hash, verify_password
 
@@ -179,6 +181,32 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
     auth_errors = {401: {"model": ErrorResponse, "headers": {"WWW-Authenticate": {"schema": {"type": "string"}}}}}
     input_errors = {**auth_errors, 422: {"model": ErrorResponse}}
     item_errors = {**input_errors, 404: {"model": ErrorResponse}}
+
+    @app.get("/stats", response_model=StatsResult, operation_id="getStats", tags=["Statistics"],
+             responses=input_errors, dependencies=[Depends(bearer)])
+    def stats(owner: Annotated[CurrentUser, Depends(current_user)],
+              filters: Annotated[StatsFilters, Query()], response: Response) -> dict:
+        try:
+            result = OwnedReports(db, owner).statistics(filters)
+        except InvalidStatsPeriod as exc:
+            raise ApiError(422, "VALIDATION_ERROR", "Dữ liệu không hợp lệ.",
+                           details=[{"field": "start_date", "message": str(exc)}]) from None
+        response.headers["Cache-Control"] = "no-store"
+        return result
+
+    @app.get("/budget", response_model=BudgetResult, operation_id="getBudget", tags=["Budget"],
+             responses=auth_errors, dependencies=[Depends(bearer)])
+    def get_budget(owner: Annotated[CurrentUser, Depends(current_user)], response: Response) -> dict:
+        response.headers["Cache-Control"] = "no-store"
+        return OwnedReports(db, owner).get_budget()
+
+    @app.put("/budget", response_model=BudgetResult, operation_id="setBudget", tags=["Budget"],
+             responses=input_errors, dependencies=[Depends(bearer)])
+    def set_budget(payload: BudgetInput, owner: Annotated[CurrentUser, Depends(current_user)],
+                   response: Response) -> dict:
+        result = OwnedReports(db, owner).set_budget(payload, app.state.clock.now())
+        response.headers["Cache-Control"] = "no-store"
+        return result
 
     @app.post("/transactions/import", response_model=CsvImportResult, operation_id="importTransactions",
               tags=["Transactions"], dependencies=[Depends(bearer)],
