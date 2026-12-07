@@ -94,29 +94,33 @@ def load_snapshot(manifest_path: Path) -> tuple[Manifest, list[SeedTransaction]]
     if b"\r" in raw:
         raise ValueError("CSV must use LF line endings")
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8"), newline=""), strict=True)
-    if reader.fieldnames != COLUMNS:
-        raise ValueError("Unexpected demo CSV columns")
     profiles = {p.user_id: p for p in manifest.profiles}
     counts = dict.fromkeys(profiles, 0)
     keys = set()
     rows = []
-    for line, row in enumerate(reader, start=2):
-        if set(row) != set(COLUMNS) or any(v is None for v in row.values()):
-            raise ValueError(f"Invalid CSV structure at row {line}")
-        if not re.fullmatch(r"[0-9]+", row["amount_vnd"]) or row["is_internal_transfer"] not in ("true", "false"):
-            raise ValueError(f"Invalid amount/boolean at row {line}")
-        item = SeedTransaction.model_validate({**row, "amount_vnd": int(row["amount_vnd"]),
-            "is_internal_transfer": row["is_internal_transfer"] == "true", "note": row["note"] or None})
-        key = (item.user_id, item.transaction_id)
-        if key in keys or item.user_id not in profiles:
-            raise ValueError(f"Duplicate key or unexpected owner at row {line}")
-        local_date = datetime.fromisoformat(item.timestamp).date()
-        profile = profiles[item.user_id]
-        if not profile.tracking_start_date <= local_date <= profile.tracking_end_date:
-            raise ValueError(f"Transaction outside confirmed history at row {line}")
-        keys.add(key)
-        counts[item.user_id] += 1
-        rows.append(item)
+    try:
+        if reader.fieldnames != COLUMNS:
+            raise ValueError("Unexpected demo CSV columns")
+        for line, row in enumerate(reader, start=2):
+            if set(row) != set(COLUMNS) or any(v is None for v in row.values()):
+                raise ValueError(f"Invalid CSV structure at row {line}")
+            if not re.fullmatch(r"[0-9]+", row["amount_vnd"]) or row["is_internal_transfer"] not in ("true", "false"):
+                raise ValueError(f"Invalid amount/boolean at row {line}")
+            item = SeedTransaction.model_validate({**row, "amount_vnd": int(row["amount_vnd"]),
+                "is_internal_transfer": row["is_internal_transfer"] == "true", "note": row["note"] or None})
+            key = (item.user_id, item.transaction_id)
+            if key in keys or item.user_id not in profiles:
+                raise ValueError(f"Duplicate key or unexpected owner at row {line}")
+            local_date = datetime.fromisoformat(item.timestamp).date()
+            profile = profiles[item.user_id]
+            if not profile.tracking_start_date <= local_date <= profile.tracking_end_date:
+                raise ValueError(f"Transaction outside confirmed history at row {line}")
+            keys.add(key)
+            counts[item.user_id] += 1
+            rows.append(item)
+    except csv.Error as exc:
+        # DictReader.line_num is stale when parsing fails, including in headers.
+        raise ValueError(f"Demo seed CSV syntax error at physical line {reader.reader.line_num}: {exc}") from exc
     if len(rows) != manifest.csv.transaction_count or any(counts[p.user_id] != p.transaction_count for p in manifest.profiles):
         raise ValueError("CSV counts disagree with manifest")
     return manifest, rows
