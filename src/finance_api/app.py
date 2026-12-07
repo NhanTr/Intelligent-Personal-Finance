@@ -1,4 +1,4 @@
-"""Health, authentication and atomic canonical CSV import endpoints."""
+"""Health, auth, owner-scoped transaction CRUD and atomic CSV import endpoints."""
 
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -8,22 +8,25 @@ import secrets
 import time
 from typing import Annotated, Protocol
 
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Path as PathParameter, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 from starlette.concurrency import run_in_threadpool
+from pydantic import ValidationError
 
-from finance_ml.schema import VN_TZ
+from finance_ml.schema import CANONICAL_CATEGORIES, ESSENTIAL_CATEGORIES, VN_TZ
 
 from . import CONTRACT_VERSION
 from .config import Settings
 from .db import Database
 from .csv_import import CsvImporter, CsvImportResult, CsvRejected, CsvTooLarge
 from .csv_upload import read_csv_upload
-from .models import ErrorResponse, Health, LoginInput, LoginResult, User
+from .models import (Category, CategoryList, ErrorResponse, Health, ID_PATTERN, LoginInput,
+                     LoginResult, Transaction, TransactionCreate, TransactionFilters,
+                     TransactionPage, TransactionPatch, User)
 from .rate_limit import LoginLimiter
-from .repository import CurrentUser, public_user
+from .repository import CurrentUser, DuplicateTransaction, OwnedTransactions, public_user
 from .security import hash_password, token_hash, verify_password
 
 
@@ -41,8 +44,10 @@ class SystemClock:
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str, *, headers: dict | None = None):
+    def __init__(self, status: int, code: str, message: str, *, headers: dict | None = None,
+                 details: list | None = None):
         self.status, self.code, self.message, self.headers = status, code, message, headers
+        self.details = details
 
 
 def error_body(code: str, message: str, details: list | None = None) -> dict:
@@ -52,6 +57,20 @@ def error_body(code: str, message: str, details: list | None = None) -> dict:
 def unauthenticated() -> ApiError:
     return ApiError(401, "UNAUTHENTICATED", "Phiên đăng nhập không hợp lệ.",
                     headers={"WWW-Authenticate": "Bearer"})
+
+
+def validation_details(errors: list[dict]) -> list[dict]:
+    # Do not serialize Pydantic input/ctx; they can contain passwords or user data.
+    return [{"field": ".".join(str(v) for v in e["loc"] if v != "body") or "body",
+             "message": "Trường không hợp lệ."} for e in errors]
+
+
+CATEGORY_LABELS = {
+    "food": "Ăn uống", "transport": "Di chuyển", "housing": "Nhà ở",
+    "utilities": "Điện nước", "shopping": "Mua sắm", "entertainment": "Giải trí",
+    "health": "Sức khỏe", "education": "Giáo dục", "salary": "Lương",
+    "bonus": "Thưởng", "transfer": "Chuyển nội bộ", "other": "Khác",
+}
 
 
 def current_user(request: Request) -> CurrentUser:
@@ -86,7 +105,7 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
 
     @app.exception_handler(ApiError)
     async def api_error_handler(request: Request, exc: ApiError):
-        return JSONResponse(error_body(exc.code, exc.message), status_code=exc.status, headers=exc.headers)
+        return JSONResponse(error_body(exc.code, exc.message, exc.details), status_code=exc.status, headers=exc.headers)
 
     @app.exception_handler(CsvRejected)
     async def csv_error_handler(request: Request, exc: CsvRejected):
@@ -99,10 +118,8 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):
-        # Do not serialize Pydantic's input/ctx; they can contain passwords.
-        details = [{"field": ".".join(str(v) for v in e["loc"] if v != "body") or "body",
-                    "message": "Trường không hợp lệ."} for e in exc.errors()]
-        return JSONResponse(error_body("VALIDATION_ERROR", "Dữ liệu không hợp lệ.", details), status_code=422)
+        return JSONResponse(error_body("VALIDATION_ERROR", "Dữ liệu không hợp lệ.",
+                                       validation_details(exc.errors())), status_code=422)
 
     @app.exception_handler(HTTPException)
     async def http_error_handler(request: Request, exc: HTTPException):
@@ -159,9 +176,13 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
             conn.execute("DELETE FROM sessions WHERE token_hash=? AND user_id=?", (owner.session_hash, owner.user_id))
         return Response(status_code=204)
 
+    auth_errors = {401: {"model": ErrorResponse, "headers": {"WWW-Authenticate": {"schema": {"type": "string"}}}}}
+    input_errors = {**auth_errors, 422: {"model": ErrorResponse}}
+    item_errors = {**input_errors, 404: {"model": ErrorResponse}}
+
     @app.post("/transactions/import", response_model=CsvImportResult, operation_id="importTransactions",
               tags=["Transactions"], dependencies=[Depends(bearer)],
-              responses={401: {"model": ErrorResponse}, 413: {"model": ErrorResponse},
+              responses={**auth_errors, 413: {"model": ErrorResponse},
                          422: {"model": CsvImportResult}, 409: {"model": CsvImportResult}},
               openapi_extra={"requestBody": {"required": True, "content": {"multipart/form-data": {
                   "schema": {"type": "object", "additionalProperties": False, "required": ["file"],
@@ -172,5 +193,65 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
         result = await run_in_threadpool(CsvImporter(db, owner).import_bytes, raw)
         response.headers["Cache-Control"] = "no-store"
         return result
+    @app.get("/categories", response_model=CategoryList, operation_id="listCategories", tags=["Transactions"],
+             responses=auth_errors, dependencies=[Depends(bearer)])
+    def categories(owner: Annotated[CurrentUser, Depends(current_user)], response: Response) -> CategoryList:
+        response.headers["Cache-Control"] = "no-store"
+        return CategoryList(items=[Category(code=code, label=CATEGORY_LABELS[code],
+                                           is_essential=code in ESSENTIAL_CATEGORIES)
+                                   for code in CANONICAL_CATEGORIES])
+
+    @app.get("/transactions", response_model=TransactionPage, operation_id="listTransactions", tags=["Transactions"],
+             responses=input_errors, dependencies=[Depends(bearer)])
+    def list_transactions(owner: Annotated[CurrentUser, Depends(current_user)],
+                          filters: Annotated[TransactionFilters, Query()], response: Response) -> dict:
+        response.headers["Cache-Control"] = "no-store"
+        return OwnedTransactions(db, owner).list_page(filters)
+
+    @app.post("/transactions", status_code=201, response_model=Transaction, operation_id="createTransaction",
+              tags=["Transactions"], responses={**input_errors, 409: {"model": ErrorResponse},
+              201: {"headers": {"Location": {"schema": {"type": "string"}}}}}, dependencies=[Depends(bearer)])
+    def create_transaction(payload: TransactionCreate, owner: Annotated[CurrentUser, Depends(current_user)],
+                           response: Response) -> dict:
+        try:
+            created = OwnedTransactions(db, owner).create(payload)
+        except DuplicateTransaction:
+            raise ApiError(409, "DUPLICATE_TRANSACTION", "Mã giao dịch đã tồn tại.") from None
+        response.headers["Location"] = f"/transactions/{payload.transaction_id}"
+        response.headers["Cache-Control"] = "no-store"
+        return created
+
+    @app.get("/transactions/{transaction_id}", response_model=Transaction, operation_id="getTransaction",
+             tags=["Transactions"], responses=item_errors, dependencies=[Depends(bearer)])
+    def get_transaction(transaction_id: Annotated[str, PathParameter(min_length=1, max_length=128, pattern=ID_PATTERN)],
+                        owner: Annotated[CurrentUser, Depends(current_user)], response: Response) -> dict:
+        record = OwnedTransactions(db, owner).get(transaction_id)
+        if record is None:
+            raise ApiError(404, "NOT_FOUND", "Không tìm thấy.")
+        response.headers["Cache-Control"] = "no-store"
+        return record
+
+    @app.patch("/transactions/{transaction_id}", response_model=Transaction, operation_id="updateTransaction",
+               tags=["Transactions"], responses=item_errors, dependencies=[Depends(bearer)])
+    def patch_transaction(transaction_id: Annotated[str, PathParameter(min_length=1, max_length=128, pattern=ID_PATTERN)],
+                          payload: TransactionPatch, owner: Annotated[CurrentUser, Depends(current_user)],
+                          response: Response) -> dict:
+        try:
+            record = OwnedTransactions(db, owner).patch(transaction_id, payload)
+        except ValidationError as exc:
+            raise ApiError(422, "VALIDATION_ERROR", "Dữ liệu không hợp lệ.",
+                           details=validation_details(exc.errors())) from None
+        if record is None:
+            raise ApiError(404, "NOT_FOUND", "Không tìm thấy.")
+        response.headers["Cache-Control"] = "no-store"
+        return record
+
+    @app.delete("/transactions/{transaction_id}", status_code=204, operation_id="deleteTransaction",
+                tags=["Transactions"], responses=item_errors, dependencies=[Depends(bearer)])
+    def delete_transaction(transaction_id: Annotated[str, PathParameter(min_length=1, max_length=128, pattern=ID_PATTERN)],
+                           owner: Annotated[CurrentUser, Depends(current_user)]) -> Response:
+        if not OwnedTransactions(db, owner).delete(transaction_id):
+            raise ApiError(404, "NOT_FOUND", "Không tìm thấy.")
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
     return app

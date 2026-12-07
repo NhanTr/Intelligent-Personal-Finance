@@ -12,12 +12,14 @@ import threading
 
 from fastapi.testclient import TestClient
 import jsonschema
+import pandas as pd
 import pytest
 import yaml
 
 from finance_api.app import create_app
 from finance_api.db import Database
 from finance_api.seed import seed_demo
+from finance_ml.data.cleaning import clean_transactions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -413,3 +415,71 @@ def test_200_row_canonical_handoff_preserves_source_values_and_totals(client, he
     income = sum(r[4] for r in rows if r[3] == "income" and not r[6])
     expense = sum(r[4] for r in rows if r[3] == "expense" and not r[6])
     assert (income, expense, income - expense, sum(r[6] for r in rows)) == (18_228_000, 16_643_000, 1_585_000, 7)
+    exported = []
+    for offset in (0, 100):
+        page = client.get("/transactions", headers=headers, params={"limit": 100, "offset": offset})
+        assert page.status_code == 200 and page.json()["total"] == 200
+        exported.extend(page.json()["items"])
+    cleaned, report = clean_transactions(pd.DataFrame(exported))
+    assert (report.input_rows, report.valid_rows, report.dropped_invalid_rows,
+            report.deduplicated_rows, report.internal_transfer_rows) == (200, 200, 0, 0, 7)
+    assert set(cleaned["transaction_id"]) == {row["transaction_id"] for row in canonical}
+    assert set(cleaned["user_id"]) == {"user_001"}
+
+
+def test_import_to_filtered_paged_crud_and_restart(client, headers, db, clock):
+    raw = (ROOT / "contracts/samples/http_transactions_valid.csv").read_bytes()
+    original_metadata = client.get("/auth/me", headers=headers).json()
+    accepted(upload(client, headers, raw), 4)
+    other = auth(client, "user_002")
+    assert client.get("/transactions", headers=other).json()["total"] == 0
+    selected = client.get("/transactions", headers=headers, params={
+        "start_date": "2026-11-02", "end_date": "2026-11-03", "type": "expense", "limit": 1, "offset": 1})
+    assert selected.status_code == 200
+    schema(selected, "TransactionPage")
+    assert selected.json()["total"] == 2
+    assert [r["transaction_id"] for r in selected.json()["items"]] == ["http_food_001"]
+    path = "/transactions/http_food_001"
+    original = client.get(path, headers=headers)
+    assert original.status_code == 200
+    schema(original, "Transaction")
+    assert original.json()["timestamp"] == "2026-11-02T12:00:00.000000+07:00"
+    assert original.json()["amount_vnd"] == 500_000
+    assert client.get(path, headers=other).status_code == 404
+    assert client.patch(path, headers=other, json={"amount_vnd": 1}).status_code == 404
+    assert client.delete(path, headers=other).status_code == 404
+    modified = client.patch(path, headers=headers, json={"amount_vnd": 600_000, "note": "Imported then checked"})
+    assert modified.status_code == 200
+    schema(modified, "Transaction")
+    with TestClient(create_app(db.path, clock=clock)) as restarted:
+        assert restarted.get(path, headers=headers).json() == modified.json()
+        assert restarted.get("/transactions", headers=headers).json()["total"] == 4
+        assert restarted.delete(path, headers=headers).status_code == 204
+        assert restarted.get(path, headers=headers).status_code == 404
+        assert restarted.get("/transactions", headers=headers).json()["total"] == 3
+        assert restarted.get("/auth/me", headers=headers).json() == original_metadata
+
+
+def test_csv_and_json_creation_share_duplicate_keys_without_replacing(client, headers, db):
+    body = {**BASE, "amount_vnd": 80_000, "is_internal_transfer": False}
+    response = client.post("/transactions", headers=headers, json=body)
+    assert response.status_code == 201
+    before = snapshot(db)
+    raw = payload([{**BASE, "transaction_id": "new_before_duplicate"}, BASE])
+    rejected(upload(client, headers, raw), field="transaction_id", line=3, code="DUPLICATE_TRANSACTION")
+    assert snapshot(db) == before
+    accepted(upload(client, headers, payload([{**BASE, "transaction_id": "imported"}])), 1)
+    before = snapshot(db)
+    duplicate = client.post("/transactions", headers=headers, json={**body, "transaction_id": "imported", "amount_vnd": 999})
+    assert duplicate.status_code == 409 and duplicate.json()["error"]["code"] == "DUPLICATE_TRANSACTION"
+    assert snapshot(db) == before
+
+
+def test_import_route_coexists_with_a_transaction_named_import(client, headers):
+    accepted(upload(client, headers, payload([{**BASE, "transaction_id": "import"}])), 1)
+    path = "/transactions/import"
+    assert client.get(path, headers=headers).json()["transaction_id"] == "import"
+    assert client.patch(path, headers=headers, json={"note": "Literal ID"}).status_code == 200
+    accepted(upload(client, headers, payload([{**BASE, "transaction_id": "another_import"}])), 1)
+    assert client.delete(path, headers=headers).status_code == 204
+    assert client.get(path, headers=headers).status_code == 404
