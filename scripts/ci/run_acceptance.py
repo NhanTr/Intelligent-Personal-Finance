@@ -13,6 +13,26 @@ import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[2]
+MANDATORY_CASES = frozenset(
+    {"acceptance.test_browser::" + name for name in (
+        "test_f1_f5_chain_persistence_and_hand_checked_numbers", "test_csv_rollback_duplicate_and_owner_warning",
+        "test_two_sessions_owner_isolation_and_revoked_login", "test_forecast_boundaries_and_new_account",
+        "test_model_failure_keeps_core_working[missing]", "test_model_failure_keeps_core_working[corrupt]",
+        "test_stale_feedback_requires_new_confirmation", "test_network_loss_never_reports_feedback_saved",
+        "test_savings_edges_and_empty_statistics", "test_warm_http_latency",
+        "test_desktop_and_mobile_render_without_horizontal_overflow",
+    )} | {"acceptance.test_forms::" + name for name in (
+        "test_submitted_id_and_exact_timestamp_survive_form_rerun", "test_editing_id_new_cannot_replace_create_timestamp",
+    )}
+)
+
+
+def mandatory_cases_pass(cases: list[dict]) -> bool:
+    for ref in MANDATORY_CASES:
+        matches = [case for case in cases if case["test_ref"] == ref]
+        if len(matches) != 1 or matches[0]["state"] != "passed":
+            return False
+    return True
 
 
 def git(*args: str) -> str:
@@ -70,10 +90,11 @@ def main() -> int:
         {"id": "K3-02-negative-paths", "test_refs": [case["test_ref"] for case in receipt["cases"] if any(word in case["test_ref"] for word in ("rollback", "boundaries", "model_failure", "stale", "network", "edges"))]},
     ]
     receipt["negative_path_bindings"] = [case for case in receipt["cases"] if any(word in case["test_ref"] for word in ("rollback", "boundaries", "model_failure", "stale", "network", "two_sessions", "edges"))]
+    receipt["mandatory_cases_passed"] = mandatory_cases_pass(receipt["cases"])
     (output / "receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
     print((output / "pytest.log").read_text(encoding="utf-8"))
     print("Evidence:", output / "receipt.json")
-    return result.returncode if receipt["content_unchanged"] else 1
+    return result.returncode if receipt["content_unchanged"] and receipt["mandatory_cases_passed"] else 1
 
 
 if __name__ == "__main__":

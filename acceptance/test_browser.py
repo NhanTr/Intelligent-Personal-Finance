@@ -8,24 +8,22 @@ import time
 
 from playwright.sync_api import expect
 import pytest
+from acceptance.browser_sync import act, idle, watch
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def settle(page):
-    # Streamlit sends widget events over a websocket, then replaces the page tree.
-    # Allow that event to start before waiting for the explicit script-idle state.
-    page.wait_for_timeout(200)
-    expect(page.get_by_test_id("stApp")).to_have_attribute("data-test-script-state", "notRunning", timeout=15000)
+    idle(page)
 
 
 def button(page, name):
-    page.get_by_role("button", name=name, exact=True).click()
-    settle(page)
+    act(page, lambda: page.get_by_role("button", name=name, exact=True).click())
 
 
 def login(page, account="U001"):
+    watch(page)
     page.get_by_label("Tài khoản", exact=True).click()
     page.get_by_role("option", name=account, exact=True).click()
     page.get_by_label("Mật khẩu", exact=True).fill("demo")
@@ -34,8 +32,10 @@ def login(page, account="U001"):
 
 
 def nav(page, name):
-    page.get_by_test_id("stSidebar").get_by_text(name, exact=True).click()
-    settle(page)
+    if page.get_by_role("radio", name=name, exact=True).is_checked():
+        idle(page)
+        return
+    act(page, lambda: page.get_by_test_id("stSidebar").get_by_text(name, exact=True).click())
 
 
 def db_rows(services, sql, params=()):
@@ -45,12 +45,11 @@ def db_rows(services, sql, params=()):
 
 def upload(page, content=None, name="stats.csv"):
     nav(page, "Thu chi")
-    page.get_by_text("Nhập CSV", exact=True).click()
-    settle(page)
-    page.locator('input[type="file"]').set_input_files(
+    if not page.get_by_role("radio", name="Nhập CSV", exact=True).is_checked():
+        act(page, lambda: page.get_by_text("Nhập CSV", exact=True).click())
+    act(page, lambda: page.locator('input[type="file"]').set_input_files(
         {"name": name, "mimeType": "text/csv", "buffer": content}
-        if content is not None else str(ROOT / "contracts/samples/http_stats_duy.csv"))
-    settle(page)
+        if content is not None else str(ROOT / "contracts/samples/http_stats_duy.csv")))
     button(page, "Nhập toàn bộ CSV")
 
 
@@ -79,16 +78,14 @@ def test_f1_f5_chain_persistence_and_hand_checked_numbers(page, services):
     page.get_by_label("Đến ngày (YYYY-MM-DD)", exact=True).fill("2026-11-01")
     button(page, "Áp dụng bộ lọc")
     expect(page.get_by_text("Tổng 1 giao dịch", exact=False)).to_be_visible()
-    page.get_by_text("Sửa / xóa", exact=True).click()
-    settle(page)
+    act(page, lambda: page.get_by_text("Sửa / xóa", exact=True).click())
     page.get_by_label("Mã giao dịch cần sửa / xóa", exact=True).fill("requested-id")
-    page.get_by_label("Mã giao dịch cần sửa / xóa", exact=True).press("Enter")
-    settle(page)
+    act(page, lambda: page.get_by_label("Mã giao dịch cần sửa / xóa", exact=True).press("Enter"))
     page.get_by_label("Ghi chú", exact=True).fill("đã sửa qua UI")
     button(page, "Lưu thay đổi")
     expect(page.get_by_text("Đã lưu thay đổi.", exact=True)).to_be_visible()
     assert db_rows(services, "SELECT timestamp,note FROM transactions WHERE transaction_id='requested-id'") == [(stamp, "đã sửa qua UI")]
-    page.get_by_text("Xác nhận xóa giao dịch và feedback liên quan", exact=True).click()
+    act(page, lambda: page.get_by_text("Xác nhận xóa giao dịch và feedback liên quan", exact=True).click())
     expect(page.get_by_label("Xác nhận xóa giao dịch và feedback liên quan", exact=True)).to_be_checked()
     settle(page)
     button(page, "Xóa giao dịch")
@@ -116,7 +113,7 @@ def test_f1_f5_chain_persistence_and_hand_checked_numbers(page, services):
     button(page, "Sai")
     expect(page.get_by_text("Đã lưu SQLite: Sai", exact=True)).to_be_visible()
     with page.expect_download() as downloaded:
-        page.get_by_role("button", name="Xuất feedback CSV").click()
+        button(page, "Xuất feedback CSV")
     content = Path(downloaded.value.path()).read_text(encoding="utf-8")
     assert content.splitlines()[0] == "transaction_id,user_id,is_confirmed_anomaly,model_version,created_at"
     assert ",user_001,false,v1.0.0," in content
@@ -164,6 +161,7 @@ def test_two_sessions_owner_isolation_and_revoked_login(page, browser, services)
     second_context = browser.new_context()
     try:
         other = second_context.new_page()
+        watch(other)
         other.goto(services.ui_url)
         login(other, "U002")
         nav(other, "Thu chi")

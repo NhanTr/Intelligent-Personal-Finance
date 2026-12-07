@@ -18,6 +18,7 @@ import pytest
 
 from finance_api.db import Database
 from finance_api.seed import seed_demo
+from acceptance.browser_sync import watch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -141,6 +142,7 @@ def browser():
 def page(request, browser, services):
     context = browser.new_context(viewport={"width": 1440, "height": 1000}, locale="vi-VN")
     page = context.new_page()
+    watch(page)
     page.set_default_timeout(15000)
     try:
         page.goto(services.ui_url)

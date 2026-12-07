@@ -16,6 +16,8 @@ Linux CI cố định Ubuntu 24.04 tương thích Playwright đã khóa, dùng `
 
 Kết quả tại `.cache/acceptance-final`: `receipt.json`, JUnit, log pytest, ảnh, log API/UI, số đo và PID/exit code từng tiến trình. CI lưu artifact gắn `${github.sha}`. Receipt ghi commit, tree, hash nội dung đã kiểm tra, trạng thái dirty, môi trường và hash dữ liệu/lock/model pointer. Thay đổi nội dung trong khi chạy khiến runner thất bại. Bằng chứng trên nhánh công việc chỉ chứng nhận ứng viên; phải chạy lại trên SHA `develop` sau tích hợp.
 
+Runner chỉ đạt khi mọi ca bắt buộc và cả hai biến thể model thiếu/hỏng đều có đúng một kết quả `passed`; lọc mất ca, `skip` hoặc receipt lặp đều thất bại. Điều khiển browser chờ bản tin `script_finished=FINISHED_SUCCESSFULLY` của Streamlit, bao gồm chuỗi `st.rerun`, trước thao tác tiếp theo.
+
 ## Ma trận truy vết
 
 | Tiêu chí #22 / ca tham chiếu D1 | Kiểm thử thực thi | Đối soát |
