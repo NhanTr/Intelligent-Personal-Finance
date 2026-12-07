@@ -29,6 +29,13 @@ dev = [
     "httpx>=0.27.0,<1.0.0",
 ]
 
+[project.optional-dependencies]
+ui = [
+    "streamlit==1.67.0",
+    "altair==6.3.0",
+    "httpx>=0.27.0,<1.0.0",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/finance_ml", "src/finance_api"]
 
