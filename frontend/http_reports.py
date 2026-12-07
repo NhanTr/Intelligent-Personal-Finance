@@ -12,8 +12,8 @@ def dashboard_page(client) -> None:
         start = st.text_input("Kỳ từ ngày (YYYY-MM-DD)")
         end = st.text_input("Kỳ đến ngày (YYYY-MM-DD)")
         if st.form_submit_button("Xem thống kê"):
-            st.session_state.stats_period = (start or None, end or None)
-    result = client.stats(*st.session_state.get("stats_period", (None, None)))
+            st.session_state.applied_stats_period = (start or None, end or None)
+    result = client.stats(*st.session_state.get("applied_stats_period", (None, None)))
     labels = {item["code"]: item["label"] for item in client.categories()}
     period = result["period"]
     if period["start_date"] is None:
