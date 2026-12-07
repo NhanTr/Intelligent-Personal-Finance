@@ -10,7 +10,7 @@ bật bảo vệ nhánh và đổi nhánh mặc định. File cấu hình cần 
 **Bàn giao K1 cho backend/UI:** [hợp đồng HTTP và ERD](contracts/HTTP_API_CONTRACT.md)
 và [OpenAPI](contracts/openapi.yaml) mô tả giao diện triển khai K2/K3. K2-01 đã có
 health, login/me/logout và SQLite; K2-02 bổ sung danh mục, CRUD và lọc giao dịch.
-K2-03 bổ sung nhập CSV nguyên tử; K2-04 thêm thống kê/ngân sách. API ML thuộc #16. Xác nhận
+K2-03 bổ sung nhập CSV nguyên tử; K2-04 thêm thống kê/ngân sách. K3 bổ sung API ML và feedback bền vững (#16). Xác nhận
 giảng viên về dữ liệu mô phỏng tiếp tục theo dõi ở #6.
 Hợp đồng 0.2.0 bổ sung kiểm tra feedback cũ, precision timestamp, lỗi/rate limit
 đăng nhập và [manifest demo ba tài khoản](data/demo/k1_demo_manifest.json). Backend
@@ -90,9 +90,9 @@ JSON `user` nhận từ smoke test HTTP thật ngày 02/12/2026 (token đã bỏ
 }
 ```
 
-OpenAPI runtime tại `/openapi.json` và `/docs` liệt kê **14 operation trên 10 path**:
-bốn health/auth, sáu danh mục/CRUD, nhập CSV và ba operation thống kê/ngân sách.
-Backend tích hợp #8, #15 và #9; API ML thuộc #16. UI D1 hiện dùng mock;
+OpenAPI runtime tại `/openapi.json` và `/docs` liệt kê **18 operation trên 14 path**:
+bốn health/auth, sáu danh mục/CRUD, nhập CSV, ba operation thống kê/ngân sách và bốn ML/feedback.
+Backend tích hợp #8, #15, #9 và #16. UI D1 hiện dùng mock;
 Duy nối HTTP thật ở #20.
 
 ### CRUD và lọc giao dịch — bàn giao #8 cho Duy
@@ -166,8 +166,8 @@ có thể gửi từng dòng bằng POST với các trường JSON cùng tên; A
 PATCH đổi nội dung chấm điểm xóa feedback của giao dịch ở mọi model version trong
 cùng transaction SQLite. Sửa note, giá trị không đổi hoặc timezone tương đương
 giữ feedback. DELETE cascade xóa feedback; lỗi ghi rollback toàn bộ. API gửi
-feedback thực sẽ được triển khai ở #16; kiểm thử #8 dùng fixture feedback để
-xác minh việc bảo toàn/xóa nhãn trên SQLite thật.
+feedback thực đã có ở #16; kiểm thử K3 xác minh lưu, gửi lặp, chống phản hồi cũ,
+export và bảo toàn/xóa nhãn trên SQLite thật.
 
 Đăng nhập sai trả `401 INVALID_CREDENTIALS`; token thiếu/sai/hết hạn/thu hồi trả
 `401 UNAUTHENTICATED`. Mỗi cửa sổ trượt 60 giây nhận tối đa 5 lượt/cặp ID–IP và
@@ -415,6 +415,82 @@ uv run python scripts/evaluate.py \
 Lệnh này ghi dấu vết kiểm toán vào `artifacts/synthetic/metrics/test_evaluation_lock.json`, xuất `test_metrics.json`, `anomaly_manual_review_test.csv` và tự động cập nhật `docs/model_card.md`.
 
 ---
+
+## K3 — API dự báo, cảnh báo và feedback thật
+
+Backend nạp bundle một lần khi khởi động. Mặc định dùng
+`artifacts/models/active.json`; có thể chọn bundle tin cậy khác trước khi chạy:
+
+```powershell
+$env:FINANCE_MODEL_POINTER = "artifacts/models/active.json"
+uv run --python 3.12 --frozen python -m finance_api serve
+```
+
+Đổi pointer cần restart. Bundle thiếu/hỏng hoặc không suy luận được chuyển sang
+baseline F3 và `model_unavailable` F4; auth/CRUD/CSV/stats/budget vẫn hoạt động.
+Log server ghi version và nguyên nhân fallback; không train/promote trong request.
+`/health` giữ nguyên schema 0.2.0. DB schema v1 đã có bảng feedback nên không cần migration.
+
+Ví dụ PowerShell dưới đây tạo phiên đăng nhập riêng:
+
+```powershell
+$base = "http://127.0.0.1:8000"
+$loginBody = @{ user_id = "user_001"; password = "demo" } | ConvertTo-Json
+$session = Invoke-RestMethod "$base/auth/login" -Method Post -ContentType "application/json" -Body $loginBody
+$headers = @{ Authorization = "Bearer $($session.access_token)" }
+$me = Invoke-RestMethod "$base/auth/me" -Headers $headers
+$origin = $me.demo_context.forecast_as_of_date
+$forecast = Invoke-RestMethod "$base/forecast?as_of_date=$origin" -Headers $headers
+$batch = Invoke-RestMethod "$base/anomalies" -Headers $headers
+$alert = $batch.items | Where-Object is_anomaly | Select-Object -First 1
+if ($null -ne $alert) {
+    $id = [Uri]::EscapeDataString($alert.transaction_id)
+    $detail = Invoke-WebRequest "$base/anomalies?transaction_id=$id" -Headers $headers
+    $scored = $detail.Content | ConvertFrom-Json
+    $body = @{
+        is_confirmed_anomaly = $true
+        model_version = $scored.model_version
+        transaction_fingerprint = [string](@($detail.Headers["Transaction-Fingerprint"])[0])
+    } | ConvertTo-Json
+    Invoke-RestMethod "$base/anomalies/$id/feedback" -Method Post -Headers $headers -ContentType "application/json" -Body $body
+}
+Invoke-WebRequest "$base/feedback/export" -Headers $headers -OutFile "feedback.csv"
+Invoke-RestMethod "$base/auth/logout" -Method Post -Headers $headers
+```
+
+F3 trả tổng chi **7 ngày** bằng VND, không phải dự báo tháng. Demo lấy ngày gốc
+21/08/2026 từ `/auth/me`, dự báo 22–28/08 trước final test. Thiếu khoảng lịch sử
+đã xác nhận/ngoài khoảng trả `insufficient_data`, `days_available=0`, giá trị null.
+Trong khoảng, dưới 28 ngày vẫn null; đủ 28 ngày mới có `ok` hoặc `fallback_baseline`.
+Không truyền ngày dùng hôm nay Việt Nam. Import/CRUD không tự xác nhận lịch sử.
+
+F4 dùng toàn bộ lịch sử riêng của user để tính đặc trưng nhân quả, rồi mới lọc
+ID. User mới có giao dịch vẫn dùng thống kê nền đã học. Điểm không phải xác suất
+gian lận; hệ thống không tự chặn/xóa giao dịch. UI hiển thị nguyên disclaimer/lý do.
+
+UI phải mở **đúng một ID** trước khi xác nhận, giữ `Transaction-Fingerprint`
+cùng `model_version`. Danh sách/nhiều ID hoặc model thiếu không có fingerprint.
+POST feedback nhận đúng ba trường trong ví dụ, owner và thời gian UTC+7 do server cấp.
+
+| Kết quả | UI cần xử lý |
+|---|---|
+| 200 feedback | Đã lưu SQLite; gửi lại cùng lựa chọn giữ `created_at`, đổi lựa chọn cập nhật thời gian |
+| 404 NOT_FOUND | Không có giao dịch trong phạm vi user |
+| 409 MODEL_VERSION_CONFLICT | Tải lại cảnh báo/version |
+| 409 STALE_TRANSACTION | Giao dịch đã đổi; tải lại và yêu cầu người dùng xác nhận mới |
+| 409 NOT_AN_ALERT | Giao dịch hiện không phải cảnh báo |
+| 503 MODEL_UNAVAILABLE | Chưa thể xác nhận cảnh báo; không hiển thị đã lưu |
+
+Export UTF-8 chỉ của user phiên, gồm cả version cũ còn hợp lệ, đúng thứ tự năm cột:
+`transaction_id,user_id,is_confirmed_anomaly,model_version,created_at`.
+Boolean `true/false`; chưa có dữ liệu thì chỉ có header. Nhân đọc bằng
+`FeedbackRecord`/CSV reader hiện có; **trước retrain nhiều user**, #18 phải ánh xạ
+cả giao dịch và feedback từ cặp `(user_id, transaction_id)` theo contract để tránh
+ghép chéo ID. Việc export không tự chạy retrain hoặc mở tập ML test cuối kỳ.
+
+```powershell
+uv run --python 3.12 --frozen python -m pytest tests/test_api_ml.py tests/test_api_ml_runtime.py -q
+```
 
 ## 4. Tài liệu & Hồ sơ Bàn giao chính
 
