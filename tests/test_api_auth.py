@@ -83,7 +83,8 @@ def test_health_and_only_implemented_operations(client):
     assert response.json() == {"status": "ok", "contract_version": "0.2.0"}
     assert_schema(response, "Health")
     spec = client.get("/openapi.json").json()
-    assert set(spec["paths"]) == {"/health", "/auth/login", "/auth/me", "/auth/logout"}
+    assert set(spec["paths"]) == {"/health", "/auth/login", "/auth/me", "/auth/logout", "/transactions/import"}
+    assert sum(len(methods) for methods in spec["paths"].values()) == 5
     for path in spec["paths"]:
         method = next(iter(spec["paths"][path]))
         assert spec["paths"][path][method]["operationId"] == CONTRACT["paths"][path][method]["operationId"]
