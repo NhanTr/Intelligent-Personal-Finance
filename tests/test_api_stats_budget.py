@@ -416,3 +416,49 @@ def test_stats_uses_one_read_snapshot_for_range_and_aggregates(client, headers, 
     assert sum(row["expense_vnd"] for row in result["weeks"]) == 100
     assert sum(row["expense_vnd"] for row in result["categories"]) == 100
     assert get_stats(client, headers)["totals"]["expense_vnd"] == 1000
+
+
+def test_http_csv_crud_changes_reconcile_statistics_and_budget(client, headers):
+    raw = (ROOT / "contracts/samples/http_stats_duy.csv").read_bytes()
+    imported = client.post("/transactions/import", headers=headers,
+                           files={"file": ("duy.csv", raw, "text/csv")})
+    assert imported.status_code == 200 and imported.json() == dict(accepted=7, errors=[], warnings=[])
+    assert get_stats(client, headers)["totals"] == dict(income_vnd=8_000_000, expense_vnd=750_000, balance_vnd=7_250_000)
+
+    other = auth(client, "user_002")
+    body = dict(transaction_id="GD002", timestamp="2026-11-02T12:00:00+07:00", type="expense",
+                amount_vnd=9_999, category="food", is_internal_transfer=False)
+    assert client.post("/transactions", headers=other, json=body).status_code == 201
+    assert get_stats(client, other)["totals"]["expense_vnd"] == 9_999
+    assert get_stats(client, headers)["totals"]["expense_vnd"] == 750_000
+
+    assert client.patch("/transactions/GD002", headers=headers, json={"amount_vnd": 220_000}).status_code == 200
+    assert get_stats(client, headers)["totals"]["expense_vnd"] == 850_000
+    assert client.post("/transactions", headers=headers, json={
+        **body, "transaction_id": "new_json", "amount_vnd": 50_000}).status_code == 201
+    assert get_stats(client, headers)["totals"]["expense_vnd"] == 900_000
+    assert client.patch("/transactions/GD007", headers=headers, json={
+        "category": "shopping", "is_internal_transfer": False}).status_code == 200
+    assert get_stats(client, headers)["totals"]["expense_vnd"] == 1_400_000
+    assert client.post("/transactions", headers=headers, json={
+        **body, "transaction_id": "hidden_transfer", "type": "income", "amount_vnd": 1_000_000,
+        "category": "transfer", "is_internal_transfer": True}).status_code == 201
+    assert client.delete("/transactions/GD005", headers=headers).status_code == 204
+    result = get_stats(client, headers)
+    assert result["totals"] == dict(income_vnd=8_000_000, expense_vnd=1_100_000, balance_vnd=6_900_000)
+    assert sum(row["expense_vnd"] for row in result["categories"]) == 1_100_000
+    assert sum(row["expense_vnd"] for row in result["weeks"]) == 1_100_000
+    assert {row["category"]: row["expense_vnd"] for row in result["categories"]} == {
+        "food": 450_000, "shopping": 500_000, "transport": 150_000}
+
+    saved = client.put("/budget", headers=headers, json=BUDGET)
+    assert saved.status_code == 200
+    assert get_stats(client, headers) == result
+    duplicate = client.post("/transactions/import", headers=headers, files={"file": ("repeat.csv", raw)})
+    assert duplicate.status_code == 422 and duplicate.json()["accepted"] == 0
+    invalid_raw = raw.replace(b"GD00", b"invalid_GD00").replace(b"120000", b"-1")
+    invalid = client.post("/transactions/import", headers=headers, files={"file": ("invalid.csv", invalid_raw)})
+    assert invalid.status_code == 422 and invalid.json()["accepted"] == 0
+    assert get_stats(client, headers) == result
+    assert client.get("/budget", headers=headers).json() == saved.json()
+    assert get_stats(client, other)["totals"]["expense_vnd"] == 9_999
