@@ -12,7 +12,7 @@ uv run --python 3.12 --frozen --extra ui --group acceptance python -m playwright
 uv run --python 3.12 --frozen --extra ui --group acceptance python scripts/ci/run_acceptance.py
 ```
 
-Linux CI dùng `playwright install --with-deps chromium`. Runner tự tạo DB tạm từ manifest đã kiểm chứng, mở API/UI ở cổng loopback trống, chạy Chromium rồi dừng các tiến trình do chính nó tạo. Không dùng DB runtime của người đang chạy ứng dụng. Không train, promote hoặc mở tập ML test cuối kỳ.
+Linux CI cố định Ubuntu 24.04 tương thích Playwright đã khóa, dùng `playwright install --with-deps chromium`. Runner tự tạo DB tạm từ manifest đã kiểm chứng, mở API/UI ở cổng loopback trống, chạy Chromium rồi dừng các tiến trình do chính nó tạo. Không dùng DB runtime của người đang chạy ứng dụng. Không train, promote hoặc mở tập ML test cuối kỳ.
 
 Kết quả tại `.cache/acceptance-final`: `receipt.json`, JUnit, log pytest, ảnh, log API/UI, số đo và PID/exit code từng tiến trình. CI lưu artifact gắn `${github.sha}`. Receipt ghi commit, tree, hash nội dung đã kiểm tra, trạng thái dirty, môi trường và hash dữ liệu/lock/model pointer. Thay đổi nội dung trong khi chạy khiến runner thất bại. Bằng chứng trên nhánh công việc chỉ chứng nhận ứng viên; phải chạy lại trên SHA `develop` sau tích hợp.
 

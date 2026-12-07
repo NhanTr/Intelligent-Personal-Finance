@@ -286,5 +286,12 @@ def test_desktop_and_mobile_render_without_horizontal_overflow(page, services):
     login(page)
     for width, height in ((1440, 1000), (390, 844)):
         page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(400)  # Let the native sidebar viewport transition finish.
+        if width < 640:
+            collapse = page.get_by_role("button", name="Collapse sidebar", exact=True)
+            if collapse.is_visible():
+                collapse.click()
+                page.wait_for_timeout(400)
+            expect(page.get_by_role("heading", name="Tổng quan tài chính", exact=True)).to_be_in_viewport()
         page.wait_for_function("document.documentElement.scrollWidth <= window.innerWidth")
         page.screenshot(path=str(services.directory / f"dashboard-{width}.png"), full_page=True)
