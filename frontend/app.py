@@ -25,7 +25,7 @@ def reset_view() -> None:
 def show_error(exc: HttpApiError) -> None:
     if exc.status == 401 and exc.code != "INVALID_CREDENTIALS":
         reset_view()
-        st.session_state.notice = "Phiên đã hết hạn. Vui lòng đăng nhập lại."
+        st.session_state.login_notice = "Phiên đã hết hạn. Vui lòng đăng nhập lại."
         st.rerun()
     st.error(f"{exc} ({exc.code})")
     if exc.retry_after:
@@ -50,7 +50,7 @@ def transaction_fields(categories: list[dict], row: dict | None = None) -> dict:
         st.session_state.setdefault("create_timestamp", datetime.now(VN_TZ).isoformat(timespec="seconds"))
     timestamp = st.text_input("Thời điểm (ISO-8601, có múi giờ)",
                               value=row.get("timestamp", st.session_state.get("create_timestamp", "")),
-                              key="timestamp_" + row.get("transaction_id", "new"))
+                              key="edit_timestamp_" + row["transaction_id"] if row else "create_timestamp_input")
     kind = st.selectbox("Chiều giao dịch", ["expense", "income"],
                         index=["expense", "income"].index(row.get("type", "expense")),
                         format_func=lambda value: {"expense": "Chi", "income": "Thu"}[value])
@@ -69,7 +69,7 @@ def transaction_fields(categories: list[dict], row: dict | None = None) -> dict:
 def transactions_page(client: HttpApiClient) -> None:
     st.title("Thu chi")
     if st.session_state.pop("reset_create", False):
-        for key in ("create_id", "create_timestamp", "create_id_input", "timestamp_new"):
+        for key in ("create_id", "create_timestamp", "create_id_input", "create_timestamp_input"):
             st.session_state.pop(key, None)
     if st.session_state.pop("reset_edit", False):
         st.session_state.pop("edit_transaction_id", None)
@@ -81,13 +81,13 @@ def transactions_page(client: HttpApiClient) -> None:
         kind = st.selectbox("Lọc loại", ["Tất cả", "expense", "income"])
         category = st.selectbox("Lọc danh mục", ["Tất cả", *labels], format_func=lambda value: labels.get(value, value))
         if st.form_submit_button("Áp dụng bộ lọc"):
-            st.session_state.filters = {key: value for key, value in
+            st.session_state.applied_transaction_filters = {key: value for key, value in
                                        (("start_date", start), ("end_date", end),
                                         ("type", "" if kind == "Tất cả" else kind),
                                         ("category", "" if category == "Tất cả" else category)) if value}
             st.session_state.page_offset = 0
     offset = st.session_state.get("page_offset", 0)
-    page = client.transaction_page(st.session_state.get("filters"), offset=offset)
+    page = client.transaction_page(st.session_state.get("applied_transaction_filters"), offset=offset)
     st.caption(f"Tổng {page['total']} giao dịch · Hiển thị {len(page['items'])} · VND · UTC+7")
     if page["items"]:
         data_table("Giao dịch", ["Mã", "Thời điểm", "Loại", "Danh mục", "Số tiền", "Ghi chú"],
@@ -149,6 +149,8 @@ if "http_client" not in st.session_state:
 client = st.session_state.http_client
 if "notice" in st.session_state:
     st.info(st.session_state.pop("notice"))
+if "login_notice" in st.session_state:
+    st.info(st.session_state.login_notice)
 
 if client.user is None:
     st.title("Sổ Mây")
