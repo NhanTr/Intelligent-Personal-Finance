@@ -46,8 +46,11 @@ def show_csv_result(result: dict) -> None:
 
 def transaction_fields(categories: list[dict], row: dict | None = None) -> dict:
     row = row or {}
+    if not row:
+        st.session_state.setdefault("create_timestamp", datetime.now(VN_TZ).isoformat(timespec="seconds"))
     timestamp = st.text_input("Thời điểm (ISO-8601, có múi giờ)",
-                              value=row.get("timestamp", datetime.now(VN_TZ).isoformat(timespec="seconds")))
+                              value=row.get("timestamp", st.session_state.get("create_timestamp", "")),
+                              key="timestamp_" + row.get("transaction_id", "new"))
     kind = st.selectbox("Chiều giao dịch", ["expense", "income"],
                         index=["expense", "income"].index(row.get("type", "expense")),
                         format_func=lambda value: {"expense": "Chi", "income": "Thu"}[value])
@@ -65,6 +68,11 @@ def transaction_fields(categories: list[dict], row: dict | None = None) -> dict:
 
 def transactions_page(client: HttpApiClient) -> None:
     st.title("Thu chi")
+    if st.session_state.pop("reset_create", False):
+        for key in ("create_id", "create_timestamp", "create_id_input", "timestamp_new"):
+            st.session_state.pop(key, None)
+    if st.session_state.pop("reset_edit", False):
+        st.session_state.pop("edit_transaction_id", None)
     categories = client.categories()
     labels = {item["code"]: item["label"] for item in categories}
     with st.form("filters"):
@@ -96,15 +104,17 @@ def transactions_page(client: HttpApiClient) -> None:
         st.rerun()
     action = st.radio("Thao tác", ["Thêm", "Sửa / xóa", "Nhập CSV"], horizontal=True)
     if action == "Thêm":
+        st.session_state.setdefault("create_id", uuid.uuid4().hex)
         with st.form("create"):
-            txid = st.text_input("Mã giao dịch", value=uuid.uuid4().hex)
+            txid = st.text_input("Mã giao dịch", value=st.session_state.create_id, key="create_id_input")
             fields = transaction_fields(categories)
             if st.form_submit_button("Lưu giao dịch"):
                 client.create_transaction({"transaction_id": txid, **fields})
+                st.session_state.reset_create = True
                 st.session_state.notice = "Đã lưu giao dịch vào SQLite."
                 st.rerun()
     elif action == "Sửa / xóa":
-        txid = st.text_input("Mã giao dịch cần sửa / xóa")
+        txid = st.text_input("Mã giao dịch cần sửa / xóa", key="edit_transaction_id")
         if txid:
             row = client.transaction(txid)
             with st.form("edit_" + txid):
@@ -118,6 +128,7 @@ def transactions_page(client: HttpApiClient) -> None:
             confirm = st.checkbox("Xác nhận xóa giao dịch và feedback liên quan", key="delete_" + txid)
             if st.button("Xóa giao dịch", disabled=not confirm):
                 client.delete_transaction(txid)
+                st.session_state.reset_edit = True
                 st.session_state.notice = "Đã xóa giao dịch."
                 st.rerun()
     else:
