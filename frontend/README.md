@@ -24,6 +24,8 @@ Dashboard lấy thống kê, tuần và hai kỳ cùng số ngày từ `/stats`;
 
 Dự báo lấy ngày demo từ `/auth/me` (21/08/2026, khoảng 22–28/08). Model thiếu dùng baseline khi đủ lịch sử; không đủ lịch sử hiển thị trạng thái riêng. Cảnh báo dùng lịch sử cùng tài khoản. Chọn cảnh báo → Mở / tải lại chi tiết → Đúng hoặc Sai. Khi snapshot/version đổi, UI yêu cầu tải lại và xác nhận mới; chỉ báo đã lưu sau khi API xác nhận. CSV feedback tải từ backend, có đúng năm trường theo contract. Mất model không chặn thu chi.
 
+Kiểm chứng xuyên suốt và hướng dẫn lưu bằng chứng: [bộ nghiệm thu #22](../acceptance/README.md).
+
 Các hướng dẫn phía dưới dành riêng cho wireframe mock D1 ở cổng 8502.
 
 ## Cài lần đầu
