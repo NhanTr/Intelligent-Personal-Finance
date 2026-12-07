@@ -1,7 +1,8 @@
-"""Authenticated transaction CRUD, CSV import, descriptive stats and budgets."""
+"""Authenticated finance HTTP API with persistent ML feedback and safe model fallback."""
 
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
+import logging
 from pathlib import Path
 import re
 import secrets
@@ -15,7 +16,8 @@ from starlette.exceptions import HTTPException
 from starlette.concurrency import run_in_threadpool
 from pydantic import ValidationError
 
-from finance_ml.schema import CANONICAL_CATEGORIES, ESSENTIAL_CATEGORIES, VN_TZ
+from finance_ml.schema import (AnomalyBatchResult, FeedbackRecord, ForecastResult,
+                               CANONICAL_CATEGORIES, ESSENTIAL_CATEGORIES, VN_TZ)
 
 from . import CONTRACT_VERSION
 from .config import Settings
@@ -30,6 +32,10 @@ from .reporting import InvalidStatsPeriod, OwnedReports
 from .reporting_models import BudgetInput, BudgetResult, StatsFilters, StatsResult
 from .repository import CurrentUser, DuplicateTransaction, OwnedTransactions, public_user
 from .security import hash_password, token_hash, verify_password
+from .ml_models import FeedbackInput, ForecastFilters
+from .ml_runtime import load_bundle
+from .ml_service import InvalidForecastDate, MlError, OwnedMl
+from .models import TransactionId
 
 
 class Clock(Protocol):
@@ -89,14 +95,18 @@ def current_user(request: Request) -> CurrentUser:
     return CurrentUser(public_user(row), digest)
 
 
-def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> FastAPI:
-    db = Database(db_path if db_path is not None else Settings.from_env().db_path)
+def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
+               model_pointer: Path | None = None) -> FastAPI:
+    settings = Settings.from_env()
+    db = Database(db_path if db_path is not None else settings.db_path)
+    pointer = Path(model_pointer) if model_pointer is not None else settings.model_pointer
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         db.validate()
         # Prepared once, never generated in the unknown-ID login path.
         app.state.dummy_password_hash = hash_password(secrets.token_urlsafe(32))
+        app.state.ml_bundle = await run_in_threadpool(load_bundle, pointer)
         yield
 
     app = FastAPI(title="Intelligent Personal Finance — implemented API", version=CONTRACT_VERSION,
@@ -108,6 +118,11 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
     @app.exception_handler(ApiError)
     async def api_error_handler(request: Request, exc: ApiError):
         return JSONResponse(error_body(exc.code, exc.message, exc.details), status_code=exc.status, headers=exc.headers)
+
+    @app.exception_handler(MlError)
+    async def ml_error_handler(request: Request, exc: MlError):
+        return JSONResponse(error_body(exc.code, exc.message), status_code=exc.status,
+                            headers={"Cache-Control": "no-store"})
 
     @app.exception_handler(CsvRejected)
     async def csv_error_handler(request: Request, exc: CsvRejected):
@@ -131,6 +146,7 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
 
     @app.exception_handler(Exception)
     async def internal_error_handler(request: Request, exc: Exception):
+        logging.getLogger(__name__).exception("Request failed: %s %s", request.method, request.url.path)
         return JSONResponse(error_body("INTERNAL_ERROR", "Lỗi nội bộ dịch vụ."), status_code=500)
 
     @app.get("/health", response_model=Health, operation_id="getHealth", tags=["Health"])
@@ -181,6 +197,50 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
     auth_errors = {401: {"model": ErrorResponse, "headers": {"WWW-Authenticate": {"schema": {"type": "string"}}}}}
     input_errors = {**auth_errors, 422: {"model": ErrorResponse}}
     item_errors = {**input_errors, 404: {"model": ErrorResponse}}
+
+    @app.get("/forecast", response_model=ForecastResult, operation_id="getForecast", tags=["ML"],
+             responses=input_errors, dependencies=[Depends(bearer)])
+    def forecast(request: Request, owner: Annotated[CurrentUser, Depends(current_user)], response: Response,
+                 filters: Annotated[ForecastFilters, Query()]) -> ForecastResult:
+        origin = filters.as_of_date if filters.as_of_date is not None else app.state.clock.now().astimezone(VN_TZ).date()
+        try:
+            result = OwnedMl(db, owner, request.app.state.ml_bundle).forecast(origin)
+        except InvalidForecastDate as exc:
+            raise ApiError(422, "VALIDATION_ERROR", "Dữ liệu không hợp lệ.",
+                           details=[{"field": "as_of_date", "message": str(exc)}]) from None
+        response.headers["Cache-Control"] = "no-store"
+        return result
+
+    @app.get("/anomalies", response_model=AnomalyBatchResult, operation_id="getAnomalies", tags=["ML"],
+             responses={**item_errors, 200: {"headers": {"Transaction-Fingerprint": {
+                 "description": "Only for exactly one requested and returned ID from the scored snapshot.",
+                 "schema": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}},
+             dependencies=[Depends(bearer)])
+    def anomalies(request: Request, owner: Annotated[CurrentUser, Depends(current_user)], response: Response,
+                  transaction_id: Annotated[list[TransactionId] | None, Query()] = None) -> AnomalyBatchResult:
+        result, fingerprint = OwnedMl(db, owner, request.app.state.ml_bundle).anomalies(transaction_id)
+        response.headers["Cache-Control"] = "no-store"
+        if fingerprint is not None:
+            response.headers["Transaction-Fingerprint"] = fingerprint
+        return result
+
+    @app.post("/anomalies/{transaction_id}/feedback", response_model=FeedbackRecord,
+              operation_id="saveAnomalyFeedback", tags=["ML"], dependencies=[Depends(bearer)],
+              responses={**item_errors, 409: {"model": ErrorResponse}, 503: {"model": ErrorResponse}})
+    def save_feedback(transaction_id: TransactionId, payload: FeedbackInput, request: Request,
+                      owner: Annotated[CurrentUser, Depends(current_user)], response: Response) -> FeedbackRecord:
+        result = OwnedMl(db, owner, request.app.state.ml_bundle).save_feedback(transaction_id, payload, app.state.clock.now())
+        response.headers["Cache-Control"] = "no-store"
+        return result
+
+    @app.get("/feedback/export", operation_id="exportFeedback", tags=["ML"], response_class=Response,
+             responses={**auth_errors, 200: {"content": {"text/csv": {"schema": {"type": "string"}}},
+                 "headers": {"Content-Disposition": {"schema": {"type": "string"}}}}},
+             dependencies=[Depends(bearer)])
+    def export_feedback(request: Request, owner: Annotated[CurrentUser, Depends(current_user)]) -> Response:
+        content = OwnedMl(db, owner, request.app.state.ml_bundle).export_feedback()
+        return Response(content, media_type="text/csv", headers={"Cache-Control": "no-store",
+                        "Content-Disposition": 'attachment; filename="feedback.csv"'})
 
     @app.get("/stats", response_model=StatsResult, operation_id="getStats", tags=["Statistics"],
              responses=input_errors, dependencies=[Depends(bearer)])
