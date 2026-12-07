@@ -8,8 +8,9 @@ Gói dữ liệu, đặc trưng nhân quả, huấn luyện/đánh giá mô hìn
 bật bảo vệ nhánh và đổi nhánh mặc định. File cấu hình cần được chủ repo áp dụng.
 
 **Bàn giao K1 cho backend/UI:** [hợp đồng HTTP và ERD](contracts/HTTP_API_CONTRACT.md)
-và [OpenAPI](contracts/openapi.yaml) mô tả giao diện triển khai K2/K3. Các endpoint
-còn chờ triển khai; xác nhận giảng viên về dữ liệu mô phỏng tiếp tục theo dõi ở #6.
+và [OpenAPI](contracts/openapi.yaml) mô tả giao diện triển khai K2/K3. K2-01 đã có
+health, login/me/logout và SQLite; các API dữ liệu còn chờ triển khai. Xác nhận
+giảng viên về dữ liệu mô phỏng tiếp tục theo dõi ở #6.
 Hợp đồng 0.2.0 bổ sung kiểm tra feedback cũ, precision timestamp, lỗi/rate limit
 đăng nhập và [manifest demo ba tài khoản](data/demo/k1_demo_manifest.json). Backend
 seed và UI cùng dùng ngày gốc 21/08/2026 từ manifest; CSV demo 200 dòng giữ để thử
@@ -20,6 +21,76 @@ import. Lệnh tái lập snapshot ra thư mục mới nằm trong hợp đồng
 ## Wireframe và giao diện mock D1
 
 Xem [hướng dẫn chạy và rà soát Wireframe D1](frontend/README.md).
+
+## Backend local K2-01 — SQLite và đăng nhập thật
+
+Tại thư mục gốc repo, chạy PowerShell:
+
+```powershell
+uv sync --python 3.12 --frozen
+# Tùy chọn đổi DB; mặc định data/runtime/finance.sqlite3, tương đối với thư mục hiện tại
+# $env:FINANCE_DB_PATH = 'D:\du-lieu-demo\finance.sqlite3'
+uv run --frozen python -m finance_api init-db
+uv run --frozen python -m finance_api seed-demo --manifest data/demo/k1_demo_manifest.json
+uv run --frozen python -m finance_api serve
+```
+
+Server chạy tại `http://127.0.0.1:8000` với một worker, không tin proxy headers.
+`init-db` chạy lại giữ nguyên dữ liệu. `seed-demo` chỉ nhận DB rỗng đã khởi tạo;
+seed lại sẽ báo lỗi và giữ nguyên DB. Startup kiểm tra schema, không tự seed.
+Để có demo độc lập, chọn một đường dẫn DB mới bằng `FINANCE_DB_PATH` hoặc
+`python -m finance_api --db-path <đường-dẫn> init-db` (dùng cùng đường dẫn cho seed/serve).
+DB và session lưu bền qua restart, phiên vẫn hết hạn tám giờ kể từ lúc login.
+
+Seed tin cậy kiểm tra hash/schema/count/khoảng ngày của snapshot rồi ghi nguyên tử
+ba tài khoản `user_001`, `user_002`, `user_003` với mật khẩu demo `demo` và lần lượt
+388/389/414 giao dịch. Snapshot synthetic chỉ phục vụ demo kỹ thuật; không phải
+bằng chứng đánh giá độc lập. Metadata lịch sử lấy từ manifest, không suy từ ngày tạo tài khoản.
+
+Mở PowerShell thứ hai để kiểm tra HTTP thật:
+
+```powershell
+$apiUrl = 'http://127.0.0.1:8000'
+Invoke-RestMethod "$apiUrl/health"
+$loginBody = @{ user_id = 'user_001'; password = 'demo' } | ConvertTo-Json
+$session = Invoke-RestMethod "$apiUrl/auth/login" -Method Post -ContentType 'application/json' -Body $loginBody
+$session.user | ConvertTo-Json -Depth 4
+$authHeaders = @{ Authorization = "Bearer $($session.access_token)" }
+Invoke-RestMethod "$apiUrl/auth/me" -Headers $authHeaders
+Invoke-WebRequest "$apiUrl/auth/logout" -Method Post -Headers $authHeaders -UseBasicParsing
+```
+
+Login và `/auth/me` trả user có `tracking_window` 01/01–21/08/2026 và
+`demo_context.forecast_as_of_date = 2026-08-21`. Duy dùng metadata này khi nối
+adapter dự báo ở đầu việc UI tiếp theo. User không seed demo nhận `demo_context: null`.
+JSON `user` nhận từ smoke test HTTP thật ngày 02/12/2026 (token đã bỏ khỏi minh chứng):
+
+```json
+{
+  "user_id": "user_001",
+  "tracking_window": { "start_date": "2026-01-01", "end_date": "2026-08-21" },
+  "demo_context": {
+    "dataset_id": "k1_synthetic_three_users",
+    "dataset_version": "1.0.0",
+    "forecast_as_of_date": "2026-08-21"
+  }
+}
+```
+
+OpenAPI runtime tại `/openapi.json` và `/docs` chỉ liệt kê bốn endpoint đã triển khai.
+UI D1 hiện vẫn dùng mock; CRUD/CSV/stats/ML sẽ nối ở các issue sau.
+
+Đăng nhập sai trả `401 INVALID_CREDENTIALS`; token thiếu/sai/hết hạn/thu hồi trả
+`401 UNAUTHENTICATED`. Mỗi cửa sổ trượt 60 giây nhận tối đa 5 lượt/cặp ID–IP và
+30 lượt/IP (tính cả thành công); vượt ngưỡng trả `429 RATE_LIMITED` và `Retry-After`.
+Giới hạn dùng trong một tiến trình demo; restart xóa bộ đếm. Mật khẩu dùng scrypt
+có salt riêng, session chỉ lưu hash token; không đưa token vào URL hoặc log.
+
+Kiểm thử auth, tách owner ở lớp lưu trữ, migration, seed/rollback và bộ ML:
+
+```powershell
+python scripts/ci/run_tests.py
+```
 
 ---
 
