@@ -1,4 +1,4 @@
-"""Health/auth HTTP endpoints; remaining contract operations arrive in K2/K3."""
+"""Health, authentication, descriptive statistics and savings assumptions API."""
 
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -8,7 +8,7 @@ import secrets
 import time
 from typing import Annotated, Protocol
 
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
@@ -20,6 +20,8 @@ from .config import Settings
 from .db import Database
 from .models import ErrorResponse, Health, LoginInput, LoginResult, User
 from .rate_limit import LoginLimiter
+from .reporting import InvalidStatsPeriod, OwnedReports
+from .reporting_models import BudgetInput, BudgetResult, StatsFilters, StatsResult
 from .repository import CurrentUser, public_user
 from .security import hash_password, token_hash, verify_password
 
@@ -38,8 +40,10 @@ class SystemClock:
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str, *, headers: dict | None = None):
+    def __init__(self, status: int, code: str, message: str, *, headers: dict | None = None,
+                 details: list | None = None):
         self.status, self.code, self.message, self.headers = status, code, message, headers
+        self.details = details
 
 
 def error_body(code: str, message: str, details: list | None = None) -> dict:
@@ -83,7 +87,7 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
 
     @app.exception_handler(ApiError)
     async def api_error_handler(request: Request, exc: ApiError):
-        return JSONResponse(error_body(exc.code, exc.message), status_code=exc.status, headers=exc.headers)
+        return JSONResponse(error_body(exc.code, exc.message, exc.details), status_code=exc.status, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):
@@ -146,5 +150,34 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
         with db.connect() as conn, conn:
             conn.execute("DELETE FROM sessions WHERE token_hash=? AND user_id=?", (owner.session_hash, owner.user_id))
         return Response(status_code=204)
+
+    report_auth_errors = {401: {"model": ErrorResponse, "headers": {"WWW-Authenticate": {"schema": {"type": "string"}}}}}
+    report_input_errors = {**report_auth_errors, 422: {"model": ErrorResponse}}
+
+    @app.get("/stats", response_model=StatsResult, operation_id="getStats", tags=["Statistics"],
+             responses=report_input_errors, dependencies=[Depends(bearer)])
+    def stats(owner: Annotated[CurrentUser, Depends(current_user)],
+              filters: Annotated[StatsFilters, Query()], response: Response) -> dict:
+        try:
+            result = OwnedReports(db, owner).statistics(filters)
+        except InvalidStatsPeriod as exc:
+            raise ApiError(422, "VALIDATION_ERROR", "Dữ liệu không hợp lệ.",
+                           details=[{"field": "start_date", "message": str(exc)}]) from None
+        response.headers["Cache-Control"] = "no-store"
+        return result
+
+    @app.get("/budget", response_model=BudgetResult, operation_id="getBudget", tags=["Budget"],
+             responses=report_auth_errors, dependencies=[Depends(bearer)])
+    def get_budget(owner: Annotated[CurrentUser, Depends(current_user)], response: Response) -> dict:
+        response.headers["Cache-Control"] = "no-store"
+        return OwnedReports(db, owner).get_budget()
+
+    @app.put("/budget", response_model=BudgetResult, operation_id="setBudget", tags=["Budget"],
+             responses=report_input_errors, dependencies=[Depends(bearer)])
+    def set_budget(payload: BudgetInput, owner: Annotated[CurrentUser, Depends(current_user)],
+                   response: Response) -> dict:
+        result = OwnedReports(db, owner).set_budget(payload, app.state.clock.now())
+        response.headers["Cache-Control"] = "no-store"
+        return result
 
     return app

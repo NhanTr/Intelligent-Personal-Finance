@@ -9,7 +9,7 @@ bật bảo vệ nhánh và đổi nhánh mặc định. File cấu hình cần 
 
 **Bàn giao K1 cho backend/UI:** [hợp đồng HTTP và ERD](contracts/HTTP_API_CONTRACT.md)
 và [OpenAPI](contracts/openapi.yaml) mô tả giao diện triển khai K2/K3. K2-01 đã có
-health, login/me/logout và SQLite; các API dữ liệu còn chờ triển khai. Xác nhận
+health, login/me/logout và SQLite; K2-04 thêm API thống kê và ngân sách. Xác nhận
 giảng viên về dữ liệu mô phỏng tiếp tục theo dõi ở #6.
 Hợp đồng 0.2.0 bổ sung kiểm tra feedback cũ, precision timestamp, lỗi/rate limit
 đăng nhập và [manifest demo ba tài khoản](data/demo/k1_demo_manifest.json). Backend
@@ -22,7 +22,7 @@ import. Lệnh tái lập snapshot ra thư mục mới nằm trong hợp đồng
 
 Xem [hướng dẫn chạy và rà soát Wireframe D1](frontend/README.md).
 
-## Backend local K2-01 — SQLite và đăng nhập thật
+## Backend local K2-01/K2-04 — SQLite, đăng nhập, thống kê và ngân sách
 
 Tại thư mục gốc repo, chạy PowerShell:
 
@@ -89,8 +89,10 @@ JSON `user` nhận từ smoke test HTTP thật ngày 02/12/2026 (token đã bỏ
 }
 ```
 
-OpenAPI runtime tại `/openapi.json` và `/docs` chỉ liệt kê bốn endpoint đã triển khai.
-UI D1 hiện vẫn dùng mock; CRUD/CSV/stats/ML sẽ nối ở các issue sau.
+OpenAPI runtime tại `/openapi.json` và `/docs` trên nhánh #9 có **7 operation**:
+bốn health/auth, `GET /stats`, `GET /budget`, `PUT /budget`. Nhánh #9 phát triển
+song song từ develop trong khi CRUD #8/PR #34 chờ review; sau tích hợp hai nhánh
+sẽ có 13 operation. UI D1 hiện dùng mock; adapter HTTP thật thuộc #20.
 
 Đăng nhập sai trả `401 INVALID_CREDENTIALS`; token thiếu/sai/hết hạn/thu hồi trả
 `401 UNAUTHENTICATED`. Mỗi cửa sổ trượt 60 giây nhận tối đa 5 lượt/cặp ID–IP và
@@ -103,6 +105,89 @@ Kiểm thử auth, tách owner ở lớp lưu trữ, migration, seed/rollback v�
 ```powershell
 python scripts/ci/run_tests.py
 ```
+
+### Thống kê và ngân sách — bàn giao #9 cho Duy
+
+Đăng nhập lại nếu đã chạy logout, dùng session của tài khoản cần xem:
+
+```powershell
+$session = Invoke-RestMethod "$apiUrl/auth/login" -Method Post -ContentType 'application/json' -Body $loginBody
+$authHeaders = @{ Authorization = "Bearer $($session.access_token)" }
+Invoke-RestMethod "$apiUrl/stats" -Headers $authHeaders | ConvertTo-Json -Depth 8
+Invoke-RestMethod "$apiUrl/stats?start_date=2026-08-01&end_date=2026-08-21" -Headers $authHeaders | ConvertTo-Json -Depth 8
+Invoke-RestMethod "$apiUrl/budget" -Headers $authHeaders | ConvertTo-Json -Depth 4
+$budgetBody = @{
+  monthly_income_vnd = 8000000
+  essential_expense_vnd = 4000000
+  discretionary_expense_vnd = 3000000
+  target_vnd = 12000000
+  current_savings_vnd = 2000000
+} | ConvertTo-Json
+Invoke-RestMethod "$apiUrl/budget" -Method Put -Headers $authHeaders -ContentType 'application/json' -Body $budgetBody | ConvertTo-Json -Depth 4
+```
+
+`/stats` chỉ nhận cặp `start_date`/`end_date`, bao gồm hai đầu theo UTC+7.
+Bỏ cả hai lấy từ ngày giao dịch đầu đến cuối của user, kể cả thu/chuyển nội bộ.
+Thiếu một đầu, ngày sai/đảo kỳ, query ngoài contract hoặc kỳ trước vượt miền ngày
+trả `422 VALIDATION_ERROR`. Owner lấy từ Bearer session; không gửi `user_id`.
+Thiếu/sai/hết hạn/thu hồi session trả `401 UNAUTHENTICATED`. Các response thành
+công có `Cache-Control: no-store`; lỗi dịch vụ dùng envelope chung, không lộ DB.
+
+Response `StatsResult` theo [OpenAPI](contracts/openapi.yaml):
+
+- `totals.income_vnd`, `expense_vnd`, `balance_vnd` là số nguyên VND. Chênh lệch
+  bằng thu trừ chi trong kỳ; chuyển nội bộ bị loại khỏi cả thu và chi.
+- `categories` chỉ gồm các danh mục có chi trong kỳ, sắp theo mã. `share` là tỷ lệ
+  từ 0–1; dùng nhãn từ `/categories` sau khi #8 tích hợp, không gửi nhãn làm mã API.
+- `weeks` gồm đủ tuần ISO thứ Hai–Chủ nhật giao với kỳ, sắp tăng dần, tuần rỗng có
+  tổng 0. `week_start_date` là thứ Hai kể cả nằm trước ngày bắt đầu; chỉ cộng phần
+  giao với kỳ. Tổng các tuần/danh mục khớp tổng kỳ.
+- `comparison` dùng kỳ liền trước **cùng số ngày**. `change_percent` là phần trăm
+  tăng/giảm chi; trước >0 có `comparable`, trước=0 có phần trăm null và trạng thái
+  `new_spending` hoặc `no_previous_spending`. So sánh danh mục dùng hợp hai kỳ;
+  `is_strong_increase` chỉ đúng khi trước >0 và tăng ít nhất 20%.
+- Chưa có giao dịch và không truyền kỳ: `period` có hai ngày null, tổng 0,
+  `categories`/`weeks` rỗng, `comparison=null`. Truyền kỳ rỗng vẫn trả kỳ đã chọn,
+  các tuần 0 và so sánh kỳ trước; đây là thống kê trên dữ liệu đã ghi nhận.
+
+Dashboard mock còn có biểu đồ so sánh tuần/tháng theo lịch. Khi nối #20, gọi
+`/stats` cho từng kỳ lịch tương ứng để lấy đủ thu/chi; không thay thế bằng
+`comparison` của khoảng tùy chọn hoặc tự xem đây là kết quả ML.
+
+`GET /budget` chưa lưu trả `{"status":"not_configured","budget":null}`.
+`PUT /budget` bắt buộc đủ năm số nguyên không âm, tối đa 9.007.199.254.740.991;
+không nhận boolean/float/chuỗi/null, trường lạ, `user_id` hoặc `updated_at`.
+Lưu/đọc thành công trả `{"status":"configured","budget":{...}}`, trong đó budget
+có đúng năm giá trị, owner và `updated_at` do server cấp theo UTC+7. PUT thay toàn
+bộ, lưu nguyên tử và giữ qua restart. Chi vượt thu, mục tiêu 0 và đã có đủ mục
+tiêu đều là giả định hợp lệ. Lưu budget không tạo giao dịch, không tự đổi số liệu
+thống kê một kỳ thành giả định tháng. UI tiếp tục tính ba kịch bản theo F5.
+
+Bộ đối soát cố định [CSV canonical mẫu Duy](contracts/samples/http_stats_duy.csv)
+là bản quy đổi bảy dòng từ `frontend/data/giao-dich-hop-le.csv`; chuyển nội bộ
+được lưu `type=expense`, `category=transfer`, cờ true. Fixture dùng DB tạm riêng
+và được kiểm chứng qua HTTP trong `tests/test_api_stats_budget.py`:
+
+| Phạm vi | Expected = actual trong kiểm thử |
+|---|---|
+| Toàn bộ 01–13/11/2026 | Thu 8.000.000; chi 750.000; chênh lệch 7.250.000 VND |
+| Danh mục | food 300.000/40%; shopping 300.000/40%; transport 150.000/20% |
+| Tuần bắt đầu 26/10, 02/11, 09/11 | Thu/chi: 8.000.000/0; 0/170.000; 0/580.000 |
+| Kỳ 09–15/11 so với 02–08/11 | 580.000 so với 170.000; tăng khoảng 241,17647% |
+| Danh mục giữa hai kỳ trên | food tăng 50%; transport tăng 100%; shopping new_spending |
+| Kéo dài đến 22/11 | Có tuần 16/11 thu/chi 0 |
+| Budget ví dụ trên → hàm F5 của Duy | Giữ nguyên/giảm 10%/giảm 20%: 10/8/7 tháng |
+
+Chạy lại bằng Python 3.12 đã khóa phụ thuộc:
+
+```powershell
+uv run --python 3.12 --frozen python -m pytest tests/test_api_stats_budget.py -q
+```
+
+CSV này là fixture để tái lập kiểm thử và bàn giao, không tự được seed vào DB demo
+tháng 08. Khi API CSV #15 chưa có, không gửi cả file tới endpoint nhập chưa triển khai.
+Nghiệm thu CRUD → thống kê trên develop còn phụ thuộc #8; việc đạt test của nhánh
+#9 chưa xác nhận UI dùng HTTP thật hoặc toàn bộ F1–F5 đã tích hợp.
 
 ---
 
