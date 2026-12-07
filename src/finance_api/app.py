@@ -1,4 +1,4 @@
-"""Health, auth and owner-scoped transaction HTTP endpoints."""
+"""Health, auth, owner-scoped transaction CRUD and atomic CSV import endpoints."""
 
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -12,6 +12,7 @@ from fastapi import Depends, FastAPI, Path as PathParameter, Query, Request, Res
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+from starlette.concurrency import run_in_threadpool
 from pydantic import ValidationError
 
 from finance_ml.schema import CANONICAL_CATEGORIES, ESSENTIAL_CATEGORIES, VN_TZ
@@ -19,6 +20,8 @@ from finance_ml.schema import CANONICAL_CATEGORIES, ESSENTIAL_CATEGORIES, VN_TZ
 from . import CONTRACT_VERSION
 from .config import Settings
 from .db import Database
+from .csv_import import CsvImporter, CsvImportResult, CsvRejected, CsvTooLarge
+from .csv_upload import read_csv_upload
 from .models import (Category, CategoryList, ErrorResponse, Health, ID_PATTERN, LoginInput,
                      LoginResult, Transaction, TransactionCreate, TransactionFilters,
                      TransactionPage, TransactionPatch, User)
@@ -104,6 +107,15 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
     async def api_error_handler(request: Request, exc: ApiError):
         return JSONResponse(error_body(exc.code, exc.message, exc.details), status_code=exc.status, headers=exc.headers)
 
+    @app.exception_handler(CsvRejected)
+    async def csv_error_handler(request: Request, exc: CsvRejected):
+        return JSONResponse(exc.result, status_code=exc.status, headers={"Cache-Control": "no-store"})
+
+    @app.exception_handler(CsvTooLarge)
+    async def csv_size_handler(request: Request, exc: CsvTooLarge):
+        return JSONResponse(error_body("CSV_TOO_LARGE", "CSV vượt giới hạn 5 MiB hoặc 10000 dòng dữ liệu."),
+                            status_code=413, headers={"Cache-Control": "no-store"})
+
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):
         return JSONResponse(error_body("VALIDATION_ERROR", "Dữ liệu không hợp lệ.",
@@ -168,6 +180,19 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None) -> Fa
     input_errors = {**auth_errors, 422: {"model": ErrorResponse}}
     item_errors = {**input_errors, 404: {"model": ErrorResponse}}
 
+    @app.post("/transactions/import", response_model=CsvImportResult, operation_id="importTransactions",
+              tags=["Transactions"], dependencies=[Depends(bearer)],
+              responses={**auth_errors, 413: {"model": ErrorResponse},
+                         422: {"model": CsvImportResult}, 409: {"model": CsvImportResult}},
+              openapi_extra={"requestBody": {"required": True, "content": {"multipart/form-data": {
+                  "schema": {"type": "object", "additionalProperties": False, "required": ["file"],
+                             "properties": {"file": {"type": "string", "format": "binary"}}}}}}})
+    async def import_transactions(request: Request, owner: Annotated[CurrentUser, Depends(current_user)],
+                                  response: Response) -> dict:
+        raw = await read_csv_upload(request)
+        result = await run_in_threadpool(CsvImporter(db, owner).import_bytes, raw)
+        response.headers["Cache-Control"] = "no-store"
+        return result
     @app.get("/categories", response_model=CategoryList, operation_id="listCategories", tags=["Transactions"],
              responses=auth_errors, dependencies=[Depends(bearer)])
     def categories(owner: Annotated[CurrentUser, Depends(current_user)], response: Response) -> CategoryList:
