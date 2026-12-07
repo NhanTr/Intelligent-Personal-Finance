@@ -22,6 +22,8 @@ Vào http://127.0.0.1:8501, chọn U001/U002/U003 và mật khẩu `demo`. Bản
 
 Dashboard lấy thống kê, tuần và hai kỳ cùng số ngày từ `/stats`; chênh lệch là thu trừ chi trong kỳ. Trang Tiết kiệm đọc/lưu năm giả định qua `/budget`, tính ba kịch bản 0%/10%/20% bằng Decimal. Các số tháng chỉ xuất hiện từ giả định đã được API xác nhận lưu; tài khoản chưa cấu hình được ghi rõ. Dự báo 7 ngày không được đổi thành giả định tháng.
 
+Dự báo lấy ngày demo từ `/auth/me` (21/08/2026, khoảng 22–28/08). Model thiếu dùng baseline khi đủ lịch sử; không đủ lịch sử hiển thị trạng thái riêng. Cảnh báo dùng lịch sử cùng tài khoản. Chọn cảnh báo → Mở / tải lại chi tiết → Đúng hoặc Sai. Khi snapshot/version đổi, UI yêu cầu tải lại và xác nhận mới; chỉ báo đã lưu sau khi API xác nhận. CSV feedback tải từ backend, có đúng năm trường theo contract. Mất model không chặn thu chi.
+
 Các hướng dẫn phía dưới dành riêng cho wireframe mock D1 ở cổng 8502.
 
 ## Cài lần đầu

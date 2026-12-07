@@ -9,6 +9,7 @@ import streamlit as st
 from core import money
 from http_client import HttpApiClient, HttpApiError
 from http_reports import dashboard_page, savings_page
+from http_ml import forecast_page, anomalies_page
 from ui_components import data_table
 
 
@@ -159,7 +160,7 @@ if client.user is None:
 with st.sidebar:
     st.title("Sổ Mây")
     st.write(client.user["user_id"])
-    page = st.radio("Điều hướng", ["Dashboard", "Thu chi", "Tiết kiệm"], key="navigation")
+    page = st.radio("Điều hướng", ["Dashboard", "Thu chi", "Dự báo", "Cảnh báo", "Tiết kiệm"], key="navigation")
     if st.button("Đăng xuất / đổi tài khoản"):
         try:
             client.logout()
@@ -173,6 +174,7 @@ with st.sidebar:
 try:
     with st.spinner("Đang tải từ API…"):
         client.me()
-        {"Dashboard": dashboard_page, "Thu chi": transactions_page, "Tiết kiệm": savings_page}[page](client)
+        {"Dashboard": dashboard_page, "Thu chi": transactions_page, "Tiết kiệm": savings_page,
+         "Dự báo": forecast_page, "Cảnh báo": anomalies_page}[page](client)
 except HttpApiError as exc:
     show_error(exc)

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import os
+import csv
+import io
+import re
 from urllib.parse import quote
 
 import httpx
@@ -11,6 +14,7 @@ from pydantic import ValidationError
 from finance_api.csv_import import CsvImportResult
 from finance_api.models import CategoryList, ErrorResponse, LoginResult, Transaction, TransactionPage, User
 from finance_api.reporting_models import BudgetResult, StatsResult
+from frontend.ml_contract import MLContractError, parse_anomaly_batch, parse_feedback, parse_forecast
 
 
 class HttpApiError(Exception):
@@ -149,3 +153,58 @@ class HttpApiClient:
             raise HttpApiError(200, "INVALID_RESPONSE", "API chưa xác nhận lưu ngân sách.")
         self._owned(result["budget"])
         return result
+
+    def _ml(self, response, parser) -> dict:
+        try:
+            return parser(response.json(), expected_user_id=self.user["user_id"] if self.user else None)
+        except (ValueError, MLContractError) as exc:
+            raise HttpApiError(200, "INVALID_RESPONSE", "Dữ liệu ML API trả về không hợp lệ.") from exc
+
+    def forecast(self, as_of_date: str | None = None) -> dict:
+        params = {"as_of_date": as_of_date} if as_of_date else {}
+        return self._owned(self._ml(self._request("GET", "/forecast", params=params), parse_forecast))
+
+    def anomalies(self) -> dict:
+        return self._owned(self._ml(self._request("GET", "/anomalies"), parse_anomaly_batch))
+
+    def alert_detail(self, transaction_id: str) -> tuple[dict, str]:
+        response = self._request("GET", "/anomalies", params={"transaction_id": transaction_id})
+        batch = self._owned(self._ml(response, parse_anomaly_batch))
+        if batch["status"] == "model_unavailable":
+            raise HttpApiError(503, "MODEL_UNAVAILABLE", "Mô hình chưa sẵn sàng; chưa thể xác nhận cảnh báo.")
+        fingerprint = response.headers.get("Transaction-Fingerprint", "")
+        if (len(batch["items"]) != 1 or batch["items"][0]["transaction_id"] != transaction_id
+                or re.fullmatch(r"[0-9a-f]{64}", fingerprint) is None):
+            raise HttpApiError(200, "INVALID_RESPONSE", "Không lấy được snapshot cảnh báo hợp lệ.")
+        return batch, fingerprint
+
+    def save_feedback(self, transaction_id: str, confirmed: bool, model_version: str, fingerprint: str) -> dict:
+        response = self._request("POST", f"/anomalies/{quote(transaction_id, safe='')}/feedback", json={
+            "is_confirmed_anomaly": confirmed, "model_version": model_version, "transaction_fingerprint": fingerprint,
+        })
+        result = self._owned(self._ml(response, parse_feedback))
+        if (result["transaction_id"] != transaction_id or result["model_version"] != model_version
+                or result["is_confirmed_anomaly"] is not confirmed):
+            raise HttpApiError(200, "INVALID_RESPONSE", "Phản hồi API không khớp lựa chọn vừa gửi.")
+        return result
+
+    def feedback_records(self, content: bytes) -> list[dict]:
+        fields = ["transaction_id", "user_id", "is_confirmed_anomaly", "model_version", "created_at"]
+        try:
+            reader = csv.DictReader(io.StringIO(content.decode("utf-8")), strict=True)
+            if reader.fieldnames != fields:
+                raise ValueError("CSV header")
+            records = []
+            for row in reader:
+                if set(row) != set(fields) or any(value is None for value in row.values()) or row["is_confirmed_anomaly"] not in ("true", "false"):
+                    raise ValueError("CSV row")
+                row["is_confirmed_anomaly"] = row["is_confirmed_anomaly"] == "true"
+                records.append(self._owned(parse_feedback(row, self.user["user_id"] if self.user else None)))
+            return records
+        except (ValueError, UnicodeError, csv.Error, MLContractError) as exc:
+            raise HttpApiError(200, "INVALID_RESPONSE", "CSV feedback API không hợp lệ.") from exc
+
+    def feedback_export(self) -> bytes:
+        response = self._request("GET", "/feedback/export")
+        self.feedback_records(response.content)
+        return response.content
