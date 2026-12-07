@@ -9,7 +9,8 @@ bật bảo vệ nhánh và đổi nhánh mặc định. File cấu hình cần 
 
 **Bàn giao K1 cho backend/UI:** [hợp đồng HTTP và ERD](contracts/HTTP_API_CONTRACT.md)
 và [OpenAPI](contracts/openapi.yaml) mô tả giao diện triển khai K2/K3. K2-01 đã có
-health, login/me/logout và SQLite; các API dữ liệu còn chờ triển khai. Xác nhận
+health, login/me/logout và SQLite; K2-02 bổ sung danh mục, CRUD và lọc giao dịch.
+API CSV, thống kê và ML tiếp tục theo các issue sau. Xác nhận
 giảng viên về dữ liệu mô phỏng tiếp tục theo dõi ở #6.
 Hợp đồng 0.2.0 bổ sung kiểm tra feedback cũ, precision timestamp, lỗi/rate limit
 đăng nhập và [manifest demo ba tài khoản](data/demo/k1_demo_manifest.json). Backend
@@ -22,7 +23,7 @@ import. Lệnh tái lập snapshot ra thư mục mới nằm trong hợp đồng
 
 Xem [hướng dẫn chạy và rà soát Wireframe D1](frontend/README.md).
 
-## Backend local K2-01 — SQLite và đăng nhập thật
+## Backend local K2-01/K2-02 — SQLite, đăng nhập và CRUD thật
 
 Tại thư mục gốc repo, chạy PowerShell:
 
@@ -89,8 +90,83 @@ JSON `user` nhận từ smoke test HTTP thật ngày 02/12/2026 (token đã bỏ
 }
 ```
 
-OpenAPI runtime tại `/openapi.json` và `/docs` chỉ liệt kê bốn endpoint đã triển khai.
-UI D1 hiện vẫn dùng mock; CRUD/CSV/stats/ML sẽ nối ở các issue sau.
+OpenAPI runtime tại `/openapi.json` và `/docs` liệt kê **10 operation đã triển khai**:
+bốn operation health/auth và sáu operation danh mục/CRUD bên dưới. UI D1 hiện vẫn
+dùng mock; Duy nối HTTP thật ở #20. CSV #15, stats/ngân sách #9 và ML #16 chưa có API runtime.
+
+### CRUD và lọc giao dịch — bàn giao #8 cho Duy
+
+Trong cùng PowerShell, đăng nhập lại nếu đã chạy logout ở ví dụ trên rồi thử CRUD:
+
+```powershell
+$session = Invoke-RestMethod "$apiUrl/auth/login" -Method Post -ContentType 'application/json' -Body $loginBody
+$authHeaders = @{ Authorization = "Bearer $($session.access_token)" }
+Invoke-RestMethod "$apiUrl/categories" -Headers $authHeaders
+$transactionBody = @{
+  transaction_id = 'http_crud_demo_001'
+  timestamp = '2026-08-21T12:00:00+07:00'
+  type = 'expense'
+  amount_vnd = 500000
+  category = 'food'
+  is_internal_transfer = $false
+  note = 'Chi tieu demo'
+} | ConvertTo-Json
+Invoke-RestMethod "$apiUrl/transactions" -Method Post -Headers $authHeaders -ContentType 'application/json' -Body $transactionBody
+Invoke-RestMethod "$apiUrl/transactions/http_crud_demo_001" -Headers $authHeaders
+Invoke-RestMethod "$apiUrl/transactions?start_date=2026-08-21&end_date=2026-08-21&type=expense&category=food&limit=50&offset=0" -Headers $authHeaders
+$patchBody = @{ note = 'Da kiem tra' } | ConvertTo-Json
+Invoke-RestMethod "$apiUrl/transactions/http_crud_demo_001" -Method Patch -Headers $authHeaders -ContentType 'application/json' -Body $patchBody
+Invoke-WebRequest "$apiUrl/transactions/http_crud_demo_001" -Method Delete -Headers $authHeaders -UseBasicParsing
+```
+
+POST trả `201`, header `Location: /transactions/http_crud_demo_001` và JSON:
+
+```json
+{
+  "transaction_id": "http_crud_demo_001",
+  "timestamp": "2026-08-21T12:00:00.000000+07:00",
+  "type": "expense",
+  "amount_vnd": 500000,
+  "category": "food",
+  "is_internal_transfer": false,
+  "note": "Chi tieu demo",
+  "user_id": "user_001"
+}
+```
+
+Danh sách trả `{items,total,limit,offset}`; lọc ngày bao gồm hai đầu theo UTC+7,
+sắp timestamp giảm dần rồi transaction_id tăng dần. `total` là số bản ghi thỏa
+bộ lọc trước phân trang, cùng snapshot với `items`; mặc định limit=50/offset=0,
+limit từ 1–100. `/categories` trả đủ 12 mã cùng nhãn Việt và cờ thiết yếu.
+
+Server lấy owner từ phiên. Request JSON không nhận user_id; PATCH không đổi ID/owner,
+phải có ít nhất một trường và chỉ note được null. Tiền phải là số nguyên VND dương,
+không nhận chuỗi/boolean/float. Timestamp có timezone và tối đa sáu chữ số phần giây;
+chuẩn hóa UTC+7. Danh mục transfer và cờ is_internal_transfer phải đi cùng nhau.
+Thêm/sửa/xóa giao dịch không tự xác nhận hoặc kéo dài tracking_window.
+
+Các tình huống để Duy nối client:
+
+| Tình huống | HTTP / mã lỗi |
+|---|---|
+| Tiền 0, timestamp sai, PATCH rỗng, trường lạ hoặc lọc sai | 422 VALIDATION_ERROR |
+| Tạo lại cùng transaction_id của chính tài khoản | 409 DUPLICATE_TRANSACTION |
+| GET/PATCH/DELETE ID không tồn tại hoặc của tài khoản khác | Cùng 404 NOT_FOUND |
+| Phiên thiếu/sai/hết hạn/thu hồi | 401 UNAUTHENTICATED |
+| DELETE thành công | 204, body rỗng |
+
+Ví dụ tiền không hợp lệ: `{"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ.","details":[{"field":"amount_vnd","message":"Trường không hợp lệ."}]}}`.
+Client dùng status/code để xử lý, không phụ thuộc câu chữ message. Hai tài khoản
+có thể dùng cùng transaction_id; đọc/sửa/xóa chỉ tác động owner của phiên.
+Bộ tham chiếu cho form/adapter là [CSV canonical](contracts/samples/http_transactions_valid.csv):
+có thể gửi từng dòng bằng POST với các trường JSON cùng tên; API nhập cả file
+được triển khai riêng ở #15.
+
+PATCH đổi nội dung chấm điểm xóa feedback của giao dịch ở mọi model version trong
+cùng transaction SQLite. Sửa note, giá trị không đổi hoặc timezone tương đương
+giữ feedback. DELETE cascade xóa feedback; lỗi ghi rollback toàn bộ. API gửi
+feedback thực sẽ được triển khai ở #16; kiểm thử #8 dùng fixture feedback để
+xác minh việc bảo toàn/xóa nhãn trên SQLite thật.
 
 Đăng nhập sai trả `401 INVALID_CREDENTIALS`; token thiếu/sai/hết hạn/thu hồi trả
 `401 UNAUTHENTICATED`. Mỗi cửa sổ trượt 60 giây nhận tối đa 5 lượt/cặp ID–IP và
