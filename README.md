@@ -42,6 +42,18 @@ seed lại sẽ báo lỗi và giữ nguyên DB. Startup kiểm tra schema, khô
 `python -m finance_api --db-path <đường-dẫn> init-db` (dùng cùng đường dẫn cho seed/serve).
 DB và session lưu bền qua restart, phiên vẫn hết hạn tám giờ kể từ lúc login.
 
+Startup và `init-db` kiểm tra version, đủ năm bảng và tất cả cột schema v1,
+kể cả các cột metadata demo nullable. Cách xử lý khi lệnh báo `Command failed`:
+
+- File DB chưa tồn tại: chạy `init-db` với đúng đường dẫn đã chọn.
+- Thiếu bảng/cột hoặc sai version: thông báo chỉ rõ schema không tương thích;
+  kiểm tra phiên bản ứng dụng/DB và bản sao lưu. Lệnh không tự vá hay xóa DB cũ.
+- File sai định dạng, DB bị khóa hoặc không có quyền truy cập: thông báo giữ
+  nguyên nhân và mã lỗi SQLite (hoặc lỗi hệ điều hành); xử lý nguyên nhân đó.
+- CSV seed lỗi cú pháp: thông báo ghi dòng vật lý parser đang đọc, thoát mã 1,
+  không in traceback và không ghi dữ liệu. Kiểm tra header/dấu ngoặc kép của
+  snapshot cùng manifest; trường CSV nhiều dòng đúng cú pháp vẫn được hỗ trợ.
+
 Seed tin cậy kiểm tra hash/schema/count/khoảng ngày của snapshot rồi ghi nguyên tử
 ba tài khoản `user_001`, `user_002`, `user_003` với mật khẩu demo `demo` và lần lượt
 388/389/414 giao dịch. Snapshot synthetic chỉ phục vụ demo kỹ thuật; không phải

@@ -7,6 +7,19 @@ from collections.abc import Iterator
 
 
 SCHEMA_VERSION = 1
+# Presence is required even for nullable columns used by auth/seed/storage.
+REQUIRED_COLUMNS = {
+    "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
+              "tracking_end_date", "demo_dataset_id", "demo_dataset_version",
+              "demo_forecast_as_of_date"},
+    "sessions": {"token_hash", "user_id", "expires_at"},
+    "transactions": {"user_id", "transaction_id", "timestamp", "type", "amount_vnd",
+                     "category", "is_internal_transfer", "note"},
+    "budgets": {"user_id", "monthly_income_vnd", "essential_expense_vnd",
+                "discretionary_expense_vnd", "target_vnd", "current_savings_vnd", "updated_at"},
+    "anomaly_feedback": {"user_id", "transaction_id", "model_version",
+                         "is_confirmed_anomaly", "created_at"},
+}
 MIGRATION_1 = (
     """CREATE TABLE users (
         user_id TEXT PRIMARY KEY NOT NULL,
@@ -104,10 +117,24 @@ class Database:
 
     def validate(self) -> None:
         try:
+            self.path.stat()
+        except FileNotFoundError as exc:
+            raise ValueError("DB file does not exist; run python -m finance_api init-db first") from exc
+        except OSError as exc:
+            raise ValueError(f"DB cannot be accessed ({type(exc).__name__}): {exc}") from exc
+        try:
             with self.connect() as conn:
                 if conn.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
-                    raise ValueError("Unsupported DB schema; run init-db with the matching version")
-                for table in ("users", "sessions", "transactions", "budgets", "anomaly_feedback"):
-                    conn.execute(f"SELECT 1 FROM {table} LIMIT 0")
+                    raise ValueError("Unsupported DB schema; use the matching application version")
+                tables = {row["name"] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                for table, required in REQUIRED_COLUMNS.items():
+                    if table not in tables:
+                        raise ValueError(f"DB schema v{SCHEMA_VERSION} is missing table: {table}")
+                    columns = {row["name"] for row in conn.execute(f'PRAGMA table_info("{table}")')}
+                    missing = required - columns
+                    if missing:
+                        raise ValueError(f"DB schema v{SCHEMA_VERSION} table {table} is missing columns: "
+                                         + ", ".join(sorted(missing)))
         except sqlite3.Error as exc:
-            raise ValueError("DB is unavailable; run python -m finance_api init-db first") from exc
+            name = getattr(exc, "sqlite_errorname", type(exc).__name__)
+            raise ValueError(f"DB cannot be read ({name}): {exc}") from exc
