@@ -1,5 +1,27 @@
 # Sổ Mây · Wireframe D1
 
+## Ứng dụng nối HTTP thật
+
+Tại thư mục gốc, dùng Python 3.12 và bộ phụ thuộc khóa:
+
+```powershell
+uv sync --python 3.12 --frozen --extra ui
+uv run --python 3.12 --frozen --extra ui python -m finance_api init-db
+uv run --python 3.12 --frozen --extra ui python -m finance_api seed-demo --manifest data/demo/k1_demo_manifest.json
+uv run --python 3.12 --frozen --extra ui python -m finance_api serve
+```
+
+Chỉ seed một DB mới đã khởi tạo; lệnh không ghi đè DB có dữ liệu. Mở PowerShell thứ hai tại thư mục gốc:
+
+```powershell
+$env:FINANCE_API_BASE_URL = "http://127.0.0.1:8000"
+uv run --python 3.12 --frozen --extra ui python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Vào http://127.0.0.1:8501, chọn U001/U002/U003 và mật khẩu `demo`. Bản tích hợp gọi API có Bearer token riêng theo phiên; backend gán owner. CRUD/lọc/phân trang và CSV canonical dùng SQLite thật. Mất kết nối hiển thị lỗi; thao tác ghi không tự gửi lại. CSV cũ của D1 chỉ có ngày cần bổ sung timestamp có giờ/múi giờ và chiều chuyển nội bộ trước khi dùng.
+
+Các hướng dẫn phía dưới dành riêng cho wireframe mock D1 ở cổng 8502.
+
 ## Cài lần đầu
 
 Mở PowerShell tại thư mục gốc `Intelligent-Personal-Finance`. Cần có Python 3.12. Nếu đã có `.venv`, bỏ qua lệnh tạo môi trường.
