@@ -114,3 +114,23 @@ def test_stats_and_budget_are_owner_scoped_http_data(ui_client):
     client.login("U002", "demo")
     assert client.budget()["status"] == "not_configured"
     assert client.stats("2026-11-01", "2026-11-30")["totals"]["expense_vnd"] == 0
+
+
+def test_ml_http_snapshot_feedback_and_export(ui_client):
+    client, _ = ui_client
+    origin = client.me()["demo_context"]["forecast_as_of_date"]
+    forecast = client.forecast(origin)
+    assert forecast["status"] == "ok"
+    assert forecast["predicted_total_vnd"] == pytest.approx(709187.02, abs=0.01)
+    assert client.forecast("2026-01-27")["predicted_total_vnd"] is None
+    batch = client.anomalies()
+    alert = next(item for item in batch["items"] if item["is_anomaly"])
+    detail, fingerprint = client.alert_detail(alert["transaction_id"])
+    assert len(fingerprint) == 64
+    saved = client.save_feedback(alert["transaction_id"], True, detail["model_version"], fingerprint)
+    assert client.save_feedback(alert["transaction_id"], True, detail["model_version"], fingerprint) == saved
+    assert client.feedback_export().decode().splitlines()[0] == "transaction_id,user_id,is_confirmed_anomaly,model_version,created_at"
+    client.patch_transaction(alert["transaction_id"], {"amount_vnd": int(alert["amount_vnd"]) + 1})
+    with pytest.raises(HttpApiError) as stale:
+        client.save_feedback(alert["transaction_id"], True, detail["model_version"], fingerprint)
+    assert stale.value.code == "STALE_TRANSACTION"
