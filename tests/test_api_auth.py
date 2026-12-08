@@ -87,8 +87,9 @@ def test_health_and_only_implemented_operations(client):
         "/health", "/auth/login", "/auth/me", "/auth/logout", "/categories",
         "/transactions", "/transactions/{transaction_id}", "/transactions/import",
         "/stats", "/budget",
+        "/forecast", "/anomalies", "/anomalies/{transaction_id}/feedback", "/feedback/export",
     }
-    assert sum(len(methods) for methods in spec["paths"].values()) == 14
+    assert sum(len(methods) for methods in spec["paths"].values()) == 18
     for path in spec["paths"]:
         for method, operation in spec["paths"][path].items():
             assert operation["operationId"] == CONTRACT["paths"][path][method]["operationId"]

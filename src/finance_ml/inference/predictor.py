@@ -5,13 +5,13 @@ from __future__ import annotations
 from datetime import date, timedelta
 import pandas as pd
 
-from finance_ml.data.cleaning import clean_transactions
+from finance_ml.data.cleaning import clean_transactions, vn_timestamp_series
 from finance_ml.data.daily import aggregate_daily_spending
 from finance_ml.features.forecast_features import FORECAST_FEATURE_COLUMNS, build_single_forecast_features
 from finance_ml.inference.loader import LoadedBundle
 from finance_ml.models.anomaly import score_expense_anomalies
 from finance_ml.models.forecast import Last7DaysBaseline
-from finance_ml.schema import AnomalyBatchResult, AnomalyItem, ForecastResult, ProfileWindow, VN_TZ
+from finance_ml.schema import AnomalyBatchResult, AnomalyItem, ForecastResult, ProfileWindow
 
 
 def predict_next_7d(
@@ -43,7 +43,7 @@ def predict_next_7d(
         if user_clean.empty:
             days_available = 0
         else:
-            tx_dates = pd.to_datetime(user_clean["timestamp"], utc=True).dt.tz_convert(VN_TZ).dt.date
+            tx_dates = vn_timestamp_series(user_clean["timestamp"]).dt.date
             le_dates = tx_dates[tx_dates <= as_of_date]
             if le_dates.empty:
                 days_available = 0
