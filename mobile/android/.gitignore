@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+/captures/
+/gradlew
+/gradlew.bat
+/gradle/wrapper/gradle-wrapper.jar
+/local.properties
+/key.properties
+*.jks
+/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java

@@ -1,0 +1,266 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import 'finance.dart';
+
+class ChartSeries {
+  const ChartSeries(this.label, this.color);
+
+  final String label;
+  final Color color;
+}
+
+class ChartGroup {
+  const ChartGroup(this.label, this.period, this.values);
+
+  final String label;
+  final Period period;
+  final List<BigInt> values;
+}
+
+class ColumnChart extends StatelessWidget {
+  const ColumnChart({
+    super.key,
+    required this.groups,
+    required this.series,
+    required this.emptyMessage,
+  });
+
+  final List<ChartGroup> groups;
+  final List<ChartSeries> series;
+  final String emptyMessage;
+
+  static const _height = 165.0;
+  static const _ink = Color(0xFF5C5153);
+  static const _axisStyle = TextStyle(fontSize: 11, color: _ink);
+
+  @override
+  Widget build(BuildContext context) {
+    final maximum = groups
+        .expand((group) => group.values)
+        .fold(BigInt.zero, (max, value) => value > max ? value : max);
+    if (maximum == BigInt.zero) return Text(emptyMessage);
+
+    final (step, tickCount) = _scale(maximum);
+    final ceiling = (step * BigInt.from(tickCount)).toDouble();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 14,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text('VND', style: _axisStyle),
+            for (final item in series)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    dimension: 10,
+                    child: ColoredBox(color: item.color),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(item.label, style: _axisStyle),
+                ],
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(
+              child: SizedBox(
+                width: 44,
+                height: _height,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    for (var tick = 0; tick <= tickCount; tick++)
+                      Positioned(
+                        top: _height * (1 - tick / tickCount) - 8,
+                        left: 0,
+                        right: 7,
+                        child: Text(
+                          _tickLabel(step * BigInt.from(tick)),
+                          textAlign: TextAlign.end,
+                          style: _axisStyle,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: _height,
+                    child: CustomPaint(
+                      painter: _Grid(tickCount),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final group in groups)
+                            Expanded(
+                              child: _Bars(
+                                group: group,
+                                series: series,
+                                ceiling: ceiling,
+                                height: _height,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      for (final group in groups)
+                        Expanded(
+                          child: Text(
+                            group.label,
+                            textAlign: TextAlign.center,
+                            style: _axisStyle,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static (BigInt, int) _scale(BigInt max) {
+    final four = BigInt.from(4);
+    final target = (max + four - BigInt.one) ~/ four;
+    final magnitude = BigInt.from(10).pow(target.toString().length - 1);
+    final step = [1, 2, 5, 10]
+        .map((factor) => magnitude * BigInt.from(factor))
+        .firstWhere((candidate) => candidate >= target);
+    return (step, ((max + step - BigInt.one) ~/ step).toInt());
+  }
+
+  static String _tickLabel(BigInt value) {
+    const units = [(1000000000, 'B'), (1000000, 'M'), (1000, 'k')];
+    for (final (unit, suffix) in units) {
+      final divisor = BigInt.from(unit);
+      if (value >= divisor) {
+        final whole = value ~/ divisor;
+        final decimal = value.remainder(divisor) * BigInt.from(10) ~/ divisor;
+        return decimal == BigInt.zero
+            ? '$whole$suffix'
+            : '$whole,$decimal$suffix';
+      }
+    }
+    return value.toString();
+  }
+}
+
+class _Bars extends StatelessWidget {
+  const _Bars({
+    required this.group,
+    required this.series,
+    required this.ceiling,
+    required this.height,
+  });
+
+  final ChartGroup group;
+  final List<ChartSeries> series;
+  final double ceiling;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      const gap = 6.0;
+      final width = math
+          .min(26.0, (bounds.maxWidth - gap * series.length) / series.length)
+          .clamp(0.0, 26.0)
+          .toDouble();
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: gap,
+        children: [
+          for (var index = 0; index < series.length; index++)
+            _Bar(
+              label:
+                  '${group.label} · ${group.period.label}\n'
+                  '${series[index].label} ${money(group.values[index])}',
+              color: series[index].color,
+              width: width,
+              height: group.values[index].toDouble() / ceiling * height,
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({
+    required this.label,
+    required this.color,
+    required this.width,
+    required this.height,
+  });
+
+  final String label;
+  final Color color;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    child: Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      triggerMode: TooltipTriggerMode.tap,
+      child: SizedBox(
+        width: width,
+        height: math.max(12.0, height),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Container(
+            height: height,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(3),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _Grid extends CustomPainter {
+  const _Grid(this.ticks);
+
+  final int ticks;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFE2D9DA)
+      ..strokeWidth = 1;
+    for (var tick = 0; tick <= ticks; tick++) {
+      final y = size.height * tick / ticks;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Grid oldDelegate) => ticks != oldDelegate.ticks;
+}
