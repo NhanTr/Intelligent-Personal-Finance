@@ -1,0 +1,86 @@
+[
+  {
+    "name": "api",
+    "pid": 17968,
+    "argv": [
+      "C:\\Users\\admin\\.codex\\worktrees\\duy-d4-integrated-qa-20261209-221943\\Intelligent-Personal-Finance\\.venv\\Scripts\\python.exe",
+      "-c",
+      "from finance_api.app import create_app; import uvicorn; uvicorn.run(create_app(), host='127.0.0.1', port=57120, proxy_headers=False, log_level='warning')"
+    ],
+    "state": "started"
+  },
+  {
+    "name": "ui",
+    "pid": 26188,
+    "argv": [
+      "C:\\Users\\admin\\.codex\\worktrees\\duy-d4-integrated-qa-20261209-221943\\Intelligent-Personal-Finance\\.venv\\Scripts\\python.exe",
+      "-m",
+      "streamlit",
+      "run",
+      "C:\\Users\\admin\\.codex\\worktrees\\duy-d4-integrated-qa-20261209-221943\\Intelligent-Personal-Finance\\frontend\\app.py",
+      "--server.address",
+      "127.0.0.1",
+      "--server.port",
+      "57121",
+      "--server.headless",
+      "true",
+      "--browser.gatherUsageStats",
+      "false"
+    ],
+    "state": "started"
+  },
+  {
+    "name": "api",
+    "pid": 17968,
+    "state": "stopped",
+    "exit_code": 1
+  },
+  {
+    "name": "api",
+    "pid": 14356,
+    "argv": [
+      "C:\\Users\\admin\\.codex\\worktrees\\duy-d4-integrated-qa-20261209-221943\\Intelligent-Personal-Finance\\.venv\\Scripts\\python.exe",
+      "-c",
+      "from finance_api.app import create_app; import uvicorn; uvicorn.run(create_app(), host='127.0.0.1', port=57120, proxy_headers=False, log_level='warning')"
+    ],
+    "state": "started"
+  },
+  {
+    "name": "ui",
+    "pid": 26188,
+    "state": "stopped",
+    "exit_code": 1
+  },
+  {
+    "name": "ui",
+    "pid": 17356,
+    "argv": [
+      "C:\\Users\\admin\\.codex\\worktrees\\duy-d4-integrated-qa-20261209-221943\\Intelligent-Personal-Finance\\.venv\\Scripts\\python.exe",
+      "-m",
+      "streamlit",
+      "run",
+      "C:\\Users\\admin\\.codex\\worktrees\\duy-d4-integrated-qa-20261209-221943\\Intelligent-Personal-Finance\\frontend\\app.py",
+      "--server.address",
+      "127.0.0.1",
+      "--server.port",
+      "57121",
+      "--server.headless",
+      "true",
+      "--browser.gatherUsageStats",
+      "false"
+    ],
+    "state": "started"
+  },
+  {
+    "name": "ui",
+    "pid": 17356,
+    "state": "stopped",
+    "exit_code": 1
+  },
+  {
+    "name": "api",
+    "pid": 14356,
+    "state": "stopped",
+    "exit_code": 1
+  }
+]

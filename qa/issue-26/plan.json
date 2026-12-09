@@ -1,0 +1,313 @@
+{
+  "issue": 26,
+  "tested_develop": "d21ecc44dd6df92ca0ff077d7118fc852b03b97d",
+  "declared_before_execution": true,
+  "gates": {
+    "pass_fraction": 0.95,
+    "critical_pass_fraction": 1,
+    "volunteer_min": 3,
+    "volunteer_max": 5,
+    "warm_samples_per_endpoint": 20,
+    "single_user": "user_001",
+    "maximum_latency_seconds": 3
+  },
+  "dataset": "k1_synthetic_three_users v1.0.0 / 1191 transactions and canonical stats CSV (7 rows) on isolated SQLite snapshots; model v1.0.0",
+  "tests": [
+    {
+      "id": "T01",
+      "name": "Them giao dich hop le",
+      "required_group": "transactions_csv",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T02",
+      "name": "Tu choi tien bang 0",
+      "required_group": "transactions_csv",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T03",
+      "name": "Tu choi tien am",
+      "required_group": "transactions_csv",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T04",
+      "name": "Tu choi thieu danh muc",
+      "required_group": "transactions_csv",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T05",
+      "name": "Sua giao dich cua minh",
+      "required_group": "transactions_csv",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T06",
+      "name": "Xoa giao dich cua minh",
+      "required_group": "transactions_csv",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T07",
+      "name": "Loc ngay, loai va danh muc",
+      "required_group": "transactions_csv",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T08",
+      "name": "Nhap CSV hop le",
+      "required_group": "transactions_csv",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T09",
+      "name": "CSV sai ngay, tien am, thieu truong",
+      "required_group": "transactions_csv",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T10",
+      "name": "Tu choi nhap lai CSV",
+      "required_group": "transactions_csv",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T11",
+      "name": "Dang nhap dung",
+      "required_group": "auth_isolation",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T12",
+      "name": "Tu choi mat khau sai",
+      "required_group": "auth_isolation",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T13",
+      "name": "Tu choi doc giao dich tai khoan khac",
+      "required_group": "auth_isolation",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T14",
+      "name": "Tu choi sua/xoa giao dich tai khoan khac",
+      "required_group": "auth_isolation",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T15",
+      "name": "Tu choi API khi khong co phien",
+      "required_group": "auth_isolation",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T16",
+      "name": "Doi soat thu 8 trieu, chi 750 nghin, chenh 7,25 trieu",
+      "required_group": "statistics_savings",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T17",
+      "name": "Ky khong phat sinh chi",
+      "required_group": "statistics_savings",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T18",
+      "name": "Con 10 trieu, de danh 2 trieu/thang cho 5 thang",
+      "required_group": "statistics_savings",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T19",
+      "name": "Muc tieu da du",
+      "required_group": "statistics_savings",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T20",
+      "name": "Tien tiet kiem khong duong",
+      "required_group": "statistics_savings",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T21",
+      "name": "Duoi 28 ngay du lieu",
+      "required_group": "ml",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T22",
+      "name": "Du lich su va hien thi du thong tin du bao",
+      "required_group": "ml",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T23",
+      "name": "Model khong san sang: baseline",
+      "required_group": "ml",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T24",
+      "name": "Hien giao dich canh bao va ngu canh",
+      "required_group": "ml",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T25",
+      "name": "Feedback dung/sai luu SQLite",
+      "required_group": "ml",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T26",
+      "name": "Feedback that bai khong bao da luu",
+      "required_group": "ml",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T27",
+      "name": "Khoi chay API/UI dung huong dan",
+      "required_group": "startup_error",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T28",
+      "name": "Thieu tep du lieu demo",
+      "required_group": "startup_error",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T29",
+      "name": "CSV sai dinh dang hoac ma hoa",
+      "required_group": "startup_error",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T30",
+      "name": "Mat ket noi API",
+      "required_group": "startup_error",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T31",
+      "name": "Loai chuyen noi bo 500 nghin khoi thu chi",
+      "required_group": "supplemental",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T32",
+      "name": "Trung ID trong cung CSV",
+      "required_group": "supplemental",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T33",
+      "name": "Bo qua owner trong CSV va canh bao",
+      "required_group": "supplemental",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T34",
+      "name": "Chap nhan CSV khong co note",
+      "required_group": "supplemental",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T35",
+      "name": "CSV rong, sai cot, ma hoa hoac delimiter",
+      "required_group": "supplemental",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T36",
+      "name": "Tien co dau phan cach nghin",
+      "required_group": "supplemental",
+      "critical": false,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T37",
+      "name": "Ky truoc khong chi",
+      "required_group": "supplemental",
+      "critical": true,
+      "lane": "qa26-supplement"
+    },
+    {
+      "id": "T38",
+      "name": "Chi tuy chon bang 0",
+      "required_group": "supplemental",
+      "critical": false,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T39",
+      "name": "Muc tieu 0 hoac chi lon hon thu",
+      "required_group": "supplemental",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T40",
+      "name": "Moc 28 ngay va baseline",
+      "required_group": "supplemental",
+      "critical": true,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T41",
+      "name": "Khong co canh bao va gui lap feedback",
+      "required_group": "supplemental",
+      "critical": false,
+      "lane": "k3-browser"
+    },
+    {
+      "id": "T42",
+      "name": "Hai phien tach user",
+      "required_group": "supplemental",
+      "critical": true,
+      "lane": "k3-browser"
+    }
+  ],
+  "planned_at_utc": "2026-12-09T15:22:05.0381996+00:00",
+  "manifest_sha256": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390"
+}
