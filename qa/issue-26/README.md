@@ -30,6 +30,8 @@ $env:FINANCE_ACCEPTANCE_OUTPUT = (Join-Path (Get-Location) '.cache/issue-26/qa26
 uv run --no-sync python -m pytest -p acceptance.conftest qa/issue-26/test_supplement.py -v -o junit_family=xunit1 --junitxml .cache/issue-26/qa26-replay/junit.xml
 ```
 
-## Thử với người dùng thật
+## Phạm vi nghiệm thu #26
 
-**0/3 người tối thiểu đã thử**, theo thông tin Duy cung cấp. [Phiếu thử F1–F5](volunteer-trial.md) dùng để ghi 3–5 người tự nguyện, nhóm đối tượng, số luồng họ tự hoàn thành và phản hồi ẩn danh. Hồ sơ này dành cho phần QA kỹ thuật cho đến khi có kết quả thử thật và bàn giao tích hợp được ghi nhận.
+Ngày 10/12/2026, Duy xác nhận nghiệm thu #26 theo các tiêu chí kỹ thuật. Phạm vi này miễn thử F1–F5 với 3–5 người tự nguyện, chờ thành viên review và chờ xác nhận bàn giao từ người phụ trách #22. Số lượt thử tự nguyện thực tế là **0**. [Phiếu thử F1–F5](volunteer-trial.md) được lưu để dùng khi có người tham gia.
+
+Kết quả kỹ thuật lấy từ bản tích hợp tại SHA ghi ở đầu hồ sơ. Trạng thái bàn giao do [issue #22](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/22) theo dõi.
