@@ -1,36 +1,28 @@
-# Kiểm thử hồi quy trước khi chốt bản ứng viên — D4-04 (#28)
+# Hồi quy sơ bộ Flutter — D4-04 (#28)
 
-## Phạm vi
+Lượt chạy trên **Flutter Web → FastAPI → SQLite → model v1.0.0**, commit tích hợp `5ccfcb8d3d9b1d2cb9af5f4d238f52418f353ced`. Dùng Windows 11, Python 3.12.13, Flutter 3.50.2, Chromium 145 và manifest `k1_synthetic_three_users` (1.191 dòng trước khi nhập). SQLite tạo riêng cho mỗi lượt.
 
-Lượt chạy sơ bộ ngày 10/12/2026 trên `develop` SHA `e025080f9879b02247631c2926025fd850c5b515`. Môi trường Windows 11 build 26300, Python 3.12.13, Chromium 145, manifest demo v1.0.0 gồm 1.191 giao dịch và model v1.0.0. Mỗi ca dùng SQLite cách ly. [Hồ sơ #26](../issue-26/README.md) là nguồn ma trận, kết quả hiệu năng và ranh giới phạm vi kỹ thuật.
+- **5/5 luồng F1–F5 đạt.** App thực hiện đăng nhập thật, CRUD kèm dấu thời gian chính xác, nhập CSV, đối soát tổng quan, dự báo, lưu phản hồi và lưu giả định.
+- Lượt chạy xác nhận mật khẩu sai, chặn nhập lại 7 dòng, thu hồi token khi đăng xuất và cách ly ngân sách U001/U002.
+- 20 yêu cầu HTTP ấm cho mỗi endpoint ML. Chậm nhất **227,0 ms** cho dự báo và **453,3 ms** cho cảnh báo. [Số đo gốc](evidence/latency.json)
 
-- [Kết quả chạy sơ bộ](evidence/results.json) và [đối chiếu T01–T42](evidence/cases.csv).
-- [Biên nhận bộ tích hợp](evidence/k3-browser/receipt.json) và [JUnit K3](evidence/k3-browser/junit.xml).
-- [JUnit các ca bổ sung](evidence/supplement/junit.xml).
-- [Hướng dẫn sử dụng Sổ Mây](huong-dan-su-dung.md).
+[Ma trận hồi quy 42 mã ca](ma-tran-hoi-quy.csv) ghi 11 ca có đủ bằng chứng Flutter, 3 ca mới có một phần bằng chứng và 28 ca chưa chạy trên Flutter trong lượt này. Trạng thái ứng viên để chưa chạy.
 
-Kết quả sơ bộ **42/42 ca đạt**, gồm **39/39 ca quan trọng**. Bộ K3 đạt **13/13** và bộ bổ sung đạt **18/18** ca pytest. Ma trận giữ kỳ vọng đã xác định trong #26 và liên kết từng mã ca tới JUnit mới. Lượt này không ghi nhận mất dữ liệu, lộ chéo hoặc lỗi chặn demo.
+[Biên nhận Flutter](evidence/receipt.json) · [Ảnh Dashboard](evidence/f2-dashboard.png) · [Hướng dẫn sử dụng](huong-dan-su-dung.md) · [PR tích hợp #49](https://github.com/NhanTr/Intelligent-Personal-Finance/pull/49)
 
-## Tái lập trên SHA ứng viên khi #23 bàn giao
+## Chạy lại trên bản ứng viên #23
 
-Ghi SHA, máy, bản dữ liệu, model và link gói trước khi chạy. Cài riêng theo #24. Từ gốc bản ứng viên dùng Python 3.12 và phụ thuộc khóa:
+Ghi SHA, máy, dataset, phiên bản model và liên kết gói trước khi chạy. Sau lượt cài sạch #24, tái lập theo [hướng dẫn Flutter tại commit tích hợp](https://github.com/NhanTr/Intelligent-Personal-Finance/blob/5ccfcb8d3d9b1d2cb9af5f4d238f52418f353ced/mobile/README.md). Chạy bộ Flutter test, runner trình duyệt và lưu ảnh/JUnit hoặc biên nhận tương ứng.
 
 ```powershell
-uv sync --python 3.12 --frozen --extra ui --group acceptance
-uv run --no-sync python -m playwright install chromium
-uv run --no-sync python scripts/ci/run_acceptance.py --output .cache/issue-28/candidate/k3-browser
-$env:FINANCE_ACCEPTANCE_OUTPUT = (Join-Path $PWD '.cache/issue-28/candidate/supplement')
-uv run --no-sync python -m pytest -p acceptance.conftest qa/issue-26/test_supplement.py -v -o junit_family=xunit1 --junitxml .cache/issue-28/candidate/supplement/junit.xml
+uv run --no-sync python scripts/ci/run_flutter_acceptance.py --output .cache/issue-28/flutter-candidate
 ```
 
-Chạy lại các ca có lỗi hoặc thay đổi sau #26 trước, sau đó chạy đủ các nhóm F1–F5 và các tình huống quan trọng. Đối chiếu 42 ca theo mã, 39 ca quan trọng và trạng thái bản ứng viên. Ngưỡng là ít nhất 95% tổng ca, 100% ca quan trọng và không có lỗi mất dữ liệu, lộ chéo hoặc chặn demo. Ghi SHA, mã lỗi/PR sửa, kết quả retest và bằng chứng cho từng lỗi nếu có.
+Trên SHA ứng viên, đối chiếu từng tiêu chí cần retest, log và lỗi còn lại. Tiêu chí phát hành vẫn là ít nhất 95% tổng ca và 100% ca quan trọng, không có lỗi mất dữ liệu, lộ chéo hoặc chặn demo. Ma trận 42 ca tại [hồ sơ #26](../issue-26/README.md) giữ kết quả lịch sử theo SHA đã ghi trong báo cáo.
 
-## Các mục chờ xác nhận
+## Các mục chờ trước khi chốt
 
-- [ ] Khoa công bố SHA bản ứng viên và gói #23. Nhân cài sạch độc lập theo #24. Nhóm xác nhận M4.
-- [ ] Chạy regression cuối trên đúng SHA ứng viên. Ghi ca thay đổi, kết quả, lỗi còn lại và link bằng chứng.
-- [ ] Hoàn tất #27 và #19 trước khi chốt hướng dẫn, ảnh, slide và video. Đối chiếu các con số với bản nộp.
-- [ ] Nhóm diễn tập 10 phút trên máy trình diễn và máy dự phòng. Ghi thao tác F1–F5, thời lượng thực tế, kết quả phát video và lỗi cần xử lý.
-- [ ] Nhân xác nhận nội dung ML. Khoa nhận gói và lưu xác nhận cuối cùng.
-
-Lượt chạy sơ bộ dùng bản tích hợp `develop` nêu ở đầu hồ sơ. Biên bản kiểm thử bản ứng viên, diễn tập nhóm và xác nhận bàn giao sẽ được ghi sau khi có các đầu ra tương ứng.
+- [ ] Nhận SHA và gói ứng viên #23. Hoàn tất cài sạch độc lập #24.
+- [ ] Chạy hồi quy cuối trên SHA ứng viên và ghi trạng thái từng mã T01–T42, dùng minh chứng Flutter cho ca giao diện.
+- [ ] Nhận số liệu #19 và tài liệu #27. Đối chiếu slide, ảnh, video và hướng dẫn với đúng bản nộp.
+- [ ] Diễn tập nhóm 10 phút trên máy trình diễn và máy dự phòng. Lưu thời lượng, kết quả phát video và biên bản bàn giao.

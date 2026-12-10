@@ -1,0 +1,43 @@
+id,critical,expected,flutter_preflight,candidate_status,observed
+T01,True,"Giao dịch hiện đúng tài khoản và giữ số tiền, thời điểm",passed,not_run,Tạo 123.456 VND và kiểm JSON trả đúng mốc có microsecond.
+T02,True,Từ chối tiền 0 và không tạo giao dịch,not_run,not_run,
+T03,True,Từ chối số âm và không tạo giao dịch,not_run,not_run,
+T04,True,"Báo thiếu danh mục, không lưu",not_run,not_run,
+T05,True,Ghi chú đổi đúng giao dịch,passed,not_run,"Sửa ghi chú và kiểm lại SQLite, thời điểm giữ nguyên."
+T06,True,"UI xác nhận xóa, bản ghi biến mất",passed,not_run,"Xác nhận xóa trên Flutter, API 204 và SQLite không còn bản ghi."
+T07,True,Chỉ hiện giao dịch thỏa cả ba điều kiện,not_run,not_run,
+T08,True,Chấp nhận đúng 7 dòng,passed,not_run,UI báo 7 dòng và SQLite tăng từ 388 lên 395.
+T09,True,"Nêu đúng trường từng dòng sai, rollback cả tệp",not_run,not_run,
+T10,True,Không nhân đôi,passed,not_run,"Nhập lại nhận 422, 7 dòng báo trùng và SQLite giữ nguyên 395."
+T11,True,"Phiên hợp lệ, mở được chức năng thuộc tài khoản",passed,not_run,Login U001 mở khu vực F1–F5 qua API mang phiên.
+T12,True,"Báo lỗi, vẫn ở đăng nhập",passed,not_run,Mật khẩu sai nhận 401 và thông báo lỗi trên màn đăng nhập.
+T13,True,Không xem được bản ghi U001,not_run,not_run,
+T14,True,"Cả hai bị từ chối, bản ghi U001 giữ nguyên",not_run,not_run,
+T15,True,Mỗi endpoint từ chối bằng 401,not_run,not_run,
+T16,True,"Thu 8 triệu, chi 750 nghìn, chênh 7,25 triệu",passed,not_run,"3 giá trị UI đối chiếu 8.000.000, 750.000, 7.250.000 VND."
+T17,True,"Báo kỳ không chi, không chia 0",not_run,not_run,
+T18,True,"Giữ nguyên cần 5 tháng, giả định được lưu đúng",not_run,not_run,
+T19,True,Tất cả bằng 0 tháng,not_run,not_run,
+T20,True,Chưa thể đạt khi tiền để dành không dương,not_run,not_run,
+T21,True,"Báo thiếu lịch sử, không hiện số giả",not_run,not_run,
+T22,True,"Có VND, mốc dữ liệu và đúng 7 ngày",passed,not_run,"UI ghi 709.187 VND, khoảng 22–28/08/2026 cho lịch sử U001."
+T23,True,"Dự báo nền theo lịch sử, cảnh báo báo chưa sẵn sàng, nghiệp vụ vẫn chạy",not_run,not_run,
+T24,True,Giao dịch đúng ID và ngữ cảnh,partial,not_run,"Đã mở lý do và xác nhận cảnh báo đầu, chưa đối chiếu toàn bộ trường giao dịch."
+T25,True,"Xác nhận thật, lưu/đổi feedback một cách nhất quán",partial,not_run,"Đã lưu phản hồi Đúng vào SQLite, chưa thử đổi và gửi lặp trong lượt này."
+T26,True,"Thông báo lỗi, không lưu nhãn",not_run,not_run,
+T27,True,Các tiến trình chạy và truy cập được ứng dụng,passed,not_run,Khởi động API/schema và tải Flutter Web cùng origin.
+T28,True,"Có tên tệp gây lỗi, dữ liệu hiện có giữ nguyên",not_run,not_run,
+T29,True,Báo lỗi CSV và ứng dụng tiếp tục chạy,not_run,not_run,
+T30,True,"Báo mất kết nối, không báo thành công hoặc ghi giả",not_run,not_run,
+T31,True,Không cộng 500.000 vào thu/chi,passed,not_run,Tổng chi 750.000 VND sau nhập cả dòng chuyển nội bộ 500.000 VND.
+T32,True,"Báo cả hai dòng, không nhập bản ghi",not_run,not_run,
+T33,True,"Cảnh báo khác owner, lưu giao dịch thuộc phiên U001",not_run,not_run,
+T34,True,Chấp nhận dòng khi thiếu cột note tùy chọn,not_run,not_run,
+T35,True,"Từ chối từng tệp, không lưu",not_run,not_run,
+T36,False,Từ chối số tiền có dấu phân cách,not_run,not_run,
+T37,True,"Ghi nhận chi mới hoặc cả hai kỳ không chi, không chia 0",not_run,not_run,
+T38,False,Ba kịch bản bằng nhau,not_run,not_run,
+T39,True,Mục tiêu 0 → 0 tháng. Thiếu tiền và chi lớn hơn thu → chưa thể đạt,not_run,not_run,
+T40,True,27 ngày báo thiếu; 28 ngày có kết quả; fallback có nhãn riêng,not_run,not_run,
+T41,False,Rỗng có thông báo; gửi lặp không nhân bản hoặc đổi timestamp,not_run,not_run,
+T42,True,Không lộ chéo; hai ID cùng tên tách theo owner,partial,not_run,"Đã xác minh tách ngân sách và token bị thu hồi, chưa thử trùng ID giao dịch giữa hai tài khoản."
