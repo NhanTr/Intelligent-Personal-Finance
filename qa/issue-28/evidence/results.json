@@ -1,0 +1,48 @@
+{
+  "run_type": "develop_preflight",
+  "candidate_signoff": "pending_candidate_sha_and_clean_install",
+  "develop_sha": "e025080f9879b02247631c2926025fd850c5b515",
+  "environment": {
+    "python": "3.12.13 (main, Jul 23 2026, 14:44:57) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "inputs": {
+    "uv.lock": "5cc6779aa48b82624ca141cd05b99c652e035fe68fbc74bfc762b40beffad8aa",
+    "data/demo/k1_demo_manifest.json": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390",
+    "data/demo/k1_demo_transactions.csv": "9f5f9dba17c72649ea803341a686c8c1257e9763f2a1f4e655cb037725f67252",
+    "artifacts/models/active.json": "20e4370d19053b02e3cf99f187e70c096235602e8312491c3a7a05cd32d69a74"
+  },
+  "tests_passed": {
+    "k3_browser": 13,
+    "supplement": 18
+  },
+  "cases": {
+    "passed": 42,
+    "failed": 0,
+    "not_run": 0
+  },
+  "critical_cases": {
+    "passed": 39,
+    "total": 39
+  },
+  "pass_counts_by_group": {
+    "transactions_csv": 10,
+    "auth_isolation": 5,
+    "statistics_savings": 5,
+    "ml": 6,
+    "startup_error": 4,
+    "supplemental": 12
+  },
+  "evidence_sha256": {
+    ".gitattributes": "730a35ae3d558080083c3103d9ac8100c3f6561678092abe341701dfa331eb1d",
+    "cases.csv": "278e1255b9b336f1232d56aeafed1619e4d80bfae1aa3a6c928477fbd20e63a9",
+    "k3-browser/junit.xml": "4936ffb736d05f40f7a65733d9400bcd56b0921b7e343d2d27da3cd90e473cd5",
+    "k3-browser/pytest.log": "d63149f1068f3f46b1bff2e97fdd49393de3d293366ddd1c703add896a3ae02e",
+    "k3-browser/receipt.json": "333417cdeb3f7bdd096a8ea71e042f32255ee46fe731d03e7d023d54992616bf",
+    "k3-browser/test_f1_f5_chain_persistence_and_hand_checked_numbers/final.png": "a9ae97ed7700cef3ee304e775766abd88e4e5f683c70916c6e25624c45bd06e6",
+    "k3-browser/test_warm_http_latency/latency.json": "b85b278985b800e9925321af0cfa2cba090b2f2212d809218e4b030f4f3c4b68",
+    "supplement/junit.xml": "141759559d24c3c6a4b8f7a8e4a394a7d0db40b1131c3e9e4ce731a968cca462",
+    "supplement/pytest.log": "8b3ba5830df333c33cb7d72797482d5f31ca9c116864dc27af3d1f885b431d73"
+  }
+}
