@@ -1,8 +1,7 @@
-import 'dart:convert';
-
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
+import 'app_repository.dart';
 import 'demo_repository.dart';
 import 'design.dart';
 import 'finance.dart';
@@ -13,7 +12,7 @@ class LedgerScreen extends StatefulWidget {
     required this.onChange, super.key,
   });
 
-  final DemoRepository repository;
+  final AppRepository repository;
   final DemoAccount account;
   final List<Entry> entries;
   final VoidCallback onChange;
@@ -30,25 +29,30 @@ class LedgerScreenState extends State<LedgerScreen> {
   String? _category;
   Period? _period;
   bool _importing = false;
+  bool _writing = false;
   int _visible = _pageSize;
 
   Future<void> addEntry() => _edit();
 
   Future<void> _edit([Entry? existing]) async {
+    if (_writing || _importing) return;
     final draft = await showDialog<Entry>(
       context: context,
       builder: (context) => _EntryEditor(
         original: existing,
-        id: existing?.id ?? widget.repository.newEntryId(widget.account),
+        id: existing?.id ?? widget.repository.newEntryId(),
+        apiCategories: widget.repository.categories,
       ),
     );
     if (draft == null || !mounted) return;
-    widget.repository.save(widget.account, draft);
-    widget.onChange();
-    _notify(existing == null ? 'Đã thêm giao dịch.' : 'Đã cập nhật giao dịch.');
+    await _write(
+      () => widget.repository.writeEntry(draft, editing: existing != null),
+      existing == null ? 'Đã thêm giao dịch.' : 'Đã cập nhật giao dịch.',
+    );
   }
 
   Future<void> _remove(Entry entry) async {
+    if (_writing || _importing) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -61,9 +65,22 @@ class LedgerScreenState extends State<LedgerScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    widget.repository.remove(widget.account, entry.id);
-    widget.onChange();
-    _notify('Đã xóa giao dịch.');
+    await _write(() => widget.repository.deleteEntry(entry.id), 'Đã xóa giao dịch.');
+  }
+
+  Future<void> _write(Future<void> Function() request, String message) async {
+    if (_writing || _importing) return;
+    setState(() => _writing = true);
+    try {
+      await request();
+      if (!mounted) return;
+      widget.onChange();
+      _notify(message);
+    } on RequestFailure catch (error) {
+      if (mounted) _notify(error.message);
+    } finally {
+      if (mounted) setState(() => _writing = false);
+    }
   }
 
   Future<void> _choosePeriod() async {
@@ -84,6 +101,7 @@ class LedgerScreenState extends State<LedgerScreen> {
   }
 
   Future<void> _import() async {
+    if (_importing || _writing) return;
     setState(() => _importing = true);
     try {
       final file = await openFile(acceptedTypeGroups: const [
@@ -94,14 +112,17 @@ class LedgerScreenState extends State<LedgerScreen> {
         ),
       ]);
       if (file == null || !mounted) return;
-      final source = utf8.decode(await file.readAsBytes());
+      final bytes = await file.readAsBytes();
       if (!mounted) return;
-      final result = widget.repository.importCsv(widget.account, source);
+      final result = await widget.repository.importFile(file.name, bytes);
+      if (!mounted) return;
       if (result.count > 0) {
         setState(_clearFilters);
         widget.onChange();
       }
       await _showImportResult(result);
+    } on RequestFailure catch (error) {
+      if (mounted) await _showImportResult(CsvResult(errors: [error.message]));
     } on FormatException {
       if (mounted) {
         await _showImportResult(const CsvResult(errors: ['Không đọc được tệp CSV mã hóa UTF-8.']));
@@ -130,7 +151,7 @@ class LedgerScreenState extends State<LedgerScreen> {
               padding: EdgeInsets.only(top: 8),
               child: Text('Cột user_id được bỏ qua. Mọi dòng nhập thuộc tài khoản đang mở.'),
             ),
-          for (final error in result.errors)
+          for (final error in [...result.errors, ...result.warnings])
             Padding(padding: const EdgeInsets.only(top: 8), child: Text(error)),
         ],
       ),
@@ -170,12 +191,12 @@ class LedgerScreenState extends State<LedgerScreen> {
           runSpacing: 8,
           children: [
             FilledButton.icon(
-              onPressed: addEntry,
+              onPressed: _writing || _importing ? null : addEntry,
               icon: const Icon(Icons.add),
               label: const Text('Thêm giao dịch'),
             ),
             OutlinedButton.icon(
-              onPressed: _importing ? null : _import,
+              onPressed: _importing || _writing ? null : _import,
               icon: const Icon(Icons.upload_file_outlined),
               label: Text(_importing ? 'Đang đọc tệp…' : 'Nhập CSV'),
             ),
@@ -341,7 +362,8 @@ class _EntryRow extends StatelessWidget {
 }
 
 class _EntryEditor extends StatefulWidget {
-  const _EntryEditor({required this.id, this.original});
+  const _EntryEditor({required this.id, required this.apiCategories, this.original});
+  final Map<String, String> apiCategories;
   final String id;
   final Entry? original;
 
@@ -354,13 +376,19 @@ class _EntryEditorState extends State<_EntryEditor> {
   late final _amount = TextEditingController(text: widget.original?.amount.toString() ?? '');
   late final _note = TextEditingController(text: widget.original?.note ?? '');
   late DateTime _day = widget.original?.day ?? utcDay(DateTime.now());
+  late final _timestamp = TextEditingController(
+    text: widget.original?.timestamp ?? '${apiDay(_day)}T12:00:00+07:00',
+  );
+  late bool _incoming = widget.original?.incomingTransfer ?? false;
   late EntryKind _kind = widget.original?.kind ?? EntryKind.expense;
-  late String? _category = widget.original?.category;
+  late String? _category = _live ? widget.original?.categoryCode : widget.original?.category;
+  bool get _live => widget.apiCategories.isNotEmpty;
 
   @override
   void dispose() {
     _amount.dispose();
     _note.dispose();
+    _timestamp.dispose();
     super.dispose();
   }
 
@@ -369,20 +397,31 @@ class _EntryEditorState extends State<_EntryEditor> {
       context: context, initialDate: _day,
       firstDate: DateTime(1), lastDate: DateTime(9999, 12, 31),
     );
-    if (day != null && mounted) setState(() => _day = utcDay(day));
+    if (day == null || !mounted) return;
+    setState(() {
+      _day = utcDay(day);
+      final old = _timestamp.text;
+      final split = old.indexOf('T');
+      _timestamp.text = apiDay(_day) + (split < 0 ? 'T12:00:00+07:00' : old.substring(split));
+    });
   }
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
     Navigator.pop(context, Entry(
       id: widget.id, day: _day, kind: _kind, amount: parseVnd(_amount.text)!,
-      category: _category!, note: _note.text.trim(),
+      category: widget.apiCategories[_category] ?? _category!, note: _note.text.trim(),
+      categoryCode: _live ? _category : null,
+      timestamp: _live ? _timestamp.text.trim() : null,
+      incomingTransfer: _incoming,
     ));
   }
 
   @override
   Widget build(BuildContext context) {
-    final categories = {..._kind.categories, if (_category != null) _category!};
+    final categories = _live
+        ? widget.apiCategories.keys.where((code) => (code == 'transfer') == (_kind == EntryKind.transfer))
+        : {..._kind.categories, if (_category != null) _category!};
     return AlertDialog(
       title: Text(widget.original == null ? 'Thêm giao dịch' : 'Sửa giao dịch'),
       scrollable: true,
@@ -399,6 +438,22 @@ class _EntryEditorState extends State<_EntryEditor> {
                 label: Text('Ngày ${dateLabel(_day)}'),
               ),
               const SizedBox(height: 12),
+              if (_live) ...[
+                TextFormField(
+                  controller: _timestamp,
+                  decoration: const InputDecoration(
+                    labelText: 'Thời điểm (ISO-8601)',
+                    helperText: 'Ví dụ 2026-11-01T12:00:00+07:00',
+                  ),
+                  validator: (value) {
+                    final text = (value ?? '').trim();
+                    return DateTime.tryParse(text) == null ||
+                        !RegExp(r'(Z|[+-]\d{2}:\d{2})$').hasMatch(text)
+                        ? 'Nhập thời điểm cùng múi giờ.' : null;
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
               DropdownButtonFormField<EntryKind>(
                 initialValue: _kind, isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Loại giao dịch'),
@@ -414,10 +469,16 @@ class _EntryEditorState extends State<_EntryEditor> {
               DropdownButtonFormField<String>(
                 key: ValueKey(_kind), initialValue: _category, isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Danh mục'),
-                items: [for (final name in categories) DropdownMenuItem(value: name, child: Text(name))],
+                items: [for (final name in categories) DropdownMenuItem(value: name, child: Text(widget.apiCategories[name] ?? name))],
                 onChanged: (value) => _category = value,
                 validator: (value) => value == null ? 'Chọn danh mục.' : null,
               ),
+              if (_live && _kind == EntryKind.transfer)
+                SwitchListTile(
+                  title: const Text('Tiền chuyển vào'),
+                  value: _incoming,
+                  onChanged: (value) => setState(() => _incoming = value),
+                ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _amount, keyboardType: TextInputType.number,

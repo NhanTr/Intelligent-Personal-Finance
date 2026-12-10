@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 
+import 'app_repository.dart';
 import 'column_chart.dart';
 import 'design.dart';
 import 'finance.dart';
@@ -9,12 +10,14 @@ import 'finance.dart';
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     required this.entries,
+    required this.repository,
     required this.openLedger,
     required this.addEntry,
     super.key,
   });
 
   final List<Entry> entries;
+  final AppRepository repository;
   final VoidCallback openLedger;
   final VoidCallback addEntry;
 
@@ -24,6 +27,29 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   Period? _selected;
+  Future<LedgerSummary?>? _stats;
+  Period get _period => _selected ?? _defaultPeriod;
+
+  void _loadStats() {
+    if (!widget.repository.sample) _stats = widget.repository.stats(_period);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStats();
+  }
+
+  @override
+  void didUpdateWidget(DashboardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.entries, widget.entries)) _loadStats();
+  }
+
+  void _changePeriod(Period? period) => setState(() {
+    _selected = period;
+    _loadStats();
+  });
 
   Period get _defaultPeriod {
     final latest = utcDay(widget.entries.firstOrNull?.day ?? DateTime.now());
@@ -38,24 +64,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
       initialDateRange: DateTimeRange(start: current.start, end: current.end),
       helpText: 'Chọn kỳ thống kê',
     );
-    if (picked != null && mounted)
-      setState(() => _selected = Period(picked.start, picked.end));
+    if (picked != null && mounted) _changePeriod(Period(picked.start, picked.end));
   }
 
   @override
   Widget build(BuildContext context) {
-    final period = _selected ?? _defaultPeriod;
+    final period = _period;
     final current = widget.entries
         .where((item) => period.contains(item.day))
         .toList();
     final previous = widget.entries
         .where((item) => period.previous.contains(item.day))
         .toList();
-    final totals = LedgerSummary(current);
     final previousTotals = LedgerSummary(previous);
-    final categories = totals.expenseByCategory.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
     return ScreenContent(
       title: 'Tổng quan tài chính',
       description: 'Theo dõi chênh lệch thu chi và tiền đang đi đâu trong kỳ.',
@@ -72,12 +93,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             if (_selected != null)
               TextButton(
-                onPressed: () => setState(() => _selected = null),
+                onPressed: () => _changePeriod(null),
                 child: const Text('Về kỳ mặc định'),
               ),
           ],
         ),
         const SizedBox(height: 16),
+        if (widget.repository.sample)
+          ..._summary(context, period, current, previous, LedgerSummary(current), previousTotals)
+        else
+          FutureBuilder<LedgerSummary?>(
+            future: _stats,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final totals = snapshot.data;
+              if (totals == null) return RetryPanel(retry: () => setState(_loadStats));
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _summary(context, period, current, previous, totals, previousTotals),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _summary(BuildContext context, Period period, List<Entry> current,
+      List<Entry> previous, LedgerSummary totals, LedgerSummary previousTotals) {
+    final categories = totals.expenseByCategory.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return [
         _Overview(totals: totals, hasEntries: current.isNotEmpty),
         const SizedBox(height: 20),
         if (current.isEmpty)
@@ -145,8 +192,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             _WeeklyTrend(entries: current, period: period),
           ],
         ],
-      ],
-    );
+    ];
   }
 }
 

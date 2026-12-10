@@ -41,11 +41,13 @@ class CsvResult {
     this.count = 0,
     this.errors = const [],
     this.ignoredOwner = false,
+    this.warnings = const [],
   });
 
   final int count;
   final List<String> errors;
   final bool ignoredOwner;
+  final List<String> warnings;
 }
 
 class ForecastSample {
@@ -139,6 +141,8 @@ String _alertTimeLabel(Object? timestamp) {
 class AlertSample {
   AlertSample(Map<String, dynamic> data)
     : id = data['transaction_id'] as String,
+      timestamp = data['timestamp'] as String,
+      categoryCode = data['category'] as String,
       timeLabel = _alertTimeLabel(data['timestamp']),
       amount = decodeTransactionAmount(data['amount_vnd']),
       category = _categoryLabels[data['category']] ?? 'Chưa phân loại',
@@ -150,17 +154,25 @@ class AlertSample {
           .toList(growable: false);
 
   final String id;
+  final String timestamp;
+  final String categoryCode;
   final String timeLabel;
   final int amount;
   final String category;
   final double score;
   final double threshold;
   final List<String> reasons;
+
+  bool matches(AlertSample other) =>
+      id == other.id && timestamp == other.timestamp && categoryCode == other.categoryCode &&
+      amount == other.amount && score == other.score && threshold == other.threshold &&
+      reasons.join('\n') == other.reasons.join('\n');
 }
 
 class AlertBatch {
   AlertBatch(Map<String, dynamic> data)
-    : version = data['model_version'] as String,
+    : unavailable = data['status'] == 'model_unavailable',
+      version = data['model_version'] as String,
       evaluated = data['total_evaluated'] as int,
       disclaimer = data['disclaimer'] as String,
       items = (data['items'] as List<dynamic>)
@@ -173,6 +185,12 @@ class AlertBatch {
   final int evaluated;
   final String disclaimer;
   final List<AlertSample> items;
+  final bool unavailable;
+
+  AlertBatch._(this.version, this.evaluated, this.disclaimer, this.items, this.unavailable);
+
+  AlertBatch withItems(List<AlertSample> items, {required bool unavailable}) =>
+      AlertBatch._(version, evaluated, disclaimer, items, unavailable);
 }
 
 class DemoRepository {

@@ -36,7 +36,7 @@ Trong **25 ngày lịch liên tục** (tính cả ngày bắt đầu và cuối 
   - Ngày 1–22: 66 giờ/người cho công việc phân bổ.
   - Ngày 23–25: 9 giờ/người để sửa lỗi cuối, diễn tập và bàn giao.
 - **Ngăn xếp công nghệ (Tech Stack):**
-  - Ứng dụng Python: **Streamlit** (giao diện), **FastAPI** (nghiệp vụ & suy luận), **SQLite** (lưu trữ), **pandas** và **scikit-learn** (xử lý dữ liệu & ML).
+  - Ứng dụng **Flutter** (giao diện), **FastAPI** (nghiệp vụ & suy luận), **SQLite** (lưu trữ), **pandas** và **scikit-learn** (xử lý dữ liệu & ML).
   - UI gọi API; mô hình huấn luyện ngoại tuyến rồi nạp vào backend.
   - Chốt phiên bản thư viện trong Ngày 2 và giữ nhất quán giữa huấn luyện và demo.
 - **Ngoài phạm vi 25 ngày:** Liên kết ngân hàng thật, thanh toán, OCR hóa đơn, chatbot, ứng dụng di động, microservice, tự động giao dịch. Demo chạy local (không bắt buộc thuê server).

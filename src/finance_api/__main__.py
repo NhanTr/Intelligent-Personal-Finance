@@ -16,7 +16,9 @@ def main() -> int:
     commands.add_parser("init-db", help="Initialize/migrate the DB without deleting existing records")
     seed = commands.add_parser("seed-demo", help="Seed only an empty initialized DB")
     seed.add_argument("--manifest", type=Path, required=True)
-    commands.add_parser("serve", help="Serve 127.0.0.1:8000 with one worker and no proxy-header trust")
+    serve = commands.add_parser("serve", help="Serve 127.0.0.1:8000 with one worker and no proxy-header trust")
+    serve.add_argument("--port", type=int, default=8000, metavar="PORT")
+    serve.add_argument("--web-dir", type=Path, help="Serve a built Flutter web client at the same origin")
     args = parser.parse_args()
     db = Database(args.db_path)
     try:
@@ -29,8 +31,17 @@ def main() -> int:
         else:
             from .app import create_app
             import uvicorn
+            if not 1 <= args.port <= 65535:
+                raise ValueError("--port must be between 1 and 65535")
             db.validate()
-            uvicorn.run(create_app(args.db_path), host="127.0.0.1", port=8000, workers=1, proxy_headers=False)
+            app = create_app(args.db_path)
+            if args.web_dir is not None:
+                from fastapi.staticfiles import StaticFiles
+
+                if not (args.web_dir / "index.html").is_file():
+                    raise ValueError("--web-dir must contain the Flutter web build. Run flutter build web first.")
+                app.mount("/", StaticFiles(directory=args.web_dir, html=True), name="flutter-web")
+            uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False)
     except (OSError, ValueError, sqlite3.Error) as exc:
         parser.exit(1, f"Command failed: {exc}\n")
     return 0

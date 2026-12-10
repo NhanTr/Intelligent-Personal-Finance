@@ -1,13 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'src/app.dart';
 import 'src/design.dart';
 
-void main() => runApp(const SomayApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
+  runApp(const SomayApp());
+}
 
 class SomayApp extends StatelessWidget {
-  const SomayApp({super.key});
+  const SomayApp({this.offlineDemo = false, super.key});
+
+  final bool offlineDemo;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -17,6 +25,6 @@ class SomayApp extends StatelessWidget {
     supportedLocales: const [Locale('vi', 'VN')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: somayTheme(),
-    home: const DemoApp(),
+    home: DemoApp(offlineDemo: offlineDemo),
   );
 }

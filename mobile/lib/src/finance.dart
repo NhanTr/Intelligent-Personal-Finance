@@ -17,6 +17,9 @@ class Entry {
     required this.amount,
     required this.category,
     this.note = '',
+    this.timestamp,
+    this.categoryCode,
+    this.incomingTransfer = false,
   });
 
   final String id;
@@ -25,6 +28,9 @@ class Entry {
   final int amount;
   final String category;
   final String note;
+  final String? timestamp;
+  final String? categoryCode;
+  final bool incomingTransfer;
 
   factory Entry.fromJson(Map<String, dynamic> json) => Entry(
     id: json['transaction_id'] as String,
@@ -151,6 +157,14 @@ class LedgerSummary {
           break;
       }
     }
+  }
+
+  LedgerSummary.fromTotals({
+    required this.income,
+    required this.expenses,
+    required Map<String, BigInt> categories,
+  }) {
+    expenseByCategory.addAll(categories);
   }
 
   BigInt income = BigInt.zero;

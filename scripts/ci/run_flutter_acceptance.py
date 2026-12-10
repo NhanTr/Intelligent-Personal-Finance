@@ -1,0 +1,343 @@
+"""Verify a built Flutter Web client through the real API, SQLite and ML."""
+
+from argparse import ArgumentParser
+from contextlib import closing, contextmanager
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import sqlite3
+import subprocess
+import statistics
+import sys
+from tempfile import TemporaryDirectory
+import time
+from urllib.parse import urlsplit
+
+import httpx
+from playwright.sync_api import expect, sync_playwright
+
+from finance_api.db import Database
+from finance_api.seed import seed_demo
+
+ROOT = Path(__file__).resolve().parents[2]
+MANIFEST = ROOT / "data/demo/k1_demo_manifest.json"
+SAMPLE = ROOT / "contracts/samples/http_stats_duy.csv"
+
+
+@contextmanager
+def serve_flutter(web, db, logs):
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    base = f"http://127.0.0.1:{port}"
+    with logs.open("ab") as log:
+        process = subprocess.Popen(
+            [sys.executable, "-m", "finance_api", "--db-path", str(db), "serve",
+             "--port", str(port), "--web-dir", str(web)],
+            cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
+            env={**os.environ, "FINANCE_MODEL_POINTER": str(ROOT / "artifacts/models/active.json")},
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+        )
+        try:
+            with httpx.Client(timeout=1.0, trust_env=False) as client:
+                until = time.monotonic() + 40
+                while time.monotonic() < until:
+                    if process.poll() is not None:
+                        raise RuntimeError(f"API stopped during startup; see {logs}")
+                    try:
+                        if client.get(base + "/health").status_code == 200:
+                            break
+                    except httpx.RequestError:
+                        pass
+                    time.sleep(0.1)
+                else:
+                    raise TimeoutError(f"API readiness timeout; see {logs}")
+            yield base
+        finally:
+            if process.poll() is None:
+                if os.name == "nt":
+                    subprocess.run(
+                        ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                        capture_output=True, check=False, timeout=15,
+                    )
+                if process.poll() is None:
+                    process.terminate()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=5)
+
+
+def button(page, name):
+    page.get_by_role("button", name=name, exact=True).click(force=True)
+
+
+def nav(page, label):
+    page.get_by_text(label, exact=True).first.click(force=True)
+
+
+def text(page, value):
+    expect(page.get_by_text(value, exact=True).first).to_be_attached(timeout=20000)
+
+
+def response(page, method, path, action, status):
+    with page.expect_response(
+        lambda reply: reply.request.method == method and urlsplit(reply.url).path == path,
+        timeout=25000,
+    ) as captured:
+        action()
+    reply = captured.value
+    assert reply.status == status, (method, path, reply.status)
+    return None if status == 204 else reply.json()
+
+
+def fill(page, name, value):
+    field = page.get_by_label(name, exact=True)
+    field.click(force=True)
+    page.keyboard.press("Control+A")
+    page.keyboard.insert_text(value)
+
+
+def screenshot(page, output, name, recording):
+    page.evaluate("document.getElementById('evidence-caption')?.remove()")
+    page.screenshot(path=output / (name + ".png"))
+    if recording:
+        captions = {
+            "flutter-login": "Sổ Mây Flutter Web · Dữ liệu demo · Đăng nhập U001",
+            "f1-csv": "F1 · Tạo, sửa, xóa giao dịch và nhập đủ 7 dòng CSV",
+            "f2-dashboard": "F2 · Thu 8.000.000 ₫, chi 750.000 ₫, chênh lệch 7.250.000 ₫",
+            "f3-forecast": "F3 · Dự báo 709.187 ₫ cho 22–28/08/2026",
+            "f4-feedback": "F4 · Xem lý do và lưu xác nhận vào SQLite",
+            "f5-savings": "F5 · Ba kịch bản tiết kiệm mất 10, 8 và 7 tháng",
+        }
+        page.evaluate("""caption => {
+            const bar = document.createElement('aside');
+            bar.id = 'evidence-caption';
+            bar.textContent = caption;
+            Object.assign(bar.style, {position:'fixed',bottom:'0',left:'0',right:'0',
+                background:'#16352c',color:'white',padding:'13px 25px',
+                zIndex:'100000',font:'18px Arial',pointerEvents:'none'});
+            document.body.append(bar);
+        }""", captions[name])
+        page.wait_for_timeout(5500)
+
+
+def sql(db, query, args=()):
+    with closing(sqlite3.connect(db)) as connection:
+        return connection.execute(query, args).fetchall()
+
+
+def import_csv(page, file, status):
+    def select():
+        with page.expect_file_chooser() as chooser:
+            button(page, "Nhập CSV")
+        chooser.value.set_files(file)
+
+    return response(page, "POST", "/transactions/import", select, status)
+
+
+def measure(base, token):
+    timings = {}
+    with httpx.Client(base_url=base, headers={"Authorization": f"Bearer {token}"},
+                      trust_env=False, timeout=15) as client:
+        for route in ("/forecast?as_of_date=2026-08-21", "/anomalies"):
+            assert client.get(route).status_code == 200
+            samples = []
+            for _ in range(20):
+                started = time.perf_counter()
+                reply = client.get(route)
+                elapsed = (time.perf_counter() - started) * 1000
+                assert reply.status_code == 200
+                samples.append(elapsed)
+            assert max(samples) <= 3000, (route, samples)
+            timings[route] = {
+                "samples_ms": samples, "median_ms": statistics.median(samples),
+                "p95_ms": sorted(samples)[18], "max_ms": max(samples),
+            }
+    return timings
+
+
+def exercise(page, base, db, output, record):
+    assert page.goto(base, wait_until="domcontentloaded").ok
+    expect(page.get_by_role("button", name="Vào không gian tài chính")).to_be_attached(timeout=60000)
+    screenshot(page, output, "flutter-login", record)
+    fill(page, "Mật khẩu demo", "sai")
+    response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 401)
+    text(page, "Thông tin đăng nhập không hợp lệ.")
+    fill(page, "Mật khẩu demo", "demo")
+    signed_in = response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 200)
+    assert signed_in["user"]["user_id"] == "user_001"
+    text(page, "Tổng quan tài chính")
+
+    nav(page, "Thu chi")
+    button(page, "Thêm giao dịch")
+    fill(page, "Thời điểm (ISO-8601)", "2026-11-14T12:34:56.123456+07:00")
+    page.get_by_role("button", name=re.compile("^Danh mục")).last.click(force=True)
+    page.keyboard.press("Home")
+    page.keyboard.press("Enter")
+    fill(page, "Số tiền (VND)", "123456")
+    fill(page, "Ghi chú", "QA Flutter")
+    entry = response(page, "POST", "/transactions", lambda: button(page, "Lưu"), 201)
+    entry_id = entry["transaction_id"]
+    assert entry["timestamp"] == "2026-11-14T12:34:56.123456+07:00"
+    text(page, "QA Flutter")
+    page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first.click(force=True)
+    page.get_by_role("menuitem", name="Sửa", exact=True).click(force=True)
+    fill(page, "Ghi chú", "QA Flutter đã sửa")
+    updated = response(page, "PATCH", f"/transactions/{entry_id}", lambda: button(page, "Lưu"), 200)
+    assert updated["timestamp"] == entry["timestamp"]
+    assert sql(db, "SELECT note FROM transactions WHERE transaction_id=?", (entry_id,)) == [("QA Flutter đã sửa",)]
+    text(page, "QA Flutter đã sửa")
+    page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first.click(force=True)
+    page.get_by_role("menuitem", name="Xóa", exact=True).click(force=True)
+    response(page, "DELETE", f"/transactions/{entry_id}", lambda: button(page, "Xóa"), 204)
+    assert sql(db, "SELECT note FROM transactions WHERE transaction_id=?", (entry_id,)) == []
+
+    accepted = import_csv(page, SAMPLE, 200)
+    assert accepted["accepted"] == 7
+    text(page, "Đã nhập 7 giao dịch.")
+    screenshot(page, output, "f1-csv", record)
+    button(page, "Đóng")
+    if not record:
+        duplicate = import_csv(page, SAMPLE, 422)
+        assert duplicate["accepted"] == 0 and len(duplicate["errors"]) == 7
+        text(page, "CSV cần sửa")
+        button(page, "Đóng")
+    assert sql(db, "SELECT COUNT(*) FROM transactions WHERE user_id='user_001'") == [(395,)]
+
+    nav(page, "Tổng quan")
+    text(page, "8.000.000 ₫")
+    text(page, "750.000 ₫")
+    text(page, "7.250.000 ₫")
+    screenshot(page, output, "f2-dashboard", record)
+
+    nav(page, "Dự báo")
+    text(page, "709.187 ₫")
+    text(page, "22/08/2026 – 28/08/2026")
+    screenshot(page, output, "f3-forecast", record)
+
+    nav(page, "Cảnh báo")
+    text(page, "Vì sao bị đánh dấu?")
+    with page.expect_response(lambda r: r.request.method == "POST" and
+                              urlsplit(r.url).path.endswith("/feedback")) as feedback:
+        button(page, "Đúng · cần xem xét")
+    assert feedback.value.status == 200
+    assert feedback.value.json()["is_confirmed_anomaly"] is True
+    text(page, "Đã xác nhận cần xem xét")
+    assert sql(db, "SELECT is_confirmed_anomaly, model_version FROM anomaly_feedback") == [(1, "v1.0.0")]
+    screenshot(page, output, "f4-feedback", record)
+
+    nav(page, "Tiết kiệm")
+    saved = response(page, "PUT", "/budget", lambda: button(page, "Lưu và so sánh kịch bản"), 200)
+    assert saved["budget"]["target_vnd"] == 12000000
+    assert sql(db, "SELECT user_id, target_vnd FROM budgets") == [("user_001", 12000000)]
+    for months in ("10 tháng", "8 tháng", "7 tháng"):
+        text(page, months)
+    screenshot(page, output, "f5-savings", record)
+    timing = None if record else measure(base, signed_in["access_token"])
+    if timing:
+        (output / "latency.json").write_text(json.dumps(timing, indent=2) + "\n", encoding="utf-8")
+    if not record:
+        with page.expect_response(lambda r: r.request.method == "POST" and
+                                  urlsplit(r.url).path == "/auth/logout") as logout:
+            nav(page, "Đổi tài khoản")
+        assert logout.value.status == 204
+        text(page, "Đăng nhập demo")
+        assert sql(db, "SELECT COUNT(*) FROM sessions") == [(0,)]
+        page.get_by_role("button", name=re.compile("^Tài khoản demo")).click(force=True)
+        page.keyboard.press("Home")
+        page.keyboard.press("ArrowDown")
+        page.keyboard.press("Enter")
+        fill(page, "Mật khẩu demo", "demo")
+        second = response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 200)
+        assert second["user"]["user_id"] == "user_002"
+        nav(page, "Tiết kiệm")
+        text(page, "Chưa thể tính kịch bản")
+        assert not sql(db, "SELECT 1 FROM budgets WHERE user_id='user_002'")
+        assert httpx.get(base + "/auth/me", headers={"Authorization": "Bearer " + signed_in["access_token"]}).status_code == 401
+
+    return {
+        "flows": ["F1 auth, CRUD and CSV", "F2 statistics", "F3 forecast",
+                  "F4 persistent feedback", "F5 persistent budget"],
+        "csv_imported": 7, "forecast_vnd": 709187, "savings_months": [10, 8, 7],
+        "invalid_login": "rejected",
+        "duplicate_import": None if record else "rejected",
+        "cross_account_saved_budget": None if record else "isolated",
+        "warm_http_samples_per_route": None if record else 20,
+    }
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--web-dir", type=Path, default=ROOT / "mobile/build/web")
+    parser.add_argument("--record", action="store_true", help="Save a video and hold each confirmed screen.")
+    args = parser.parse_args()
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    web = args.web_dir.resolve()
+    started = datetime.now(timezone.utc)
+    with TemporaryDirectory(prefix="somay-flutter-") as staging:
+        scratch = Path(staging)
+        db = Database(scratch / "demo.sqlite3")
+        db.initialize()
+        assert seed_demo(db, MANIFEST) == 1191
+        with serve_flutter(web, db.path, output / "api.log") as base, sync_playwright() as runtime:
+            browser = runtime.chromium.launch()
+            viewport = {"width": 1360, "height": 900}
+            context = browser.new_context(
+                viewport=viewport, locale="vi-VN", timezone_id="Asia/Ho_Chi_Minh",
+                **({"record_video_dir": scratch / "recording", "record_video_size": viewport}
+                   if args.record else {}),
+            )
+            page = context.new_page()
+            page.set_default_timeout(18000)
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            try:
+                checks = exercise(page, base, db.path, output, args.record)
+                assert not errors, errors
+                chromium = browser.version
+            except Exception:
+                page.screenshot(path=output / "failure.png")
+                (output / "semantics.txt").write_text(
+                    page.locator("body").aria_snapshot(), encoding="utf-8",
+                )
+                raise
+            finally:
+                video = page.video
+                context.close()
+                if video is not None:
+                    video.save_as(output / "so-may-f1-f5.webm")
+            if args.record:
+                narrow = browser.new_page(viewport={"width": 390, "height": 844}, locale="vi-VN")
+                assert narrow.goto(base, wait_until="domcontentloaded").ok
+                expect(narrow.get_by_role("button", name="Vào không gian tài chính")).to_be_attached(timeout=60000)
+                fill(narrow, "Mật khẩu demo", "demo")
+                response(narrow, "POST", "/auth/login", lambda: button(narrow, "Vào không gian tài chính"), 200)
+                text(narrow, "Tổng quan tài chính")
+                text(narrow, "7.250.000 ₫")
+                narrow.screenshot(path=output / "flutter-390.png")
+                narrow.close()
+            browser.close()
+
+    receipt = {
+        "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "started_at": started.isoformat(),
+        "flutter_js_sha256": sha256((web / "main.dart.js").read_bytes()).hexdigest(),
+        "manifest_sha256": sha256(MANIFEST.read_bytes()).hexdigest(),
+        "chromium": chromium,
+        "seconds": (datetime.now(timezone.utc) - started).total_seconds(),
+        **checks,
+    }
+    (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(receipt))
+
+
+if __name__ == "__main__":
+    main()
