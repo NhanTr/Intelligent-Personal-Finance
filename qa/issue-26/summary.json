@@ -1,0 +1,56 @@
+{
+  "sha": "d21ecc44dd6df92ca0ff077d7118fc852b03b97d",
+  "started_at": "2026-12-09T15:23:03.885959+00:00",
+  "environment": {
+    "python": "3.12.13 (main, Jul 23 2026, 14:44:57) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "date": "2026-12-09",
+  "cpu": "Intel Core i7-12700H",
+  "logical_processors": 20,
+  "cases": {
+    "passed": 42,
+    "failed": 0,
+    "not_run": 0
+  },
+  "mandatory_groups": {
+    "transactions_csv": 10,
+    "auth_isolation": 5,
+    "statistics_savings": 5,
+    "ml": 6,
+    "startup_error": 4
+  },
+  "critical_total": 39,
+  "critical_passed": 39,
+  "pytest": {
+    "k3-browser": {
+      "passed": 13,
+      "failed": 0,
+      "not_run": 0
+    },
+    "qa26-supplement": {
+      "passed": 18,
+      "failed": 0,
+      "not_run": 0
+    }
+  },
+  "latency": {
+    "/forecast?as_of_date=2026-08-21": {
+      "count": 20,
+      "median_ms": 69.20939998235554,
+      "p95_ms": 73.41909999377094,
+      "max_ms": 74.26680001663044
+    },
+    "/anomalies": {
+      "count": 20,
+      "median_ms": 130.33955001446884,
+      "p95_ms": 136.1239999823738,
+      "max_ms": 137.4610000057146
+    }
+  },
+  "participants_completed": 0,
+  "user_trial_status": "pending",
+  "integration_handoff_issue": "#22",
+  "integration_handoff_state_at_start": "open"
+}

@@ -1,0 +1,173 @@
+{
+  "schema_version": "2",
+  "command": [
+    "C:\\Users\\admin\\.codex\\worktrees\\duy-d4-integrated-qa-20261209-221943\\Intelligent-Personal-Finance\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "acceptance",
+    "-v",
+    "--junitxml=C:\\Users\\admin\\.codex\\worktrees\\duy-d4-integrated-qa-20261209-221943\\Intelligent-Personal-Finance\\.cache\\issue-26\\k3-browser\\junit.xml"
+  ],
+  "tier": "e2e",
+  "git_commit": "d21ecc44dd6df92ca0ff077d7118fc852b03b97d",
+  "git_tree_sha": "45792598d8294eb34fc1939acceb257877d2bb12",
+  "branch": "test/duy-d4-integrated-qa-20261209-221943",
+  "dirty": false,
+  "content_sha256": "93890ffd8dc93d027679a4d89227ca5989ed0908eec213a52c9467e09c4d5408",
+  "started_at": "2026-12-09T15:23:03.885959+00:00",
+  "environment": {
+    "python": "3.12.13 (main, Jul 23 2026, 14:44:57) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "inputs": {
+    "uv.lock": "5cc6779aa48b82624ca141cd05b99c652e035fe68fbc74bfc762b40beffad8aa",
+    "data/demo/k1_demo_manifest.json": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390",
+    "data/demo/k1_demo_transactions.csv": "9f5f9dba17c72649ea803341a686c8c1257e9763f2a1f4e655cb037725f67252",
+    "artifacts/models/active.json": "20e4370d19053b02e3cf99f187e70c096235602e8312491c3a7a05cd32d69a74"
+  },
+  "limitations": [
+    "Synthetic technical demo; not independent ML evaluation.",
+    "Candidate branch evidence is not develop acceptance until rerun there.",
+    "Teammate review, clean install and volunteer user testing are separate gates."
+  ],
+  "exit_code": 0,
+  "output_sha256": "2d276def9651ab037ed7ca705d6723e9cfbabbb0b46fa81e3e897d9ce614fc1d",
+  "content_unchanged": true,
+  "cases": [
+    {
+      "test_ref": "acceptance.test_browser::test_f1_f5_chain_persistence_and_hand_checked_numbers",
+      "state": "passed",
+      "seconds": 71.522
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_csv_rollback_duplicate_and_owner_warning",
+      "state": "passed",
+      "seconds": 14.268
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_two_sessions_owner_isolation_and_revoked_login",
+      "state": "passed",
+      "seconds": 15.71
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_forecast_boundaries_and_new_account",
+      "state": "passed",
+      "seconds": 13.338
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_model_failure_keeps_core_working[missing]",
+      "state": "passed",
+      "seconds": 12.443
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_model_failure_keeps_core_working[corrupt]",
+      "state": "passed",
+      "seconds": 12.545
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_stale_feedback_requires_new_confirmation",
+      "state": "passed",
+      "seconds": 13.953
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_network_loss_never_reports_feedback_saved",
+      "state": "passed",
+      "seconds": 14.297
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_savings_edges_and_empty_statistics",
+      "state": "passed",
+      "seconds": 12.708
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_warm_http_latency",
+      "state": "passed",
+      "seconds": 11.297
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_desktop_and_mobile_render_without_horizontal_overflow",
+      "state": "passed",
+      "seconds": 12.369
+    },
+    {
+      "test_ref": "acceptance.test_forms::test_submitted_id_and_exact_timestamp_survive_form_rerun",
+      "state": "passed",
+      "seconds": 2.455
+    },
+    {
+      "test_ref": "acceptance.test_forms::test_editing_id_new_cannot_replace_create_timestamp",
+      "state": "passed",
+      "seconds": 1.889
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "K3-02-flow-and-persistence",
+      "test_refs": [
+        "acceptance.test_browser::test_f1_f5_chain_persistence_and_hand_checked_numbers"
+      ]
+    },
+    {
+      "id": "K3-02-owner-isolation",
+      "test_refs": [
+        "acceptance.test_browser::test_two_sessions_owner_isolation_and_revoked_login"
+      ]
+    },
+    {
+      "id": "K3-02-negative-paths",
+      "test_refs": [
+        "acceptance.test_browser::test_csv_rollback_duplicate_and_owner_warning",
+        "acceptance.test_browser::test_forecast_boundaries_and_new_account",
+        "acceptance.test_browser::test_model_failure_keeps_core_working[missing]",
+        "acceptance.test_browser::test_model_failure_keeps_core_working[corrupt]",
+        "acceptance.test_browser::test_stale_feedback_requires_new_confirmation",
+        "acceptance.test_browser::test_network_loss_never_reports_feedback_saved",
+        "acceptance.test_browser::test_savings_edges_and_empty_statistics"
+      ]
+    }
+  ],
+  "negative_path_bindings": [
+    {
+      "test_ref": "acceptance.test_browser::test_csv_rollback_duplicate_and_owner_warning",
+      "state": "passed",
+      "seconds": 14.268
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_two_sessions_owner_isolation_and_revoked_login",
+      "state": "passed",
+      "seconds": 15.71
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_forecast_boundaries_and_new_account",
+      "state": "passed",
+      "seconds": 13.338
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_model_failure_keeps_core_working[missing]",
+      "state": "passed",
+      "seconds": 12.443
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_model_failure_keeps_core_working[corrupt]",
+      "state": "passed",
+      "seconds": 12.545
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_stale_feedback_requires_new_confirmation",
+      "state": "passed",
+      "seconds": 13.953
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_network_loss_never_reports_feedback_saved",
+      "state": "passed",
+      "seconds": 14.297
+    },
+    {
+      "test_ref": "acceptance.test_browser::test_savings_edges_and_empty_statistics",
+      "state": "passed",
+      "seconds": 12.708
+    }
+  ],
+  "mandatory_cases_passed": true
+}

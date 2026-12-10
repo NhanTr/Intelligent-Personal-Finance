@@ -1,0 +1,3 @@
+# Preserve raw evidence bytes used by SHA-256 receipts.
+*.log -text
+*.xml -text
