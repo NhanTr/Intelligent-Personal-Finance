@@ -1,35 +1,29 @@
-# Giao diện và kiểm thử Sổ Mây
+# Giao diện và kiểm thử Sổ Mây trên Flutter
 
-## Thiết kế và luồng dữ liệu
-
-Sổ Mây giúp người dùng ghi thu chi, theo dõi chênh lệch theo kỳ, xem dự báo chi, phản hồi cảnh báo và so sánh thời gian tiết kiệm. Giao diện bàn giao cho kiểm thử tích hợp là Streamlit. Nó dùng HTTP để gọi FastAPI, lưu giao dịch, thiết lập và phản hồi vào SQLite, rồi hiển thị dự báo và cảnh báo từ model v1.0.0. Phiên đăng nhập xác định tài khoản cho từng yêu cầu. Số tiền hiển thị theo VND và ngày giờ theo UTC+7 khi trình bày mốc của bản demo.
-
-Bản ghi minh họa dùng manifest `k1_synthetic_three_users` v1.0.0 gồm 1.191 giao dịch mô phỏng. Tài khoản U001 dùng cho thao tác. Tệp CSV tháng 11 phục vụ đối soát dashboard, còn gốc dự báo của manifest nằm trong tháng 8. Hai khoảng thời gian được ghi riêng khi trình bày.
+Sổ Mây hỗ trợ ghi thu chi, theo dõi chênh lệch theo kỳ, xem dự báo chi, phản hồi cảnh báo và so sánh thời gian tiết kiệm. Flutter gọi FastAPI với Bearer token của tài khoản đang đăng nhập. FastAPI lấy giao dịch, giả định và phản hồi từ SQLite, đồng thời phục vụ dự báo và cảnh báo từ model v1.0.0. Bản web dùng giao diện và API cùng origin. Ảnh và số liệu dưới đây lấy từ Flutter Web tại commit `5ccfcb8d3d9b1d2cb9af5f4d238f52418f353ced`. Dữ liệu demo tổng hợp có 1.191 giao dịch trước khi nhập CSV.
 
 ## F1 · Đăng nhập, thu chi và CSV
 
-Đăng nhập bằng tài khoản demo rồi vào **Thu chi**. Giao dịch tạm có mã, dấu thời gian và số tiền nguyên VND. Sau khi lưu, lọc cùng ngày để nhìn lại giao dịch. Xóa yêu cầu xác nhận. Trong chế độ **Nhập CSV**, phản hồi cho biết số dòng được nhận hoặc lỗi. Video xóa giao dịch tạm rồi nhập `contracts/samples/http_stats_duy.csv`, giao diện báo nhận **7 dòng**. Bộ QA xác nhận CSV lỗi giữa tệp không ghi một phần và lần nhập trùng không tạo bản sao. [Ảnh CSV](demo/f1-csv.png) · [T01–T15 và T31–T35](../../qa/issue-26/cases.csv)
+Lượt kiểm thử đăng nhập U001, thử mật khẩu sai, thêm giao dịch 123.456 VND, sửa ghi chú rồi xóa. Dấu thời gian đã giữ cả microsecond lẫn múi giờ qua API. Chọn **Nhập CSV**, tải tệp mẫu tháng 11 và thấy xác nhận **7 giao dịch**. Lần nhập lại nhận HTTP 422 và báo trùng từng dòng. [Ảnh CSV](demo/f1-csv.png)
 
-## F2 · Thống kê
+## F2 · Tổng quan và biểu đồ cột
 
-Dashboard cho chọn kỳ và hiển thị tổng thu, tổng chi, chênh lệch, xu hướng và chi theo danh mục. Kỳ 01–30/11/2026 trong bản demo có **8.000.000 VND thu**, **750.000 VND chi** và **7.250.000 VND chênh lệch**. Chuyển nội bộ không cộng vào tổng thu hoặc tổng chi. [Ảnh dashboard tháng 11](demo/f2-dashboard.png) · [T16–T17, T37 và T38](../../qa/issue-26/cases.csv)
+Màn **Tổng quan** hiển thị khoản thu **8.000.000 VND**, chi **750.000 VND** và chênh lệch **7.250.000 VND** sau khi nhập tệp tháng 11. Kỳ mặc định chụp trong demo là 14/10–13/11/2026, chứa đủ bảy dòng nhập. Người trình bày có thể chọn kỳ 01–30/11 để xem đủ tháng. Chuyển nội bộ xuất hiện trong sổ và được loại khi cộng thu chi. Flutter hiển thị biểu đồ cột so sánh thu/chi theo tuần hoặc tháng. [Ảnh tổng quan](demo/f2-dashboard.png)
 
-## F3 · Dự báo chi bảy ngày
+## F3 · Dự báo bảy ngày
 
-Giao diện hiển thị gốc dự báo 21/08/2026 và tổng chi dự kiến **709.187 VND** cho 22–28/08/2026 trên bản demo. Khi lịch sử thiếu, giao diện báo điều kiện chưa đủ. Khi bundle thiếu hoặc hỏng và lịch sử đủ, dự báo dùng tổng chi bảy ngày lịch sử theo bộ kiểm thử. [Ảnh dự báo](demo/f3-forecast.png) · [T21–T23 và T40](../../qa/issue-26/cases.csv)
+Flutter lấy ngày gốc 21/08/2026 từ phiên demo U001. Model trả tổng chi dự kiến **709.187 VND** cho 22–28/08/2026. Giao diện đọc số ngày lịch sử và trạng thái dự báo cơ sở hoặc thiếu lịch sử từ API. [Ảnh dự báo](demo/f3-forecast.png)
 
 ## F4 · Cảnh báo và phản hồi
 
-Người dùng mở một cảnh báo, đọc ngữ cảnh rồi chọn **Đúng** hoặc **Sai**. Demo cho thấy xác nhận lưu SQLite sau khi người dùng chọn **Đúng**. Bằng chứng kỹ thuật kiểm tra phản hồi lưu được sau restart, không ghi nhãn từ bản cảnh báo cũ và không báo lưu thành công khi mất kết nối. Nhãn phản hồi dùng để ghi nhận đánh giá của người dùng đối với cảnh báo. [Ảnh xác nhận](demo/f4-feedback.png) · [T24–T26 và T30](../../qa/issue-26/cases.csv)
+Màn **Cảnh báo** hiển thị điểm, ngưỡng và lý do theo giao dịch. Khi chọn **Đúng**, Flutter đối chiếu snapshot trước khi gửi phản hồi. API xác nhận HTTP 200 và SQLite có bản ghi phản hồi trên model v1.0.0. Khi dữ liệu thay đổi, Flutter yêu cầu tải lại để xác nhận lần nữa. [Ảnh phản hồi](demo/f4-feedback.png)
 
 ## F5 · Tiết kiệm
 
-Ba kịch bản giữ mức chi, giảm 10% và giảm 20% chi tùy chọn. Với mục tiêu 12 triệu VND, đã có 2 triệu, thu 8 triệu, chi thiết yếu 4 triệu và chi tùy chọn 3 triệu mỗi tháng, kết quả lần lượt là **10, 8 và 7 tháng**. Chi tùy chọn sau điều chỉnh được làm tròn về VND nguyên. Thời gian luôn làm tròn lên theo số tháng cần để đủ phần còn thiếu. Bộ QA còn kiểm tra đạt mục tiêu từ đầu và trường hợp dòng tiền không đủ. [Ảnh kịch bản](demo/f5-savings.png) · [T18–T20, T27 và T39](../../qa/issue-26/cases.csv)
+Mục tiêu 12 triệu VND, đã có 2 triệu, thu 8 triệu, chi thiết yếu 4 triệu và chi tùy chọn 3 triệu cho ba kịch bản **10, 8 và 7 tháng**. Chi tùy chọn sau giảm làm tròn lên tới VND nguyên, số tháng làm tròn lên tới tháng. Flutter hiển thị kết quả từ giả định đã được máy chủ lưu. Sau khi đổi sang U002, giao diện báo tài khoản này chưa có giả định tiết kiệm. [Ảnh tiết kiệm](demo/f5-savings.png)
 
-## Kết quả QA và giới hạn
+## Kết quả kiểm thử và giới hạn
 
-Trong #26, nhóm chạy **42/42 ca đạt**, gồm **39/39 ca quan trọng**. Ma trận lưu SHA, môi trường, bước, kết quả và bằng chứng từng ca. Lượt kiểm tra này không ghi nhận mất dữ liệu, truy cập chéo hoặc lỗi chặn demo. Bộ ảnh tích hợp xác nhận dashboard hiển thị tại chiều rộng 1.440 px và 390 px. PR #44 bàn giao bản Flutter với dữ liệu mẫu cho mục đích minh họa giao diện.
+Chromium 145 chạy xuyên suốt **5/5 luồng F1–F5** trên Flutter Web với SQLite cách ly. Lượt chạy xác nhận từ chối mật khẩu sai, báo trùng CSV, tách giả định theo tài khoản và thu hồi token đăng xuất. Có thêm [ảnh Flutter ở chiều rộng 390 px](demo/flutter-390.png). Kiểm thử Android thiết bị thật và dữ liệu đánh giá ML cuối cần lượt xác nhận riêng.
 
-Đo API sau khi nạp model, trên một tài khoản demo, 20 yêu cầu liên tiếp cho mỗi API. Dự báo có p95 **73,4 ms** và tối đa **74,3 ms**. Cảnh báo có p95 **136,1 ms** và tối đa **137,5 ms**. Cả 40 lượt đều dưới 3 giây trong môi trường ghi ở hồ sơ #26. Các giá trị này đo tốc độ phản hồi, phần đánh giá chất lượng ML thuộc #19.
-
-Hồ sơ #26 ghi **0 lượt thử người dùng tự nguyện** và tiêu chí này được miễn trong phạm vi #26. Quan sát giao diện của chương này đến từ các lượt kiểm thử kỹ thuật với dữ liệu tổng hợp. [Hồ sơ QA](../../qa/issue-26/README.md) · [40 số đo](../../qa/issue-26/evidence/latency.json) · [Thử người dùng](../../qa/issue-26/volunteer-trial.md)
+Đo 20 yêu cầu HTTP liên tiếp sau nạp model cho mỗi API, trên cùng phiên U001 của bản tích hợp. P95 dự báo **193,6 ms**, cảnh báo **401,2 ms**. Lượt chậm nhất tương ứng **227,0 ms** và **453,3 ms**. Cả 40 lượt đều dưới 3 giây. Số liệu đo thời gian đáp ứng của backend trên máy chạy smoke, và không bao gồm thời gian Flutter render. [Biên nhận Flutter](demo/qa-flutter.json) · [Mẫu đo gốc](demo/latency.json)

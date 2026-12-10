@@ -1,0 +1,26 @@
+{
+  "sha": "5ccfcb8d3d9b1d2cb9af5f4d238f52418f353ced",
+  "started_at": "2026-12-10T15:05:53.141930+00:00",
+  "flutter_js_sha256": "025e14ba60cfac7f652c5360d337af028ee6b82351a076090b0c07dc68821bdd",
+  "manifest_sha256": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390",
+  "chromium": "145.0.7632.6",
+  "seconds": 48.17311,
+  "flows": [
+    "F1 auth, CRUD and CSV",
+    "F2 statistics",
+    "F3 forecast",
+    "F4 persistent feedback",
+    "F5 persistent budget"
+  ],
+  "csv_imported": 7,
+  "forecast_vnd": 709187,
+  "savings_months": [
+    10,
+    8,
+    7
+  ],
+  "invalid_login": "rejected",
+  "duplicate_import": "rejected",
+  "cross_account_saved_budget": "isolated",
+  "warm_http_samples_per_route": 20
+}
