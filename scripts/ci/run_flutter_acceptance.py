@@ -178,8 +178,7 @@ def exercise(page, base, db, output, record):
     button(page, "Thêm giao dịch")
     fill(page, "Thời điểm (ISO-8601)", "2026-11-14T12:34:56.123456+07:00")
     page.get_by_role("button", name=re.compile("^Danh mục")).last.click(force=True)
-    page.keyboard.press("Home")
-    page.keyboard.press("Enter")
+    page.get_by_role("menuitem", name="Ăn uống", exact=True).click(force=True)
     fill(page, "Số tiền (VND)", "123456")
     fill(page, "Ghi chú", "QA Flutter")
     entry = response(page, "POST", "/transactions", lambda: button(page, "Lưu"), 201)
@@ -250,9 +249,7 @@ def exercise(page, base, db, output, record):
         text(page, "Đăng nhập demo")
         assert sql(db, "SELECT COUNT(*) FROM sessions") == [(0,)]
         page.get_by_role("button", name=re.compile("^Tài khoản demo")).click(force=True)
-        page.keyboard.press("Home")
-        page.keyboard.press("ArrowDown")
-        page.keyboard.press("Enter")
+        page.get_by_role("menuitem", name=re.compile("^U002")).click(force=True)
         fill(page, "Mật khẩu demo", "demo")
         second = response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 200)
         assert second["user"]["user_id"] == "user_002"
