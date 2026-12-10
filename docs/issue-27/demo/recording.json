@@ -1,0 +1,26 @@
+{
+  "develop_sha": "e025080f9879b02247631c2926025fd850c5b515",
+  "recorded_at_utc": "2026-12-10T09:18:15.240420+00:00",
+  "manifest": "k1_synthetic_three_users v1.0.0",
+  "dataset_rows": 1191,
+  "model_version": "v1.0.0",
+  "flows_observed": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5"
+  ],
+  "capture_elapsed_s_including_startup": 74.375,
+  "playback": {
+    "chromium": "145.0.7632.6",
+    "duration_seconds": 57.8,
+    "width": 1360,
+    "height": 900,
+    "frames": [
+      3,
+      28.9,
+      55.8
+    ]
+  }
+}
