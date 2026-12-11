@@ -1,10 +1,10 @@
 # Giao diện và kiểm thử Sổ Mây trên Flutter
 
-Sổ Mây hỗ trợ ghi thu chi, theo dõi chênh lệch theo kỳ, xem dự báo chi, phản hồi cảnh báo và so sánh thời gian tiết kiệm. Flutter gọi FastAPI với Bearer token của tài khoản đang đăng nhập. FastAPI lấy giao dịch, giả định và phản hồi từ SQLite, đồng thời phục vụ dự báo và cảnh báo từ model v1.0.0. Bản web dùng giao diện và API cùng origin. Ảnh và số liệu dưới đây lấy từ Flutter Web tại commit `5ccfcb8d3d9b1d2cb9af5f4d238f52418f353ced`. Dữ liệu demo tổng hợp có 1.191 giao dịch trước khi nhập CSV.
+Sổ Mây hỗ trợ ghi thu chi, theo dõi chênh lệch theo kỳ, xem dự báo chi, phản hồi cảnh báo và so sánh thời gian tiết kiệm. Flutter gọi FastAPI với Bearer token của tài khoản đang đăng nhập. FastAPI lấy giao dịch, giả định và phản hồi từ SQLite, đồng thời phục vụ dự báo và cảnh báo từ model v1.0.0. Bản web dùng giao diện và API cùng origin. Ảnh và số liệu dưới đây lấy từ Flutter Web tại commit `654e2a5b2dbd824cbc93b540b9196d9b8a9a7b53`. Dữ liệu demo tổng hợp có 1.191 giao dịch trước khi nhập CSV.
 
 ## F1 · Đăng nhập, thu chi và CSV
 
-Lượt kiểm thử đăng nhập U001, thử mật khẩu sai, thêm giao dịch 123.456 VND, sửa ghi chú rồi xóa. Dấu thời gian đã giữ cả microsecond lẫn múi giờ qua API. Chọn **Nhập CSV**, tải tệp mẫu tháng 11 và thấy xác nhận **7 giao dịch**. Lần nhập lại nhận HTTP 422 và báo trùng từng dòng. [Ảnh CSV](demo/f1-csv.png)
+Lượt kiểm thử đăng nhập U001, thử mật khẩu sai, thêm giao dịch 123.456 VND, sửa ghi chú rồi xóa. Khi mở bộ chọn ngày giờ rồi xác nhận lại cùng phút, giao dịch vẫn giữ giây, sáu chữ số phần lẻ và múi giờ qua API và SQLite. Biểu mẫu từ chối giá trị chỉ có ngày. Chọn **Nhập CSV**, tải tệp mẫu tháng 11 và thấy xác nhận **7 giao dịch**. Lần nhập lại nhận HTTP 422 và báo trùng từng dòng. [Ảnh CSV](demo/f1-csv.png)
 
 ## F2 · Tổng quan và biểu đồ cột
 
@@ -26,4 +26,4 @@ Mục tiêu 12 triệu VND, đã có 2 triệu, thu 8 triệu, chi thiết yếu
 
 Chromium 145 chạy xuyên suốt **5/5 luồng F1–F5** trên Flutter Web với SQLite cách ly. Lượt chạy xác nhận từ chối mật khẩu sai, báo trùng CSV, tách giả định theo tài khoản và thu hồi token đăng xuất. Có thêm [ảnh Flutter ở chiều rộng 390 px](demo/flutter-390.png). Kiểm thử Android thiết bị thật và dữ liệu đánh giá ML cuối cần lượt xác nhận riêng.
 
-Đo 20 yêu cầu HTTP liên tiếp sau nạp model cho mỗi API, trên cùng phiên U001 của bản tích hợp. P95 dự báo **193,6 ms**, cảnh báo **401,2 ms**. Lượt chậm nhất tương ứng **227,0 ms** và **453,3 ms**. Cả 40 lượt đều dưới 3 giây. Số liệu đo thời gian đáp ứng của backend trên máy chạy smoke, và không bao gồm thời gian Flutter render. [Biên nhận Flutter](demo/qa-flutter.json) · [Mẫu đo gốc](demo/latency.json)
+Đo 20 yêu cầu HTTP liên tiếp sau nạp model cho mỗi API, trên cùng phiên U001 của bản tích hợp. P95 dự báo **72,1 ms**, cảnh báo **148,4 ms**. Lượt chậm nhất tương ứng **73,7 ms** và **185,9 ms**. Cả 40 lượt đều dưới 3 giây. Số liệu đo thời gian đáp ứng của backend trên máy chạy smoke, và không bao gồm thời gian Flutter render. [Biên nhận Flutter](demo/qa-flutter.json) · [Mẫu đo gốc](demo/latency.json)

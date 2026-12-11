@@ -1,6 +1,6 @@
 # Kịch bản trình bày Flutter trong 10 phút
 
-Trình diễn Flutter Web tích hợp tại `5ccfcb8` với tài khoản U001 và SQLite demo mới. Chuẩn bị [CSV tháng 11](../../contracts/samples/http_stats_duy.csv), slide và video trước khi bấm giờ.
+Trình diễn Flutter Web tích hợp tại `654e2a5` với tài khoản U001 và SQLite demo mới. Chuẩn bị [CSV tháng 11](../../contracts/samples/http_stats_duy.csv), slide và video trước khi bấm giờ.
 
 ## 00:00–02:00 · Khoa · Bài toán và kiến trúc
 

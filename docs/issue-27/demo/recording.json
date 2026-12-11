@@ -1,10 +1,12 @@
 {
-  "sha": "5ccfcb8d3d9b1d2cb9af5f4d238f52418f353ced",
-  "started_at": "2026-12-10T15:06:42.277666+00:00",
-  "flutter_js_sha256": "025e14ba60cfac7f652c5360d337af028ee6b82351a076090b0c07dc68821bdd",
+  "sha": "654e2a5b2dbd824cbc93b540b9196d9b8a9a7b53",
+  "git_tree_sha": "8632804f1d9ba72f3a81098374bf6de14f73a37b",
+  "worktree_dirty": false,
+  "started_at": "2026-12-11T05:26:28.713543+00:00",
+  "flutter_js_sha256": "9c3bc5ef159d8c5866ec9f5bd44f4f53a9469f86c14991883f20a7fa94881b3e",
   "manifest_sha256": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390",
   "chromium": "145.0.7632.6",
-  "seconds": 72.005159,
+  "seconds": 64.652233,
   "flows": [
     "F1 auth, CRUD and CSV",
     "F2 statistics",
@@ -20,18 +22,20 @@
     7
   ],
   "invalid_login": "rejected",
+  "date_only_entry": "rejected",
+  "timestamp_after_picker": "2026-11-14T12:34:56.123456+07:00",
   "duplicate_import": null,
   "cross_account_saved_budget": null,
   "warm_http_samples_per_route": null,
   "playback": {
-    "duration_seconds": 53.72,
+    "duration_seconds": 49.52,
     "width": 1360,
     "height": 900,
     "frames": [
       2,
-      26.86,
-      51.72
+      24.76,
+      47.52
     ]
   },
-  "video_sha256": "aaf8cfce7a025c65aab4e88b658f66177e265b28dd3cda2f61acd48fe66af4fc"
+  "video_sha256": "ab0c82fcb9cc9618fa0330f566df057c4943442976ca0b38d5a55b26a6df1fdd"
 }
