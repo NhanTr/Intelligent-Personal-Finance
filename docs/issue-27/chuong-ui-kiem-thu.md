@@ -1,6 +1,6 @@
 # Giao diện và kiểm thử Sổ Mây trên Flutter
 
-Sổ Mây hỗ trợ ghi thu chi, theo dõi chênh lệch theo kỳ, xem dự báo chi, phản hồi cảnh báo và so sánh thời gian tiết kiệm. Flutter gọi FastAPI với Bearer token của tài khoản đang đăng nhập. FastAPI lấy giao dịch, giả định và phản hồi từ SQLite, đồng thời phục vụ dự báo và cảnh báo từ model v1.0.0. Bản web dùng giao diện và API cùng origin. Ảnh và số liệu dưới đây lấy từ Flutter Web tại commit `654e2a5b2dbd824cbc93b540b9196d9b8a9a7b53`. Dữ liệu demo tổng hợp có 1.191 giao dịch trước khi nhập CSV.
+Sổ Mây hỗ trợ ghi thu chi, theo dõi chênh lệch theo kỳ, xem dự báo chi, phản hồi cảnh báo và so sánh thời gian tiết kiệm. Flutter gọi FastAPI với Bearer token của tài khoản đang đăng nhập. FastAPI lấy giao dịch, giả định và phản hồi từ SQLite, đồng thời phục vụ dự báo và cảnh báo từ model v1.0.0. Bản web dùng giao diện và API cùng origin. Ảnh và số liệu dưới đây lấy từ Flutter Web tại commit `5749bc37eaf4b35984e9c3384ffa95cfd8474cef`. Dữ liệu demo tổng hợp có 1.191 giao dịch trước khi nhập CSV.
 
 ## F1 · Đăng nhập, thu chi và CSV
 
@@ -26,4 +26,4 @@ Mục tiêu 12 triệu VND, đã có 2 triệu, thu 8 triệu, chi thiết yếu
 
 Chromium 145 chạy xuyên suốt **5/5 luồng F1–F5** trên Flutter Web với SQLite cách ly. Lượt chạy xác nhận từ chối mật khẩu sai, báo trùng CSV, tách giả định theo tài khoản và thu hồi token đăng xuất. Có thêm [ảnh Flutter ở chiều rộng 390 px](demo/flutter-390.png). Kiểm thử Android thiết bị thật và dữ liệu đánh giá ML cuối cần lượt xác nhận riêng.
 
-Đo 20 yêu cầu HTTP liên tiếp sau nạp model cho mỗi API, trên cùng phiên U001 của bản tích hợp. P95 dự báo **72,1 ms**, cảnh báo **148,4 ms**. Lượt chậm nhất tương ứng **73,7 ms** và **185,9 ms**. Cả 40 lượt đều dưới 3 giây. Số liệu đo thời gian đáp ứng của backend trên máy chạy smoke, và không bao gồm thời gian Flutter render. [Biên nhận Flutter](demo/qa-flutter.json) · [Mẫu đo gốc](demo/latency.json)
+Đo 20 yêu cầu HTTP liên tiếp sau nạp model cho mỗi API, trên cùng phiên U001 của bản tích hợp. P95 dự báo **78,6 ms**, cảnh báo **147,4 ms**. Lượt chậm nhất tương ứng **82,3 ms** và **196,9 ms**. Cả 40 lượt đều dưới 3 giây. Số liệu đo thời gian đáp ứng của backend trên máy chạy smoke, và không bao gồm thời gian Flutter render. [Biên nhận Flutter](demo/qa-flutter.json) · [Mẫu đo gốc](demo/latency.json)

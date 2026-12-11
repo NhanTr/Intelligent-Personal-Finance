@@ -1,12 +1,12 @@
 {
-  "sha": "654e2a5b2dbd824cbc93b540b9196d9b8a9a7b53",
-  "git_tree_sha": "8632804f1d9ba72f3a81098374bf6de14f73a37b",
+  "sha": "5749bc37eaf4b35984e9c3384ffa95cfd8474cef",
+  "git_tree_sha": "b50a94b78e53176b3c325b2831d1478165dc17a7",
   "worktree_dirty": false,
-  "started_at": "2026-12-11T05:25:43.514783+00:00",
-  "flutter_js_sha256": "9c3bc5ef159d8c5866ec9f5bd44f4f53a9469f86c14991883f20a7fa94881b3e",
+  "started_at": "2026-12-11T05:34:33.031990+00:00",
+  "flutter_js_sha256": "494140da66404b75bb6136823e7e836432ad5b45ec1d0566e975efd99281a004",
   "manifest_sha256": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390",
   "chromium": "145.0.7632.6",
-  "seconds": 44.361581,
+  "seconds": 37.115958,
   "flows": [
     "F1 auth, CRUD and CSV",
     "F2 statistics",
