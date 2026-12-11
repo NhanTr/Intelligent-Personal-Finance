@@ -176,17 +176,28 @@ def exercise(page, base, db, output, record):
 
     nav(page, "Thu chi")
     button(page, "Thêm giao dịch")
-    fill(page, "Thời điểm (ISO-8601)", "2026-11-14T12:34:56.123456+07:00")
+    timestamp_field = "Thời điểm (ISO-8601)"
+    expect(page.get_by_label(timestamp_field, exact=True)).to_have_value("")
+    fill(page, timestamp_field, "2026-11-14")
     page.get_by_role("button", name=re.compile("^Danh mục")).last.click(force=True)
     page.get_by_role("menuitem", name="Ăn uống", exact=True).click(force=True)
     fill(page, "Số tiền (VND)", "123456")
     fill(page, "Ghi chú", "QA Flutter")
+    button(page, "Lưu")
+    text(page, "Nhập đầy đủ ngày, giờ và múi giờ giao dịch.")
+    assert sql(db, "SELECT COUNT(*) FROM transactions WHERE user_id='user_001'") == [(388,)]
+    fill(page, timestamp_field, "2026-11-14T12:34:56.123456+07:00")
     entry = response(page, "POST", "/transactions", lambda: button(page, "Lưu"), 201)
     entry_id = entry["transaction_id"]
     assert entry["timestamp"] == "2026-11-14T12:34:56.123456+07:00"
     text(page, "QA Flutter")
     page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first.click(force=True)
     page.get_by_role("menuitem", name="Sửa", exact=True).click(force=True)
+    button(page, "Chọn ngày và giờ")
+    button(page, "OK")
+    text(page, "Chọn giờ giao dịch (UTC+7)")
+    button(page, "OK")
+    expect(page.get_by_label(timestamp_field, exact=True)).to_have_value(entry["timestamp"])
     fill(page, "Ghi chú", "QA Flutter đã sửa")
     updated = response(page, "PATCH", f"/transactions/{entry_id}", lambda: button(page, "Lưu"), 200)
     assert updated["timestamp"] == entry["timestamp"]
@@ -263,10 +274,19 @@ def exercise(page, base, db, output, record):
                   "F4 persistent feedback", "F5 persistent budget"],
         "csv_imported": 7, "forecast_vnd": 709187, "savings_months": [10, 8, 7],
         "invalid_login": "rejected",
+        "date_only_entry": "rejected",
+        "timestamp_after_picker": updated["timestamp"],
         "duplicate_import": None if record else "rejected",
         "cross_account_saved_budget": None if record else "isolated",
         "warm_http_samples_per_route": None if record else 20,
     }
+
+
+def checkout_state():
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, text=True).strip()
+    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
+    return sha, tree, status
 
 
 def main():
@@ -279,6 +299,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     web = args.web_dir.resolve()
     started = datetime.now(timezone.utc)
+    state = checkout_state()
+    bundle_hash = sha256((web / "main.dart.js").read_bytes()).hexdigest()
     with TemporaryDirectory(prefix="somay-flutter-") as staging:
         scratch = Path(staging)
         db = Database(scratch / "demo.sqlite3")
@@ -323,10 +345,15 @@ def main():
                 narrow.close()
             browser.close()
 
+    assert checkout_state() == state, "The checkout changed during acceptance"
+    assert sha256((web / "main.dart.js").read_bytes()).hexdigest() == bundle_hash, "The Flutter build changed during acceptance"
+    sha, tree, status = state
     receipt = {
-        "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "sha": sha,
+        "git_tree_sha": tree,
+        "worktree_dirty": bool(status.strip()),
         "started_at": started.isoformat(),
-        "flutter_js_sha256": sha256((web / "main.dart.js").read_bytes()).hexdigest(),
+        "flutter_js_sha256": bundle_hash,
         "manifest_sha256": sha256(MANIFEST.read_bytes()).hexdigest(),
         "chromium": chromium,
         "seconds": (datetime.now(timezone.utc) - started).total_seconds(),

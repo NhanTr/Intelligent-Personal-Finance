@@ -32,6 +32,7 @@ class Entry {
   final String? categoryCode;
   final bool incomingTransfer;
 
+  /// Reads bundled D1 fixture rows.
   factory Entry.fromJson(Map<String, dynamic> json) => Entry(
     id: json['transaction_id'] as String,
     day: parseDay(json['date'] as String)!,
@@ -86,6 +87,46 @@ DateTime? parseDay(String text) {
     return null;
   }
   return date;
+}
+
+final _transactionTimestamp = RegExp(
+  r'^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:'
+  r'([0-5]\d(?:\.\d{1,6})?)(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$',
+);
+
+DateTime? parseTransactionTimestamp(String value) {
+  final match = _transactionTimestamp.firstMatch(value);
+  if (match == null || parseDay(match[1]!) == null) return null;
+  final instant = DateTime.tryParse(value);
+  final year = instant?.toUtc().add(const Duration(hours: 7)).year;
+  return year != null && year >= 1 && year <= 9999 ? instant : null;
+}
+
+/// Applies the picker selections in Vietnam time, preserving the original precision.
+String timestampFromPicker(
+  String previous, {
+  required DateTime day,
+  required int hour,
+  required int minute,
+}) {
+  final value = previous.trim();
+  final local = parseTransactionTimestamp(value)?.add(const Duration(hours: 7));
+  final selectedDay = utcDay(day);
+  if (local != null &&
+      utcDay(local) == selectedDay &&
+      local.hour == hour &&
+      local.minute == minute) {
+    return previous;
+  }
+
+  final date = selectedDay.toIso8601String().split('T').first;
+  final hours = hour.toString().padLeft(2, '0');
+  final minutes = minute.toString().padLeft(2, '0');
+  // Keep the original fractional digits on Web without a DateTime round trip.
+  final seconds = local == null
+      ? '00'
+      : _transactionTimestamp.firstMatch(value)![2]!;
+  return '${date}T$hours:$minutes:$seconds+07:00';
 }
 
 String dateLabel(DateTime date) =>

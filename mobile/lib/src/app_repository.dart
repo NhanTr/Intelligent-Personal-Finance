@@ -335,10 +335,14 @@ class ApiRepository implements AppRepository {
 
   @override
   Future<void> writeEntry(Entry entry, {required bool editing}) async {
+    final timestamp = entry.timestamp;
+    if (timestamp == null || parseTransactionTimestamp(timestamp) == null) {
+      throw const RequestFailure('Nhập đầy đủ ngày, giờ và múi giờ giao dịch.');
+    }
     final transfer = entry.kind == EntryKind.transfer;
     final body = <String, Object?>{
       if (!editing) 'transaction_id': entry.id,
-      'timestamp': entry.timestamp ?? '${apiDay(entry.day)}T12:00:00+07:00',
+      'timestamp': timestamp,
       'type': transfer
           ? (entry.incomingTransfer ? 'income' : 'expense')
           : entry.kind.name,
