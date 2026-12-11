@@ -101,6 +101,7 @@ def fill(page, name, value):
     field.click(force=True)
     page.keyboard.press("Control+A")
     page.keyboard.insert_text(value)
+    expect(field).to_have_value(value)
 
 
 def screenshot(page, output, name, recording):
@@ -186,7 +187,13 @@ def exercise(page, base, db, output, record):
     button(page, "Lưu")
     text(page, "Nhập đầy đủ ngày, giờ và múi giờ giao dịch.")
     assert sql(db, "SELECT COUNT(*) FROM transactions WHERE user_id='user_001'") == [(388,)]
+    button(page, "Hủy")
+    button(page, "Thêm giao dịch")
     fill(page, timestamp_field, "2026-11-14T12:34:56.123456+07:00")
+    page.get_by_role("button", name=re.compile("^Danh mục")).last.click(force=True)
+    page.get_by_role("menuitem", name="Ăn uống", exact=True).click(force=True)
+    fill(page, "Số tiền (VND)", "123456")
+    fill(page, "Ghi chú", "QA Flutter")
     entry = response(page, "POST", "/transactions", lambda: button(page, "Lưu"), 201)
     entry_id = entry["transaction_id"]
     assert entry["timestamp"] == "2026-11-14T12:34:56.123456+07:00"
@@ -195,8 +202,9 @@ def exercise(page, base, db, output, record):
     page.get_by_role("menuitem", name="Sửa", exact=True).click(force=True)
     button(page, "Chọn ngày và giờ")
     button(page, "OK")
-    text(page, "Chọn giờ giao dịch (UTC+7)")
-    button(page, "OK")
+    dialog = page.get_by_role("dialog")
+    expect(dialog.get_by_role("group", name=re.compile(r"Chọn giờ giao dịch \(UTC\+7\)"))).to_be_attached()
+    dialog.get_by_role("button", name="OK", exact=True).click(force=True)
     expect(page.get_by_label(timestamp_field, exact=True)).to_have_value(entry["timestamp"])
     fill(page, "Ghi chú", "QA Flutter đã sửa")
     updated = response(page, "PATCH", f"/transactions/{entry_id}", lambda: button(page, "Lưu"), 200)
