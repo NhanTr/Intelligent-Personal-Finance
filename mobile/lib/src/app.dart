@@ -1,64 +1,96 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'app_repository.dart';
 import 'dashboard.dart';
 import 'demo_repository.dart';
 import 'design.dart';
+import 'finance.dart';
 import 'insights.dart';
 import 'ledger.dart';
 import 'savings_screen.dart';
 
 class DemoApp extends StatefulWidget {
-  const DemoApp({super.key});
+  const DemoApp({required this.offlineDemo, super.key});
+
+  final bool offlineDemo;
 
   @override
   State<DemoApp> createState() => _DemoAppState();
 }
 
 class _DemoAppState extends State<DemoApp> {
-  late Future<DemoRepository> _data = DemoRepository.load(rootBundle);
+  late Future<AppRepository> _data = _load();
+  ApiRepository? _api;
   DemoAccount? _account;
+  bool _closing = false;
+
+  Future<AppRepository> _load() async {
+    if (widget.offlineDemo) return FixtureRepository(await DemoRepository.load(rootBundle));
+    return _api ??= ApiRepository(onExpired: _expired);
+  }
+
+  void _expired() {
+    if (!mounted || _account == null) return;
+    setState(() => _account = null);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Phiên đã hết hạn. Vui lòng đăng nhập lại.')),
+    );
+  }
+
+  Future<void> _logout(AppRepository repository) async {
+    if (_closing) return;
+    _closing = true;
+    try {
+      await repository.signOut();
+    } on RequestFailure catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } finally {
+      _closing = false;
+      if (mounted) setState(() => _account = null);
+    }
+  }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<DemoRepository>(
+  void dispose() {
+    _api?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<AppRepository>(
     future: _data,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator(semanticsLabel: 'Đang tải dữ liệu mẫu')));
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
       final repository = snapshot.data;
       if (repository == null) {
         return Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: RetryPanel(retry: () => setState(() => _data = DemoRepository.load(rootBundle))),
-                ),
-              ),
-            ),
-          ),
+          body: Center(child: RetryPanel(retry: () => setState(() => _data = _load()))),
         );
       }
       final account = _account;
       return account == null
-          ? _Login(onLogin: (account) => setState(() => _account = account))
+          ? _Login(
+              repository: repository,
+              onLogin: (account) => setState(() => _account = account),
+            )
           : _Workspace(
               key: ValueKey(account),
-              account: account, repository: repository,
-              onLogout: () {
-                ScaffoldMessenger.of(context).clearSnackBars();
-                setState(() => _account = null);
-              },
+              account: account,
+              repository: repository,
+              onLogout: () => _logout(repository),
             );
     },
   );
 }
 
 class _Login extends StatefulWidget {
-  const _Login({required this.onLogin});
+  const _Login({required this.repository, required this.onLogin});
+  final AppRepository repository;
   final ValueChanged<DemoAccount> onLogin;
 
   @override
@@ -70,6 +102,8 @@ class _LoginState extends State<_Login> {
   final _password = TextEditingController();
   DemoAccount _account = DemoAccount.u001;
   bool _showPassword = false;
+  bool _submitting = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -77,8 +111,21 @@ class _LoginState extends State<_Login> {
     super.dispose();
   }
 
-  void _enter() {
-    if (_form.currentState!.validate()) widget.onLogin(_account);
+  Future<void> _enter() async {
+    if (_submitting || !_form.currentState!.validate()) return;
+    final account = _account;
+    setState(() {
+      _error = null;
+      _submitting = true;
+    });
+    try {
+      await widget.repository.signIn(account, _password.text);
+      if (mounted) widget.onLogin(account);
+    } on RequestFailure catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
@@ -131,13 +178,24 @@ class _LoginState extends State<_Login> {
                                 icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
                               ),
                             ),
-                            validator: (value) => value == 'demo' ? null : 'Mật khẩu demo là demo.',
+                            validator: (value) => (value ?? '').isEmpty ? 'Nhập mật khẩu.' : null,
                           ),
                           const SizedBox(height: 18),
-                          FilledButton(onPressed: _enter, child: const Text('Vào không gian tài chính')),
+                          if (_error case final error?) ...[
+                            Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                            const SizedBox(height: 8),
+                          ],
+                          FilledButton(
+                            onPressed: _submitting ? null : _enter,
+                            child: Text(_submitting ? 'Đang đăng nhập…' : 'Vào không gian tài chính'),
+                          ),
                           const SizedBox(height: 10),
-                          const Text('Bản mô phỏng dùng dữ liệu mẫu trong phiên.',
-                            style: TextStyle(color: SomayColor.muted)),
+                          Text(
+                            widget.repository.sample
+                                ? 'Bản mô phỏng dùng dữ liệu mẫu trong phiên.'
+                                : 'Bản Flutter kết nối máy chủ Sổ Mây.',
+                            style: const TextStyle(color: SomayColor.muted),
+                          ),
                         ],
                       ),
                     ),
@@ -197,7 +255,7 @@ class _Workspace extends StatefulWidget {
   });
 
   final DemoAccount account;
-  final DemoRepository repository;
+  final AppRepository repository;
   final VoidCallback onLogout;
 
   @override
@@ -208,6 +266,9 @@ class _WorkspaceState extends State<_Workspace> {
   final _ledger = GlobalKey<LedgerScreenState>();
   _Destination _page = _Destination.dashboard;
   bool _offline = false;
+  late Future<List<Entry>> _entries = widget.repository.entries();
+
+  void _refresh() => setState(() => _entries = widget.repository.entries());
 
   void _select(_Destination page) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -217,11 +278,6 @@ class _WorkspaceState extends State<_Workspace> {
   void _newEntry() {
     _select(_Destination.ledger);
     _ledger.currentState?.addEntry();
-  }
-
-  Future<void> _retryMl() async {
-    await widget.repository.reloadMl(rootBundle);
-    if (mounted) setState(() {});
   }
 
   Future<void> _settings() async {
@@ -244,35 +300,43 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   Widget build(BuildContext context) {
     final account = widget.account;
-    final entries = widget.repository.entries(account);
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    final simulationError = _offline && _page != _Destination.savings;
-    final screens = IndexedStack(
-      index: _page.index,
-      children: [
-        DashboardScreen(entries: entries, openLedger: () => _select(_Destination.ledger), addEntry: _newEntry),
-        LedgerScreen(
-          key: _ledger, repository: widget.repository, account: account, entries: entries,
-          onChange: () => setState(() {}),
-        ),
-        ForecastScreen(
-          repository: widget.repository, account: account, entries: entries, retry: _retryMl,
-        ),
-        AlertsScreen(repository: widget.repository, account: account, retry: _retryMl),
-        const SavingsScreen(),
-      ],
-    );
-    final body = Stack(
-      fit: StackFit.expand,
-      children: [
-        Offstage(offstage: simulationError, child: screens),
-        if (simulationError)
-          ScreenContent(
+    final body = FutureBuilder<List<Entry>>(
+      future: _entries,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return ScreenContent(
+            title: _page.label,
+            description: 'Không tải được dữ liệu tài khoản.',
+            children: [RetryPanel(retry: _refresh)],
+          );
+        }
+        final entries = snapshot.data;
+        if (entries == null) return const Center(child: CircularProgressIndicator());
+        if (_offline && _page != _Destination.savings) {
+          return ScreenContent(
             title: _page.label,
             description: 'Đang giả lập lỗi kết nối trong phiên demo.',
             children: [RetryPanel(retry: () => setState(() => _offline = false))],
-          ),
-      ],
+          );
+        }
+        return IndexedStack(
+          index: _page.index,
+          children: [
+            DashboardScreen(
+              repository: widget.repository, entries: entries,
+              openLedger: () => _select(_Destination.ledger), addEntry: _newEntry,
+            ),
+            LedgerScreen(
+              key: _ledger, repository: widget.repository, account: account,
+              entries: entries, onChange: _refresh,
+            ),
+            ForecastScreen(repository: widget.repository, entries: entries),
+            AlertsScreen(repository: widget.repository, entries: entries),
+            SavingsScreen(repository: widget.repository),
+          ],
+        );
+      },
     );
 
     return Scaffold(
@@ -289,9 +353,9 @@ class _WorkspaceState extends State<_Workspace> {
                 widget.onLogout();
               }
             },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'demo', child: Text('Kiểm thử bản demo')),
-              PopupMenuItem(value: 'logout', child: Text('Đổi tài khoản')),
+            itemBuilder: (context) => [
+              if (widget.repository.sample) const PopupMenuItem(value: 'demo', child: Text('Kiểm thử bản demo')),
+              const PopupMenuItem(value: 'logout', child: Text('Đổi tài khoản')),
             ],
           ),
         ],
@@ -305,7 +369,7 @@ class _WorkspaceState extends State<_Workspace> {
               _Sidebar(
                 key: const ValueKey('navigation'),
                 account: account, page: _page, select: _select,
-                settings: _settings, logout: widget.onLogout,
+                settings: widget.repository.sample ? _settings : null, logout: widget.onLogout,
               ),
             Expanded(key: const ValueKey('content'), child: body),
           ],
@@ -333,7 +397,7 @@ class _Sidebar extends StatelessWidget {
   final DemoAccount account;
   final _Destination page;
   final ValueChanged<_Destination> select;
-  final VoidCallback settings;
+  final VoidCallback? settings;
   final VoidCallback logout;
 
   @override
@@ -369,7 +433,7 @@ class _Sidebar extends StatelessWidget {
           subtitle: Text(account.description),
           leading: const Icon(Icons.person_outline),
         ),
-        ListTile(
+        if (settings != null) ListTile(
           title: const Text('Kiểm thử demo'),
           leading: const Icon(Icons.science_outlined),
           onTap: settings,

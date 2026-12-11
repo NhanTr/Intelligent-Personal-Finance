@@ -44,6 +44,21 @@ class ColumnChart extends StatelessWidget {
 
     final (step, tickCount) = _scale(maximum);
     final ceiling = (step * BigInt.from(tickCount)).toDouble();
+    final labels = [
+      for (var tick = 0; tick <= tickCount; tick++)
+        _tickLabel(step * BigInt.from(tick)),
+    ];
+    final labelStyle = DefaultTextStyle.of(context).style.merge(_axisStyle);
+    final axisWidth = labels.fold<double>(0, (width, label) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: labelStyle),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final widest = math.max(width, painter.width);
+      painter.dispose();
+      return widest;
+    });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -73,7 +88,7 @@ class ColumnChart extends StatelessWidget {
           children: [
             ExcludeSemantics(
               child: SizedBox(
-                width: 44,
+                width: axisWidth.ceilToDouble() + 7,
                 height: _height,
                 child: Stack(
                   clipBehavior: Clip.none,
@@ -84,7 +99,7 @@ class ColumnChart extends StatelessWidget {
                         left: 0,
                         right: 7,
                         child: Text(
-                          _tickLabel(step * BigInt.from(tick)),
+                          labels[tick],
                           textAlign: TextAlign.end,
                           style: _axisStyle,
                         ),
@@ -149,15 +164,15 @@ class ColumnChart extends StatelessWidget {
   }
 
   static String _tickLabel(BigInt value) {
-    const units = [(1000000000, 'B'), (1000000, 'M'), (1000, 'k')];
+    const units = [(1000000000, 'tỷ'), (1000000, 'triệu'), (1000, 'nghìn')];
     for (final (unit, suffix) in units) {
       final divisor = BigInt.from(unit);
       if (value >= divisor) {
-        final whole = value ~/ divisor;
+        final whole = digitsVnd(value ~/ divisor);
         final decimal = value.remainder(divisor) * BigInt.from(10) ~/ divisor;
         return decimal == BigInt.zero
-            ? '$whole$suffix'
-            : '$whole,$decimal$suffix';
+            ? '$whole $suffix'
+            : '$whole,$decimal $suffix';
       }
     }
     return value.toString();

@@ -1,4 +1,6 @@
-# Sổ Mây · Wireframe D1
+# Sổ Mây · Hồ sơ Streamlit D1 và bản tích hợp trước Flutter
+
+Chạy bản hiện hành theo [hướng dẫn Flutter](../mobile/README.md). Tài liệu dưới đây giải thích cách tái lập các minh chứng đã thu từ ứng dụng Streamlit theo SHA của chúng.
 
 ## Ứng dụng nối HTTP thật
 

@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'app_repository.dart';
 import 'design.dart';
 import 'finance.dart';
 
 class SavingsScreen extends StatefulWidget {
-  const SavingsScreen({super.key});
+  const SavingsScreen({required this.repository, super.key});
+  final AppRepository repository;
 
   @override
   State<SavingsScreen> createState() => _SavingsScreenState();
@@ -19,6 +22,63 @@ class _SavingsScreenState extends State<SavingsScreen> {
   late final _inputs = _example.map(
     (amount) => TextEditingController(text: amount.toString()),
   ).toList(growable: false);
+
+  List<int>? _saved;
+  bool _busy = true;
+  bool _loadFailed = false;
+  String? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetch();
+  }
+
+  void _setInputs(List<int> values) {
+    for (var i = 0; i < _inputs.length; i++) {
+      _inputs[i].text = values[i].toString();
+    }
+  }
+
+  Future<void> _fetch() async {
+    setState(() {
+      _busy = true;
+      _loadFailed = false;
+      _message = null;
+    });
+    try {
+      final budget = await widget.repository.budget();
+      if (!mounted) return;
+      _saved = budget;
+      if (budget != null) _setInputs(budget);
+    } on RequestFailure catch (error) {
+      if (mounted) {
+        _loadFailed = true;
+        _message = error.message;
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _save(List<int> amounts) async {
+    if (_busy || _loadFailed) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      final saved = await widget.repository.saveBudget(amounts);
+      if (!mounted) return;
+      _saved = saved;
+      _setInputs(saved);
+      _message = 'Đã lưu giả định.';
+    } on RequestFailure catch (error) {
+      if (mounted) _message = error.message;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -40,12 +100,11 @@ class _SavingsScreenState extends State<SavingsScreen> {
   Widget build(BuildContext context) {
     final amounts = _inputs.map((input) => parseVnd(input.text)).toList(growable: false);
     final valid = amounts.every((amount) => amount != null);
-    final scenarios = valid
-        ? savings(
-            goal: amounts[0]!, saved: amounts[1]!, income: amounts[2]!,
-            essential: amounts[3]!, optional: amounts[4]!,
-          )
-        : const <SavingsScenario>[];
+    final current = widget.repository.sample && valid ? amounts.cast<int>() : _saved;
+    final scenarios = current == null
+        ? const <SavingsScenario>[]
+        : savings(goal: current[0], saved: current[1], income: current[2],
+            essential: current[3], optional: current[4]);
 
     return ScreenContent(
       title: 'Kế hoạch tiết kiệm',
@@ -66,6 +125,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: TextFormField(
                         controller: _inputs[i],
+                        enabled: !_busy,
                         keyboardType: TextInputType.number,
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(labelText: _labels[i], suffixText: 'VND'),
@@ -77,20 +137,36 @@ class _SavingsScreenState extends State<SavingsScreen> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
-                      onPressed: _reset,
+                      onPressed: _busy ? null : _reset,
                       icon: const Icon(Icons.restart_alt),
                       label: const Text('Khôi phục mẫu'),
                     ),
                   ),
+                  if (!widget.repository.sample) ...[
+                    FilledButton(
+                      onPressed: !_busy && valid && !_loadFailed
+                          ? () => _save(amounts.cast<int>()) : null,
+                      child: Text(_busy ? 'Đang xử lý…' : 'Lưu và so sánh kịch bản'),
+                    ),
+                    if (_loadFailed) TextButton(onPressed: _fetch, child: const Text('Tải lại')),
+                    if (_message case final message?) Text(message),
+                  ],
                 ],
               ),
             ),
           ),
-          second: valid
-              ? _Comparison(scenarios: scenarios)
+          second: current != null
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!widget.repository.sample && !listEquals(_saved, amounts))
+                      const Text('Đang hiển thị kết quả của giả định đã lưu.'),
+                    _Comparison(scenarios: scenarios),
+                  ],
+                )
               : const InformationPanel(
                   title: 'Chưa thể tính kịch bản',
-                  message: 'Điền đủ cả năm khoản tiền bằng số nguyên VND từ 0 trở lên.',
+                  message: 'Điền và lưu đủ năm khoản tiền bằng số nguyên VND từ 0 trở lên.',
                   warning: true,
                 ),
         ),

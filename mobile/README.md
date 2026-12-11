@@ -1,29 +1,49 @@
-# Sổ Mây · Flutter
+# Sổ Mây · Flutter tích hợp
 
-Bản chuyển từ mockup UI/UX và bàn giao [D1, issue #11](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/11). Màn Tiết kiệm dùng quy tắc của [D2, issue #13](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/13). Dữ liệu giao dịch và phản hồi lưu trong bộ nhớ của phiên chạy demo. Các màn đọc dữ liệu mẫu đóng gói cùng app.
+Flutter là giao diện chính của Sổ Mây. Cả bản web và Android dùng hợp đồng HTTP 0.2.0 của FastAPI. API kiểm tra phiên theo tài khoản, lưu dữ liệu vào SQLite và phục vụ model dự báo/cảnh báo. Biểu đồ cột thu/chi và ba kịch bản tiết kiệm giữ thiết kế hiện có.
 
-## Mở bản Flutter khi review
+Adapter Flutter tiếp nối API đăng nhập và giao dịch [#20](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/20), thống kê [#12](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/12), tiết kiệm [#13](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/13) và ML [#21](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/21). Tùy chọn phục vụ Web cùng origin và CI Flutter hỗ trợ bàn giao demo [#27](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/27) và hồi quy [#28](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/28).
 
-Dùng Flutter 3.47 trở lên và Dart 3.13 trở lên để chạy với bộ phụ thuộc trong `pubspec.lock`. Với Android, thiết lập Android SDK và JDK 17. Với bản web, dùng Chrome.
+## Chạy Flutter Web cùng API
 
-```sh
-cd mobile
-flutter pub get
-flutter run -d chrome
+Dùng Flutter **3.50.2**, Python **3.12**, uv và Chromium. Chạy ở gốc repo bằng PowerShell. Chọn đường dẫn SQLite mới nếu cần đặt lại dữ liệu demo.
+
+```powershell
+uv sync --python 3.12 --frozen
+
+Push-Location mobile
+flutter pub get --enforce-lockfile
+flutter build web --no-pub --no-web-resources-cdn
+Pop-Location
+
+$somayDb = Join-Path $PWD '.cache/somay-flutter/finance.sqlite3'
+uv run --no-sync python -m finance_api --db-path $somayDb init-db
+uv run --no-sync python -m finance_api --db-path $somayDb seed-demo --manifest data/demo/k1_demo_manifest.json
+uv run --no-sync python -m finance_api --db-path $somayDb serve --web-dir mobile/build/web
 ```
 
-Trên Android, thay lệnh cuối bằng `flutter run -d <mã-thiết-bị>`. App có cấu hình cho Android và web. Lệnh kiểm tra khi review là `flutter analyze` và `flutter test`.
+Mở [Sổ Mây trên máy](http://127.0.0.1:8000) và đăng nhập **U001** với mật khẩu demo `demo`. Dịch vụ phục vụ UI web và API cùng origin. Khi mở lại DB đã seed, chạy riêng lệnh `serve`. Dùng `--port 8506` nếu cổng mặc định đã được dùng.
 
-Đăng nhập **U001** với mật khẩu **demo** để xem đủ mẫu. **U002** dùng kịch bản dự báo thiếu lịch sử theo mặc định. **U003** là tài khoản trống ban đầu. Trên màn nhỏ, chuyển luồng bằng thanh điều hướng dưới. Trên màn rộng, chọn ở thanh bên trái.
+## Chạy Android
 
-## Các luồng đối chiếu với D1
+Bật API trên máy chạy Android Emulator và cài Flutter, Android SDK, JDK theo hướng dẫn SDK. Trong `mobile/`, chạy `flutter run -d <mã-emulator>`. Android debug dùng `http://10.0.2.2:8000` để truy cập máy chủ host. Có thể đặt địa chỉ riêng bằng `--dart-define=SOMAY_API_URL=https://<máy-chủ>`. Dùng HTTPS cho bản release.
 
-- **F1 · Đăng nhập và Thu chi** — thử mật khẩu sai, thêm/sửa/xóa, rồi lọc theo loại, danh mục và khoảng ngày. Với U003, nhập ba tệp trong [sample_csv](sample_csv/). Mẫu hợp lệ nhập 7 dòng. Mẫu lỗi và mẫu trùng báo dòng cần sửa và nhập 0 dòng. Thao tác thêm, sửa, xóa và CSV áp dụng cho tài khoản đang mở.
-- **F2 · Dashboard** — với CSV hợp lệ trên U003, chọn tháng 11/2026. Tổng thu là 8.000.000 VND, chi là 750.000 VND và chênh lệch là 7.250.000 VND. Chuyển nội bộ xuất hiện ở Thu chi và được loại khi cộng thu chi. Biểu đồ cột nhóm **Thu/Chi** so sánh tuần hoặc tháng trước trọn kỳ với kỳ này đến ngày kết thúc đã chọn. Chạm hoặc rê chuột lên cột để đọc số tiền. Thử thêm biểu đồ chi theo tuần, tỷ trọng danh mục và kỳ trống.
-- **F3 · Dự báo** — ở U001, kết quả mô hình mẫu là 845.000 VND cho 7 ngày, từ 16 đến 22/09/2026. Kịch bản dự báo cơ sở tính từ sổ demo của tài khoản đang mở, chốt đến hết 15/09/2026. Với U001, tổng chi từ 09 đến 15/09 là 1.100.000 VND. Dự báo cơ sở yêu cầu đủ 28 ngày lịch sử.
-- **F4 · Cảnh báo** — chỉ hiện những mục được đánh dấu trong mẫu. Chọn cảnh báo để xem điểm, ngưỡng và lý do rồi thử **Đúng**, **Sai** hoặc **Để sau**. Thử kịch bản rỗng và kịch bản mô hình chưa sẵn sàng.
-- **F5 · Tiết kiệm** — bộ mẫu cho **10, 8 và 7 tháng** ở ba mức 0%, 10% và 20%. Sau giảm, chi tùy chọn được làm tròn lên đến đồng nguyên. Phần tiền còn thiếu chia cho tiết kiệm mỗi tháng rồi làm tròn lên đến tháng. Thử cả trường hợp đã đủ mục tiêu và trường hợp tiết kiệm mỗi tháng bằng 0 hoặc âm.
+## Luồng F1–F5
 
-Mở **Kiểm thử bản demo** trong menu tài khoản để thử lỗi kết nối và nút **Thử lại**. Khi nhập CSV, dùng UTF-8 và định dạng ngày `YYYY-MM-DD`. Tệp mẫu theo định dạng của wireframe D1.
+1. **Thu chi.** Tạo, sửa, xóa và lọc giao dịch. Chọn ngày và giờ (UTC+7) hoặc nhập thời điểm ISO-8601 đầy đủ. Số tiền dùng số nguyên VND. Nhập CSV theo [mẫu hợp đồng HTTP](../contracts/samples/http_stats_duy.csv). Bản demo mới nhận 7 dòng trong mẫu và báo lỗi theo dòng nếu dữ liệu không hợp lệ.
+2. **Tổng quan.** Chọn kỳ tháng 11/2026 sau khi nhập mẫu để xem thu 8.000.000 VND, chi 750.000 VND và chênh lệch 7.250.000 VND. Biểu đồ cột vẫn hiển thị thu/chi theo tuần hoặc tháng.
+3. **Dự báo.** Dùng mốc từ phiên đăng nhập và kết quả API. U001 có mốc 21/08/2026 và dự báo cho 22–28/08. Giao diện hiển thị trạng thái thiếu dữ liệu hoặc dự báo cơ sở khi API trả về.
+4. **Cảnh báo.** Đọc điểm, ngưỡng, lý do, rồi chọn **Đúng** hoặc **Sai**. App kiểm tra phiên bản và dấu vân tay giao dịch với API trước khi lưu. Có thể sao chép CSV phản hồi từ bản đã lưu.
+5. **Tiết kiệm.** Nhập năm giả định và bấm **Lưu và so sánh kịch bản**. Ba kịch bản 0%, 10%, 20% giảm chi tùy chọn giữ quy tắc làm tròn VND nguyên và làm tròn lên số tháng. Mẫu 12/2/8/4/3 triệu VND cho 10, 8 và 7 tháng.
 
-Mã kiểm thử nằm trong `test/`.
+## Kiểm thử
+
+Chạy `flutter analyze --no-fatal-infos` và `flutter test` trong `mobile/`. Bộ chạy xuyên suốt dùng Chromium, SQLite riêng và bản Flutter Web đã build.
+
+```powershell
+uv sync --python 3.12 --frozen --group acceptance
+uv run --no-sync python -m playwright install chromium
+uv run --no-sync python scripts/ci/run_flutter_acceptance.py --output .cache/flutter-acceptance
+```
+
+Thêm `--record` để quay video F1–F5. Bộ fixture trong `assets/demo/` phục vụ kiểm thử giao diện cô lập. Lượt chạy ứng dụng thông thường dùng backend. CI chạy bộ test Streamlit lưu trữ riêng trong job `legacy-frontend-tests`.

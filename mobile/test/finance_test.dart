@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:so_may/src/column_chart.dart';
 import 'package:so_may/src/demo_repository.dart';
 import 'package:so_may/src/finance.dart';
 
@@ -33,6 +35,102 @@ void main() {
       }
     },
   );
+
+  test('Thời điểm ghi giao dịch cần giờ, múi giờ và tối đa 6 số lẻ', () {
+    expect(
+      parseTransactionTimestamp('2026-11-14T12:34:56.123456+07:00'),
+      DateTime.utc(2026, 11, 14, 5, 34, 56, 123, 456),
+    );
+    for (final invalid in [
+      '',
+      '2026-11-14',
+      '2026-11-14T12:34:56',
+      '2026-02-30T12:34:56Z',
+      '2026-11-14T12:34:56.1234567+07:00',
+      '9999-12-31T23:59:59Z',
+    ]) {
+      expect(parseTransactionTimestamp(invalid), isNull, reason: invalid);
+    }
+  });
+
+  test('Chọn ngày giờ giữ giây và microsecond của giao dịch', () {
+    const timestamp = '2026-11-14T12:34:56.123456+07:00';
+    final day = DateTime.utc(2026, 11, 14);
+
+    expect(
+      timestampFromPicker(timestamp, day: day, hour: 12, minute: 34),
+      timestamp,
+    );
+    expect(
+      timestampFromPicker(
+        '2026-11-13T22:07:35.987654Z',
+        day: day,
+        hour: 5,
+        minute: 7,
+      ),
+      '2026-11-13T22:07:35.987654Z',
+    );
+    expect(
+      timestampFromPicker(timestamp, day: day, hour: 13, minute: 5),
+      '2026-11-14T13:05:56.123456+07:00',
+    );
+    expect(
+      timestampFromPicker(
+        timestamp,
+        day: day.add(const Duration(days: 1)),
+        hour: 12,
+        minute: 34,
+      ),
+      '2026-11-15T12:34:56.123456+07:00',
+    );
+  });
+
+  test('Ngày cuối năm 9999 hợp lệ khi chọn giờ theo UTC+7', () {
+    final value = timestampFromPicker(
+      '',
+      day: DateTime.utc(9999, 12, 31),
+      hour: 23,
+      minute: 59,
+    );
+    expect(value, '9999-12-31T23:59:00+07:00');
+    expect(
+      parseTransactionTimestamp(value),
+      DateTime.utc(9999, 12, 31, 16, 59),
+    );
+    expect(parseTransactionTimestamp('9999-12-31T23:59:00Z'), isNull);
+  });
+
+  testWidgets('Trục tiền dùng đơn vị tiếng Việt ở màn hình hẹp', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final day = DateTime.utc(2026, 11, 14);
+    for (final (value, label) in [
+      (1500, '1,5 nghìn'),
+      (1500000, '1,5 triệu'),
+      (1500000000, '1,5 tỷ'),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ColumnChart(
+              groups: [
+                ChartGroup('Kỳ này', Period(day, day), [BigInt.from(value)]),
+              ],
+              series: const [ChartSeries('Chi', Colors.red)],
+              emptyMessage: 'Chưa có dữ liệu',
+            ),
+          ),
+        ),
+      );
+      expect(find.text(label), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
 
   test('Cảnh báo dịch mã danh mục và quy đổi đúng giờ Việt Nam', () {
     AlertSample alert(String timestamp, String category) => AlertSample({

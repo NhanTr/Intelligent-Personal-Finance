@@ -19,9 +19,9 @@ import. Lệnh tái lập snapshot ra thư mục mới nằm trong hợp đồng
 
 ---
 
-## Wireframe và giao diện mock D1
+## Ứng dụng Sổ Mây bằng Flutter
 
-Xem [hướng dẫn chạy và rà soát Wireframe D1](frontend/README.md).
+Mở bản tích hợp Flutter Web hoặc Android theo [hướng dẫn chạy Flutter](mobile/README.md). Flutter gọi FastAPI để thực hiện F1–F5 trên SQLite và model hiện hành. Kết quả D1 được lưu tại [hồ sơ wireframe](frontend/README.md).
 
 ## Backend local K2 — SQLite, đăng nhập, CRUD, CSV, thống kê và ngân sách
 
@@ -92,8 +92,7 @@ JSON `user` nhận từ smoke test HTTP thật ngày 02/12/2026 (token đã bỏ
 
 OpenAPI runtime tại `/openapi.json` và `/docs` liệt kê **18 operation trên 14 path**:
 bốn health/auth, sáu danh mục/CRUD, nhập CSV, ba operation thống kê/ngân sách và bốn ML/feedback.
-Backend tích hợp #8, #15, #9 và #16. UI D1 hiện dùng mock;
-Duy nối HTTP thật ở #20.
+Backend tích hợp #8, #15, #9 và #16. Flutter dùng các API này cho F1–F5.
 
 ### CRUD và lọc giao dịch — bàn giao #8 cho Duy
 
@@ -497,5 +496,5 @@ uv run --python 3.12 --frozen python -m pytest tests/test_api_ml.py tests/test_a
 - `docs/data_dictionary.md` — Từ điển dữ liệu và đặc trưng.
 - `docs/eda_report.md` — Báo cáo EDA tách riêng 2 luồng `synthetic` và `real_public`.
 - `docs/model_card.md` — Model Card cập nhật trực tiếp từ kết quả thực đo.
-- `contracts/ML_INTEGRATION_CONTRACT.md` & `contracts/samples/` — Hợp đồng tích hợp FastAPI/Streamlit & JSON mẫu.
+- `contracts/ML_INTEGRATION_CONTRACT.md` & `contracts/samples/` — Hợp đồng tích hợp FastAPI/Flutter và JSON mẫu.
 - `notebooks/finance_ml_colab.ipynb` — Notebook Google Colab mỏng dùng chung mã nguồn `src/finance_ml`.

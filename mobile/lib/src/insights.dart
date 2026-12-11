@@ -1,21 +1,19 @@
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'app_repository.dart';
 import 'demo_repository.dart';
 import 'design.dart';
 import 'finance.dart';
 
 class ForecastScreen extends StatefulWidget {
-  const ForecastScreen({
-    required this.repository, required this.account, required this.entries,
-    required this.retry, super.key,
-  });
-  final DemoRepository repository;
-  final DemoAccount account;
+  const ForecastScreen({required this.repository, required this.entries, super.key});
+  final AppRepository repository;
   final List<Entry> entries;
-  final VoidCallback retry;
 
   @override
   State<ForecastScreen> createState() => _ForecastScreenState();
@@ -23,17 +21,41 @@ class ForecastScreen extends StatefulWidget {
 
 class _ForecastScreenState extends State<ForecastScreen> {
   ForecastMode _mode = ForecastMode.account;
+  late Future<ForecastSample?> _request = widget.repository.forecast(_mode);
+
+  void _reload(ForecastMode mode) => setState(() {
+    _mode = mode;
+    _request = widget.repository.forecast(mode);
+  });
 
   @override
-  Widget build(BuildContext context) {
-    final forecast = widget.repository.forecast(widget.account, _mode);
-    if (forecast == null) {
-      return ScreenContent(
-        title: 'Dự báo chi tiêu',
-        description: 'Không đọc được mẫu dự báo.',
-        children: [RetryPanel(retry: widget.retry)],
-      );
+  void didUpdateWidget(ForecastScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.entries, widget.entries)) {
+      _request = widget.repository.forecast(_mode);
     }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<ForecastSample?>(
+    future: _request,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final forecast = snapshot.data;
+      if (forecast == null) {
+        return ScreenContent(
+          title: 'Dự báo chi tiêu',
+          description: 'Không tải được dự báo.',
+          children: [RetryPanel(retry: () => _reload(_mode))],
+        );
+      }
+      return _result(context, forecast);
+    },
+  );
+
+  Widget _result(BuildContext context, ForecastSample forecast) {
     final daily = <DateTime, BigInt>{
       for (var offset = 6; offset >= 0; offset--)
         forecast.asOf.subtract(Duration(days: offset)): BigInt.zero,
@@ -49,16 +71,16 @@ class _ForecastScreenState extends State<ForecastScreen> {
       title: 'Dự báo chi tiêu',
       description: 'Xem tổng chi dự kiến cho 7 ngày để cân đối kế hoạch gần nhất.',
       children: [
-        _ScenarioPicker<ForecastMode>(
+        if (widget.repository.sample) _ScenarioPicker<ForecastMode>(
           label: 'Kịch bản dự báo mẫu', current: _mode,
           modes: ForecastMode.values, title: (mode) => mode.label,
-          onChanged: (mode) => setState(() => _mode = mode),
+          onChanged: _reload,
         ),
         const SizedBox(height: 16),
         if (forecast.insufficient || total == null)
           InformationPanel(
             title: 'Chưa đủ lịch sử để dự báo',
-            message: 'Mẫu hiện có ${forecast.availableDays} ngày. '
+            message: 'Hiện có ${forecast.availableDays} ngày. '
                 'Cần ít nhất ${forecast.minimumDays} ngày để có kết quả.',
             icon: Icons.history,
           )
@@ -91,7 +113,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   const SizedBox(height: 6),
                   Text('Phiên bản ${forecast.version}'),
                   Text('Mốc dữ liệu ${dateLabel(forecast.asOf)}'),
-                  Text('${forecast.availableDays} ngày lịch sử theo mẫu'),
+                  Text('${forecast.availableDays} ngày lịch sử'),
                 ],
               ),
             ),
@@ -101,7 +123,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
             _ForecastHistory(daily: daily, total: pastTotal, prediction: total),
           ],
           const SizedBox(height: 16),
-          InformationPanel(title: 'Dự báo minh họa', message: forecast.explanation),
+          InformationPanel(title: 'Cách đọc dự báo', message: forecast.explanation),
         ],
       ],
     );
@@ -120,7 +142,7 @@ class _ForecastHistory extends StatelessWidget {
     final delta = (prediction - total).toDouble() * 100 / total.toDouble();
     final percent = delta.abs().toStringAsFixed(1).replaceAll('.', ',');
     return Panel(
-      title: 'Đối chiếu với 7 ngày lịch sử mẫu',
+      title: 'Đối chiếu với 7 ngày lịch sử',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -166,12 +188,9 @@ class _ForecastHistory extends StatelessWidget {
 }
 
 class AlertsScreen extends StatefulWidget {
-  const AlertsScreen({
-    required this.repository, required this.account, required this.retry, super.key,
-  });
-  final DemoRepository repository;
-  final DemoAccount account;
-  final VoidCallback retry;
+  const AlertsScreen({required this.repository, required this.entries, super.key});
+  final AppRepository repository;
+  final List<Entry> entries;
 
   @override
   State<AlertsScreen> createState() => _AlertsScreenState();
@@ -179,56 +198,113 @@ class AlertsScreen extends StatefulWidget {
 
 class _AlertsScreenState extends State<AlertsScreen> {
   AlertMode _mode = AlertMode.account;
+  late Future<AlertBatch?> _request = widget.repository.alerts(_mode);
   String? _selection;
+  bool _saving = false;
+  bool _needsReload = false;
   final _deferred = <String>{};
 
-  void _answer(String id, bool value) {
-    widget.repository.saveFeedback(widget.account, id, value);
-    setState(() => _deferred.remove(id));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Đã lưu phản hồi trong phiên demo.')));
+  void _reload(AlertMode mode) => setState(() {
+    _mode = mode;
+    _selection = null;
+    _needsReload = false;
+    _request = widget.repository.alerts(mode);
+  });
+
+  @override
+  void didUpdateWidget(AlertsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.entries, widget.entries)) {
+      _needsReload = false;
+      _request = widget.repository.alerts(_mode);
+    }
+  }
+
+  void _message(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _answer(AlertBatch batch, String id, bool value) async {
+    if (_saving || _needsReload) return;
+    setState(() => _saving = true);
+    try {
+      await widget.repository.reviewAlert(id, value, batch);
+      if (!mounted) return;
+      _deferred.remove(id);
+      _message(widget.repository.sample ? 'Đã lưu phản hồi trong phiên demo.' : 'Đã lưu phản hồi.');
+    } on RequestFailure catch (error) {
+      if (!mounted) return;
+      _needsReload = error.status == 404 || error.status == 409;
+      _message(_needsReload ? 'Cảnh báo đã thay đổi. Tải lại và xác nhận lần nữa.' : error.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _copyFeedback() async {
+    try {
+      final bytes = await widget.repository.exportFeedback();
+      if (bytes == null || !mounted) return;
+      await Clipboard.setData(ClipboardData(text: utf8.decode(bytes)));
+      if (mounted) _message('Đã sao chép CSV phản hồi.');
+    } on RequestFailure catch (error) {
+      if (mounted) _message(error.message);
+    } on PlatformException {
+      if (mounted) _message('Không sao chép được CSV phản hồi trên thiết bị này.');
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final batch = widget.repository.alerts;
-    if (batch == null) {
-      return ScreenContent(
-        title: 'Cảnh báo bất thường',
-        description: 'Không đọc được mẫu cảnh báo.',
-        children: [RetryPanel(retry: widget.retry)],
-      );
-    }
-    final unavailable = _mode == AlertMode.unavailable;
-    final hasSample = _mode == AlertMode.flagged ||
-        (_mode == AlertMode.account && widget.account == DemoAccount.u001);
-    final alerts = hasSample ? batch.items : const <AlertSample>[];
+  Widget build(BuildContext context) => FutureBuilder<AlertBatch?>(
+    future: _request,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final batch = snapshot.data;
+      if (batch == null) {
+        return ScreenContent(
+          title: 'Cảnh báo bất thường',
+          description: 'Không tải được cảnh báo.',
+          children: [RetryPanel(retry: () => _reload(_mode))],
+        );
+      }
+      return _result(context, batch);
+    },
+  );
+
+  Widget _result(BuildContext context, AlertBatch batch) {
+    final alerts = batch.items;
     final selected = alerts.where((item) => item.id == _selection).firstOrNull ?? alerts.firstOrNull;
     return ScreenContent(
       title: 'Cảnh báo bất thường',
       description: 'Xem ngữ cảnh của giao dịch được đánh dấu và ghi lại đánh giá của bạn.',
       children: [
-        _ScenarioPicker<AlertMode>(
+        if (widget.repository.sample) _ScenarioPicker<AlertMode>(
           label: 'Kịch bản cảnh báo mẫu', current: _mode,
           modes: AlertMode.values, title: (mode) => mode.label,
-          onChanged: (mode) => setState(() {
-            _mode = mode;
-            _selection = null;
-          }),
+          onChanged: _reload,
         ),
         const SizedBox(height: 16),
-        if (unavailable)
+        if (!widget.repository.sample)
+          Wrap(
+            spacing: 8,
+            children: [
+              OutlinedButton(onPressed: _saving ? null : () => _reload(_mode), child: const Text('Tải lại cảnh báo')),
+              TextButton(onPressed: _saving ? null : _copyFeedback, child: const Text('Sao chép CSV phản hồi')),
+            ],
+          ),
+        if (batch.unavailable)
           const InformationPanel(
             title: 'Mô hình chưa sẵn sàng',
-            message: 'Hiện chưa thể đánh giá giao dịch. Bạn có thể thử kịch bản khác trong bản demo.',
+            message: 'Hiện chưa thể đánh giá giao dịch. Bạn vẫn có thể sử dụng các luồng thu chi.',
             icon: Icons.model_training_outlined,
             warning: true,
           )
         else if (selected == null)
           const InformationPanel(
             title: 'Không có cảnh báo để xem',
-            message: 'Kịch bản hiện tại không có giao dịch được đánh dấu.',
+            message: 'Không có giao dịch được đánh dấu cho tài khoản này.',
             icon: Icons.notifications_none_outlined,
           )
         else ...[
@@ -250,7 +326,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         leading: const Icon(Icons.flag_outlined, color: SomayColor.amber),
                         title: Text(item.category),
-                        subtitle: Text('${money(item.amount)} · ${_reviewLabel(item.id)}'),
+                        subtitle: Text('${money(item.amount)} · ${_reviewLabel(item.id, batch.version)}'),
                         onTap: () => setState(() => _selection = item.id),
                       ),
                   ],
@@ -274,20 +350,20 @@ class _AlertsScreenState extends State<AlertsScreen> {
                       child: Text('• $reason'),
                     ),
                   const SizedBox(height: 16),
-                  Text(_reviewLabel(selected.id), style: const TextStyle(color: SomayColor.muted)),
+                  Text(_reviewLabel(selected.id, batch.version), style: const TextStyle(color: SomayColor.muted)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8, runSpacing: 8,
                     children: [
                       FilledButton(
-                        onPressed: () => _answer(selected.id, true),
+                        onPressed: _saving || _needsReload ? null : () => _answer(batch, selected.id, true),
                         child: const Text('Đúng · cần xem xét'),
                       ),
                       OutlinedButton(
-                        onPressed: () => _answer(selected.id, false),
+                        onPressed: _saving || _needsReload ? null : () => _answer(batch, selected.id, false),
                         child: const Text('Sai · bình thường'),
                       ),
-                      if (widget.repository.feedback(widget.account, selected.id) == null)
+                      if (widget.repository.feedback(selected.id, batch.version) == null)
                         TextButton(
                           onPressed: () => setState(() => _deferred.add(selected.id)),
                           child: const Text('Để sau'),
@@ -305,7 +381,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
     );
   }
 
-  String _reviewLabel(String id) => switch (widget.repository.feedback(widget.account, id)) {
+  String _reviewLabel(String id, String version) => switch (widget.repository.feedback(id, version)) {
     true => 'Đã xác nhận cần xem xét',
     false => 'Đã đánh giá bình thường',
     null => _deferred.contains(id) ? 'Đã để xem sau' : 'Chờ bạn xem xét',

@@ -11,7 +11,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.runAsync(() async {
-      await tester.pumpWidget(const SomayApp());
+      await tester.pumpWidget(const SomayApp(offlineDemo: true));
       await DemoRepository.load(rootBundle);
     });
     await tester.pumpAndSettle();
