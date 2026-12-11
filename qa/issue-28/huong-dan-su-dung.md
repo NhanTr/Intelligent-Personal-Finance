@@ -1,6 +1,6 @@
 # Sổ Mây · Hướng dẫn Flutter cho người dùng
 
-Chạy bản tích hợp theo [hướng dẫn Flutter](https://github.com/NhanTr/Intelligent-Personal-Finance/blob/5ccfcb8d3d9b1d2cb9af5f4d238f52418f353ced/mobile/README.md). Chọn **U001**, mật khẩu demo `demo`. Trên máy tính dùng thanh bên trái. Ở màn hẹp dùng thanh điều hướng dưới.
+Chạy bản tích hợp theo [hướng dẫn Flutter](https://github.com/NhanTr/Intelligent-Personal-Finance/blob/654e2a5b2dbd824cbc93b540b9196d9b8a9a7b53/mobile/README.md). Chọn **U001**, mật khẩu demo `demo`. Trên máy tính dùng thanh bên trái. Ở màn hẹp dùng thanh điều hướng dưới.
 
 ## Thu chi
 

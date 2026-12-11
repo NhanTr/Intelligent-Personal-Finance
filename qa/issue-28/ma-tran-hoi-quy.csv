@@ -3,7 +3,7 @@ T01,True,"Giao dịch hiện đúng tài khoản và giữ số tiền, thời �
 T02,True,Từ chối tiền 0 và không tạo giao dịch,not_run,not_run,
 T03,True,Từ chối số âm và không tạo giao dịch,not_run,not_run,
 T04,True,"Báo thiếu danh mục, không lưu",not_run,not_run,
-T05,True,Ghi chú đổi đúng giao dịch,passed,not_run,"Sửa ghi chú và kiểm lại SQLite, thời điểm giữ nguyên."
+T05,True,Ghi chú đổi đúng giao dịch,passed,not_run,"Mở lại bộ chọn ngày giờ, xác nhận và sửa ghi chú. API và SQLite giữ nguyên thời điểm đủ sáu chữ số phần lẻ."
 T06,True,"UI xác nhận xóa, bản ghi biến mất",passed,not_run,"Xác nhận xóa trên Flutter, API 204 và SQLite không còn bản ghi."
 T07,True,Chỉ hiện giao dịch thỏa cả ba điều kiện,not_run,not_run,
 T08,True,Chấp nhận đúng 7 dòng,passed,not_run,UI báo 7 dòng và SQLite tăng từ 388 lên 395.
