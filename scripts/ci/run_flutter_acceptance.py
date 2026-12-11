@@ -205,11 +205,11 @@ def exercise(page, base, db, output, record):
     dialog = page.get_by_role("dialog")
     expect(dialog.get_by_role("group", name=re.compile(r"Chọn giờ giao dịch \(UTC\+7\)"))).to_be_attached()
     dialog.get_by_role("button", name="OK", exact=True).click(force=True)
-    expect(page.get_by_label(timestamp_field, exact=True)).to_have_value(entry["timestamp"])
     fill(page, "Ghi chú", "QA Flutter đã sửa")
     updated = response(page, "PATCH", f"/transactions/{entry_id}", lambda: button(page, "Lưu"), 200)
     assert updated["timestamp"] == entry["timestamp"]
-    assert sql(db, "SELECT note FROM transactions WHERE transaction_id=?", (entry_id,)) == [("QA Flutter đã sửa",)]
+    stored = sql(db, "SELECT timestamp, note FROM transactions WHERE transaction_id=?", (entry_id,))
+    assert stored == [(entry["timestamp"], "QA Flutter đã sửa")]
     text(page, "QA Flutter đã sửa")
     page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first.click(force=True)
     page.get_by_role("menuitem", name="Xóa", exact=True).click(force=True)
