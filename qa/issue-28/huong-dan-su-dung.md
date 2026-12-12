@@ -1,25 +1,27 @@
 # Sổ Mây · Hướng dẫn Flutter cho người dùng
 
-Chạy bản tích hợp theo [hướng dẫn Flutter](https://github.com/NhanTr/Intelligent-Personal-Finance/blob/5749bc37eaf4b35984e9c3384ffa95cfd8474cef/mobile/README.md). Chọn **U001**, mật khẩu demo `demo`. Trên máy tính dùng thanh bên trái. Ở màn hẹp dùng thanh điều hướng dưới.
+Cài và chạy bản tích hợp theo [hướng dẫn Flutter](../../mobile/README.md). Mở Sổ Mây, chọn **U001** và nhập mật khẩu demo **demo**. Điều hướng bằng thanh bên trái trên máy tính hoặc thanh dưới cùng trên màn hình hẹp.
 
 ## Thu chi
 
-Bấm **Thêm giao dịch**. Chọn loại và danh mục, nhập dấu thời gian ISO-8601 kèm múi giờ và số tiền VND nguyên. Bấm **Lưu**. Dùng lọc theo loại, danh mục hoặc khoảng ngày. Mở menu giao dịch để sửa hoặc xóa. Dùng **Nhập CSV** và [tệp mẫu UTF-8](../../contracts/samples/http_stats_duy.csv). Bản SQLite demo mới báo 7 dòng đã nhập.
+Bấm **Thêm giao dịch**. Chọn loại và danh mục, rồi dùng **Chọn ngày và giờ** hoặc nhập thời điểm ISO-8601 như `2026-11-14T12:34:56.123456+07:00`. Nhập số tiền VND nguyên dương và bấm **Lưu**. Bạn có thể kết hợp lọc theo loại, danh mục và khoảng ngày. Mở menu của từng giao dịch để sửa hoặc xóa.
+
+Bấm **Nhập CSV** và chọn [tệp mẫu UTF-8](../../contracts/samples/http_stats_duy.csv). Bản SQLite mới sẽ nhận 7 giao dịch. Nếu có dòng sai hoặc trùng, hộp thoại chỉ ra các dòng cần sửa và cả tệp được từ chối. Nếu tệp có cột người dùng, các dòng hợp lệ vẫn thuộc tài khoản đang mở.
 
 ## Tổng quan
 
-Chọn kỳ tháng 11/2026 sau khi nhập mẫu. Số liệu demo là 8.000.000 VND thu, 750.000 VND chi và 7.250.000 VND chênh lệch. Dùng lựa chọn theo tuần hoặc tháng để xem biểu đồ cột.
+Chọn kỳ tháng 11/2026 sau khi nhập mẫu. Số liệu demo là **8.000.000 VND thu**, **750.000 VND chi** và **7.250.000 VND chênh lệch**. Giao dịch chuyển nội bộ được loại khỏi tổng thu và tổng chi. Dùng lựa chọn theo tuần hoặc tháng để xem biểu đồ cột.
 
 ## Dự báo
 
-Vào **Dự báo**. Đọc ngày gốc và khoảng bảy ngày trước khi đọc tổng chi dự kiến. U001 có ngày gốc 21/08/2026 trên manifest demo.
+Vào **Dự báo** và xem mốc dữ liệu cùng khoảng bảy ngày. Với U001, dữ liệu mẫu dùng mốc 21/08/2026, dự báo **709.187 VND** cho 22–28/08/2026. Khi lịch sử dưới 28 ngày, ứng dụng hiển thị số ngày đã có và số ngày cần thiết. Nếu máy chủ dùng phương án dự phòng, màn hình ghi **Dự báo cơ sở**.
 
 ## Cảnh báo
 
-Chọn giao dịch được đánh dấu, đọc lý do và bấm **Đúng** hoặc **Sai**. Kiểm tra trạng thái đã xác nhận sau khi máy chủ lưu. Nếu cảnh báo thay đổi, dùng **Tải lại cảnh báo** trước khi xác nhận lại. Dùng **Sao chép CSV phản hồi** để lấy nội dung CSV đã lưu.
+Chọn giao dịch được đánh dấu, đọc lý do rồi bấm **Đúng · cần xem xét** hoặc **Sai · bình thường**. Kiểm tra trạng thái sau khi máy chủ xác nhận. Nếu giao dịch đã thay đổi, bấm **Tải lại cảnh báo** và đọc lại trước khi gửi phản hồi. Dùng **Sao chép CSV phản hồi** để lấy nội dung CSV đã lưu.
 
 ## Tiết kiệm
 
-Điền mục tiêu, số đã tiết kiệm, thu nhập, chi thiết yếu và chi tùy chọn. Bấm **Lưu và so sánh kịch bản**. Ví dụ 12/2/8/4/3 triệu VND cho 10, 8 và 7 tháng.
+Điền mục tiêu, số đã tiết kiệm, thu nhập, chi thiết yếu và chi tùy chọn. Bấm **Lưu và so sánh kịch bản**. Bộ mẫu 12/2/8/4/3 triệu VND cho kết quả **10 tháng** khi giữ nguyên chi, **8 tháng** khi giảm chi tùy chọn 10% và **7 tháng** khi giảm 20%.
 
-Dùng **Đổi tài khoản** để kết thúc phiên. Khi kết nối bị gián đoạn, kiểm tra trạng thái giao dịch đã lưu trước khi gửi lại.
+Dùng **Đổi tài khoản** để kết thúc phiên. Nếu mất kết nối lúc lưu, kiểm tra lại trạng thái tại máy chủ sau khi kết nối phục hồi. [Video minh họa F1–F5](../../docs/issue-27/demo/so-may-f1-f5.webm)

@@ -1,43 +1,43 @@
-id,critical,expected,flutter_preflight,candidate_status,observed
-T01,True,"Giao dịch hiện đúng tài khoản và giữ số tiền, thời điểm",passed,not_run,Tạo 123.456 VND và kiểm JSON trả đúng mốc có microsecond.
-T02,True,Từ chối tiền 0 và không tạo giao dịch,not_run,not_run,
-T03,True,Từ chối số âm và không tạo giao dịch,not_run,not_run,
-T04,True,"Báo thiếu danh mục, không lưu",not_run,not_run,
-T05,True,Ghi chú đổi đúng giao dịch,passed,not_run,"Mở lại bộ chọn ngày giờ, xác nhận và sửa ghi chú. API và SQLite giữ nguyên thời điểm đủ sáu chữ số phần lẻ."
-T06,True,"UI xác nhận xóa, bản ghi biến mất",passed,not_run,"Xác nhận xóa trên Flutter, API 204 và SQLite không còn bản ghi."
-T07,True,Chỉ hiện giao dịch thỏa cả ba điều kiện,not_run,not_run,
-T08,True,Chấp nhận đúng 7 dòng,passed,not_run,UI báo 7 dòng và SQLite tăng từ 388 lên 395.
-T09,True,"Nêu đúng trường từng dòng sai, rollback cả tệp",not_run,not_run,
-T10,True,Không nhân đôi,passed,not_run,"Nhập lại nhận 422, 7 dòng báo trùng và SQLite giữ nguyên 395."
-T11,True,"Phiên hợp lệ, mở được chức năng thuộc tài khoản",passed,not_run,Login U001 mở khu vực F1–F5 qua API mang phiên.
-T12,True,"Báo lỗi, vẫn ở đăng nhập",passed,not_run,Mật khẩu sai nhận 401 và thông báo lỗi trên màn đăng nhập.
-T13,True,Không xem được bản ghi U001,not_run,not_run,
-T14,True,"Cả hai bị từ chối, bản ghi U001 giữ nguyên",not_run,not_run,
-T15,True,Mỗi endpoint từ chối bằng 401,not_run,not_run,
-T16,True,"Thu 8 triệu, chi 750 nghìn, chênh 7,25 triệu",passed,not_run,"3 giá trị UI đối chiếu 8.000.000, 750.000, 7.250.000 VND."
-T17,True,"Báo kỳ không chi, không chia 0",not_run,not_run,
-T18,True,"Giữ nguyên cần 5 tháng, giả định được lưu đúng",not_run,not_run,
-T19,True,Tất cả bằng 0 tháng,not_run,not_run,
-T20,True,Chưa thể đạt khi tiền để dành không dương,not_run,not_run,
-T21,True,"Báo thiếu lịch sử, không hiện số giả",not_run,not_run,
-T22,True,"Có VND, mốc dữ liệu và đúng 7 ngày",passed,not_run,"UI ghi 709.187 VND, khoảng 22–28/08/2026 cho lịch sử U001."
-T23,True,"Dự báo nền theo lịch sử, cảnh báo báo chưa sẵn sàng, nghiệp vụ vẫn chạy",not_run,not_run,
-T24,True,Giao dịch đúng ID và ngữ cảnh,partial,not_run,"Đã mở lý do và xác nhận cảnh báo đầu, chưa đối chiếu toàn bộ trường giao dịch."
-T25,True,"Xác nhận thật, lưu/đổi feedback một cách nhất quán",partial,not_run,"Đã lưu phản hồi Đúng vào SQLite, chưa thử đổi và gửi lặp trong lượt này."
-T26,True,"Thông báo lỗi, không lưu nhãn",not_run,not_run,
-T27,True,Các tiến trình chạy và truy cập được ứng dụng,passed,not_run,Khởi động API/schema và tải Flutter Web cùng origin.
-T28,True,"Có tên tệp gây lỗi, dữ liệu hiện có giữ nguyên",not_run,not_run,
-T29,True,Báo lỗi CSV và ứng dụng tiếp tục chạy,not_run,not_run,
-T30,True,"Báo mất kết nối, không báo thành công hoặc ghi giả",not_run,not_run,
-T31,True,Không cộng 500.000 vào thu/chi,passed,not_run,Tổng chi 750.000 VND sau nhập cả dòng chuyển nội bộ 500.000 VND.
-T32,True,"Báo cả hai dòng, không nhập bản ghi",not_run,not_run,
-T33,True,"Cảnh báo khác owner, lưu giao dịch thuộc phiên U001",not_run,not_run,
-T34,True,Chấp nhận dòng khi thiếu cột note tùy chọn,not_run,not_run,
-T35,True,"Từ chối từng tệp, không lưu",not_run,not_run,
-T36,False,Từ chối số tiền có dấu phân cách,not_run,not_run,
-T37,True,"Ghi nhận chi mới hoặc cả hai kỳ không chi, không chia 0",not_run,not_run,
-T38,False,Ba kịch bản bằng nhau,not_run,not_run,
-T39,True,Mục tiêu 0 → 0 tháng. Thiếu tiền và chi lớn hơn thu → chưa thể đạt,not_run,not_run,
-T40,True,27 ngày báo thiếu; 28 ngày có kết quả; fallback có nhãn riêng,not_run,not_run,
-T41,False,Rỗng có thông báo; gửi lặp không nhân bản hoặc đổi timestamp,not_run,not_run,
-T42,True,Không lộ chéo; hai ID cùng tên tách theo owner,partial,not_run,"Đã xác minh tách ngân sách và token bị thu hồi, chưa thử trùng ID giao dịch giữa hai tài khoản."
+id,critical,expected,flutter_preflight,candidate_status,observed,evidence
+T01,True,"Giao dịch hiện đúng tài khoản và giữ số tiền, thời điểm",passed,not_run,Flutter tạo giao dịch 123.456 VND cho U001. JSON giữ 2026-11-14T12:34:56.123456+07:00.,evidence/review-acceptance.json
+T02,True,Từ chối tiền 0 và không tạo giao dịch,passed,not_run,"Form từ chối số tiền bằng 0, không gửi POST và số dòng SQLite giữ nguyên.",evidence/flutter-regression.json
+T03,True,Từ chối số âm và không tạo giao dịch,passed,not_run,"Form từ chối số âm, không gửi POST và số dòng SQLite giữ nguyên.",evidence/flutter-regression.json
+T04,True,"Báo thiếu danh mục, không lưu",passed,not_run,"Form yêu cầu chọn danh mục, không gửi POST và số dòng SQLite giữ nguyên.",evidence/flutter-regression.json
+T05,True,Ghi chú đổi đúng giao dịch,passed,not_run,Mở bộ chọn và xác nhận lại giờ trước khi sửa ghi chú. HTTP PATCH và SQLite giữ nguyên giây và microsecond.,evidence/review-acceptance.json
+T06,True,"UI xác nhận xóa, bản ghi biến mất",passed,not_run,"Flutter xác nhận xóa, API trả 204 và SQLite không còn giao dịch.",evidence/review-acceptance.json
+T07,True,Chỉ hiện giao dịch thỏa cả ba điều kiện,passed,not_run,"Chọn ngày 14/11, loại Chi và danh mục Ăn uống. Chỉ ghi chú giao dịch khớp cả ba điều kiện xuất hiện.",evidence/flutter-regression.json
+T08,True,Chấp nhận đúng 7 dòng,passed,not_run,"Flutter báo nhập 7 dòng, số dòng của U001 tăng từ 388 lên 395.",evidence/review-acceptance.json
+T09,True,"Nêu đúng trường từng dòng sai, rollback cả tệp",passed,not_run,"HTTP 422, báo timestamp dòng 3 bằng tiếng Việt, tiền dòng 4 và danh mục dòng 5. SQLite giữ nguyên khi tệp có cả dòng hợp lệ.",evidence/flutter-regression.json
+T10,True,Không nhân đôi,passed,not_run,"Lượt nhập lại trả 422, báo trùng cả 7 dòng và SQLite giữ 395 dòng của U001.",evidence/review-acceptance.json
+T11,True,"Phiên hợp lệ, mở được chức năng thuộc tài khoản",passed,not_run,Đăng nhập U001 qua Flutter nhận HTTP 200 rồi mở tổng quan và Thu chi.,evidence/review-acceptance.json
+T12,True,"Báo lỗi, vẫn ở đăng nhập",passed,not_run,Mật khẩu sai nhận HTTP 401 và Flutter giữ màn hình đăng nhập kèm thông báo.,evidence/review-acceptance.json
+T13,True,Không xem được bản ghi U001,passed,not_run,U002 không thấy ghi chú riêng của U001. GET cùng ID bằng phiên U002 trả 404.,evidence/flutter-regression.json
+T14,True,"Cả hai bị từ chối, bản ghi U001 giữ nguyên",passed,not_run,PATCH và DELETE chéo trả 404. Giá trị 123 VND và ghi chú của U001 giữ nguyên.,evidence/flutter-regression.json
+T15,True,Mỗi endpoint từ chối bằng 401,passed,not_run,"GET transactions, stats, forecast và anomalies thiếu phiên đều trả 401 UNAUTHENTICATED.",evidence/flutter-regression.json
+T16,True,"Thu 8 triệu, chi 750 nghìn, chênh 7,25 triệu",passed,not_run,"Dashboard hiển thị thu 8.000.000 VND, chi 750.000 VND và chênh lệch 7.250.000 VND.",evidence/review-acceptance.json
+T17,True,"Báo kỳ không chi, không chia 0",passed,not_run,Dashboard tài khoản rỗng hiển thị trạng thái chưa có dữ liệu. API trả chi 0 và phần trăm kỳ trước null.,evidence/flutter-regression.json
+T18,True,"Giữ nguyên cần 5 tháng, giả định được lưu đúng",passed,not_run,Flutter hiển thị kịch bản giữ nguyên cần 5 tháng. Năm giả định trong PUT và GET khớp.,evidence/flutter-regression.json
+T19,True,Tất cả bằng 0 tháng,passed,not_run,"Mục tiêu bằng số đã có, cả ba kết quả trên Flutter đều là 0 tháng.",evidence/flutter-regression.json
+T20,True,Chưa thể đạt khi tiền để dành không dương,passed,not_run,"Thu nhập 0 với chi phí dương và mục tiêu còn thiếu, Flutter hiển thị Chưa thể đạt ở cả ba kịch bản.",evidence/flutter-regression.json
+T21,True,"Báo thiếu lịch sử, không hiện số giả",passed,not_run,Flutter hiện chưa đủ lịch sử với 27 ngày và với tài khoản rỗng 0 ngày. API trả giá trị dự báo null.,evidence/flutter-regression.json
+T22,True,"Có VND, mốc dữ liệu và đúng 7 ngày",passed,not_run,"Flutter hiển thị 709.187 VND cho 22–28/08/2026, mốc dữ liệu 21/08/2026.",evidence/review-acceptance.json
+T23,True,"Dự báo nền theo lịch sử, cảnh báo báo chưa sẵn sàng, nghiệp vụ vẫn chạy",passed,not_run,"Cả cấu hình model thiếu và hỏng đều cho dự báo cơ sở 679.000 VND, cảnh báo chưa sẵn sàng và Thu chi vẫn nhập được 7 dòng.",evidence/flutter-regression.json
+T24,True,Giao dịch đúng ID và ngữ cảnh,passed,not_run,"Đối chiếu giao dịch với API theo đúng ID, số tiền, thời điểm, danh mục, điểm, ngưỡng và số lý do trên Flutter.",evidence/flutter-regression.json
+T25,True,"Xác nhận thật, lưu/đổi feedback một cách nhất quán",passed,not_run,"Đổi phản hồi Đúng sang Sai, đối chiếu SQLite và CSV. Phản hồi Sai vẫn hiển thị sau khi khởi động lại API.",evidence/flutter-regression.json
+T26,True,"Thông báo lỗi, không lưu nhãn",passed,not_run,"Flutter báo cảnh báo đã đổi sau khi giao dịch thay đổi, yêu cầu tải lại và không ghi nhãn cũ vào SQLite.",evidence/flutter-regression.json
+T27,True,Các tiến trình chạy và truy cập được ứng dụng,passed,not_run,"API khởi động với DB mới, Chromium tải Flutter Web cùng origin và đi qua F1–F5. Bộ hồi quy chạy lại API và đọc được phản hồi đã lưu.",evidence/review-acceptance.json
+T28,True,"Có tên tệp gây lỗi, dữ liệu hiện có giữ nguyên",passed,not_run,"Lệnh seed trả mã thoát 1, nêu k1_demo_transactions.csv. SHA-256 SQLite giữ nguyên.",evidence/flutter-regression.json
+T29,True,Báo lỗi CSV và ứng dụng tiếp tục chạy,passed,not_run,"Flutter báo CSV cần sửa, chấp nhận 0 dòng UTF-8 lỗi và vẫn quay về Dashboard được.",evidence/flutter-regression.json
+T30,True,"Báo mất kết nối, không báo thành công hoặc ghi giả",passed,not_run,"Ngắt mạng trình duyệt trước khi xác nhận, Flutter báo mất kết nối và SQLite không có phản hồi.",evidence/flutter-regression.json
+T31,True,Không cộng 500.000 vào thu/chi,passed,not_run,Nhập CSV có khoản chuyển nội bộ 500.000 VND. Dashboard vẫn ghi chi 750.000 VND.,evidence/review-acceptance.json
+T32,True,"Báo cả hai dòng, không nhập bản ghi",passed,not_run,"CSV trùng ID nội bộ báo lỗi transaction_id ở cả dòng 2 và 3, chấp nhận 0.",evidence/flutter-regression.json
+T33,True,"Cảnh báo khác owner, lưu giao dịch thuộc phiên U001",passed,not_run,Flutter cảnh báo bỏ qua user_id từ tệp. SQLite gán dòng nhập cho U001 đang đăng nhập.,evidence/flutter-regression.json
+T34,True,Chấp nhận dòng khi thiếu cột note tùy chọn,passed,not_run,Tệp thiếu cột note được chấp nhận một dòng. SQLite ghi note là NULL.,evidence/flutter-regression.json
+T35,True,"Từ chối từng tệp, không lưu",passed,not_run,"Tách riêng bốn tệp rỗng, sai header, UTF-8 lỗi và sai phân cách. Mỗi lượt trả 422 và SQLite giữ nguyên.",evidence/flutter-regression.json
+T36,False,Từ chối số tiền có dấu phân cách,passed,not_run,"CSV có số tiền 1,000 bị từ chối tại dòng 2, lỗi trường amount_vnd.",evidence/flutter-regression.json
+T37,True,"Ghi nhận chi mới hoặc cả hai kỳ không chi, không chia 0",passed,not_run,"API chuyển từ no_previous_spending sang new_spending khi có khoản chi đầu tiên 750.000 VND. Flutter hiển thị số tiền và trạng thái kỳ trước, phần trăm là null.",evidence/flutter-regression.json
+T38,False,Ba kịch bản bằng nhau,passed,not_run,"Chi tùy chọn bằng 0, cả ba kịch bản đều hiển thị 3 tháng.",evidence/flutter-regression.json
+T39,True,Mục tiêu 0 → 0 tháng. Thiếu tiền và chi lớn hơn thu → chưa thể đạt,passed,not_run,Mục tiêu 0 trả 0 tháng. Biến thể thu thấp hơn chi với mục tiêu còn thiếu hiển thị Chưa thể đạt.,evidence/flutter-regression.json
+T40,True,27 ngày báo thiếu; 28 ngày có kết quả; fallback có nhãn riêng,passed,not_run,"27 ngày báo thiếu, 28 ngày hiển thị dự báo và mốc dữ liệu. Bộ model thiếu hoặc hỏng hiển thị nhãn Dự báo cơ sở.",evidence/flutter-regression.json
+T41,False,Rỗng có thông báo; gửi lặp không nhân bản hoặc đổi timestamp,passed,not_run,Flutter báo không có cảnh báo cho tài khoản trống. Gửi lặp cùng nhãn tại U001 giữ đúng một bản ghi với cùng created_at.,evidence/flutter-regression.json
+T42,True,Không lộ chéo; hai ID cùng tên tách theo owner,passed,not_run,"Hai phiên tạo cùng ID, SQLite giữ hai giá trị riêng. Sau khi đổi tài khoản, màn hình chỉ hiện dữ liệu U002 và token U001 bị thu hồi.",evidence/flutter-regression.json
