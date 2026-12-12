@@ -38,6 +38,8 @@ Bật API trên máy chạy Android Emulator và cài Flutter, Android SDK, JDK 
 
 ## Kiểm thử
 
+Test bằng tay trên phiên bản SePay: [kịch bản TC01–TC42](../qa/sepay-manual/README.md), gồm chuẩn bị môi trường, dữ liệu mẫu, kết quả mong đợi và bảng ghi kết quả chưa chạy.
+
 Chạy `flutter analyze --no-fatal-infos` và `flutter test` trong `mobile/`. Bộ chạy xuyên suốt dùng Chromium, SQLite riêng và bản Flutter Web đã build.
 
 ```powershell

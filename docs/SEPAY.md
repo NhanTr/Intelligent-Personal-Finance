@@ -1,5 +1,7 @@
 # SePay: tiền mặt nhập tay, ngân hàng tự đồng bộ
 
+Kiểm thử bằng thao tác người dùng: [kịch bản thủ công TC01–TC42 và bảng ghi kết quả](../qa/sepay-manual/README.md). Các ca MB thật cần được chạy riêng, không thay bằng kết quả giả lập.
+
 Flutter là giao diện chính. Mỗi tài khoản cá nhân dùng một token SePay riêng, có thể chọn nhiều tài khoản ngân hàng được SePay hỗ trợ. MB Bank nhận cả tiền vào và tiền ra. Ứng dụng chỉ đọc dữ liệu, không khởi tạo thanh toán/chuyển tiền. Không có luồng nhập giao dịch CSV hoặc luồng rút/nộp riêng.
 
 ## Chạy dữ liệu cá nhân
