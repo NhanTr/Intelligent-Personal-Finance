@@ -80,20 +80,15 @@ def assert_schema(response, schema):
 
 def test_health_and_only_implemented_operations(client):
     response = client.get("/health")
-    assert response.json() == {"status": "ok", "contract_version": "0.2.0"}
+    assert response.json() == {"status": "ok", "contract_version": "0.3.0"}
     assert_schema(response, "Health")
     spec = client.get("/openapi.json").json()
-    assert set(spec["paths"]) == {
-        "/health", "/auth/login", "/auth/me", "/auth/logout", "/categories",
-        "/transactions", "/transactions/{transaction_id}", "/transactions/import",
-        "/stats", "/budget",
-        "/forecast", "/anomalies", "/anomalies/{transaction_id}/feedback", "/feedback/export",
-    }
-    assert sum(len(methods) for methods in spec["paths"].values()) == 18
+    assert set(spec["paths"]) == set(CONTRACT["paths"])
+    assert "/transactions/import" not in spec["paths"]
     for path in spec["paths"]:
         for method, operation in spec["paths"][path].items():
             assert operation["operationId"] == CONTRACT["paths"][path][method]["operationId"]
-            if path not in ("/health", "/auth/login"):
+            if path not in ("/health", "/auth/login") and not path.startswith("/webhooks/"):
                 assert operation["security"]
     assert spec["paths"]["/auth/me"]["get"]["security"]
     assert spec["paths"]["/auth/logout"]["post"]["security"]

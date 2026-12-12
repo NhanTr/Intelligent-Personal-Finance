@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
+import 'banking_screen.dart';
 import 'column_chart.dart';
 import 'design.dart';
 import 'finance.dart';
@@ -28,10 +29,14 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   Period? _selected;
   Future<LedgerSummary?>? _stats;
+  Future<Map<String, dynamic>>? _balances;
   Period get _period => _selected ?? _defaultPeriod;
 
   void _loadStats() {
     if (!widget.repository.sample) _stats = widget.repository.stats(_period);
+    final repo = widget.repository;
+    if (repo is ApiRepository)
+      _balances = repo.bankingRequest('GET', '/balances');
   }
 
   @override
@@ -64,7 +69,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       initialDateRange: DateTimeRange(start: current.start, end: current.end),
       helpText: 'Chọn kỳ thống kê',
     );
-    if (picked != null && mounted) _changePeriod(Period(picked.start, picked.end));
+    if (picked != null && mounted)
+      _changePeriod(Period(picked.start, picked.end));
   }
 
   @override
@@ -81,6 +87,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       title: 'Tổng quan tài chính',
       description: 'Theo dõi chênh lệch thu chi và tiền đang đi đâu trong kỳ.',
       children: [
+        if (_balances != null)
+          FutureBuilder<Map<String, dynamic>>(
+            future: _balances,
+            builder: (context, snapshot) => snapshot.hasError
+                ? RetryPanel(retry: () => setState(_loadStats))
+                : snapshot.data == null
+                ? const LinearProgressIndicator()
+                : BalancePanel(data: snapshot.data!),
+          ),
         Wrap(
           spacing: 12,
           runSpacing: 8,
@@ -100,7 +115,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(height: 16),
         if (widget.repository.sample)
-          ..._summary(context, period, current, previous, LedgerSummary(current), previousTotals)
+          ..._summary(
+            context,
+            period,
+            current,
+            previous,
+            LedgerSummary(current),
+            previousTotals,
+          )
         else
           FutureBuilder<LedgerSummary?>(
             future: _stats,
@@ -109,10 +131,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 return const Center(child: CircularProgressIndicator());
               }
               final totals = snapshot.data;
-              if (totals == null) return RetryPanel(retry: () => setState(_loadStats));
+              if (totals == null)
+                return RetryPanel(retry: () => setState(_loadStats));
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _summary(context, period, current, previous, totals, previousTotals),
+                children: _summary(
+                  context,
+                  period,
+                  current,
+                  previous,
+                  totals,
+                  previousTotals,
+                ),
               );
             },
           ),
@@ -120,78 +150,85 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  List<Widget> _summary(BuildContext context, Period period, List<Entry> current,
-      List<Entry> previous, LedgerSummary totals, LedgerSummary previousTotals) {
+  List<Widget> _summary(
+    BuildContext context,
+    Period period,
+    List<Entry> current,
+    List<Entry> previous,
+    LedgerSummary totals,
+    LedgerSummary previousTotals,
+  ) {
     final categories = totals.expenseByCategory.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     return [
-        _Overview(totals: totals, hasEntries: current.isNotEmpty),
-        const SizedBox(height: 20),
-        if (current.isEmpty)
-          InformationPanel(
-            title: 'Chưa có dữ liệu trong kỳ',
-            message: 'Thêm giao dịch hoặc nhập CSV để xem tổng quan tài chính.',
-            icon: Icons.receipt_long_outlined,
-            action: Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: [
-                FilledButton(
-                  onPressed: widget.addEntry,
-                  child: const Text('Thêm giao dịch'),
-                ),
-                OutlinedButton(
-                  onPressed: widget.openLedger,
-                  child: const Text('Mở Thu chi'),
-                ),
-              ],
-            ),
+      _Overview(totals: totals, hasEntries: current.isNotEmpty),
+      const SizedBox(height: 20),
+      if (current.isEmpty)
+        InformationPanel(
+          title: 'Chưa có dữ liệu trong kỳ',
+          message:
+              'Nhập giao dịch tiền mặt hoặc kết nối SePay để xem tổng quan tài chính.',
+          icon: Icons.receipt_long_outlined,
+          action: Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: [
+              FilledButton(
+                onPressed: widget.addEntry,
+                child: const Text('Thêm giao dịch'),
+              ),
+              OutlinedButton(
+                onPressed: widget.openLedger,
+                child: const Text('Mở Thu chi'),
+              ),
+            ],
           ),
-        if (widget.entries.isNotEmpty) ...[
-          if (current.isEmpty) const SizedBox(height: 16),
-          ResponsivePair(
-            firstFlex: 4,
-            secondFlex: 3,
-            first: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Panel(
-                  title: 'Chi tiêu theo danh mục',
-                  child: categories.isEmpty
-                      ? const Text('Kỳ này chưa phát sinh khoản chi.')
-                      : Column(
-                          children: categories
-                              .map(
-                                (row) => _CategoryShare(
-                                  label: row.key,
-                                  value: row.value,
-                                  ratio:
-                                      row.value.toDouble() /
-                                      totals.expenses.toDouble(),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                ),
-                const SizedBox(height: 16),
-                _PeriodComparison(
-                  current: totals,
-                  previous: previousTotals,
-                  previousPeriod: period.previous,
-                  hasPrevious: previous.isNotEmpty,
-                ),
-              ],
-            ),
-            second: _CalendarComparison(
-              entries: widget.entries,
-              through: period.end,
-            ),
+        ),
+      if (widget.entries.isNotEmpty) ...[
+        if (current.isEmpty) const SizedBox(height: 16),
+        ResponsivePair(
+          firstFlex: 4,
+          secondFlex: 3,
+          first: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Panel(
+                title: 'Chi tiêu theo danh mục',
+                child: categories.isEmpty
+                    ? const Text('Kỳ này chưa phát sinh khoản chi.')
+                    : Column(
+                        children: categories
+                            .map(
+                              (row) => _CategoryShare(
+                                label: row.key,
+                                value: row.value,
+                                ratio:
+                                    row.value.toDouble() /
+                                    totals.expenses.toDouble(),
+                              ),
+                            )
+                            .toList(),
+                      ),
+              ),
+              const SizedBox(height: 16),
+              _PeriodComparison(
+                current: totals,
+                previous: previousTotals,
+                previousPeriod: period.previous,
+                hasPrevious: previous.isNotEmpty,
+              ),
+            ],
           ),
-          if (current.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            _WeeklyTrend(entries: current, period: period),
-          ],
+          second: _CalendarComparison(
+            entries: widget.entries,
+            through: period.end,
+          ),
+        ),
+        if (current.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          _WeeklyTrend(entries: current, period: period),
         ],
+      ],
     ];
   }
 }

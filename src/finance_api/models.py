@@ -1,4 +1,4 @@
-"""HTTP auth/transaction models matching contract 0.2.0."""
+"""HTTP auth/transaction models matching contract 0.3.0."""
 
 from datetime import date, datetime
 import re
@@ -66,7 +66,7 @@ class LoginResult(StrictModel):
 
 class Health(StrictModel):
     status: Literal["ok"] = "ok"
-    contract_version: Literal["0.2.0"] = "0.2.0"
+    contract_version: Literal["0.3.0"] = "0.3.0"
 
 
 class FieldError(StrictModel):
@@ -94,6 +94,7 @@ class TransactionCreate(StrictModel):
     category: CategoryCode
     is_internal_transfer: bool
     note: str | None = Field(default=None, max_length=2000)
+    wallet_id: TransactionId | None = None
 
     @field_validator("timestamp")
     @classmethod
@@ -110,6 +111,12 @@ class TransactionCreate(StrictModel):
 class Transaction(TransactionCreate):
     user_id: TransactionId
     note: str | None = Field(max_length=2000)
+    source: Literal["cash", "sepay", "legacy"] = "legacy"
+    provider_transaction_id: str | None = None
+    provider_content: str | None = None
+    classification_source: Literal["manual", "rule", "default"] = "manual"
+    needs_review: bool = False
+    transfer_id: str | None = None
 
 
 class SeedTransaction(TransactionCreate):
@@ -161,6 +168,8 @@ class TransactionFilters(BaseModel):
     category: CategoryCode | None = None
     limit: int = Field(default=50, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
+    cursor: str | None = Field(default=None, max_length=1000)
+    revision: str | None = Field(default=None, pattern=r"^[0-9]+$")
 
     @field_validator("start_date", "end_date", mode="before")
     @classmethod
@@ -181,6 +190,8 @@ class TransactionPage(StrictModel):
     total: int = Field(ge=0)
     limit: int = Field(ge=1, le=100)
     offset: int = Field(ge=0)
+    revision: str = "0"
+    next_cursor: str | None = None
 
 
 class Category(StrictModel):

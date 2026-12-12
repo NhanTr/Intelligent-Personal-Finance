@@ -1,0 +1,9 @@
+[
+  {"transaction_id":"GD001","timestamp":"2026-11-01T12:00:00+07:00","type":"income","amount_vnd":8000000,"category":"salary","is_internal_transfer":false,"note":"Lương tháng"},
+  {"transaction_id":"GD002","timestamp":"2026-11-02T12:00:00+07:00","type":"expense","amount_vnd":120000,"category":"food","is_internal_transfer":false,"note":"Ăn trưa"},
+  {"transaction_id":"GD003","timestamp":"2026-11-03T12:00:00+07:00","type":"expense","amount_vnd":50000,"category":"transport","is_internal_transfer":false,"note":"Xăng xe"},
+  {"transaction_id":"GD004","timestamp":"2026-11-09T12:00:00+07:00","type":"expense","amount_vnd":180000,"category":"food","is_internal_transfer":false,"note":"Ăn tối"},
+  {"transaction_id":"GD005","timestamp":"2026-11-10T12:00:00+07:00","type":"expense","amount_vnd":300000,"category":"shopping","is_internal_transfer":false,"note":"Đồ dùng"},
+  {"transaction_id":"GD006","timestamp":"2026-11-12T12:00:00+07:00","type":"expense","amount_vnd":100000,"category":"transport","is_internal_transfer":false,"note":"Xăng xe"},
+  {"transaction_id":"GD007","timestamp":"2026-11-13T12:00:00+07:00","type":"expense","amount_vnd":500000,"category":"transfer","is_internal_transfer":true,"note":"Không tính thu chi"}
+]

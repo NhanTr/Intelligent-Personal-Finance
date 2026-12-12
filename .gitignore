@@ -20,11 +20,13 @@ data/processed/
 data/runtime/
 *.sqlite3
 *.sqlite3-*
+*.sqlite3.*.bak
 *.db
 *.db-*
 *.log
 .env
 .env.local
+.env.*
 *private*
 *.secret*
 

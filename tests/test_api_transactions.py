@@ -116,7 +116,9 @@ def test_http_crud_round_trip_and_restart(client, headers, db, clock):
     assert response.status_code == 201 and response.headers["location"] == "/transactions/demo_tx"
     schema(response, "Transaction")
     expected = {**BASE, "timestamp": "2026-08-21T10:00:00.000000+07:00",
-                "note": None, "user_id": "user_001"}
+                "note": None, "user_id": "user_001", "wallet_id": response.json()["wallet_id"],
+                "source": "cash", "provider_transaction_id": None, "provider_content": None,
+                "classification_source": "manual", "needs_review": False, "transfer_id": None}
     assert response.json() == expected
     assert client.get(response.headers["location"], headers=headers).json() == expected
     changed = client.patch("/transactions/demo_tx", headers=headers, json={"note": "Lunch"})
@@ -266,7 +268,7 @@ def test_filters_local_date_order_pagination_and_empty_page(client, headers):
                           params={"start_date": "2026-08-21", "end_date": "2026-08-21", "limit": 2, "offset": 1})
     assert response.status_code == 200
     schema(response, "TransactionPage")
-    assert response.json() == {"items": response.json()["items"], "total": 3, "limit": 2, "offset": 1}
+    assert response.json() == {"items": response.json()["items"], "total": 3, "limit": 2, "offset": 1, "revision": response.json()["revision"], "next_cursor": None}
     assert [row["transaction_id"] for row in response.json()["items"]] == ["a", "b"]
     assert client.get("/transactions", headers=headers).json()["total"] == 5
     for params, expected in [
@@ -278,10 +280,10 @@ def test_filters_local_date_order_pagination_and_empty_page(client, headers):
         assert result.status_code == 200
         assert [row["transaction_id"] for row in result.json()["items"]] == expected
     assert client.get("/transactions", headers=headers, params={"offset": 10}).json() == {
-        "items": [], "total": 5, "limit": 50, "offset": 10}
+        "items": [], "total": 5, "limit": 50, "offset": 10, "revision": response.json()["revision"], "next_cursor": None}
     large_offset = 2**64
     assert client.get("/transactions", headers=headers, params={"offset": large_offset}).json() == {
-        "items": [], "total": 5, "limit": 50, "offset": large_offset}
+        "items": [], "total": 5, "limit": 50, "offset": large_offset, "revision": response.json()["revision"], "next_cursor": None}
     assert client.get("/transactions", headers=headers, params={"end_date": "0001-01-01"}).json()["total"] == 0
     assert client.get("/transactions", headers=headers, params={"end_date": "9999-12-31"}).json()["total"] == 5
 

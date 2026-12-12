@@ -10,11 +10,11 @@ Bản phác thảo D1 để rà bố cục và luồng thao tác. Xem [sơ đồ
 [Mật khẩu           ]             Ngày | Loại | Danh mục | Số tiền | Ghi chú
 [Đăng nhập]                       -----------------------------------------
 Thông báo lỗi                     Dưới bảng: [Thu] [Chi] [Chênh lệch]
-                                  [Thêm giao dịch hoặc nhập CSV]
+                                  [Thêm giao dịch]
                                   [Sửa hoặc xóa giao dịch]
 ```
 
-Form giao dịch gồm ngày, loại, số tiền dương, danh mục và ghi chú tùy chọn. Tab CSV cho xem trước và chỉ nhập khi toàn bộ file hợp lệ theo quy tắc nháp. Nếu file sai, hiển thị số dòng và lý do. Danh sách trống có nút thêm giao dịch hoặc đổi khoảng ngày. Khoa cần xác nhận khóa chống trùng, cách xử lý file lỗi và quyền sở hữu khi tích hợp.
+Form giao dịch gồm ngày, loại, số tiền dương, danh mục và ghi chú tùy chọn. Dữ liệu sai bị từ chối trước khi lưu; không có khu vực nhập file giao dịch. Danh sách trống có nút thêm giao dịch hoặc đổi khoảng ngày. Khoa cần xác nhận khóa chống trùng, cách xử lý dữ liệu sai và quyền sở hữu khi tích hợp.
 
 ## 2. Dashboard — F2
 

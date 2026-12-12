@@ -1,6 +1,6 @@
 # Sổ Mây · Flutter tích hợp
 
-Flutter là giao diện chính của Sổ Mây. Cả bản web và Android dùng hợp đồng HTTP 0.2.0 của FastAPI. API kiểm tra phiên theo tài khoản, lưu dữ liệu vào SQLite và phục vụ model dự báo/cảnh báo. Biểu đồ cột thu/chi và ba kịch bản tiết kiệm giữ thiết kế hiện có.
+Flutter là giao diện chính của Sổ Mây. Cả bản web và Android dùng hợp đồng HTTP 0.3.0 của FastAPI. API kiểm tra phiên theo tài khoản, lưu dữ liệu vào SQLite và phục vụ model dự báo/cảnh báo. Biểu đồ cột thu/chi và ba kịch bản tiết kiệm giữ thiết kế hiện có.
 
 Adapter Flutter tiếp nối API đăng nhập và giao dịch [#20](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/20), thống kê [#12](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/12), tiết kiệm [#13](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/13) và ML [#21](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/21). Tùy chọn phục vụ Web cùng origin và CI Flutter hỗ trợ bàn giao demo [#27](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/27) và hồi quy [#28](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/28).
 
@@ -30,8 +30,8 @@ Bật API trên máy chạy Android Emulator và cài Flutter, Android SDK, JDK 
 
 ## Luồng F1–F5
 
-1. **Thu chi.** Tạo, sửa, xóa và lọc giao dịch. Chọn ngày và giờ (UTC+7) hoặc nhập thời điểm ISO-8601 đầy đủ. Số tiền dùng số nguyên VND. Nhập CSV theo [mẫu hợp đồng HTTP](../contracts/samples/http_stats_duy.csv). Bản demo mới nhận 7 dòng trong mẫu và báo lỗi theo dòng nếu dữ liệu không hợp lệ.
-2. **Tổng quan.** Chọn kỳ tháng 11/2026 sau khi nhập mẫu để xem thu 8.000.000 VND, chi 750.000 VND và chênh lệch 7.250.000 VND. Biểu đồ cột vẫn hiển thị thu/chi theo tuần hoặc tháng.
+1. **Thu chi.** Nhập tay tiền mặt; ngân hàng đồng bộ tự động qua SePay. Số tiền nguyên VND. Giao dịch ngân hàng chỉ cho sửa danh mục và ghi chú; đánh dấu chuyển nội bộ để loại khỏi thu chi.
+2. **Tổng quan.** Xem số dư tiền mặt, ngân hàng và tổng tiền, tách biệt với chênh lệch thu chi trong kỳ. Thiết lập kết nối và số dư tại **Ví & NH**, theo [hướng dẫn SePay](../docs/SEPAY.md).
 3. **Dự báo.** Dùng mốc từ phiên đăng nhập và kết quả API. U001 có mốc 21/08/2026 và dự báo cho 22–28/08. Giao diện hiển thị trạng thái thiếu dữ liệu hoặc dự báo cơ sở khi API trả về.
 4. **Cảnh báo.** Đọc điểm, ngưỡng, lý do, rồi chọn **Đúng** hoặc **Sai**. App kiểm tra phiên bản và dấu vân tay giao dịch với API trước khi lưu. Có thể sao chép CSV phản hồi từ bản đã lưu.
 5. **Tiết kiệm.** Nhập năm giả định và bấm **Lưu và so sánh kịch bản**. Ba kịch bản 0%, 10%, 20% giảm chi tùy chọn giữ quy tắc làm tròn VND nguyên và làm tròn lên số tháng. Mẫu 12/2/8/4/3 triệu VND cho 10, 8 và 7 tháng.

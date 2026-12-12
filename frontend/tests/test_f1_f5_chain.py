@@ -2,24 +2,21 @@
 
 Forecast and anomaly results below are separate static fixtures, not computed ML.
 """
-from pathlib import Path
-import pandas as pd
-from api_client import MockApiClient
+import pytest
+from api_client import ApiError, MockApiClient
 from mock_ml_client import MockMLContractClient
 from core import savings
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def test_end_to_end_f1_to_f5_with_fixed_mock_data():
+def test_end_to_end_f1_to_f5_with_fixed_mock_data(manual_transactions):
     client = MockApiClient()
-    # Seven CSV transactions for U001, plus a separate account with the same ID.
+    # Seven manual transactions for U001, plus a separate account with the same ID.
     client.transactions = [{"transaction_id": "GD001", "user_id": "U002", "date": "2026-11-01", "type": "expense", "amount": 999, "category": "Ăn uống", "note": ""}]
-    data = pd.read_csv(ROOT / "data" / "giao-dich-hop-le.csv", dtype=str, keep_default_na=False, encoding="utf-8-sig")
-
-    # F1: import, idempotency, update, scoped filtering and delete.
-    assert client.import_transactions("U001", data)["accepted"] == 7
-    assert client.import_transactions("U001", data)["accepted"] == 0
+    # F1: manual entry, duplicate rejection, update, scoped filtering and delete.
+    for row in manual_transactions:
+        client.add_transaction("U001", row)
+    assert len(client.get_transactions("U001")) == 7
+    with pytest.raises(ApiError, match="trùng"):
+        client.add_transaction("U001", manual_transactions[0])
     client.add_transaction("U001", {"transaction_id":"FLOW-001", "date":"2026-11-14", "type":"expense", "amount":100000, "category":"Ăn uống", "note":"Bữa trưa"})
     client.update_transaction("U001", "FLOW-001", {"amount":150000, "note":"Đã sửa"})
     selected = client.get_transactions("U001", {"from":"2026-11-14", "to":"2026-11-14", "category":"Ăn uống", "type":"expense"})
@@ -33,7 +30,7 @@ def test_end_to_end_f1_to_f5_with_fixed_mock_data():
     client.delete_transaction("U001", "FLOW-001")
     assert client.get_stats("U001")["expense"] == 750000
 
-    # F3/F4: responses are independent contract fixtures, never predictions from the CSV.
+    # F3/F4: responses are independent contract fixtures.
     ml = MockMLContractClient()
     prediction = ml.forecast("U001")
     assert (prediction["predicted_total_vnd"], prediction["unit"], prediction["forecast_start_date"], prediction["forecast_end_date"]) == (845000, "VND", "2026-09-16", "2026-09-22")

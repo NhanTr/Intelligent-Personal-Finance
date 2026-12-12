@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:csv/csv.dart';
 import 'package:flutter/services.dart';
 
 import 'finance.dart';
@@ -34,20 +33,6 @@ enum AlertMode {
 
   const AlertMode(this.label);
   final String label;
-}
-
-class CsvResult {
-  const CsvResult({
-    this.count = 0,
-    this.errors = const [],
-    this.ignoredOwner = false,
-    this.warnings = const [],
-  });
-
-  final int count;
-  final List<String> errors;
-  final bool ignoredOwner;
-  final List<String> warnings;
 }
 
 class ForecastSample {
@@ -164,8 +149,12 @@ class AlertSample {
   final List<String> reasons;
 
   bool matches(AlertSample other) =>
-      id == other.id && timestamp == other.timestamp && categoryCode == other.categoryCode &&
-      amount == other.amount && score == other.score && threshold == other.threshold &&
+      id == other.id &&
+      timestamp == other.timestamp &&
+      categoryCode == other.categoryCode &&
+      amount == other.amount &&
+      score == other.score &&
+      threshold == other.threshold &&
       reasons.join('\n') == other.reasons.join('\n');
 }
 
@@ -187,7 +176,13 @@ class AlertBatch {
   final List<AlertSample> items;
   final bool unavailable;
 
-  AlertBatch._(this.version, this.evaluated, this.disclaimer, this.items, this.unavailable);
+  AlertBatch._(
+    this.version,
+    this.evaluated,
+    this.disclaimer,
+    this.items,
+    this.unavailable,
+  );
 
   AlertBatch withItems(List<AlertSample> items, {required bool unavailable}) =>
       AlertBatch._(version, evaluated, disclaimer, items, unavailable);
@@ -204,7 +199,9 @@ class DemoRepository {
   int _nextId = 1;
 
   static Future<DemoRepository> load(AssetBundle bundle) async {
-    final accounts = {for (final account in DemoAccount.values) account: <String, Entry>{}};
+    final accounts = {
+      for (final account in DemoAccount.values) account: <String, Entry>{},
+    };
     final source = (await _read(bundle, 'transactions') as List<dynamic>)
         .cast<Map<String, dynamic>>();
     for (final account in DemoAccount.values) {
@@ -221,7 +218,9 @@ class DemoRepository {
   Future<void>? _loadingMl;
 
   Future<void> reloadMl(AssetBundle bundle) =>
-      _loadingMl ??= _loadMl(bundle).whenComplete(() { _loadingMl = null; });
+      _loadingMl ??= _loadMl(bundle).whenComplete(() {
+        _loadingMl = null;
+      });
 
   Future<void> _loadMl(AssetBundle bundle) async {
     try {
@@ -232,7 +231,9 @@ class DemoRepository {
       ]);
       final incomingAlerts = AlertBatch(files[2] as Map<String, dynamic>);
       _forecast = ForecastSample.fromJson(files[0] as Map<String, dynamic>);
-      _shortForecast = ForecastSample.fromJson(files[1] as Map<String, dynamic>);
+      _shortForecast = ForecastSample.fromJson(
+        files[1] as Map<String, dynamic>,
+      );
       alerts = incomingAlerts;
     } catch (_) {
       _forecast = null;
@@ -242,7 +243,9 @@ class DemoRepository {
   }
 
   static Future<dynamic> _read(AssetBundle bundle, String name) async =>
-      jsonDecode(_withoutBom(await bundle.loadString('assets/demo/$name.json')));
+      jsonDecode(
+        _withoutBom(await bundle.loadString('assets/demo/$name.json')),
+      );
 
   List<Entry> entries(DemoAccount account) =>
       _entries[account]!.values.toList()..sort((a, b) {
@@ -267,7 +270,8 @@ class DemoRepository {
   }
 
   ForecastSample? forecast(DemoAccount account, ForecastMode mode) {
-    final short = mode == ForecastMode.insufficient ||
+    final short =
+        mode == ForecastMode.insufficient ||
         (mode == ForecastMode.account && account != DemoAccount.u001);
     final sample = short ? _shortForecast : _forecast;
     if (sample == null || mode != ForecastMode.baseline) return sample;
@@ -277,7 +281,8 @@ class DemoRepository {
     );
     final firstDay = history.fold<DateTime?>(
       null,
-      (first, entry) => first == null || entry.day.isBefore(first) ? entry.day : first,
+      (first, entry) =>
+          first == null || entry.day.isBefore(first) ? entry.day : first,
     );
     final days = firstDay == null
         ? 0
@@ -287,7 +292,9 @@ class DemoRepository {
     return ForecastSample(
       status: enoughHistory ? 'fallback_baseline' : 'insufficient_data',
       total: enoughHistory
-          ? LedgerSummary(history.where((entry) => !entry.day.isBefore(start))).expenses
+          ? LedgerSummary(
+              history.where((entry) => !entry.day.isBefore(start)),
+            ).expenses
           : null,
       horizon: sample.horizon,
       availableDays: days,
@@ -297,7 +304,8 @@ class DemoRepository {
       end: sample.end,
       model: enoughHistory ? 'baseline_last_7d' : 'none',
       version: sample.version,
-      explanation: 'Dự báo cơ sở dùng tổng chi 7 ngày của tài khoản demo đến mốc dữ liệu.',
+      explanation:
+          'Dự báo cơ sở dùng tổng chi 7 ngày của tài khoản demo đến mốc dữ liệu.',
     );
   }
 
@@ -309,88 +317,15 @@ class DemoRepository {
   void saveFeedback(DemoAccount account, String id, bool confirmed) {
     final batch = alerts;
     if (batch == null || !batch.items.any((item) => item.id == id)) {
-      throw ArgumentError.value(id, 'id', 'Cảnh báo không có trong dữ liệu mẫu');
+      throw ArgumentError.value(
+        id,
+        'id',
+        'Cảnh báo không có trong dữ liệu mẫu',
+      );
     }
     _feedback[(account, id, batch.version)] = confirmed;
   }
-
-  CsvResult importCsv(DemoAccount account, String text) {
-    const requiredColumns = ['transaction_id', 'date', 'type', 'amount', 'category'];
-    final source = _withoutBom(text);
-    final List<List<dynamic>> rows;
-    try {
-      rows = CsvToListConverter(
-        shouldParseNumbers: false,
-        allowInvalid: false,
-        eol: source.contains('\r\n') ? '\r\n' : '\n',
-      ).convert(source);
-    } on FormatException {
-      return const CsvResult(errors: ['CSV sai định dạng.']);
-    } on ArgumentError {
-      return const CsvResult(errors: ['CSV sai định dạng.']);
-    }
-    if (rows.isEmpty || rows.first.isEmpty) {
-      return const CsvResult(errors: ['Tệp CSV trống.']);
-    }
-    final header = rows.first.map((cell) => cell.toString().trim()).toList();
-    final columns = {for (var i = 0; i < header.length; i++) header[i]: i};
-    if (columns.length != header.length) {
-      return const CsvResult(errors: ['Tên cột bị lặp trong CSV.']);
-    }
-    final missing = requiredColumns.where((field) => !columns.containsKey(field)).toList();
-    if (missing.isNotEmpty) {
-      return CsvResult(errors: ['Thiếu cột ${missing.join(', ')}.']);
-    }
-    String field(List<dynamic> row, String name) {
-      final i = columns[name];
-      return i == null || i >= row.length ? '' : row[i].toString().trim();
-    }
-
-    final existing = _entries[account]!;
-    final candidates = <Entry>[];
-    final countById = <String, int>{};
-    final errors = <String>[];
-    var ignoredOwner = false;
-    for (final row in rows.skip(1)) {
-      final id = field(row, 'transaction_id');
-      if (id.isNotEmpty) countById.update(id, (count) => count + 1, ifAbsent: () => 1);
-    }
-    for (var index = 1; index < rows.length; index++) {
-      final row = rows[index];
-      if (row.isEmpty || (row.length == 1 && row.single.toString().trim().isEmpty)) continue;
-      final id = field(row, 'transaction_id');
-      final day = parseDay(field(row, 'date'));
-      final amount = parseVnd(field(row, 'amount'));
-      final kind = EntryKind.values.asNameMap()[field(row, 'type')];
-      final category = field(row, 'category');
-      final owner = field(row, 'user_id');
-      ignoredOwner |= owner.isNotEmpty && owner != account.id;
-      final issues = [
-        if (row.length != header.length) 'số cột không khớp',
-        if (id.isEmpty) 'thiếu transaction_id',
-        if (id.isNotEmpty && ((countById[id] ?? 0) > 1 || existing.containsKey(id)))
-          'trùng transaction_id',
-        if (day == null) 'ngày phải hợp lệ và theo YYYY-MM-DD',
-        if (amount == null || amount <= 0) 'số tiền phải là số nguyên VND dương',
-        if (kind == null) 'type phải là income, expense hoặc transfer',
-        if (category.isEmpty) 'thiếu danh mục',
-      ];
-      if (issues.isNotEmpty) {
-        errors.add('Dòng ${index + 1} · ${issues.join(', ')}');
-      } else {
-        candidates.add(Entry(
-          id: id, day: day!, kind: kind!, amount: amount!, category: category,
-          note: field(row, 'note'),
-        ));
-      }
-    }
-    if (errors.isNotEmpty) return CsvResult(errors: errors, ignoredOwner: ignoredOwner);
-    if (candidates.isEmpty) {
-      return const CsvResult(errors: ['Tệp CSV không có giao dịch.']);
-    }
-    existing.addEntries(candidates.map((entry) => MapEntry(entry.id, entry)));
-    return CsvResult(count: candidates.length, ignoredOwner: ignoredOwner);
-  }
 }
 
-String _withoutBom(String text) => text.startsWith('\uFEFF') ? text.substring(1) : text;
+String _withoutBom(String text) =>
+    text.startsWith('\uFEFF') ? text.substring(1) : text;

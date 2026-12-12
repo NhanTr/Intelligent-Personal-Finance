@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 MANDATORY_CASES = frozenset(
     {"acceptance.test_browser::" + name for name in (
-        "test_f1_f5_chain_persistence_and_hand_checked_numbers", "test_csv_rollback_duplicate_and_owner_warning",
+        "test_f1_f5_chain_persistence_and_hand_checked_numbers", "test_manual_validation_duplicate_and_no_import_ui",
         "test_two_sessions_owner_isolation_and_revoked_login", "test_forecast_boundaries_and_new_account",
         "test_model_failure_keeps_core_working[missing]", "test_model_failure_keeps_core_working[corrupt]",
         "test_stale_feedback_requires_new_confirmation", "test_network_loss_never_reports_feedback_saved",
@@ -87,9 +87,9 @@ def main() -> int:
     receipt["acceptance_criteria"] = [
         {"id": "K3-02-flow-and-persistence", "test_refs": [case["test_ref"] for case in receipt["cases"] if "f1_f5_chain" in case["test_ref"]]},
         {"id": "K3-02-owner-isolation", "test_refs": [case["test_ref"] for case in receipt["cases"] if "two_sessions" in case["test_ref"]]},
-        {"id": "K3-02-negative-paths", "test_refs": [case["test_ref"] for case in receipt["cases"] if any(word in case["test_ref"] for word in ("rollback", "boundaries", "model_failure", "stale", "network", "edges"))]},
+        {"id": "K3-02-negative-paths", "test_refs": [case["test_ref"] for case in receipt["cases"] if any(word in case["test_ref"] for word in ("manual_validation", "boundaries", "model_failure", "stale", "network", "edges"))]},
     ]
-    receipt["negative_path_bindings"] = [case for case in receipt["cases"] if any(word in case["test_ref"] for word in ("rollback", "boundaries", "model_failure", "stale", "network", "two_sessions", "edges"))]
+    receipt["negative_path_bindings"] = [case for case in receipt["cases"] if any(word in case["test_ref"] for word in ("manual_validation", "boundaries", "model_failure", "stale", "network", "two_sessions", "edges"))]
     receipt["mandatory_cases_passed"] = mandatory_cases_pass(receipt["cases"])
     (output / "receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
     print((output / "pytest.log").read_text(encoding="utf-8"))

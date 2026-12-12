@@ -12,7 +12,7 @@ class Share:
 
 
 def data_table(title, columns, rows, *, numeric=(), scroll=False):
-    """Render a labelled table, escaping transaction and CSV values."""
+    """Render a labelled table, escaping transaction values."""
     numeric = set(numeric)
     headers = "".join(
         f'<th scope="col" class="{"numeric" if i in numeric else ""}">{escape(column)}</th>'

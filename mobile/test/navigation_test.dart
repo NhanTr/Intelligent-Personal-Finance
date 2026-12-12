@@ -5,7 +5,9 @@ import 'package:so_may/main.dart';
 import 'package:so_may/src/demo_repository.dart';
 
 void main() {
-  testWidgets('Điều hướng trên màn hình hẹp sau khi đăng nhập demo', (tester) async {
+  testWidgets('Điều hướng trên màn hình hẹp sau khi đăng nhập demo', (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -34,7 +36,7 @@ void main() {
     }
 
     await open('Thu chi');
-    expect(find.text('Nhập CSV'), findsOneWidget);
+    expect(find.text('Nhập CSV'), findsNothing);
     await open('Dự báo');
     expect(find.text('845.000 ₫'), findsOneWidget);
     await tester.tap(find.byType(DropdownButtonFormField<ForecastMode>));

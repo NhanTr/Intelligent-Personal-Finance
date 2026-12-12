@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
-from core import validate
+from core import validate_transaction
 
 ROOT = Path(__file__).parent
 
@@ -68,47 +68,12 @@ class MockApiClient:
         fields = {key: item[key] for key in ('transaction_id', 'date', 'type', 'amount', 'category', 'note') if key in item}
         for key in ('transaction_id', 'date', 'type', 'category'):
             if isinstance(fields.get(key), str): fields[key] = fields[key].strip()
-        data, errors, _ = validate(pd.DataFrame([fields]), user_id, existing)
-        if errors:
-            raise ApiError('Dữ liệu giao dịch không hợp lệ: ' + errors[0]['message'])
-        record = data.iloc[0].to_dict()
-        record['amount'] = int(str(record['amount']).strip())
-        record['note'] = '' if pd.isna(record.get('note')) else str(record.get('note', ''))
+        try:
+            record = validate_transaction(fields, existing)
+        except ValueError as exc:
+            raise ApiError('Dữ liệu giao dịch không hợp lệ: ' + str(exc)) from exc
+        record['user_id'] = user_id
         return record
-
-    def import_transactions(self, user_id, dataframe):
-        """Validate and import all rows atomically into the mock session.
-
-        User identity always comes from the caller's demo session, never the CSV.
-        This method simulates application behaviour, not backend authorization.
-        """
-        self.check_error()
-        if dataframe.empty:
-            return {"accepted": 0, "errors": [{"line": "file", "message": "File không có dòng dữ liệu."}], "warnings": []}
-
-        data = dataframe.copy()
-        for field in ("transaction_id", "date", "type", "category"):
-            if field in data:
-                data[field] = data[field].map(lambda value: value.strip() if isinstance(value, str) else value)
-        existing = [str(item["transaction_id"]).strip() for item in self.transactions if item["user_id"] == user_id]
-        normalized, errors, warnings = validate(data, user_id, existing)
-        if errors:
-            return {"accepted": 0, "errors": errors, "warnings": warnings}
-
-        rows = []
-        for item in normalized.to_dict(orient="records"):
-            note = item.get("note", "")
-            rows.append({
-                "transaction_id": item["transaction_id"],
-                "user_id": user_id,
-                "date": item["date"],
-                "type": item["type"],
-                "amount": int(str(item["amount"]).strip()),
-                "category": item["category"],
-                "note": "" if pd.isna(note) else str(note),
-            })
-        self.transactions.extend(rows)
-        return {"accepted": len(rows), "errors": [], "warnings": warnings}
 
     def update_transaction(self, user_id, transaction_id, fields):
         self.check_error()

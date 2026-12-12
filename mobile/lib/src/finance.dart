@@ -20,6 +20,11 @@ class Entry {
     this.timestamp,
     this.categoryCode,
     this.incomingTransfer = false,
+    this.source = 'legacy',
+    this.walletId,
+    this.providerContent,
+    this.needsReview = false,
+    this.transferId,
   });
 
   final String id;
@@ -31,6 +36,12 @@ class Entry {
   final String? timestamp;
   final String? categoryCode;
   final bool incomingTransfer;
+  final String source;
+  final String? walletId;
+  final String? providerContent;
+  final bool needsReview;
+  final String? transferId;
+  bool get bank => source == 'sepay';
 
   /// Reads bundled D1 fixture rows.
   factory Entry.fromJson(Map<String, dynamic> json) => Entry(

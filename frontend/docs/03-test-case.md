@@ -11,9 +11,9 @@
 | T05 | Thu chi | Sửa giao dịch của mình | Thông tin mới được lưu đúng. |
 | T06 | Thu chi | Xóa giao dịch của mình | Giao dịch không còn trong danh sách. |
 | T07 | Thu chi | Lọc theo ngày, loại và danh mục | Chỉ hiển thị giao dịch thỏa điều kiện. |
-| T08 | CSV | Nhập file hợp lệ | Nhập đúng số dòng theo hợp đồng. |
-| T09 | CSV | Nhập file có ngày sai, số âm, thiếu trường | Báo dòng lỗi và lý do theo hợp đồng. |
-| T10 | CSV | Nhập lại file đã nhập | Không tạo bản ghi trùng theo khóa đã chốt. |
+| T08 | Thu chi | Thêm bảy giao dịch từ fixture JSON qua form | Lưu đúng từng giao dịch và tổng thu/chi. |
+| T09 | Thu chi | Gửi ngày sai, số âm, thiếu trường | Báo lỗi, không ghi giao dịch sai. |
+| T10 | Thu chi | Gửi lại mã giao dịch đã tồn tại | Không tạo bản ghi trùng hoặc ghi đè. |
 | T11 | Đăng nhập | Nhập tài khoản demo đúng | Đăng nhập thành công. |
 | T12 | Đăng nhập | Nhập sai mật khẩu | Không đăng nhập; hiện lỗi. |
 | T13 | Phân quyền | Tài khoản A xem giao dịch B | Bị từ chối; không lộ dữ liệu. |
@@ -32,7 +32,7 @@
 | T26 | Cảnh báo | Lưu phản hồi thất bại | Báo lỗi, không khẳng định đã lưu. |
 | T27 | Khởi chạy | Chạy theo README trên môi trường đủ phụ thuộc | Ứng dụng khởi chạy và mở được. |
 | T28 | Khởi chạy | Thiếu file dữ liệu demo | Báo lỗi có thể xác định nguyên nhân; không làm mất dữ liệu khác. |
-| T29 | Xử lý lỗi | CSV sai định dạng hoặc mã hóa | Báo không đọc được, ứng dụng không dừng toàn bộ. |
+| T29 | Xử lý lỗi | API trả dữ liệu không đúng schema | Báo phản hồi không hợp lệ, không hiển thị thành công. |
 | T30 | Xử lý lỗi | Backend không truy cập được | Thông báo lỗi phù hợp, không hiển thị dữ liệu giả là dữ liệu thật. |
 
 ## Mẫu ghi kết quả thực tế
@@ -46,11 +46,11 @@
 | Mã | Liên kết | Điều kiện / dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|
 | T31 | F1/F2 | Chuyển nội bộ 500.000 VND | Không cộng vào thu hoặc chi theo quy tắc nháp. | Cao |
-| T32 | F1 | CSV có hai transaction_id giống nhau | Báo các dòng trùng theo khóa nháp. | Cao |
-| T33 | F1 | CSV user_id khác phiên | Cảnh báo, bỏ qua ID trong file; backend thật phải gán chủ sở hữu từ phiên. | Cao |
-| T34 | F1 | CSV thiếu note | Chấp nhận nếu các trường khác hợp lệ. | Cao |
-| T35 | F1 | File rỗng, sai cột, sai encoding hoặc dấu phân cách | Thông báo lỗi hoặc không có dữ liệu, không lưu. | Cao |
-| T36 | F1 | CSV số tiền có dấu phân cách nghìn | Báo định dạng số nguyên không phân cách. | Vừa |
+| T32 | F1 | Hai lần thêm cùng transaction_id trong một tài khoản | Từ chối lần sau, giữ nguyên giao dịch trước. | Cao |
+| T33 | F1 | Payload giả user_id khác phiên | Backend từ chối; mock gán chủ sở hữu từ phiên. | Cao |
+| T34 | F1 | Giao dịch thiếu note | Chấp nhận nếu các trường khác hợp lệ. | Cao |
+| T35 | F1 | Mở Thu chi trong wireframe và bản HTTP | Không có nút nhập file hoặc uploader giao dịch. | Cao |
+| T36 | F1 | Gửi số tiền dạng văn bản có dấu phân cách nghìn | Từ chối số tiền không phải số nguyên VND hợp lệ. | Vừa |
 | T37 | F2 | Kỳ trước bằng 0 hoặc không có giao dịch | Không chia 0, hiển thị trạng thái phù hợp. | Cao |
 | T38 | F5 | Chi tùy chọn bằng 0 | Ba kịch bản bằng nhau. | Vừa |
 | T39 | F5 | Mục tiêu bằng 0, hoặc chi lớn hơn thu | Tương ứng 0 tháng hoặc chưa thể đạt. | Cao |
@@ -58,17 +58,17 @@
 | T41 | F4 | Không cảnh báo; gửi hai lần | Trạng thái rỗng rõ; quy tắc lưu lặp cần API chốt. | Vừa |
 | T42 | F1 | Hai phiên/tài khoản | Không truy cập chéo trên backend thật. | Cao |
 
-Các ca T31–T42 đều **chưa chạy trên hệ thống tích hợp**. Bằng chứng: điền bảng kết quả ở trên sau khi chạy. Ca số tiền âm qua CSV hoặc kiểm thử hàm, vì ô nhập UI không cho giá trị âm.
+Các ca T31–T42 đều **chưa chạy trên hệ thống tích hợp**. Bằng chứng: điền bảng kết quả ở trên sau khi chạy. Ca số tiền âm qua API hoặc kiểm thử hàm, vì ô nhập UI không cho giá trị âm.
 
 ## Ma trận truy vết theo chức năng
 
 | Chức năng | Màn hình | Ca thử liên quan |
 |---|---|---|
-| F1 | Đăng nhập, Thu chi, nhập CSV | T01–T15, T31–T36, T42 |
+| F1 | Đăng nhập, Thu chi thủ công | T01–T15, T31–T36, T42 |
 | F2 | Dashboard | T16–T17, T31, T37 |
 | F3 | Dự báo | T21–T23, T40 |
 | F4 | Cảnh báo | T24–T26, T41 |
 | F5 | Tiết kiệm | T18–T20, T38–T39 |
 | Vận hành | Khởi chạy và lỗi | T27–T30, T42 |
 
-Các kiểm thử tự động trong `tests/test_d1.py` xác minh một số quy tắc CSV, mock và tiết kiệm, cùng smoke giao diện; chúng không chứng minh toàn bộ 42 ca đã chạy trên hệ thống tích hợp. Xem kết quả lệnh pytest mới nhất để xác định trạng thái; các ca thủ công vẫn chờ chạy và lưu bằng chứng.
+Các kiểm thử tự động trong `tests/test_d1.py` xác minh một số quy tắc giao dịch thủ công, mock và tiết kiệm, cùng smoke giao diện; chúng không chứng minh toàn bộ 42 ca đã chạy trên hệ thống tích hợp. Xem kết quả lệnh pytest mới nhất để xác định trạng thái; các ca thủ công vẫn chờ chạy và lưu bằng chứng.

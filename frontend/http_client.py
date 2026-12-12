@@ -11,19 +11,17 @@ from urllib.parse import quote
 import httpx
 from pydantic import ValidationError
 
-from finance_api.csv_import import CsvImportResult
 from finance_api.models import CategoryList, ErrorResponse, LoginResult, Transaction, TransactionPage, User
 from finance_api.reporting_models import BudgetResult, StatsResult
 from frontend.ml_contract import MLContractError, parse_anomaly_batch, parse_feedback, parse_forecast
 
 
 class HttpApiError(Exception):
-    def __init__(self, status: int, code: str, message: str, *, details=None, csv_result=None, retry_after=None):
+    def __init__(self, status: int, code: str, message: str, *, details=None, retry_after=None):
         super().__init__(message)
         self.status = status
         self.code = code
         self.details = details or []
-        self.csv_result = csv_result
         self.retry_after = retry_after
 
 
@@ -60,13 +58,6 @@ class HttpApiClient:
         if response.status_code == 401:
             self.clear_session()
         if not 200 <= response.status_code < 300:
-            try:
-                payload = response.json()
-            except ValueError:
-                payload = None
-            if isinstance(payload, dict) and "accepted" in payload:
-                csv_result = self._parse(response, CsvImportResult)
-                raise HttpApiError(response.status_code, "CSV_REJECTED", "CSV bị từ chối toàn bộ.", csv_result=csv_result)
             error = self._parse(response, ErrorResponse)["error"]
             raise HttpApiError(response.status_code, error["code"], error["message"],
                                details=error["details"], retry_after=response.headers.get("Retry-After"))
@@ -131,9 +122,6 @@ class HttpApiClient:
 
     def delete_transaction(self, transaction_id: str) -> None:
         self._request("DELETE", f"/transactions/{quote(transaction_id, safe='')}")
-
-    def import_csv(self, filename: str, content: bytes) -> dict:
-        return self._parse(self._request("POST", "/transactions/import", files={"file": (filename, content, "text/csv")}), CsvImportResult)
 
     def stats(self, start_date: str | None = None, end_date: str | None = None) -> dict:
         params = {key: value for key, value in (("start_date", start_date), ("end_date", end_date)) if value}

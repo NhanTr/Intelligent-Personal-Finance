@@ -217,47 +217,6 @@ void main() {
     expect(unreachable.every((row) => row.months == null), isTrue);
   });
 
-  test(
-    'CSV nhập nguyên lô, quy về tài khoản hiện tại và chặn khóa trùng',
-    () async {
-      final repository = await DemoRepository.load(rootBundle);
-      const header = 'transaction_id,user_id,date,type,amount,category,note\n';
-      const income =
-          'FL001,U002,2026-11-01,income,8000000,Lương,"Lương, tháng 11"\n';
-      const expense = 'FL002,U002,2026-11-02,expense,750000,Ăn uống,\n';
-      const transfer = 'FL003,U002,2026-11-03,transfer,500000,Chuyển nội bộ,\n';
-      const badDay = 'FL004,U002,2026-02-30,expense,100,Ăn uống,\n';
-
-      final rejected = repository.importCsv(
-        DemoAccount.u003,
-        header + income + badDay,
-      );
-      expect(rejected.count, 0);
-      expect(rejected.errors.single, contains('Dòng 3'));
-      expect(repository.entries(DemoAccount.u003), isEmpty);
-
-      final good = header + income + expense + transfer;
-      final accepted = repository.importCsv(DemoAccount.u003, good);
-      expect(accepted.count, 3);
-      expect(accepted.ignoredOwner, isTrue);
-      final entries = repository.entries(DemoAccount.u003);
-      expect(entries.last.note, 'Lương, tháng 11');
-      expect(
-        repository.entries(DemoAccount.u002).any((row) => row.id == 'FL001'),
-        isFalse,
-      );
-      final summary = LedgerSummary(entries);
-      expect(summary.income, BigInt.from(8000000));
-      expect(summary.expenses, BigInt.from(750000));
-      expect(summary.balance, BigInt.from(7250000));
-
-      final duplicate = repository.importCsv(DemoAccount.u003, good);
-      expect(duplicate.count, 0);
-      expect(duplicate.errors, hasLength(3));
-      expect(repository.entries(DemoAccount.u003), hasLength(3));
-    },
-  );
-
   test('Dự báo và phản hồi cảnh báo dùng dữ liệu đúng phiên demo', () async {
     final repository = await DemoRepository.load(rootBundle);
     final forecast = repository.forecast(

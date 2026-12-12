@@ -118,11 +118,15 @@ jobs:
         run: uv run --no-sync python -m playwright install --with-deps chromium
       - name: Exercise Flutter Web, HTTP, SQLite and ML
         run: uv run --no-sync python scripts/ci/run_flutter_acceptance.py --output .cache/flutter-acceptance
+      - name: Exercise SePay personal setup and balances without live bank access
+        run: uv run --no-sync python scripts/ci/run_sepay_acceptance.py --output .cache/sepay-acceptance
       - name: Save browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: integrated-acceptance-${{ github.sha }}
-          path: .cache/flutter-acceptance
+          path: |
+            .cache/flutter-acceptance
+            .cache/sepay-acceptance
           retention-days: 14
           include-hidden-files: true

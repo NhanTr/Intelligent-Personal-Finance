@@ -1,19 +1,25 @@
-import pandas as pd
-from core import validate, savings, money
-from api_client import MockApiClient
+import pytest
+from core import savings, money
+from api_client import ApiError, MockApiClient
 
 def sample():
-    return pd.DataFrame([dict(transaction_id="NEW", date="2026-11-01", type="expense", amount=100, category="Ăn uống")])
+    return dict(transaction_id="NEW", date="2026-11-01", type="expense", amount=100, category="Ăn uống")
 
 def test_optional_note_and_user_scope():
-    df = sample(); df["user_id"] = "U002"
-    normalized, errors, warnings = validate(df, "U001")
-    assert not errors and warnings and normalized.loc[0, "user_id"] == "U001" and normalized.loc[0, "note"] == ""
+    client = MockApiClient()
+    client.add_transaction("U001", {**sample(), "user_id": "U002"})
+    row = next(row for row in client.get_transactions("U001") if row["transaction_id"] == "NEW")
+    assert row["user_id"] == "U001" and row["note"] == ""
 
 def test_duplicate_and_bad_amount():
-    df = pd.concat([sample(), sample()], ignore_index=True); df.loc[0, "amount"] = -1
-    _, errors, _ = validate(df, "U001")
-    assert len(errors) == 2 and "trùng" in errors[1]["message"]
+    client = MockApiClient()
+    before = client.get_transactions("U001")
+    with pytest.raises(ApiError):
+        client.add_transaction("U001", {**sample(), "amount": -1})
+    assert client.get_transactions("U001") == before
+    client.add_transaction("U001", sample())
+    with pytest.raises(ApiError, match="trùng"):
+        client.add_transaction("U001", sample())
 
 def test_transfer_and_scope():
     client = MockApiClient()
@@ -65,13 +71,12 @@ def test_all_pages():
 
 def test_amount_text_must_be_plain_digits():
     for value in ["1.000", "150.000", "1,000", "1.5", "1e3", "+100", "0", "-1"]:
-        df = sample(); df["amount"] = value
-        _, errors, _ = validate(df, "U001")
-        assert errors, value
+        with pytest.raises(ApiError):
+            MockApiClient().add_transaction("U001", {**sample(), "amount": value})
     for value in ["150000", " 100 "]:
-        df = sample(); df["amount"] = value
-        _, errors, _ = validate(df, "U001")
-        assert not errors, value
+        client = MockApiClient()
+        client.add_transaction("U001", {**sample(), "amount": value})
+        assert client.get_transactions("U001")[-1]["amount"] == int(value)
 
 
 def test_mock_edit_delete_user_scope():
