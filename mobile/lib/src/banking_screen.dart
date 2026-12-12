@@ -48,7 +48,7 @@ class BalancePanel extends StatelessWidget {
           data['complete'] == true
               ? 'Số dư tính toán từ mốc đã xác nhận và giao dịch phát sinh.'
               : 'Tổng tiền chưa đầy đủ hoặc đang chờ đồng bộ. Kiểm tra từng ví.',
-          style: const TextStyle(color: SomayColor.muted),
+          style: TextStyle(color: SomayColor.of(context).muted),
         ),
       ],
     ),
@@ -374,7 +374,7 @@ class _BankingScreenState extends State<BankingScreen>
                             : w['balance_status'] == 'stale'
                             ? 'Đang chờ cập nhật'
                             : 'Chưa xác định'} · ${w['as_of'] ?? 'Chưa đồng bộ'}',
-                        style: const TextStyle(color: SomayColor.muted),
+                        style: TextStyle(color: SomayColor.of(context).muted),
                       ),
                       Wrap(
                         spacing: 8,

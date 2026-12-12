@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
-import 'demo_repository.dart';
 import 'design.dart';
 import 'finance.dart';
 
 class LedgerScreen extends StatefulWidget {
   const LedgerScreen({
     required this.repository,
-    required this.account,
     required this.entries,
     required this.onChange,
     super.key,
   });
 
   final AppRepository repository;
-  final DemoAccount account;
   final List<Entry> entries;
   final VoidCallback onChange;
 
@@ -32,6 +29,7 @@ class LedgerScreenState extends State<LedgerScreen> {
   Period? _period;
   bool _writing = false;
   Map<String, String> _walletNames = {};
+  int _visible = _pageSize;
 
   @override
   void initState() {
@@ -46,24 +44,22 @@ class LedgerScreenState extends State<LedgerScreen> {
   }
 
   Future<void> _loadWalletNames() async {
-    final repo = widget.repository;
-    if (repo is! ApiRepository) return;
+    final repository = widget.repository;
+    if (repository is! ApiRepository) return;
     try {
-      final data = await repo.bankingRequest('GET', '/wallets');
+      final data = await repository.bankingRequest('GET', '/wallets');
       if (!mounted) return;
       setState(
         () => _walletNames = {
-          for (final w in (data['items'] as List).cast<Map>())
-            w['wallet_id'] as String:
-                '${w['name']}${w['account_number'] == null ? '' : ' · ${w['account_number']}'}',
+          for (final wallet in (data['items'] as List).cast<Map>())
+            wallet['wallet_id'] as String:
+                '${wallet['name']}${wallet['account_number'] == null ? '' : ' · ${wallet['account_number']}'}',
         },
       );
     } on RequestFailure {
-      /* The transaction list still works if wallet names are unavailable. */
+      // The transaction list still works if wallet names are unavailable.
     }
   }
-
-  int _visible = _pageSize;
 
   Future<void> addEntry() => _edit();
 
@@ -85,10 +81,13 @@ class LedgerScreenState extends State<LedgerScreen> {
   }
 
   Future<void> _unlink(Entry entry) async {
-    final repo = widget.repository;
-    if (repo is! ApiRepository || entry.transferId == null) return;
+    final repository = widget.repository;
+    if (repository is! ApiRepository || entry.transferId == null) return;
     await _write(() async {
-      await repo.bankingRequest('DELETE', '/transfers/${entry.transferId}');
+      await repository.bankingRequest(
+        'DELETE',
+        '/transfers/${entry.transferId}',
+      );
     }, 'Đã hủy liên kết. Hai giao dịch cần được phân loại lại.');
   }
 
@@ -184,83 +183,102 @@ class LedgerScreenState extends State<LedgerScreen> {
     return ScreenContent(
       title: 'Thu chi',
       description: 'Tiền mặt nhập tay · Ngân hàng tự cập nhật qua SePay.',
+      actions: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          FilledButton.icon(
+            onPressed: _writing ? null : addEntry,
+            icon: const Icon(Icons.add),
+            label: const Text('Thêm giao dịch'),
+          ),
+        ],
+      ),
       children: [
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          children: [
-            FilledButton.icon(
-              onPressed: _writing ? null : addEntry,
-              icon: const Icon(Icons.add),
-              label: const Text('Thêm giao dịch'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
         if (widget.entries.isNotEmpty)
           Panel(
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SizedBox(
-                  width: 184,
-                  child: DropdownButtonFormField<EntryKind?>(
-                    key: ValueKey(_kind),
-                    initialValue: _kind,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Loại giao dịch',
+            child: LayoutBuilder(
+              builder: (context, bounds) {
+                final filterWidth = bounds.maxWidth < 420
+                    ? (bounds.maxWidth - 12) / 2
+                    : 184.0;
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: filterWidth,
+                      child: DropdownButtonFormField<EntryKind?>(
+                        key: ValueKey(_kind),
+                        initialValue: _kind,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Loại giao dịch',
+                        ),
+                        items: [
+                          const DropdownMenuItem(
+                            value: null,
+                            child: Text('Tất cả'),
+                          ),
+                          for (final kind in EntryKind.values)
+                            DropdownMenuItem(
+                              value: kind,
+                              child: Text(kind.label),
+                            ),
+                        ],
+                        onChanged: (value) => setState(() {
+                          _kind = value;
+                          _visible = _pageSize;
+                        }),
+                        hint: const Text('Tất cả'),
+                      ),
                     ),
-                    items: [
-                      const DropdownMenuItem(
-                        value: null,
-                        child: Text('Tất cả loại'),
+                    SizedBox(
+                      width: filterWidth,
+                      child: DropdownButtonFormField<String?>(
+                        key: ValueKey((category, categories.join('|'))),
+                        initialValue: category,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Danh mục',
+                        ),
+                        items: [
+                          const DropdownMenuItem(
+                            value: null,
+                            child: Text('Tất cả'),
+                          ),
+                          for (final option in categories)
+                            DropdownMenuItem(
+                              value: option,
+                              child: Text(
+                                option,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (value) => setState(() {
+                          _category = value;
+                          _visible = _pageSize;
+                        }),
+                        hint: const Text('Tất cả'),
                       ),
-                      for (final kind in EntryKind.values)
-                        DropdownMenuItem(value: kind, child: Text(kind.label)),
-                    ],
-                    onChanged: (value) => setState(() {
-                      _kind = value;
-                      _visible = _pageSize;
-                    }),
-                    hint: const Text('Tất cả loại'),
-                  ),
-                ),
-                SizedBox(
-                  width: 184,
-                  child: DropdownButtonFormField<String?>(
-                    key: ValueKey((category, categories.join('|'))),
-                    initialValue: category,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Danh mục'),
-                    items: [
-                      const DropdownMenuItem(
-                        value: null,
-                        child: Text('Tất cả danh mục'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _choosePeriod,
+                      icon: const Icon(Icons.date_range_outlined),
+                      label: Text(_period?.label ?? 'Khoảng ngày'),
+                    ),
+                    if (_period != null || _kind != null || category != null)
+                      TextButton(
+                        onPressed: () => setState(_clearFilters),
+                        child: const Text('Bỏ lọc'),
                       ),
-                      for (final option in categories)
-                        DropdownMenuItem(value: option, child: Text(option)),
-                    ],
-                    onChanged: (value) => setState(() {
-                      _category = value;
-                      _visible = _pageSize;
-                    }),
-                    hint: const Text('Tất cả danh mục'),
-                  ),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _choosePeriod,
-                  icon: const Icon(Icons.date_range_outlined),
-                  label: Text(_period?.label ?? 'Khoảng ngày'),
-                ),
-                if (_period != null || _kind != null || category != null)
-                  TextButton(
-                    onPressed: () => setState(_clearFilters),
-                    child: const Text('Bỏ lọc'),
-                  ),
-              ],
+                  ],
+                );
+              },
             ),
           ),
         if (widget.entries.isNotEmpty) const SizedBox(height: 16),
@@ -299,15 +317,21 @@ class LedgerScreenState extends State<LedgerScreen> {
                     ),
                   ),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 14,
-                  runSpacing: 6,
-                  children: [
-                    Text('${filtered.length} giao dịch'),
-                    Text('Thu ${money(summary.income)}'),
-                    Text('Chi ${money(summary.expenses)}'),
-                    Text('Chênh ${money(summary.balance)}'),
-                  ],
+                DefaultTextStyle.merge(
+                  style: TextStyle(
+                    color: SomayColor.of(context).muted,
+                    fontSize: 12,
+                  ),
+                  child: Wrap(
+                    spacing: 14,
+                    runSpacing: 6,
+                    children: [
+                      Text('${filtered.length} giao dịch'),
+                      Text('Thu ${money(summary.income)}'),
+                      Text('Chi ${money(summary.expenses)}'),
+                      Text('Chênh ${money(summary.balance)}'),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -333,32 +357,40 @@ class _EntryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (sign, color) = switch (entry.kind) {
-      EntryKind.income => ('+', SomayColor.teal),
-      EntryKind.expense => ('−', SomayColor.rose),
-      EntryKind.transfer => ('', SomayColor.muted),
+    final palette = SomayColor.of(context);
+    final note = entry.note.trim();
+    final title = note.isEmpty ? entry.category : note;
+    final details = [
+      if (note.isNotEmpty) entry.category,
+      dateLabel(entry.day),
+      entry.kind.label,
+    ].join(' · ');
+    final (sign, color, icon) = switch (entry.kind) {
+      EntryKind.income => ('+', palette.positive, Icons.south_west),
+      EntryKind.expense => ('−', palette.rose, Icons.north_east),
+      EntryKind.transfer => ('', palette.muted, Icons.swap_horiz),
     };
     return Column(
       children: [
         Row(
           children: [
+            IconTile(icon),
+            const SizedBox(width: 9),
             Expanded(
+              flex: 4,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.category,
+                      title,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${dateLabel(entry.day)} · ${entry.kind.label}',
-                      style: const TextStyle(
-                        color: SomayColor.muted,
-                        fontSize: 12,
-                      ),
+                      details,
+                      style: TextStyle(color: palette.muted, fontSize: 12),
                     ),
                     Text(
                       entry.bank
@@ -366,42 +398,34 @@ class _EntryRow extends StatelessWidget {
                           : entry.source == 'cash'
                           ? 'Tiền mặt'
                           : 'Dữ liệu cũ',
-                      style: const TextStyle(
-                        color: SomayColor.muted,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: palette.muted, fontSize: 12),
                     ),
                     if (walletName != null)
                       Text(
                         walletName!,
-                        style: const TextStyle(
-                          color: SomayColor.muted,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: palette.muted, fontSize: 12),
                       ),
                     if (entry.providerContent != null)
                       Text(
                         entry.providerContent!,
-                        style: const TextStyle(color: SomayColor.muted),
-                      ),
-                    if (entry.note.isNotEmpty)
-                      Text(
-                        entry.note,
-                        style: const TextStyle(color: SomayColor.muted),
+                        style: TextStyle(color: palette.muted),
                       ),
                   ],
                 ),
               ),
             ),
             const SizedBox(width: 6),
-            Flexible(
+            Expanded(
+              flex: 3,
               child: Text(
                 '$sign${money(entry.amount)}',
                 textAlign: TextAlign.right,
                 style: numberStyle(context, color: color, size: 14),
               ),
             ),
+            const SizedBox(width: 8),
             PopupMenuButton<_EntryAction>(
+              padding: EdgeInsets.zero,
               tooltip: 'Thao tác với ${entry.category}',
               itemBuilder: (context) => [
                 const PopupMenuItem(
@@ -469,9 +493,11 @@ class _EntryEditorState extends State<_EntryEditor> {
   late String? _category = _live
       ? widget.original?.categoryCode
       : widget.original?.category;
+  bool _advancedTime = false;
+  bool _showTimeError = false;
+  bool get _live => widget.apiCategories.isNotEmpty;
   bool get _bank => widget.original?.bank ?? false;
   bool get _linked => widget.original?.transferId != null;
-  bool get _live => widget.apiCategories.isNotEmpty;
 
   @override
   void dispose() {
@@ -519,11 +545,16 @@ class _EntryEditorState extends State<_EntryEditor> {
   }
 
   void _submit() {
-    if (!_form.currentState!.validate()) return;
+    final valid = _form.currentState!.validate();
     final timestamp = _live ? _timestamp.text.trim() : null;
     final instant = timestamp == null
         ? null
         : parseTransactionTimestamp(timestamp);
+    final invalidTime = _live && instant == null;
+    if (invalidTime != _showTimeError) {
+      setState(() => _showTimeError = invalidTime);
+    }
+    if (!valid || invalidTime) return;
     final day = instant == null ? _day : utcDay(instant.toUtc().add(_utcPlus7));
     Navigator.pop(
       context,
@@ -553,8 +584,18 @@ class _EntryEditorState extends State<_EntryEditor> {
             (code) => (code == 'transfer') == (_kind == EntryKind.transfer),
           )
         : {..._kind.categories, if (_category != null) _category!};
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final cancel = TextButton(
+      onPressed: () => Navigator.pop(context),
+      child: const Text('Hủy'),
+    );
+    final save = FilledButton(onPressed: _submit, child: const Text('Lưu'));
     return AlertDialog(
       title: Text(widget.original == null ? 'Thêm giao dịch' : 'Sửa giao dịch'),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: narrow ? 16 : 40,
+        vertical: 24,
+      ),
       scrollable: true,
       content: SizedBox(
         width: 390,
@@ -564,6 +605,20 @@ class _EntryEditorState extends State<_EntryEditor> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              TextFormField(
+                controller: _amount,
+                readOnly: _bank,
+                keyboardType: TextInputType.number,
+                style: numberStyle(context, size: 22),
+                decoration: const InputDecoration(labelText: 'Số tiền (VND)'),
+                validator: (value) {
+                  final amount = parseVnd(value ?? '');
+                  return amount == null || amount <= 0
+                      ? 'Nhập số nguyên VND lớn hơn 0.'
+                      : null;
+                },
+              ),
+              const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: _bank ? null : _selectDay,
                 icon: const Icon(Icons.calendar_today_outlined),
@@ -571,35 +626,74 @@ class _EntryEditorState extends State<_EntryEditor> {
                   _live ? 'Chọn ngày và giờ' : 'Ngày ${dateLabel(_day)}',
                 ),
               ),
-              const SizedBox(height: 12),
               if (_live) ...[
-                TextFormField(
-                  controller: _timestamp,
-                  readOnly: _bank,
-                  decoration: const InputDecoration(
-                    labelText: 'Thời điểm (ISO-8601)',
-                    helperText: 'Ví dụ 2026-11-01T12:00:00+07:00',
-                  ),
-                  validator: (value) =>
-                      parseTransactionTimestamp((value ?? '').trim()) == null
-                      ? 'Nhập đầy đủ ngày, giờ và múi giờ giao dịch.'
-                      : null,
+                ValueListenableBuilder(
+                  valueListenable: _timestamp,
+                  builder: (context, value, child) {
+                    final local = parseTransactionTimestamp(
+                      value.text.trim(),
+                    )?.toUtc().add(_utcPlus7);
+                    if (local != null) {
+                      final time = TimeOfDay.fromDateTime(
+                        local,
+                      ).format(context);
+                      return Text(
+                        '${dateLabel(local)} · $time (UTC+7)',
+                        style: TextStyle(color: SomayColor.of(context).muted),
+                      );
+                    }
+                    if (_showTimeError && !_advancedTime) {
+                      return Text(
+                        'Chọn ngày và giờ giao dịch.',
+                        style: TextStyle(color: SomayColor.of(context).rose),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
                 ),
-                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () =>
+                        setState(() => _advancedTime = !_advancedTime),
+                    icon: Icon(
+                      _advancedTime ? Icons.expand_less : Icons.expand_more,
+                    ),
+                    label: Text(
+                      _advancedTime
+                          ? 'Ẩn thời điểm nâng cao'
+                          : 'Thời điểm nâng cao',
+                    ),
+                  ),
+                ),
+                if (_advancedTime)
+                  TextFormField(
+                    controller: _timestamp,
+                    readOnly: _bank,
+                    decoration: const InputDecoration(
+                      labelText: 'Thời điểm (ISO-8601)',
+                      helperText: 'Ví dụ 2026-11-01T12:00:00+07:00',
+                    ),
+                    validator: (value) =>
+                        parseTransactionTimestamp((value ?? '').trim()) == null
+                        ? 'Nhập đầy đủ ngày, giờ và múi giờ giao dịch.'
+                        : null,
+                  ),
               ],
+              const SizedBox(height: 12),
               DropdownButtonFormField<EntryKind>(
                 initialValue: _kind,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Loại giao dịch'),
                 items: [
                   for (final kind in EntryKind.values.where(
-                    (k) =>
+                    (kind) =>
                         !_bank ||
-                        k == EntryKind.transfer ||
-                        k.name ==
+                        kind == EntryKind.transfer ||
+                        kind.name ==
                             (widget.original!.incomingTransfer
-                                ? "income"
-                                : "expense"),
+                                ? 'income'
+                                : 'expense'),
                   ))
                     DropdownMenuItem(value: kind, child: Text(kind.label)),
                 ],
@@ -610,14 +704,14 @@ class _EntryEditorState extends State<_EntryEditor> {
                             value != EntryKind.transfer &&
                             value?.name !=
                                 (widget.original!.incomingTransfer
-                                    ? "income"
-                                    : "expense"))
+                                    ? 'income'
+                                    : 'expense'))
                           return;
-                        if (value != null && value != _kind)
-                          setState(() {
-                            _kind = value;
-                            _category = null;
-                          });
+                        if (value == null || value == _kind) return;
+                        setState(() {
+                          _kind = value;
+                          _category = null;
+                        });
                       },
               ),
               const SizedBox(height: 12),
@@ -646,19 +740,6 @@ class _EntryEditorState extends State<_EntryEditor> {
                 ),
               const SizedBox(height: 12),
               TextFormField(
-                controller: _amount,
-                readOnly: _bank,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Số tiền (VND)'),
-                validator: (value) {
-                  final amount = parseVnd(value ?? '');
-                  return amount == null || amount <= 0
-                      ? 'Nhập số nguyên VND lớn hơn 0.'
-                      : null;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
                 controller: _note,
                 decoration: const InputDecoration(labelText: 'Ghi chú'),
               ),
@@ -666,13 +747,17 @@ class _EntryEditorState extends State<_EntryEditor> {
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Hủy'),
-        ),
-        FilledButton(onPressed: _submit, child: const Text('Lưu')),
-      ],
+      actions: narrow
+          ? [
+              Row(
+                children: [
+                  cancel,
+                  const SizedBox(width: 8),
+                  Expanded(child: save),
+                ],
+              ),
+            ]
+          : [cancel, save],
     );
   }
 }

@@ -30,7 +30,7 @@ Bật API trên máy chạy Android Emulator và cài Flutter, Android SDK, JDK 
 
 ## Luồng F1–F5
 
-1. **Thu chi.** Nhập tay tiền mặt; ngân hàng đồng bộ tự động qua SePay. Số tiền nguyên VND. Giao dịch ngân hàng chỉ cho sửa danh mục và ghi chú; đánh dấu chuyển nội bộ để loại khỏi thu chi.
+1. **Thu chi.** Nhập tay tiền mặt; ngân hàng đồng bộ tự động qua SePay. Chọn ngày và giờ (UTC+7), hoặc mở **Thời điểm nâng cao** để nhập ISO-8601 đầy đủ. Số tiền nguyên VND. Giao dịch ngân hàng chỉ cho sửa danh mục và ghi chú; đánh dấu chuyển nội bộ để loại khỏi thu chi.
 2. **Tổng quan.** Xem số dư tiền mặt, ngân hàng và tổng tiền, tách biệt với chênh lệch thu chi trong kỳ. Thiết lập kết nối và số dư tại **Ví & NH**, theo [hướng dẫn SePay](../docs/SEPAY.md).
 3. **Dự báo.** Dùng mốc từ phiên đăng nhập và kết quả API. U001 có mốc 21/08/2026 và dự báo cho 22–28/08. Giao diện hiển thị trạng thái thiếu dữ liệu hoặc dự báo cơ sở khi API trả về.
 4. **Cảnh báo.** Đọc điểm, ngưỡng, lý do, rồi chọn **Đúng** hoặc **Sai**. App kiểm tra phiên bản và dấu vân tay giao dịch với API trước khi lưu. Có thể sao chép CSV phản hồi từ bản đã lưu.

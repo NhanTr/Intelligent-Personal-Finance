@@ -1,128 +1,395 @@
-import 'dart:ui' show FontFeature;
-
 import 'package:flutter/material.dart';
 
-abstract final class SomayColor {
-  static const ink = Color(0xFF12261F);
-  static const deep = Color(0xFF0F2E26);
-  static const teal = Color(0xFF0D6B60);
-  static const wash = Color(0xFFE6F2ED);
-  static const canvas = Color(0xFFFAFBFA);
-  static const line = Color(0xFFE2EAE6);
-  static const muted = Color(0xFF53675E);
-  static const amber = Color(0xFF854A0A);
-  static const amberWash = Color(0xFFFDF4E5);
-  static const rose = Color(0xFFB91C1C);
+enum SomayColor {
+  light(
+    ink: Color(0xFF0C1830),
+    muted: Color(0xFF3E4F6B),
+    canvas: Color(0xFFF7F8FA),
+    surface: Colors.white,
+    input: Color(0xFFF9FAFB),
+    line: Color(0xFFE4E7EC),
+    accent: Color(0xFF154FC5),
+    onAccent: Colors.white,
+    wash: Color(0xFFE6EFFF),
+    onWash: Color(0xFF103C9A),
+    accentPanel: Color(0xFF0C1830),
+    positive: Color(0xFF076D3F),
+    positiveWash: Color(0xFFE7F6ED),
+    amber: Color(0xFF804409),
+    amberWash: Color(0xFFFFF2DA),
+    rose: Color(0xFFAA1F22),
+    roseWash: Color(0xFFFFEDEC),
+  ),
+  dark(
+    ink: Color(0xFFF3F6FF),
+    muted: Color(0xFFBCCBE0),
+    canvas: Color(0xFF0B1220),
+    surface: Color(0xFF131E31),
+    input: Color(0xFF1A2940),
+    line: Color(0xFF344561),
+    accent: Color(0xFF94B8FF),
+    onAccent: Color(0xFF081B3C),
+    wash: Color(0xFF213A64),
+    onWash: Color(0xFFD9E7FF),
+    accentPanel: Color(0xFF0C1830),
+    positive: Color(0xFF84DFAB),
+    positiveWash: Color(0xFF173B31),
+    amber: Color(0xFFFFCB81),
+    amberWash: Color(0xFF3B2B1D),
+    rose: Color(0xFFFFB0AE),
+    roseWash: Color(0xFF44242D),
+  );
+
+  const SomayColor({
+    required this.ink,
+    required this.muted,
+    required this.canvas,
+    required this.surface,
+    required this.input,
+    required this.line,
+    required this.accent,
+    required this.onAccent,
+    required this.wash,
+    required this.onWash,
+    required this.accentPanel,
+    required this.positive,
+    required this.positiveWash,
+    required this.amber,
+    required this.amberWash,
+    required this.rose,
+    required this.roseWash,
+  });
+
+  final Color ink;
+  final Color muted;
+  final Color canvas;
+  final Color surface;
+  final Color input;
+  final Color line;
+  final Color accent;
+  final Color onAccent;
+  final Color wash;
+  final Color onWash;
+  final Color accentPanel;
+  final Color positive;
+  final Color positiveWash;
+  final Color amber;
+  final Color amberWash;
+  final Color rose;
+  final Color roseWash;
+
+  static SomayColor of(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? dark : light;
 }
 
-ThemeData somayTheme() {
-  final colors = ColorScheme.fromSeed(seedColor: SomayColor.teal).copyWith(
-    primary: SomayColor.teal,
-    onPrimary: Colors.white,
-    surface: Colors.white,
-    onSurface: SomayColor.ink,
-    onSurfaceVariant: SomayColor.muted,
-    primaryContainer: SomayColor.wash,
-    onPrimaryContainer: SomayColor.deep,
-    outlineVariant: SomayColor.line,
-    error: SomayColor.rose,
+abstract final class SomayRadius {
+  static const control = 8.0;
+  static const card = 12.0;
+  static const dialog = 16.0;
+}
+
+ThemeData somayTheme({Brightness brightness = Brightness.light}) {
+  final palette = brightness == Brightness.dark
+      ? SomayColor.dark
+      : SomayColor.light;
+  final colors =
+      ColorScheme.fromSeed(
+        seedColor: SomayColor.light.accent,
+        brightness: brightness,
+      ).copyWith(
+        primary: palette.accent,
+        onPrimary: palette.onAccent,
+        surface: palette.surface,
+        surfaceContainer: palette.surface,
+        surfaceContainerHigh: palette.input,
+        onSurface: palette.ink,
+        onSurfaceVariant: palette.muted,
+        primaryContainer: palette.wash,
+        onPrimaryContainer: palette.onWash,
+        outline: palette.muted,
+        outlineVariant: palette.line,
+        error: palette.rose,
+        errorContainer: palette.roseWash,
+        onErrorContainer: palette.rose,
+      );
+
+  const shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(SomayRadius.control)),
   );
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
-  const inputBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(10)),
-    borderSide: BorderSide(color: SomayColor.line),
+  final inputBorder = OutlineInputBorder(
+    borderRadius: const BorderRadius.all(Radius.circular(SomayRadius.control)),
+    borderSide: BorderSide(color: palette.line),
   );
-  return ThemeData(
-    useMaterial3: true,
+  final theme = ThemeData(
+    fontFamily: 'Inter',
     colorScheme: colors,
-    scaffoldBackgroundColor: SomayColor.canvas,
-    dividerColor: SomayColor.line,
-    appBarTheme: const AppBarThemeData(
-      backgroundColor: SomayColor.canvas,
+    scaffoldBackgroundColor: palette.canvas,
+    dividerColor: palette.line,
+    appBarTheme: AppBarThemeData(
+      backgroundColor: palette.surface,
+      foregroundColor: palette.ink,
       surfaceTintColor: Colors.transparent,
+      shape: Border(bottom: BorderSide(color: palette.line)),
       centerTitle: false,
     ),
-    inputDecorationTheme: const InputDecorationThemeData(
+    inputDecorationTheme: InputDecorationThemeData(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: palette.input,
       border: inputBorder,
       enabledBorder: inputBorder,
+      focusedBorder: inputBorder.copyWith(
+        borderSide: BorderSide(color: palette.accent, width: 2),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(shape: shape, minimumSize: const Size(0, 48)),
+      style: FilledButton.styleFrom(
+        shape: shape,
+        minimumSize: const Size(0, 46),
+        visualDensity: VisualDensity.standard,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(shape: shape, minimumSize: const Size(0, 48)),
+      style: OutlinedButton.styleFrom(
+        shape: shape,
+        minimumSize: const Size(0, 46),
+        visualDensity: VisualDensity.standard,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        backgroundColor: palette.surface,
+        side: BorderSide(color: palette.line),
+      ),
     ),
-    navigationBarTheme: const NavigationBarThemeData(
-      backgroundColor: Colors.white,
-      indicatorColor: SomayColor.wash,
-      labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 11)),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        shape: shape,
+        side: BorderSide(color: palette.line),
+        selectedBackgroundColor: palette.wash,
+        selectedForegroundColor: palette.onWash,
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: palette.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(SomayRadius.dialog)),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: palette.surface,
+      surfaceTintColor: Colors.transparent,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 68,
+      elevation: 0,
+      backgroundColor: palette.surface,
+      indicatorColor: palette.wash,
+      indicatorShape: shape,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          size: 22,
+          color: states.contains(WidgetState.selected)
+              ? palette.accent
+              : palette.muted,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontSize: 11,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w800
+              : FontWeight.w600,
+          color: states.contains(WidgetState.selected)
+              ? palette.onWash
+              : palette.muted,
+        ),
+      ),
+    ),
+  );
+  final text = theme.textTheme.apply(
+    bodyColor: palette.ink,
+    displayColor: palette.ink,
+  );
+  return theme.copyWith(
+    textTheme: text.copyWith(
+      bodyLarge: text.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+      bodyMedium: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+      bodySmall: text.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+      titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      titleSmall: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+      labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+    ),
+  );
+}
+
+class IconTile extends StatelessWidget {
+  const IconTile(
+    this.icon, {
+    this.foreground,
+    this.background,
+    this.size = 34,
+    super.key,
+  });
+
+  final IconData icon;
+  final Color? foreground;
+  final Color? background;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: background ?? SomayColor.of(context).wash,
+      borderRadius: BorderRadius.circular(SomayRadius.control),
+    ),
+    alignment: Alignment.center,
+    child: Icon(
+      icon,
+      color: foreground ?? SomayColor.of(context).accent,
+      size: size * .56,
     ),
   );
 }
 
 class Brand extends StatelessWidget {
-  const Brand({super.key});
+  const Brand({this.onAccent = false, super.key});
+
+  final bool onAccent;
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    final palette = SomayColor.of(context);
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: SomayColor.wash,
-            borderRadius: BorderRadius.all(Radius.circular(9)),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(8),
-            child: Icon(Icons.account_balance_wallet_outlined, color: SomayColor.teal, size: 20),
+        IconTile(
+          Icons.account_balance_wallet_outlined,
+          size: 36,
+          foreground: onAccent ? palette.accentPanel : palette.onAccent,
+          background: onAccent ? Colors.white : palette.accent,
+        ),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            'Sổ Mây',
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: onAccent ? Colors.white : palette.ink,
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
-        SizedBox(width: 9),
-        Text('Sổ Mây', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
       ],
     );
   }
 }
 
+class AccentPanel extends StatelessWidget {
+  const AccentPanel({required this.child, this.padding = 20, super.key});
+
+  final Widget child;
+  final double padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: SomayColor.of(context).accentPanel,
+      border: Border.all(color: SomayColor.of(context).line),
+      borderRadius: BorderRadius.circular(SomayRadius.dialog),
+    ),
+    child: Stack(
+      children: [
+        const Positioned(
+          right: -30,
+          bottom: -66,
+          child: ExcludeSemantics(
+            child: Icon(
+              Icons.cloud_outlined,
+              size: 214,
+              color: Color(0x28FFFFFF),
+            ),
+          ),
+        ),
+        Padding(padding: EdgeInsets.all(padding), child: child),
+      ],
+    ),
+  );
+}
+
 class ScreenContent extends StatelessWidget {
   const ScreenContent({
     required this.title,
-    required this.description,
     required this.children,
+    this.description,
+    this.actions,
     super.key,
   });
 
   final String title;
-  final String description;
+  final String? description;
+  final Widget? actions;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
-      final padding = bounds.maxWidth >= 720 ? 32.0 : 16.0;
+      final wide = bounds.maxWidth >= 720;
+      final padding = wide ? 32.0 : 16.0;
+      final heading = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontSize: wide ? 34 : 27,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -.5,
+              ),
+            ),
+          ),
+          if (description case final description?) ...[
+            const SizedBox(height: 6),
+            Text(
+              description,
+              style: TextStyle(color: SomayColor.of(context).muted),
+            ),
+          ],
+        ],
+      );
       return SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(padding, padding, padding, 32),
+        padding: EdgeInsets.fromLTRB(padding, wide ? 28 : 18, padding, 32),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1120),
+            constraints: const BoxConstraints(maxWidth: 1200),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(description, style: const TextStyle(color: SomayColor.muted)),
-                const SizedBox(height: 24),
+                if (wide && actions != null)
+                  Row(
+                    children: [
+                      Expanded(child: heading),
+                      const SizedBox(width: 20),
+                      Flexible(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: actions!,
+                        ),
+                      ),
+                    ],
+                  )
+                else ...[
+                  heading,
+                  if (actions != null) ...[
+                    const SizedBox(height: 12),
+                    actions!,
+                  ],
+                ],
+                const SizedBox(height: 16),
                 ...children,
               ],
             ),
@@ -134,27 +401,51 @@ class ScreenContent extends StatelessWidget {
 }
 
 class Panel extends StatelessWidget {
-  const Panel({required this.child, this.title, super.key});
+  const Panel({
+    required this.child,
+    this.title,
+    this.icon,
+    this.trailing,
+    super.key,
+  });
 
   final Widget child;
   final String? title;
+  final IconData? icon;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
+    padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 14 : 18),
     decoration: BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: SomayColor.line),
-      borderRadius: BorderRadius.circular(14),
+      color: SomayColor.of(context).surface,
+      border: Border.all(color: SomayColor.of(context).line),
+      borderRadius: BorderRadius.circular(SomayRadius.card),
     ),
     child: title == null
         ? child
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title!, style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              )),
+              Row(
+                children: [
+                  if (icon case final icon?) ...[
+                    IconTile(icon),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title!,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
+                  if (trailing case final trailing?) trailing,
+                ],
+              ),
               const SizedBox(height: 14),
               child,
             ],
@@ -180,12 +471,13 @@ class InformationPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = warning ? SomayColor.amber : SomayColor.deep;
+    final palette = SomayColor.of(context);
+    final color = warning ? palette.amber : palette.onWash;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: warning ? SomayColor.amberWash : SomayColor.wash,
-        borderRadius: BorderRadius.circular(12),
+        color: warning ? palette.amberWash : palette.wash,
+        borderRadius: BorderRadius.circular(SomayRadius.card),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,7 +488,10 @@ class InformationPanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w800)),
+                Text(
+                  title,
+                  style: TextStyle(color: color, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 5),
                 Text(message, style: TextStyle(color: color)),
                 if (action != null) ...[const SizedBox(height: 12), action!],
@@ -260,7 +555,9 @@ class RetryPanel extends StatelessWidget {
     warning: true,
     icon: Icons.cloud_off_outlined,
     action: OutlinedButton.icon(
-      onPressed: retry, icon: const Icon(Icons.refresh), label: const Text('Thử lại'),
+      onPressed: retry,
+      icon: const Icon(Icons.refresh),
+      label: const Text('Thử lại'),
     ),
   );
 }

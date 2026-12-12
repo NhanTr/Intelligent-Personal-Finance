@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import json
+import re
 from pathlib import Path
 import socket
 import sys
@@ -96,6 +97,17 @@ def main():
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.set_default_timeout(25000)
             def button(name): page.get_by_role('button', name=name, exact=True).click(force=True)
+            def theme(name):
+                button('Giao diện')
+                page.get_by_role('menuitemcheckbox',name=name,exact=True).click(force=True)
+            def locked_field(name):
+                field=page.get_by_label(name,exact=True)
+                field.click(force=True)
+                expect(field).to_have_js_property('readOnly',True)
+                before=field.input_value()
+                page.keyboard.press('Control+A')
+                page.keyboard.insert_text('1')
+                expect(field).to_have_value(before)
             def fill(name,value):
                 field=page.get_by_label(name,exact=True)
                 for attempt in range(3):
@@ -122,6 +134,8 @@ def main():
                 fill('Tên đăng nhập','personal-demo')
                 fill('Mật khẩu','local-test-password')
                 login=response('POST','/auth/login',lambda:button('Vào không gian tài chính'))
+                expect(page.get_by_text(re.compile(r'^personal-demo(?:\s|$)')).first).to_be_attached()
+                expect(page.get_by_text(re.compile(r'^U001(?:\s|$)'))).to_have_count(0)
                 headers={'Authorization':'Bearer '+login['access_token']}
                 page.get_by_text('Ví & NH',exact=True).first.click(force=True)
                 response('POST','/wallets',lambda:button('Tạo ví tiền mặt'))
@@ -161,9 +175,26 @@ def main():
                     balance=http.get('/balances').json()
                     assert balance['complete'] and balance['total_vnd']==2500000,balance
                     response('GET','/balances',lambda:button('Tải lại số dư'))
+                    theme('Tối')
                     page.screenshot(path=args.output/'sepay-settings-1360.png',full_page=True)
                     response('POST','/transfers',lambda:button('Xác nhận'))
                     assert http.get('/stats').json()['totals']['expense_vnd']==0
+                    page.get_by_text('Thu chi',exact=True).first.click(force=True)
+                    page.get_by_role('button',name=re.compile('^Thao tác với ')).first.click(force=True)
+                    expect(page.get_by_role('menuitem',name='Xóa',exact=True)).to_have_count(0)
+                    expect(page.get_by_role('menuitem',name='Hủy liên kết chuyển nội bộ',exact=True)).to_be_attached()
+                    page.get_by_role('menuitem',name='Sửa',exact=True).click(force=True)
+                    locked_field('Số tiền (VND)')
+                    expect(page.get_by_role('button',name='Chọn ngày và giờ',exact=True)).to_be_disabled()
+                    button('Thời điểm nâng cao')
+                    locked_field('Thời điểm (ISO-8601)')
+                    fill('Ghi chú','Ghi chú ngân hàng sau tích hợp giao diện')
+                    with page.expect_response(lambda r:r.request.method=='PATCH' and r.url.startswith(base+'/transactions/sepay-')) as edited:
+                        button('Lưu')
+                    assert edited.value.status==200,edited.value.text()
+                    saved=edited.value.json()
+                    assert saved['amount_vnd']==100000 and saved['is_internal_transfer'] is True,saved
+                    assert saved['note']=='Ghi chú ngân hàng sau tích hợp giao diện',saved
                     # Server-side money lock is tested with real authenticated requests.
                     transaction='sepay-'+str(UUID(int=10))
                     assert http.patch('/transactions/'+transaction,json={'amount_vnd':1}).status_code==409
@@ -171,6 +202,9 @@ def main():
                     assert '/transactions/import' not in http.get('/openapi.json').json()['paths']
                     page.set_viewport_size({'width':390,'height':844})
                     page.get_by_role('tab',name='Ví & NH',exact=True).click(force=True)
+                    expect(page.get_by_text(re.compile(r'^personal-demo(?:\s|$)')).first).to_be_attached()
+                    expect(page.get_by_text(re.compile(r'^U001(?:\s|$)'))).to_have_count(0)
+                    theme('Sáng')
                     page.screenshot(path=args.output/'sepay-settings-390.png',full_page=True)
                     assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
                     button('Ngắt kết nối')
@@ -181,6 +215,8 @@ def main():
                 receipt={'personal_login':True,'cash_checkpoint_ui':True,'token_settings_ui':True,
                          'account_selection_ui':True,'hmac_webhook':True,'v2_sync':True,'total_vnd':2500000,
                          'internal_transfer_ui':True,'bank_fact_locks':True,'csv_removed':True,
+                         'bank_editor_locks_ui':True,'bank_note_edit_ui':True,'theme_switching_ui':True,
+                         'personal_account_label_ui':True,
                          'disconnect_ui':True,'viewports':[1360,390],'horizontal_overflow':False,
                          'provider':'simulated httpx transport','live_bank_tested':False}
                 (args.output/'receipt.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
