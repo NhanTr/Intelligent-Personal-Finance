@@ -29,7 +29,7 @@ SAMPLE = ROOT / "contracts/samples/http_stats_duy.csv"
 
 
 @contextmanager
-def serve_flutter(web, db, logs):
+def serve_flutter(web, db, logs, *, model_pointer=ROOT / "artifacts/models/active.json"):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -39,7 +39,7 @@ def serve_flutter(web, db, logs):
             [sys.executable, "-m", "finance_api", "--db-path", str(db), "serve",
              "--port", str(port), "--web-dir", str(web)],
             cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-            env={**os.environ, "FINANCE_MODEL_POINTER": str(ROOT / "artifacts/models/active.json")},
+            env={**os.environ, "FINANCE_MODEL_POINTER": str(model_pointer)},
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
         try:

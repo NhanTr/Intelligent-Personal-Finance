@@ -24,11 +24,11 @@ Timestamp = Annotated[str, Field(pattern=TIMESTAMP_PATTERN)]
 
 def canonical_timestamp(value: str) -> str:
     if re.fullmatch(TIMESTAMP_PATTERN, value) is None:
-        raise ValueError("timestamp requires timezone and at most six fractional digits")
+        raise ValueError("Thời điểm phải theo định dạng ISO-8601, có múi giờ và tối đa 6 chữ số ở phần giây lẻ.")
     try:
         return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(VN_TZ).isoformat(timespec="microseconds")
     except (ValueError, OverflowError) as exc:
-        raise ValueError("Invalid timestamp or value outside the UTC+7 datetime range") from exc
+        raise ValueError("Thời điểm không hợp lệ hoặc nằm ngoài phạm vi ngày giờ theo UTC+7.") from exc
 
 
 class StrictModel(BaseModel):

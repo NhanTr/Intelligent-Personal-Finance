@@ -1,0 +1,448 @@
+{
+  "develop_sha": "a59a75bc5d57193f2ae25dc13bcf474367e08f44",
+  "develop_tree": "1524a9315e58532ebba2ba1ed4177e8433808cea",
+  "flutter_bundle_sha256": "494140da66404b75bb6136823e7e836432ad5b45ec1d0566e975efd99281a004",
+  "manifest_sha256": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390",
+  "clean_acceptance_started_at": "2026-12-11T08:40:03.896989+00:00",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.13",
+    "flutter": "3.50.2",
+    "chromium": "145.0.7632.6"
+  },
+  "scope": "local review on develop base; release candidate not selected",
+  "full_regression": {
+    "base_sha": "a59a75bc5d57193f2ae25dc13bcf474367e08f44",
+    "base_tree": "1524a9315e58532ebba2ba1ed4177e8433808cea",
+    "worktree_dirty": true,
+    "runtime_patch_sha256": "549717cc4188d00e3c58a72cdacd071bbe2fbc1df953b863e34e3d13aba2f911",
+    "input_sha256": {
+      "mobile/build/web/main.dart.js": "494140da66404b75bb6136823e7e836432ad5b45ec1d0566e975efd99281a004",
+      "src/finance_api/models.py": "81f84060b04f31f379103d9009533e97555e94f7eabad0f267ca9f2ea744042c",
+      "scripts/ci/run_flutter_acceptance.py": "424b7b710fa963d4e40cf2c6445ae4121b80512ffbba8d016a16af6a40f3ceb4",
+      "qa/issue-28/test_flutter_regression.py": "6bbbaaa8d2a251d337f02ce9fc9bc4b157531820694cb280a55d42ab7b475cc8",
+      "data/demo/k1_demo_manifest.json": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390"
+    },
+    "started_at": "2026-12-12T02:33:40.902303+00:00",
+    "finished_at": "2026-12-12T02:42:52.099477+00:00",
+    "command": [
+      "-m",
+      "pytest",
+      "qa/issue-28/test_flutter_regression.py",
+      "-vv",
+      "--tb=short",
+      "--junitxml",
+      ".cache/issue-28/regression-final.xml"
+    ],
+    "pytest_exit_code": 0,
+    "inputs_unchanged": true,
+    "junit_sha256": "a714e0069603ff0250caba996b1b8c2f8c08bd5c14f7c72313dc2cf2aeab1d43",
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit": "regression-final.xml"
+  },
+  "initial_attempts": {
+    "regression.xml": {
+      "tests": 29,
+      "failures": 7,
+      "errors": 0,
+      "skipped": 0
+    },
+    "regression-adaptive.xml": {
+      "tests": 9,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "regression-form.xml": {
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "regression-ui.xml": {
+      "tests": 4,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "regression-csv.xml": {
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "regression-retry.xml": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "case_rule": "Use the complete passing JUnit for supplemental cases, never the union of retries.",
+  "cases_by_status": {
+    "passed": 42
+  },
+  "critical_passed": 39,
+  "critical_total": 39,
+  "candidate_cases_run": 0,
+  "cases": [
+    {
+      "id": "T01",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T02",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_invalid_transaction_form[T02]"
+      ]
+    },
+    {
+      "id": "T03",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_invalid_transaction_form[T03]"
+      ]
+    },
+    {
+      "id": "T04",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_invalid_transaction_form[T04]"
+      ]
+    },
+    {
+      "id": "T05",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T06",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T07",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T07_combined_filters"
+      ]
+    },
+    {
+      "id": "T08",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T09",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_csv[T09]"
+      ]
+    },
+    {
+      "id": "T10",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T11",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T12",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T13",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T13_T14_T42_account_isolation"
+      ]
+    },
+    {
+      "id": "T14",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T13_T14_T42_account_isolation"
+      ]
+    },
+    {
+      "id": "T15",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T15_requires_session"
+      ]
+    },
+    {
+      "id": "T16",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T17",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T17_T37_dashboard_zero_and_new_spending"
+      ]
+    },
+    {
+      "id": "T18",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_savings_boundaries[T18]"
+      ]
+    },
+    {
+      "id": "T19",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_savings_boundaries[T19]"
+      ]
+    },
+    {
+      "id": "T20",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_savings_boundaries[T20]"
+      ]
+    },
+    {
+      "id": "T21",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_forecast_boundaries[T21-T40-day-27]",
+        "test_forecast_boundaries[T21-empty]"
+      ]
+    },
+    {
+      "id": "T22",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T23",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T23_T40_model_fallback[missing]",
+        "test_T23_T40_model_fallback[corrupt]"
+      ]
+    },
+    {
+      "id": "T24",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T24_T25_T27_T41_alert_details_and_feedback"
+      ]
+    },
+    {
+      "id": "T25",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T24_T25_T27_T41_alert_details_and_feedback"
+      ]
+    },
+    {
+      "id": "T26",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T26_T30_reject_stale_and_offline_feedback"
+      ]
+    },
+    {
+      "id": "T27",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T28",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T28_missing_seed_csv"
+      ]
+    },
+    {
+      "id": "T29",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_csv[T29]"
+      ]
+    },
+    {
+      "id": "T30",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T26_T30_reject_stale_and_offline_feedback"
+      ]
+    },
+    {
+      "id": "T31",
+      "result": "passed",
+      "source": "review-acceptance.json"
+    },
+    {
+      "id": "T32",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_csv[T32]"
+      ]
+    },
+    {
+      "id": "T33",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_csv[T33]"
+      ]
+    },
+    {
+      "id": "T34",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_csv[T34]"
+      ]
+    },
+    {
+      "id": "T35",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_csv[T35]"
+      ]
+    },
+    {
+      "id": "T36",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_csv[T36]"
+      ]
+    },
+    {
+      "id": "T37",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T17_T37_dashboard_zero_and_new_spending"
+      ]
+    },
+    {
+      "id": "T38",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_savings_boundaries[T38]"
+      ]
+    },
+    {
+      "id": "T39",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_savings_boundaries[T39-zero]",
+        "test_savings_boundaries[T39-negative]"
+      ]
+    },
+    {
+      "id": "T40",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_forecast_boundaries[T40-day-28]",
+        "test_forecast_boundaries[T21-T40-day-27]",
+        "test_T23_T40_model_fallback[missing]",
+        "test_T23_T40_model_fallback[corrupt]"
+      ]
+    },
+    {
+      "id": "T41",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T41_empty_alerts",
+        "test_T24_T25_T27_T41_alert_details_and_feedback"
+      ]
+    },
+    {
+      "id": "T42",
+      "result": "passed",
+      "source": "regression-final.xml",
+      "tests": [
+        "test_T13_T14_T42_account_isolation"
+      ]
+    }
+  ],
+  "flutter_unit_passed": 15,
+  "backend_junit_totals": {
+    "tests": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "timestamp_api_junit_totals": {
+    "tests": 36,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "raw_local_junit": [
+    "regression.xml",
+    "regression-adaptive.xml",
+    "regression-form.xml",
+    "regression-ui.xml",
+    "regression-csv.xml",
+    "regression-retry.xml",
+    "regression-final.xml",
+    "backend.xml",
+    "timestamp-api.xml"
+  ],
+  "demo_artifacts": {
+    "video_sha256": "01ae5ca8fe4c07844792ddc95bd5707e812d6d9786483f08eadcd057782129e1",
+    "recorded_source_sha": "5749bc37eaf4b35984e9c3384ffa95cfd8474cef",
+    "playback": {
+      "seconds": 49.92,
+      "width": 1360,
+      "height": 900,
+      "frames": [
+        2,
+        24.96,
+        47.92
+      ]
+    },
+    "powerpoint_sha256": "0989bd9773ee041ab942b5ed4c8cfff097460a8895999aecea2efec4b312266a",
+    "slide_count": 7,
+    "guide": "qa/issue-28/huong-dan-su-dung.md",
+    "in_repo_targets": [
+      "mobile/README.md",
+      "contracts/samples/http_stats_duy.csv"
+    ]
+  }
+}
