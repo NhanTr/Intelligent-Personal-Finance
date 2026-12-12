@@ -160,6 +160,19 @@ def command(argv, cwd, log: Path, *, env=None, timeout=1200) -> dict:
             "output_sha256": digest(log), "status": "passed" if code == 0 else "failed"}
 
 
+def flutter_version_output(output: str) -> dict:
+    """Fresh SDKs can prepend welcome/progress lines to --machine output."""
+    decoder = json.JSONDecoder()
+    for match in __import__("re").finditer(r"\{", output):
+        try:
+            data, _ = decoder.raw_decode(output[match.start():])
+        except ValueError:
+            continue
+        if isinstance(data, dict) and "frameworkRevision" in data:
+            return data
+    raise ValueError("Flutter did not return a machine-readable version object")
+
+
 def flutter_executable() -> str:
     found = shutil.which("flutter")
     local = ROOT / ".cache/flutter/bin" / ("flutter.bat" if os.name == "nt" else "flutter")
@@ -167,9 +180,9 @@ def flutter_executable() -> str:
         found = str(local)
     if not found:
         raise RuntimeError("Install Flutter 3.50.2 or place its SDK in .cache/flutter")
-    result = subprocess.run([found, "--version", "--machine"], cwd=ROOT, capture_output=True,
+    result = subprocess.run([found, "--suppress-analytics", "--no-version-check", "--version", "--machine"], cwd=ROOT, capture_output=True,
                             text=True, encoding="utf-8", timeout=90, env=clean_environment())
-    data = json.loads(result.stdout)
+    data = flutter_version_output(result.stdout)
     if result.returncode or data.get("frameworkRevision") != FLUTTER_REVISION:
         raise RuntimeError("Flutter SDK must match pinned revision " + FLUTTER_REVISION)
     return found

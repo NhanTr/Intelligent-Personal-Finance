@@ -9,6 +9,14 @@ import pytest
 from scripts.ci.run_e2e import REQUIRED_STAGES, auto_passed, cases_complete, result_code, verify_build
 
 
+def test_fresh_flutter_sdk_welcome_does_not_hide_pinned_revision():
+    from scripts.ci.run_e2e import FLUTTER_REVISION, flutter_version_output
+    body = json.dumps({"frameworkRevision": FLUTTER_REVISION, "frameworkVersion": "3.50.2"})
+    assert flutter_version_output("[!] Initializing Flutter...\nWelcome {not json}\n" + body)["frameworkRevision"] == FLUTTER_REVISION
+    with pytest.raises(ValueError):
+        flutter_version_output("No valid version output")
+
+
 def test_missing_filtered_skipped_duplicate_and_teardown_error_are_rejected():
     rows = [{"nodeid": "a", "when": "call", "outcome": "passed"}]
     assert cases_complete(["a"], rows)
