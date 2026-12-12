@@ -136,7 +136,8 @@ def sql(db, query, args=()):
 def import_csv(page, file, status):
     def select():
         with page.expect_file_chooser() as chooser:
-            button(page, "Nhập CSV")
+            button(page, "Tác vụ Thu chi")
+            page.get_by_role("menuitem", name="Nhập CSV", exact=True).click(force=True)
         chooser.value.set_files(file)
 
     return response(page, "POST", "/transactions/import", select, status)
@@ -178,6 +179,10 @@ def exercise(page, base, db, output, record):
     nav(page, "Thu chi")
     button(page, "Thêm giao dịch")
     timestamp_field = "Thời điểm (ISO-8601)"
+    expect(page.get_by_label(timestamp_field, exact=True)).to_have_count(0)
+    button(page, "Lưu")
+    text(page, "Chọn ngày và giờ giao dịch.")
+    button(page, "Thời điểm nâng cao")
     expect(page.get_by_label(timestamp_field, exact=True)).to_have_value("")
     fill(page, timestamp_field, "2026-11-14")
     page.get_by_role("button", name=re.compile("^Danh mục")).last.click(force=True)
@@ -189,6 +194,7 @@ def exercise(page, base, db, output, record):
     assert sql(db, "SELECT COUNT(*) FROM transactions WHERE user_id='user_001'") == [(388,)]
     button(page, "Hủy")
     button(page, "Thêm giao dịch")
+    button(page, "Thời điểm nâng cao")
     fill(page, timestamp_field, "2026-11-14T12:34:56.123456+07:00")
     page.get_by_role("button", name=re.compile("^Danh mục")).last.click(force=True)
     page.get_by_role("menuitem", name="Ăn uống", exact=True).click(force=True)

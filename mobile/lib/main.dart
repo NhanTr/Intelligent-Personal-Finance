@@ -2,20 +2,66 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app.dart';
 import 'src/design.dart';
 
-void main() {
+const _themeModeKey = 'somay.themeMode';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
-  runApp(const SomayApp());
+
+  final preferences = SharedPreferencesAsync();
+  var initialMode = ThemeMode.system;
+  try {
+    final saved = await preferences.getString(_themeModeKey);
+    initialMode = ThemeMode.values.asNameMap()[saved] ?? ThemeMode.system;
+  } catch (error) {
+    debugPrint('Could not load the theme preference: $error');
+  }
+
+  runApp(
+    SomayApp(
+      initialThemeMode: initialMode,
+      onThemeModeChanged: (mode) async {
+        try {
+          await preferences.setString(_themeModeKey, mode.name);
+        } catch (error) {
+          debugPrint('Could not save the theme preference: $error');
+        }
+      },
+    ),
+  );
 }
 
-class SomayApp extends StatelessWidget {
-  const SomayApp({this.offlineDemo = false, super.key});
+class SomayApp extends StatefulWidget {
+  const SomayApp({
+    this.offlineDemo = false,
+    this.initialThemeMode = ThemeMode.system,
+    this.onThemeModeChanged,
+    super.key,
+  });
 
   final bool offlineDemo;
+  final ThemeMode initialThemeMode;
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
+
+  @override
+  State<SomayApp> createState() => _SomayAppState();
+}
+
+class _SomayAppState extends State<SomayApp> {
+  static final _lightTheme = somayTheme();
+  static final _darkTheme = somayTheme(brightness: Brightness.dark);
+  late ThemeMode _mode = widget.initialThemeMode;
+
+  void _selectTheme(ThemeMode mode) {
+    if (_mode == mode) return;
+    setState(() => _mode = mode);
+    widget.onThemeModeChanged?.call(mode);
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -24,7 +70,47 @@ class SomayApp extends StatelessWidget {
     locale: const Locale('vi', 'VN'),
     supportedLocales: const [Locale('vi', 'VN')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    theme: somayTheme(),
-    home: DemoApp(offlineDemo: offlineDemo),
+    theme: _lightTheme,
+    darkTheme: _darkTheme,
+    themeMode: _mode,
+    home: DemoApp(
+      offlineDemo: widget.offlineDemo,
+      themeButton: _ThemeModeButton(mode: _mode, onSelected: _selectTheme),
+    ),
+  );
+}
+
+class _ThemeModeButton extends StatelessWidget {
+  const _ThemeModeButton({required this.mode, required this.onSelected});
+
+  final ThemeMode mode;
+  final ValueChanged<ThemeMode> onSelected;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<ThemeMode>(
+    tooltip: 'Giao diện',
+    icon: Icon(
+      Theme.of(context).brightness == Brightness.dark
+          ? Icons.dark_mode_outlined
+          : Icons.light_mode_outlined,
+    ),
+    onSelected: onSelected,
+    itemBuilder: (context) => [
+      CheckedPopupMenuItem(
+        value: ThemeMode.system,
+        checked: mode == ThemeMode.system,
+        child: const Text('Theo hệ thống'),
+      ),
+      CheckedPopupMenuItem(
+        value: ThemeMode.light,
+        checked: mode == ThemeMode.light,
+        child: const Text('Sáng'),
+      ),
+      CheckedPopupMenuItem(
+        value: ThemeMode.dark,
+        checked: mode == ThemeMode.dark,
+        child: const Text('Tối'),
+      ),
+    ],
   );
 }
