@@ -1,6 +1,7 @@
 name: Repository CI
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [develop, main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
@@ -68,6 +69,8 @@ jobs:
           flutter --suppress-analytics --no-version-check test --no-pub
           flutter --suppress-analytics --no-version-check build web --no-pub --no-web-resources-cdn
       - name: Publish Flutter Web build
+        run: python scripts/ci/run_e2e.py --write-build-manifest mobile/build/web
+      - name: Upload Flutter Web build
         uses: actions/upload-artifact@v4
         with:
           name: flutter-web-${{ github.sha }}
@@ -96,7 +99,7 @@ jobs:
     name: integrated-acceptance
     needs: frontend-tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -113,20 +116,21 @@ jobs:
           name: flutter-web-${{ github.sha }}
           path: mobile/build/web
       - name: Install frozen backend and acceptance dependencies
-        run: uv sync --python 3.12 --frozen --group acceptance
+        run: uv sync --python 3.12 --frozen --extra ui --group acceptance
+      - name: Install pinned Flutter SDK for the complete gate
+        run: |
+          git clone --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "7ba05ddf9b7af365a5d690bd7c42718d74a17a75"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - name: Install Chromium
         run: uv run --no-sync python -m playwright install --with-deps chromium
-      - name: Exercise Flutter Web, HTTP, SQLite and ML
-        run: uv run --no-sync python scripts/ci/run_flutter_acceptance.py --output .cache/flutter-acceptance
-      - name: Exercise SePay personal setup and balances without live bank access
-        run: uv run --no-sync python scripts/ci/run_sepay_acceptance.py --output .cache/sepay-acceptance
+      - name: Run complete automatic gate on the matching Web artifact
+        run: uv run --no-sync python scripts/ci/run_e2e.py --mode auto --web-dir mobile/build/web --output .cache/e2e-ci
       - name: Save browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: integrated-acceptance-${{ github.sha }}
-          path: |
-            .cache/flutter-acceptance
-            .cache/sepay-acceptance
+          path: .cache/e2e-ci
           retention-days: 14
           include-hidden-files: true

@@ -65,6 +65,10 @@ Quick Tunnel có thể đổi URL mỗi lần chạy. Cập nhật origin trong 
 
 ## Đồng bộ, kiểm tra và phục hồi
 
+Nghiệm thu tự động kết hợp MB thật dùng [runner E2E](../acceptance/README.md#e2e-hiện-hành-flutter-sepay-và-mb-thật).
+Phần live dùng một MB, anh thực hiện giao dịch ngân hàng và xác nhận đối soát;
+ghép hai ngân hàng chỉ được kiểm chứng bằng giả lập khi chỉ theo dõi MB.
+
 Webhook ký `{timestamp}.{raw_body}`, HMAC-SHA256, timestamp trong ±300 giây. Server trả `200 {"success":true}` sau khi lưu inbox và yêu cầu đồng bộ trong một transaction SQLite. Inbox gửi trùng không tạo thêm job hoặc giao dịch.
 
 ID webhook là số nguyên; API v2 dùng UUID. Vì vậy webhook chỉ kích hoạt đọc API v2; API v2 là nguồn duy nhất ghi giao dịch. Đồng bộ đọc hết trang (100 dòng/trang), quét lại từ mốc bắt đầu đến thời điểm mở lượt quét. Không dùng số tiền/thời gian làm khóa chống trùng. Mỗi lượt hoàn tất mới công bố dữ liệu và thời điểm đồng bộ; lỗi giữa trang giữ dữ liệu lượt trước. Cơ chế quét toàn khoảng phù hợp demo; cần chuyển sang đồng bộ tăng dần có đối soát nếu dữ liệu lớn.

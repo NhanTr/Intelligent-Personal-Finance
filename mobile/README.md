@@ -38,6 +38,10 @@ Bật API trên máy chạy Android Emulator và cài Flutter, Android SDK, JDK 
 
 ## Kiểm thử
 
+Bộ nghiệm thu đầy đủ hiện hành có một lệnh cho tự động và một chế độ chờ MB thật:
+[hướng dẫn E2E](../acceptance/README.md#e2e-hiện-hành-flutter-sepay-và-mb-thật).
+CI chứng nhận phần tự động; báo cáo toàn bộ chỉ đạt khi phần live cùng phiên bản đạt.
+
 Chạy `flutter analyze --no-fatal-infos` và `flutter test` trong `mobile/`. Bộ chạy xuyên suốt dùng Chromium, SQLite riêng và bản Flutter Web đã build.
 
 ```powershell

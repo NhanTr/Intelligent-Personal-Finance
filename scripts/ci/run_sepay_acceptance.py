@@ -11,6 +11,7 @@ import hashlib
 import hmac
 import json
 import re
+import os
 from pathlib import Path
 import socket
 import sys
@@ -29,6 +30,7 @@ from finance_api.app import create_app
 from finance_api.db import Database
 from finance_api.security import hash_password
 from finance_api.sepay_client import SePayClient
+from finance_api.webhook_gateway import create_gateway
 
 ROOT = Path(__file__).resolve().parents[2]
 AID, BID = str(UUID(int=1)), str(UUID(int=2))
@@ -65,6 +67,7 @@ def serve(app):
 def main():
     parser = ArgumentParser()
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--web-dir', type=Path, default=ROOT / 'mobile/build/web')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     key = Fernet.generate_key().decode()
@@ -88,14 +91,28 @@ def main():
             conn.execute('INSERT INTO users(user_id,password_hash,created_at) VALUES (?,?,?)',
                          ('personal-demo', hash_password('local-test-password'), datetime.now(timezone.utc).isoformat()))
         adapter = SePayClient(transport=httpx.MockTransport(provider), limiter=NoWait())
-        app = create_app(db.path, sepay_key=key, sepay_client=adapter, start_worker=False)
-        app.mount('/', StaticFiles(directory=ROOT / 'mobile/build/web', html=True))
-        with serve(app) as base, sync_playwright() as playwright:
+        app = create_app(db.path, sepay_key=key, sepay_client=adapter, start_worker=True)
+        app.mount('/', StaticFiles(directory=args.web_dir, html=True))
+        previous_key = os.environ.get('FINANCE_SEPAY_KEY')
+        os.environ['FINANCE_SEPAY_KEY'] = key
+        gateway = create_gateway(db.path)
+        if previous_key is None:
+            os.environ.pop('FINANCE_SEPAY_KEY', None)
+        else:
+            os.environ['FINANCE_SEPAY_KEY'] = previous_key
+        with serve(app) as base, serve(gateway) as gateway_base, sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             page = browser.new_page(viewport={'width': 1360, 'height': 1000}, locale='vi-VN')
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.set_default_timeout(25000)
+            def wait_for(predicate, description, timeout=25):
+                until=time.monotonic()+timeout
+                while time.monotonic()<until:
+                    if predicate(): return
+                    page.wait_for_timeout(100)
+                raise AssertionError(description)
+
             def button(name): page.get_by_role('button', name=name, exact=True).click(force=True)
             def theme(name):
                 button('Giao diện')
@@ -169,9 +186,17 @@ def main():
                                      'accountNumber':'111','transferType':'out','transferAmount':100000}).encode()
                     ts=str(int(time.time()))
                     signature='sha256='+hmac.new(secret.encode(),ts.encode()+b'.'+body,hashlib.sha256).hexdigest()
-                    r=http.post('/webhooks/sepay/'+cid,content=body,headers={'X-SePay-Signature':signature,'X-SePay-Timestamp':ts})
+                    signed={'X-SePay-Signature':signature,'X-SePay-Timestamp':ts}
+                    r=httpx.post(gateway_base+'/webhooks/sepay/'+cid,content=body,headers=signed)
                     assert r.status_code==200,r.text
-                    app.state.banking.tick()
+                    wait_for(lambda: http.get('/balances').json()['complete'], 'Background worker did not complete synchronization')
+                    assert httpx.post(gateway_base+'/webhooks/sepay/'+cid,content=body,headers=signed).status_code==200
+                    assert httpx.post(gateway_base+'/webhooks/sepay/'+cid,content=body+b' ',headers=signed).status_code==401
+                    assert httpx.get(gateway_base+'/auth/login').status_code==404
+                    assert httpx.get(gateway_base+'/openapi.json').status_code==404
+                    with db.connect() as connection:
+                        assert connection.execute('SELECT COUNT(*) FROM webhook_inbox').fetchone()[0]==1
+                    assert http.get('/transactions').json()['total']==2
                     balance=http.get('/balances').json()
                     assert balance['complete'] and balance['total_vnd']==2500000,balance
                     response('GET','/balances',lambda:button('Tải lại số dư'))
@@ -214,6 +239,7 @@ def main():
                 assert all(method=='GET' for method,path in observed)
                 receipt={'personal_login':True,'cash_checkpoint_ui':True,'token_settings_ui':True,
                          'account_selection_ui':True,'hmac_webhook':True,'v2_sync':True,'total_vnd':2500000,
+                         'worker_background':True,'separate_gateway':True,'duplicate_webhook':True,'tampered_webhook_rejected':True,
                          'internal_transfer_ui':True,'bank_fact_locks':True,'csv_removed':True,
                          'bank_editor_locks_ui':True,'bank_note_edit_ui':True,'theme_switching_ui':True,
                          'personal_account_label_ui':True,
