@@ -202,8 +202,8 @@ def main():
                     assert '/transactions/import' not in http.get('/openapi.json').json()['paths']
                     page.set_viewport_size({'width':390,'height':844})
                     page.get_by_role('tab',name='Ví & NH',exact=True).click(force=True)
-                    expect(page.get_by_text(re.compile(r'^personal-demo(?:\s|$)')).first).to_be_attached()
-                    expect(page.get_by_text(re.compile(r'^U001(?:\s|$)'))).to_have_count(0)
+                    expect(page.get_by_role('button',name='Tùy chọn tài khoản personal-demo',exact=True)).to_be_attached()
+                    expect(page.get_by_role('button',name=re.compile(r'^Tùy chọn tài khoản U001'))).to_have_count(0)
                     theme('Sáng')
                     page.screenshot(path=args.output/'sepay-settings-390.png',full_page=True)
                     assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
