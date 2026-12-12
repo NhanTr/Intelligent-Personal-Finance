@@ -121,7 +121,7 @@
     "status": "independent-reviewed",
     "observed": "Three reproduced defects corrected and independently re-reviewed;14/14 SePay tests passed; response model review found no unacceptable issue."
   },
-  "content_sha256": "2e5cf834d57bb22c28eb678b73545cbcb30cd33d7e185e960eb6cedaa8c00c6f",
+  "content_sha256": "2ddab49bfdba5e0655e7b4cc8d795417d5a5baf949067f399078cc8983de23d9",
   "content_paths": [
     ".github/workflows/ci.yml",
     "contracts/HTTP_API_CONTRACT.md",
@@ -304,14 +304,14 @@
     "live_bank_tested": false
   },
   "f1_f5_receipt": {
-    "sha": "12bc992cb679708983968efbfc65d2b3fd8d02ce",
-    "git_tree_sha": "483894aba8ebb654e41fd399894d3aa878ed8100",
+    "sha": "1092b02adbbb8899a7e948fc93899681f0324e46",
+    "git_tree_sha": "8466a56ecf275ecfd95a8bf448584d99a25bac4b",
     "worktree_dirty": true,
-    "started_at": "2026-12-12T14:05:05.213740+00:00",
+    "started_at": "2026-12-12T14:16:34.846672+00:00",
     "flutter_js_sha256": "474f238e44a9335cd24970aaac25f2b94916b747d72a5525d1aed998a55a24f7",
     "manifest_sha256": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390",
     "chromium": "145.0.7632.6",
-    "seconds": 37.430285,
+    "seconds": 37.647985,
     "flows": [
       "F1 auth and manual UI CRUD",
       "F2 statistics",
@@ -369,5 +369,11 @@
       "test",
       "--no-pub"
     ]
+  },
+  "ci_followup": {
+    "failed_run": 48984070556,
+    "failure": "Flutter semantic input amount field empty after first focus on headless runner",
+    "fix": "Bounded retry of focus/text input only, asserting actual DOM value; submit operations never retried",
+    "local_verification": "Both browser suites passed;5 acceptance gate tests passed"
   }
 }

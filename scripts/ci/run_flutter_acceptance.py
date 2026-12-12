@@ -98,10 +98,20 @@ def response(page, method, path, action, status):
 
 def fill(page, name, value):
     field = page.get_by_label(name, exact=True)
-    field.click(force=True)
-    page.keyboard.press("Control+A")
-    page.keyboard.insert_text(value)
-    expect(field).to_have_value(value)
+    # Flutter replaces the semantics input after focus. On a busy/headless
+    # renderer the first click can precede that focus transition. Retry only
+    # reversible text entry, never the submit request, and assert the real value.
+    for attempt in range(3):
+        field.click(force=True)
+        page.wait_for_timeout(150)
+        page.keyboard.press("Control+A")
+        page.keyboard.insert_text(value)
+        try:
+            expect(field).to_have_value(value, timeout=1500)
+            return
+        except AssertionError:
+            if attempt == 2:
+                raise
 
 
 def screenshot(page, output, name, recording):

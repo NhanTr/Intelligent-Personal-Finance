@@ -98,10 +98,17 @@ def main():
             def button(name): page.get_by_role('button', name=name, exact=True).click(force=True)
             def fill(name,value):
                 field=page.get_by_label(name,exact=True)
-                field.click(force=True)
-                page.keyboard.press('Control+A')
-                page.keyboard.insert_text(value)
-                expect(field).to_have_value(value)
+                for attempt in range(3):
+                    field.click(force=True)
+                    page.wait_for_timeout(150)
+                    page.keyboard.press('Control+A')
+                    page.keyboard.insert_text(value)
+                    try:
+                        expect(field).to_have_value(value,timeout=1500)
+                        return
+                    except AssertionError:
+                        if attempt==2:
+                            raise
 
             def response(method,path,action,status=200):
                 with page.expect_response(lambda r:r.request.method==method and r.url.split('?')[0]==base+path) as captured:
