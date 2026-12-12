@@ -115,6 +115,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
           secondFlex: 3,
           first: Panel(
             title: 'Giả định của bạn',
+            icon: Icons.edit_note,
             child: Form(
               autovalidateMode: AutovalidateMode.onUserInteraction,
               child: Column(
@@ -203,6 +204,7 @@ class _Comparison extends StatelessWidget {
     );
     return Panel(
       title: 'So sánh kịch bản',
+      icon: Icons.savings_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -238,25 +240,31 @@ class _ScenarioResult extends StatelessWidget {
             Text(scenario.label, style: const TextStyle(fontWeight: FontWeight.w800)),
             Text(
               months == null ? 'Chưa thể đạt' : '${digitsVnd(months)} tháng',
-              style: numberStyle(context, size: months == null ? 17 : 25, color: SomayColor.teal),
+              style: numberStyle(
+                context,
+                size: months == null ? 17 : 25,
+                color: SomayColor.of(context).accent,
+              ),
             ),
           ],
         ),
         const SizedBox(height: 5),
         Text(
           'Chi ${money(scenario.cost)}/tháng · Tiết kiệm ${money(scenario.monthly)}/tháng',
-          style: const TextStyle(color: SomayColor.muted),
+          style: TextStyle(color: SomayColor.of(context).muted),
         ),
         if (saved != null && saved > BigInt.zero)
-          Text('Nhanh hơn ${digitsVnd(saved)} tháng so với giữ nguyên',
-            style: const TextStyle(color: SomayColor.teal)),
+          Text(
+            'Nhanh hơn ${digitsVnd(saved)} tháng so với giữ nguyên',
+            style: TextStyle(color: SomayColor.of(context).positive),
+          ),
         if (months != null && max > BigInt.zero) ...[
           const SizedBox(height: 9),
           LinearProgressIndicator(
             value: months.toDouble() / max.toDouble(),
             minHeight: 5,
             borderRadius: BorderRadius.circular(4),
-            backgroundColor: SomayColor.wash,
+            backgroundColor: SomayColor.of(context).wash,
             semanticsLabel: '${scenario.label} · ${digitsVnd(months)} tháng',
           ),
         ],

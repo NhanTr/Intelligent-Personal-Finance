@@ -30,7 +30,7 @@ Bật API trên máy chạy Android Emulator và cài Flutter, Android SDK, JDK 
 
 ## Luồng F1–F5
 
-1. **Thu chi.** Tạo, sửa, xóa và lọc giao dịch. Chọn ngày và giờ (UTC+7) hoặc nhập thời điểm ISO-8601 đầy đủ. Số tiền dùng số nguyên VND. Nhập CSV theo [mẫu hợp đồng HTTP](../contracts/samples/http_stats_duy.csv). Bản demo mới nhận 7 dòng trong mẫu và báo lỗi theo dòng nếu dữ liệu không hợp lệ.
+1. **Thu chi.** Tạo, sửa, xóa và lọc giao dịch. Chọn ngày và giờ (UTC+7). Mở **Thời điểm nâng cao** khi cần nhập ISO-8601 đầy đủ. Số tiền dùng số nguyên VND. Chọn **⋮ → Nhập CSV** theo [mẫu hợp đồng HTTP](../contracts/samples/http_stats_duy.csv). Bản demo mới nhận 7 dòng trong mẫu và báo lỗi theo dòng nếu dữ liệu không hợp lệ.
 2. **Tổng quan.** Chọn kỳ tháng 11/2026 sau khi nhập mẫu để xem thu 8.000.000 VND, chi 750.000 VND và chênh lệch 7.250.000 VND. Biểu đồ cột vẫn hiển thị thu/chi theo tuần hoặc tháng.
 3. **Dự báo.** Dùng mốc từ phiên đăng nhập và kết quả API. U001 có mốc 21/08/2026 và dự báo cho 22–28/08. Giao diện hiển thị trạng thái thiếu dữ liệu hoặc dự báo cơ sở khi API trả về.
 4. **Cảnh báo.** Đọc điểm, ngưỡng, lý do, rồi chọn **Đúng** hoặc **Sai**. App kiểm tra phiên bản và dấu vân tay giao dịch với API trước khi lưu. Có thể sao chép CSV phản hồi từ bản đã lưu.

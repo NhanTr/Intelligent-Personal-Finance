@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'design.dart';
 import 'finance.dart';
 
 class ChartSeries {
@@ -32,8 +33,6 @@ class ColumnChart extends StatelessWidget {
   final String emptyMessage;
 
   static const _height = 165.0;
-  static const _ink = Color(0xFF5C5153);
-  static const _axisStyle = TextStyle(fontSize: 11, color: _ink);
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +47,9 @@ class ColumnChart extends StatelessWidget {
       for (var tick = 0; tick <= tickCount; tick++)
         _tickLabel(step * BigInt.from(tick)),
     ];
-    final labelStyle = DefaultTextStyle.of(context).style.merge(_axisStyle);
+    final palette = SomayColor.of(context);
+    final axisStyle = TextStyle(fontSize: 11, color: palette.muted, fontWeight: FontWeight.w500);
+    final labelStyle = DefaultTextStyle.of(context).style.merge(axisStyle);
     final axisWidth = labels.fold<double>(0, (width, label) {
       final painter = TextPainter(
         text: TextSpan(text: label, style: labelStyle),
@@ -67,7 +68,7 @@ class ColumnChart extends StatelessWidget {
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Text('VND', style: _axisStyle),
+            Text('VND', style: axisStyle),
             for (final item in series)
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -77,7 +78,7 @@ class ColumnChart extends StatelessWidget {
                     child: ColoredBox(color: item.color),
                   ),
                   const SizedBox(width: 5),
-                  Text(item.label, style: _axisStyle),
+                  Text(item.label, style: axisStyle),
                 ],
               ),
           ],
@@ -101,7 +102,7 @@ class ColumnChart extends StatelessWidget {
                         child: Text(
                           labels[tick],
                           textAlign: TextAlign.end,
-                          style: _axisStyle,
+                          style: axisStyle,
                         ),
                       ),
                   ],
@@ -114,7 +115,7 @@ class ColumnChart extends StatelessWidget {
                   SizedBox(
                     height: _height,
                     child: CustomPaint(
-                      painter: _Grid(tickCount),
+                      painter: _Grid(tickCount, palette.line),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -139,7 +140,7 @@ class ColumnChart extends StatelessWidget {
                           child: Text(
                             group.label,
                             textAlign: TextAlign.center,
-                            style: _axisStyle,
+                            style: axisStyle,
                           ),
                         ),
                     ],
@@ -261,14 +262,15 @@ class _Bar extends StatelessWidget {
 }
 
 class _Grid extends CustomPainter {
-  const _Grid(this.ticks);
+  const _Grid(this.ticks, this.color);
 
   final int ticks;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFE2D9DA)
+      ..color = color
       ..strokeWidth = 1;
     for (var tick = 0; tick <= ticks; tick++) {
       final y = size.height * tick / ticks;
@@ -277,5 +279,5 @@ class _Grid extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Grid oldDelegate) => ticks != oldDelegate.ticks;
+  bool shouldRepaint(_Grid oldDelegate) => ticks != oldDelegate.ticks || color != oldDelegate.color;
 }

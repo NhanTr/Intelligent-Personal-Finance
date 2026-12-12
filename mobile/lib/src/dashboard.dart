@@ -79,28 +79,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final previousTotals = LedgerSummary(previous);
     return ScreenContent(
       title: 'Tổng quan tài chính',
-      description: 'Theo dõi chênh lệch thu chi và tiền đang đi đâu trong kỳ.',
-      children: [
-        Wrap(
-          spacing: 12,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            OutlinedButton.icon(
-              onPressed: () => _choosePeriod(period),
-              icon: const Icon(Icons.date_range_outlined),
-              label: Text(period.label),
+      actions: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          OutlinedButton.icon(
+            onPressed: () => _choosePeriod(period),
+            icon: const Icon(Icons.date_range_outlined, size: 18),
+            label: Text(period.label),
+          ),
+          FilledButton.icon(
+            onPressed: widget.addEntry,
+            icon: const Icon(Icons.add, size: 20),
+            label: const Text('Thêm giao dịch'),
+          ),
+          if (_selected != null)
+            TextButton(
+              onPressed: () => _changePeriod(null),
+              child: const Text('Về kỳ mặc định'),
             ),
-            if (_selected != null)
-              TextButton(
-                onPressed: () => _changePeriod(null),
-                child: const Text('Về kỳ mặc định'),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
+        ],
+      ),
+      children: [
         if (widget.repository.sample)
-          ..._summary(context, period, current, previous, LedgerSummary(current), previousTotals)
+          ..._summary(
+            period,
+            current,
+            previous,
+            LedgerSummary(current),
+            previousTotals,
+          )
         else
           FutureBuilder<LedgerSummary?>(
             future: _stats,
@@ -112,7 +121,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               if (totals == null) return RetryPanel(retry: () => setState(_loadStats));
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _summary(context, period, current, previous, totals, previousTotals),
+                children: _summary(
+                  period,
+                  current,
+                  previous,
+                  totals,
+                  previousTotals,
+                ),
               );
             },
           ),
@@ -120,78 +135,69 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  List<Widget> _summary(BuildContext context, Period period, List<Entry> current,
-      List<Entry> previous, LedgerSummary totals, LedgerSummary previousTotals) {
+  List<Widget> _summary(
+    Period period,
+    List<Entry> current,
+    List<Entry> previous,
+    LedgerSummary totals,
+    LedgerSummary previousTotals,
+  ) {
     final categories = totals.expenseByCategory.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
+    final shares = Panel(
+      title: 'Chi tiêu theo danh mục',
+      icon: Icons.donut_large,
+      child: categories.isEmpty
+          ? const Text('Kỳ này chưa phát sinh khoản chi.')
+          : Column(
+              children: [
+                for (final category in categories)
+                  _CategoryShare(
+                    label: category.key,
+                    value: category.value,
+                    ratio:
+                        category.value.toDouble() / totals.expenses.toDouble(),
+                  ),
+              ],
+            ),
+    );
+
     return [
-        _Overview(totals: totals, hasEntries: current.isNotEmpty),
-        const SizedBox(height: 20),
-        if (current.isEmpty)
-          InformationPanel(
-            title: 'Chưa có dữ liệu trong kỳ',
-            message: 'Thêm giao dịch hoặc nhập CSV để xem tổng quan tài chính.',
-            icon: Icons.receipt_long_outlined,
-            action: Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: [
-                FilledButton(
-                  onPressed: widget.addEntry,
-                  child: const Text('Thêm giao dịch'),
-                ),
-                OutlinedButton(
-                  onPressed: widget.openLedger,
-                  child: const Text('Mở Thu chi'),
-                ),
-              ],
-            ),
+      _Overview(totals: totals, hasEntries: current.isNotEmpty),
+      const SizedBox(height: 16),
+      if (current.isEmpty)
+        InformationPanel(
+          title: 'Chưa có dữ liệu trong kỳ',
+          message: 'Thêm giao dịch hoặc nhập CSV để xem tổng quan tài chính.',
+          icon: Icons.receipt_long_outlined,
+          action: OutlinedButton(
+            onPressed: widget.openLedger,
+            child: const Text('Mở Thu chi'),
           ),
-        if (widget.entries.isNotEmpty) ...[
-          if (current.isEmpty) const SizedBox(height: 16),
-          ResponsivePair(
-            firstFlex: 4,
-            secondFlex: 3,
-            first: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Panel(
-                  title: 'Chi tiêu theo danh mục',
-                  child: categories.isEmpty
-                      ? const Text('Kỳ này chưa phát sinh khoản chi.')
-                      : Column(
-                          children: categories
-                              .map(
-                                (row) => _CategoryShare(
-                                  label: row.key,
-                                  value: row.value,
-                                  ratio:
-                                      row.value.toDouble() /
-                                      totals.expenses.toDouble(),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                ),
-                const SizedBox(height: 16),
-                _PeriodComparison(
-                  current: totals,
-                  previous: previousTotals,
-                  previousPeriod: period.previous,
-                  hasPrevious: previous.isNotEmpty,
-                ),
-              ],
-            ),
-            second: _CalendarComparison(
-              entries: widget.entries,
-              through: period.end,
-            ),
+        )
+      else
+        ResponsivePair(
+          firstFlex: 3,
+          secondFlex: 2,
+          first: _WeeklyTrend(entries: current, period: period),
+          second: shares,
+        ),
+      if (widget.entries.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        if (current.isEmpty) ...[shares, const SizedBox(height: 16)],
+        ResponsivePair(
+          first: _CalendarComparison(
+            entries: widget.entries,
+            through: period.end,
           ),
-          if (current.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            _WeeklyTrend(entries: current, period: period),
-          ],
-        ],
+          second: _PeriodComparison(
+            current: totals,
+            previous: previousTotals,
+            previousPeriod: period.previous,
+            hasPrevious: previous.isNotEmpty,
+          ),
+        ),
+      ],
     ];
   }
 }
@@ -203,76 +209,111 @@ class _Overview extends StatelessWidget {
   final bool hasEntries;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: SomayColor.deep,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Chênh lệch thu − chi',
-              style: TextStyle(color: Color(0xFFC4DBD1)),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              hasEntries ? money(totals.balance) : '—',
-              style: numberStyle(context, size: 36, color: Colors.white),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Theo giao dịch trong kỳ',
-              style: TextStyle(color: Color(0xFFC4DBD1)),
-            ),
-          ],
-        ),
-      ),
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: SomayColor.wash,
-          border: Border.all(color: SomayColor.line),
-          borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(14),
+  Widget build(BuildContext context) {
+    final balance = AccentPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'Chênh lệch thu − chi',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
           ),
-        ),
-        child: Wrap(
-          spacing: 48,
-          runSpacing: 12,
-          children: [
-            _Metric(
+          const SizedBox(height: 6),
+          Text(
+            hasEntries ? money(totals.balance) : '—',
+            style: numberStyle(context, size: 36, color: Colors.white)
+                .copyWith(fontWeight: FontWeight.w900),
+          ),
+        ],
+      ),
+    );
+    final metrics = IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _Metric(
               label: 'Tổng thu',
               value: hasEntries ? money(totals.income) : '—',
+              icon: Icons.south_west,
+              color: SomayColor.of(context).positive,
+              background: SomayColor.of(context).positiveWash,
             ),
-            _Metric(
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _Metric(
               label: 'Tổng chi',
               value: hasEntries ? money(totals.expenses) : '—',
+              icon: Icons.north_east,
+              color: SomayColor.of(context).rose,
+              background: SomayColor.of(context).roseWash,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    ],
-  );
+    );
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        if (bounds.maxWidth >= 800) {
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 5, child: balance),
+                const SizedBox(width: 12),
+                Expanded(flex: 6, child: metrics),
+              ],
+            ),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [balance, const SizedBox(height: 10), metrics],
+        );
+      },
+    );
+  }
 }
 
 class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value});
+  const _Metric({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+    required this.background,
+  });
+
   final String label;
   final String value;
+  final IconData icon;
+  final Color color;
+  final Color background;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(label, style: const TextStyle(color: SomayColor.muted)),
-      Text(value, style: numberStyle(context, size: 20)),
-    ],
+  Widget build(BuildContext context) => Panel(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Row(
+          children: [
+            IconTile(icon, foreground: color, background: background, size: 30),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(color: SomayColor.of(context).muted),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(value, style: numberStyle(context, size: 21)),
+      ],
+    ),
   );
 }
 
@@ -308,7 +349,7 @@ class _CategoryShare extends StatelessWidget {
           value: ratio,
           minHeight: 5,
           borderRadius: BorderRadius.circular(4),
-          backgroundColor: SomayColor.wash,
+          backgroundColor: SomayColor.of(context).wash,
           semanticsLabel: label,
         ),
       ],
@@ -346,12 +387,13 @@ class _PeriodComparison extends StatelessWidget {
     final largest = changes.firstOrNull;
     return Panel(
       title: 'So với khoảng ngày trước',
+      icon: Icons.history,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             previousPeriod.label,
-            style: const TextStyle(color: SomayColor.muted),
+            style: TextStyle(color: SomayColor.of(context).muted),
           ),
           const SizedBox(height: 10),
           if (!hasPrevious)
@@ -366,7 +408,9 @@ class _PeriodComparison extends StatelessWidget {
               style: numberStyle(
                 context,
                 size: 19,
-                color: delta > BigInt.zero ? SomayColor.rose : SomayColor.teal,
+                color: delta > BigInt.zero
+                    ? SomayColor.of(context).rose
+                    : SomayColor.of(context).positive,
               ),
             ),
             const SizedBox(height: 6),
@@ -407,6 +451,7 @@ class _CalendarComparisonState extends State<_CalendarComparison> {
 
     return Panel(
       title: 'So sánh thu và chi',
+      icon: Icons.stacked_bar_chart,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -427,7 +472,7 @@ class _CalendarComparisonState extends State<_CalendarComparison> {
           Text('Kỳ này · ${periods.current.label}'),
           Text(
             'Kỳ trước · ${periods.previous.label}',
-            style: const TextStyle(color: SomayColor.muted),
+            style: TextStyle(color: SomayColor.of(context).muted),
           ),
           const SizedBox(height: 16),
           ColumnChart(
@@ -441,9 +486,9 @@ class _CalendarComparisonState extends State<_CalendarComparison> {
                 active.expenses,
               ]),
             ],
-            series: const [
-              ChartSeries('Thu', Color(0xFF5C5153)),
-              ChartSeries('Chi', Color(0xFFA1263D)),
+            series: [
+              ChartSeries('Thu', SomayColor.of(context).positive),
+              ChartSeries('Chi', SomayColor.of(context).accent),
             ],
             emptyMessage: 'Chưa phát sinh thu hoặc chi trong hai kỳ này.',
           ),
@@ -473,7 +518,7 @@ class _ComparisonAmounts extends StatelessWidget {
               textAlign: index == 0 ? TextAlign.start : TextAlign.end,
               style: TextStyle(
                 fontSize: 11,
-                color: header ? SomayColor.muted : SomayColor.ink,
+                color: header ? SomayColor.of(context).muted : SomayColor.of(context).ink,
                 fontWeight: header ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
@@ -487,8 +532,8 @@ class _ComparisonAmounts extends StatelessWidget {
       ('Chênh lệch', prior.balance, active.balance),
     ];
     return Table(
-      border: const TableBorder(
-        horizontalInside: BorderSide(color: SomayColor.line),
+      border: TableBorder(
+        horizontalInside: BorderSide(color: SomayColor.of(context).line),
       ),
       children: [
         row(['VND', 'Kỳ trước', 'Kỳ này', 'Thay đổi'], header: true),
@@ -531,6 +576,7 @@ class _WeeklyTrend extends StatelessWidget {
       if (current != null) totals[week] = current + BigInt.from(entry.amount);
     }
     return Panel(
+      icon: Icons.bar_chart_outlined,
       title: firstWeek.isBefore(limit)
           ? 'Chi tiêu 8 tuần gần nhất trong kỳ'
           : 'Xu hướng chi theo tuần',
@@ -541,7 +587,7 @@ class _WeeklyTrend extends StatelessWidget {
           final to = sunday.isAfter(period.end) ? period.end : sunday;
           return ChartGroup(shortDate(from), Period(from, to), [row.value]);
         }).toList(),
-        series: const [ChartSeries('Chi', Color(0xFFA1263D))],
+        series: [ChartSeries('Chi', SomayColor.of(context).accent)],
         emptyMessage: 'Chưa phát sinh chi trong các tuần hiển thị.',
       ),
     );

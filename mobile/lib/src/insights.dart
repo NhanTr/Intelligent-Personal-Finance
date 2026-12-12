@@ -71,12 +71,15 @@ class _ForecastScreenState extends State<ForecastScreen> {
       title: 'Dự báo chi tiêu',
       description: 'Xem tổng chi dự kiến cho 7 ngày để cân đối kế hoạch gần nhất.',
       children: [
-        if (widget.repository.sample) _ScenarioPicker<ForecastMode>(
-          label: 'Kịch bản dự báo mẫu', current: _mode,
-          modes: ForecastMode.values, title: (mode) => mode.label,
-          onChanged: _reload,
-        ),
-        const SizedBox(height: 16),
+        if (widget.repository.sample)
+          _ScenarioPicker<ForecastMode>(
+            label: 'Kịch bản dự báo mẫu',
+            current: _mode,
+            modes: ForecastMode.values,
+            title: (mode) => mode.label,
+            onChanged: _reload,
+          ),
+        if (widget.repository.sample) const SizedBox(height: 16),
         if (forecast.insufficient || total == null)
           InformationPanel(
             title: 'Chưa đủ lịch sử để dự báo',
@@ -89,22 +92,31 @@ class _ForecastScreenState extends State<ForecastScreen> {
             firstFlex: 3,
             secondFlex: 2,
             first: Panel(
+              icon: Icons.timeline,
               title: 'Tổng chi dự kiến trong ${forecast.horizon} ngày',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(money(total), style: numberStyle(context, size: 36, color: SomayColor.teal)),
+                  Text(
+                    money(total),
+                    style: numberStyle(
+                      context,
+                      size: 36,
+                      color: SomayColor.of(context).accent,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Text('${dateLabel(forecast.start)} – ${dateLabel(forecast.end)}'),
                   const SizedBox(height: 14),
                   Text(
                     'Khoảng ${money((total + horizon ~/ BigInt.two) ~/ horizon)} mỗi ngày',
-                    style: const TextStyle(color: SomayColor.muted),
+                    style: TextStyle(color: SomayColor.of(context).muted),
                   ),
                 ],
               ),
             ),
             second: Panel(
+              icon: Icons.analytics_outlined,
               title: 'Nguồn kết quả',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,7 +180,9 @@ class _ForecastHistory extends StatelessWidget {
                             height: row.value == BigInt.zero
                                 ? 2.0 : 5.0 + 55.0 * row.value.toDouble() / max.toDouble(),
                             decoration: BoxDecoration(
-                              color: row.value == BigInt.zero ? SomayColor.line : SomayColor.teal,
+                              color: row.value == BigInt.zero
+                                  ? SomayColor.of(context).line
+                                  : SomayColor.of(context).accent,
                               borderRadius: BorderRadius.circular(3),
                             ),
                           ),
@@ -278,22 +292,36 @@ class _AlertsScreenState extends State<AlertsScreen> {
     final selected = alerts.where((item) => item.id == _selection).firstOrNull ?? alerts.firstOrNull;
     return ScreenContent(
       title: 'Cảnh báo bất thường',
-      description: 'Xem ngữ cảnh của giao dịch được đánh dấu và ghi lại đánh giá của bạn.',
+      description:
+          'Xem lý do giao dịch được đánh dấu và ghi lại đánh giá của bạn.',
+      actions: widget.repository.sample
+          ? null
+          : Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _saving ? null : () => _reload(_mode),
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: const Text('Tải lại cảnh báo'),
+                ),
+                TextButton.icon(
+                  onPressed: _saving ? null : _copyFeedback,
+                  icon: const Icon(Icons.copy_outlined, size: 18),
+                  label: const Text('Sao chép CSV phản hồi'),
+                ),
+              ],
+            ),
       children: [
-        if (widget.repository.sample) _ScenarioPicker<AlertMode>(
-          label: 'Kịch bản cảnh báo mẫu', current: _mode,
-          modes: AlertMode.values, title: (mode) => mode.label,
-          onChanged: _reload,
-        ),
-        const SizedBox(height: 16),
-        if (!widget.repository.sample)
-          Wrap(
-            spacing: 8,
-            children: [
-              OutlinedButton(onPressed: _saving ? null : () => _reload(_mode), child: const Text('Tải lại cảnh báo')),
-              TextButton(onPressed: _saving ? null : _copyFeedback, child: const Text('Sao chép CSV phản hồi')),
-            ],
+        if (widget.repository.sample)
+          _ScenarioPicker<AlertMode>(
+            label: 'Kịch bản cảnh báo mẫu',
+            current: _mode,
+            modes: AlertMode.values,
+            title: (mode) => mode.label,
+            onChanged: _reload,
           ),
+        if (widget.repository.sample) const SizedBox(height: 16),
         if (batch.unavailable)
           const InformationPanel(
             title: 'Mô hình chưa sẵn sàng',
@@ -315,31 +343,59 @@ class _AlertsScreenState extends State<AlertsScreen> {
             secondFlex: 3,
             first: Panel(
               title: 'Giao dịch được đánh dấu',
-              child: Material(
-                type: MaterialType.transparency,
-                child: Column(
-                  children: [
-                    for (final item in alerts)
-                      ListTile(
-                        selected: item.id == selected.id,
-                        selectedTileColor: SomayColor.wash,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        leading: const Icon(Icons.flag_outlined, color: SomayColor.amber),
-                        title: Text(item.category),
-                        subtitle: Text('${money(item.amount)} · ${_reviewLabel(item.id, batch.version)}'),
-                        onTap: () => setState(() => _selection = item.id),
-                      ),
-                  ],
-                ),
-              ),
+              icon: Icons.flag_outlined,
+              child: MediaQuery.sizeOf(context).width < 680
+                  ? DropdownButtonFormField<String>(
+                      key: ValueKey(selected.id),
+                      initialValue: selected.id,
+                      isExpanded: true,
+                      menuMaxHeight: 360,
+                      decoration: const InputDecoration(labelText: 'Chọn giao dịch'),
+                      items: [
+                        for (final item in alerts)
+                          DropdownMenuItem(
+                            value: item.id,
+                            child: Text(
+                              '${item.category} · ${money(item.amount)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (id) => setState(() => _selection = id),
+                    )
+                  : Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      children: [
+                        for (final item in alerts)
+                          ListTile(
+                            selected: item.id == selected.id,
+                            selectedTileColor: SomayColor.of(context).wash,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(SomayRadius.control),
+                            ),
+                            leading: IconTile(
+                              Icons.flag_outlined,
+                              foreground: SomayColor.of(context).amber,
+                              background: SomayColor.of(context).amberWash,
+                            ),
+                            title: Text(item.category),
+                            subtitle: Text('${money(item.amount)} · ${_reviewLabel(item.id, batch.version)}'),
+                            onTap: () => setState(() => _selection = item.id),
+                          ),
+                      ],
+                    ),
+                  ),
             ),
             second: Panel(
               title: selected.category,
+              icon: Icons.receipt_long_outlined,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(money(selected.amount), style: numberStyle(context, size: 30)),
-                  Text(selected.timeLabel, style: const TextStyle(color: SomayColor.muted)),
+                  Text(selected.timeLabel, style: TextStyle(color: SomayColor.of(context).muted)),
                   const SizedBox(height: 18),
                   _ScoreGauge(score: selected.score, threshold: selected.threshold),
                   const SizedBox(height: 18),
@@ -350,7 +406,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                       child: Text('• $reason'),
                     ),
                   const SizedBox(height: 16),
-                  Text(_reviewLabel(selected.id, batch.version), style: const TextStyle(color: SomayColor.muted)),
+                  Text(_reviewLabel(selected.id, batch.version), style: TextStyle(color: SomayColor.of(context).muted)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8, runSpacing: 8,
@@ -405,8 +461,8 @@ class _ScoreGauge extends StatelessWidget {
         Wrap(
           spacing: 16, runSpacing: 4,
           children: [
-            Text('Điểm ${_number(score)}', style: const TextStyle(color: SomayColor.teal, fontWeight: FontWeight.w800)),
-            Text('Ngưỡng ${_number(threshold)}', style: const TextStyle(color: SomayColor.rose)),
+            Text('Điểm ${_number(score)}', style: TextStyle(color: SomayColor.of(context).accent, fontWeight: FontWeight.w800)),
+            Text('Ngưỡng ${_number(threshold)}', style: TextStyle(color: SomayColor.of(context).rose)),
           ],
         ),
         const SizedBox(height: 10),
@@ -417,18 +473,18 @@ class _ScoreGauge extends StatelessWidget {
             height: 18,
             child: Stack(
               children: [
-                const Positioned(
+                Positioned(
                   top: 6, left: 0, right: 0,
-                  child: SizedBox(height: 6, child: ColoredBox(color: SomayColor.wash)),
+                  child: SizedBox(height: 6, child: ColoredBox(color: SomayColor.of(context).wash)),
                 ),
                 Positioned(
                   left: x(threshold) + 5, top: 0,
-                  child: const SizedBox(height: 18, width: 2, child: ColoredBox(color: SomayColor.rose)),
+                  child: SizedBox(height: 18, width: 2, child: ColoredBox(color: SomayColor.of(context).rose)),
                 ),
                 Positioned(
                   left: x(score), top: 3,
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(color: SomayColor.teal, shape: BoxShape.circle),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: SomayColor.of(context).accent, shape: BoxShape.circle),
                     child: SizedBox.square(dimension: 12),
                   ),
                 ),
