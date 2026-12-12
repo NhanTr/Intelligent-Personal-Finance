@@ -43,14 +43,36 @@ def db_rows(services, sql, params=()):
         return connection.execute(sql, params).fetchall()
 
 
-def upload(page, content=None, name="stats.csv"):
+MANUAL_TRANSACTIONS = json.loads((ROOT / "frontend/fixtures/manual_transactions.json").read_text(encoding="utf-8"))
+
+
+def select(page, label, option):
+    field = page.get_by_label(label, exact=True)
+    field.fill("")
+    field.fill(option)
+    page.get_by_role("option", name=option, exact=True).click()
+    expect(field).to_have_value(option)
+
+
+def create_manual_transaction(page, row):
     nav(page, "Thu chi")
-    if not page.get_by_role("radio", name="Nhập CSV", exact=True).is_checked():
-        act(page, lambda: page.get_by_text("Nhập CSV", exact=True).click())
-    act(page, lambda: page.locator('input[type="file"]').set_input_files(
-        {"name": name, "mimeType": "text/csv", "buffer": content}
-        if content is not None else str(ROOT / "contracts/samples/http_stats_duy.csv")))
-    button(page, "Nhập toàn bộ CSV")
+    if not page.get_by_role("radio", name="Thêm", exact=True).is_checked():
+        act(page, lambda: page.get_by_text("Thêm", exact=True).click())
+    page.get_by_label("Mã giao dịch", exact=True).fill(row["transaction_id"])
+    page.get_by_label("Thời điểm (ISO-8601, có múi giờ)", exact=True).fill(row["timestamp"])
+    select(page, "Chiều giao dịch", "Thu" if row["type"] == "income" else "Chi")
+    labels = {"salary": "Lương", "food": "Ăn uống", "transport": "Di chuyển",
+              "shopping": "Mua sắm", "transfer": "Chuyển nội bộ"}
+    select(page, "Danh mục", labels[row["category"]])
+    page.get_by_label("Số tiền (VND)", exact=True).fill(str(row["amount_vnd"]))
+    page.get_by_label("Ghi chú", exact=True).fill(row.get("note") or "")
+    button(page, "Lưu giao dịch")
+    expect(page.get_by_text("Đã lưu giao dịch vào SQLite.", exact=True)).to_be_visible()
+
+
+def enter_manual_transactions(page):
+    for row in MANUAL_TRANSACTIONS:
+        create_manual_transaction(page, row)
 
 
 def stats_period(page, start="2026-11-01", end="2026-11-30"):
@@ -91,8 +113,8 @@ def test_f1_f5_chain_persistence_and_hand_checked_numbers(page, services):
     button(page, "Xóa giao dịch")
     expect(page.get_by_text("Đã xóa giao dịch.", exact=True)).to_be_visible()
     assert not db_rows(services, "SELECT 1 FROM transactions WHERE transaction_id='requested-id'")
-    upload(page)
-    expect(page.get_by_text("Số dòng chấp nhận: 7", exact=True)).to_be_visible()
+    enter_manual_transactions(page)
+    assert db_rows(services, "SELECT count(*) FROM transactions WHERE transaction_id LIKE 'GD%'") == [(7,)]
     stats_period(page)
     for value in ("8.000.000 VND", "750.000 VND", "7.250.000 VND"):
         expect(page.get_by_test_id("stMetricValue").filter(has_text=value)).to_be_visible()
@@ -133,23 +155,29 @@ def test_f1_f5_chain_persistence_and_hand_checked_numbers(page, services):
     expect(page.get_by_text("Đã lưu SQLite: Sai", exact=True)).to_be_visible()
 
 
-def test_csv_rollback_duplicate_and_owner_warning(page, services):
+def test_manual_validation_duplicate_and_no_import_ui(page, services):
     login(page)
-    broken = b'transaction_id,timestamp,type,amount_vnd,category,is_internal_transfer\nx,2026-11-01T12:00:00+07:00,expense,100,food,false\ny,broken,expense,-1,food,false\n'
-    upload(page, broken, "bad.csv")
-    expect(page.get_by_text("CSV bị từ chối toàn bộ.", exact=False)).to_be_visible()
-    expect(page.get_by_text("Số dòng chấp nhận: 0", exact=True)).to_be_visible()
-    assert not db_rows(services, "SELECT 1 FROM transactions WHERE transaction_id='x'")
-    upload(page)
-    expect(page.get_by_text("Số dòng chấp nhận: 7", exact=True)).to_be_visible()
-    button(page, "Nhập toàn bộ CSV")
-    expect(page.get_by_text("Số dòng chấp nhận: 0", exact=True)).to_be_visible()
-    assert db_rows(services, "SELECT count(*) FROM transactions WHERE transaction_id LIKE 'GD%'") == [(7,)]
-    foreign = b'transaction_id,user_id,timestamp,type,amount_vnd,category,is_internal_transfer\nforeign,user_002,2026-11-01T12:00:00+07:00,expense,100,food,false\n'
-    upload(page, foreign, "foreign.csv")
-    expect(page.get_by_text("Số dòng chấp nhận: 1", exact=True)).to_be_visible()
-    expect(page.get_by_text("Cảnh báo", exact=True).last).to_be_visible()
-    assert db_rows(services, "SELECT user_id FROM transactions WHERE transaction_id='foreign'") == [("user_001",)]
+    nav(page, "Thu chi")
+    expect(page.locator('input[type="file"]')).to_have_count(0)
+    expect(page.get_by_role("radio", name="Nhập CSV", exact=True)).to_have_count(0)
+    page.get_by_label("Mã giao dịch", exact=True).fill("manual-invalid")
+    page.get_by_label("Thời điểm (ISO-8601, có múi giờ)", exact=True).fill("broken")
+    button(page, "Lưu giao dịch")
+    expect(page.get_by_text("VALIDATION_ERROR", exact=False)).to_be_visible()
+    assert not db_rows(services, "SELECT 1 FROM transactions WHERE transaction_id='manual-invalid'")
+    row = MANUAL_TRANSACTIONS[0]
+    create_manual_transaction(page, row)
+    page.get_by_label("Mã giao dịch", exact=True).fill(row["transaction_id"])
+    page.get_by_label("Thời điểm (ISO-8601, có múi giờ)", exact=True).fill(row["timestamp"])
+    page.get_by_label("Số tiền (VND)", exact=True).fill("999")
+    button(page, "Lưu giao dịch")
+    expect(page.get_by_text("DUPLICATE_TRANSACTION", exact=False)).to_be_visible()
+    assert db_rows(services, "SELECT user_id,amount_vnd FROM transactions WHERE transaction_id=?",
+                   (row["transaction_id"],)) == [("user_001", 8000000)]
+    with services.api() as api:
+        denied = api.post("/transactions", json={**row, "transaction_id": "foreign", "user_id": "user_002"})
+        assert denied.status_code == 422
+    assert not db_rows(services, "SELECT 1 FROM transactions WHERE transaction_id='foreign'")
 
 
 def test_two_sessions_owner_isolation_and_revoked_login(page, browser, services):
@@ -212,13 +240,13 @@ def test_model_failure_keeps_core_working(page, services):
     login(page)
     nav(page, "Dự báo")
     expect(page.get_by_text("Dự báo cơ sở:", exact=False)).to_be_visible()
-    # CSV hand-check: user_001 expenses from 15–21 August total 679,000 VND.
+    # Seed snapshot hand-check: user_001 expenses from 15–21 August total 679,000 VND.
     expect(page.get_by_test_id("stMetricValue")).to_have_text("679.000 VND")
     nav(page, "Cảnh báo")
     expect(page.get_by_text("Mô hình phát hiện bất thường chưa sẵn sàng.", exact=False)).to_be_visible()
     expect(page.get_by_role("button", name="Đúng", exact=True)).to_have_count(0)
-    upload(page)
-    expect(page.get_by_text("Số dòng chấp nhận: 7", exact=True)).to_be_visible()
+    enter_manual_transactions(page)
+    assert db_rows(services, "SELECT count(*) FROM transactions WHERE transaction_id LIKE 'GD%'") == [(7,)]
 
 
 def test_stale_feedback_requires_new_confirmation(page, services):

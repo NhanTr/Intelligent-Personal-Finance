@@ -316,7 +316,7 @@ def test_two_users_same_id_are_isolated_in_scores_feedback_and_export(client, db
     other = bearer(login(client, 'user_002'))
     tid, payload = alert_detail(client, headers)
     original = client.get(f'/transactions/{tid}', headers=headers).json()
-    original.pop('user_id')
+    original = {k:original[k] for k in ('transaction_id','timestamp','type','amount_vnd','category','is_internal_transfer','note')}
     original['amount_vnd'] = 8_000_000
     assert client.post('/transactions', headers=other, json=original).status_code == 201
     result = client.post(f'/anomalies/{tid}/feedback', headers=headers, json=payload)

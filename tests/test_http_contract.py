@@ -67,7 +67,7 @@ def test_each_operation_declares_security_and_errors(contract):
             if method not in HTTP_METHODS:
                 continue
             ids.append(operation["operationId"])
-            is_public = path in {"/health", "/auth/login"}
+            is_public = path in {"/health", "/auth/login"} or path.startswith("/webhooks/")
             assert operation.get("security", contract["security"]) == (
                 [] if is_public else [{"bearerAuth": []}]
             )
@@ -146,9 +146,8 @@ def test_http_sample_maps_to_ml_without_losing_time_money_or_transfer(contract):
     assert (income, expense, income - expense) == (8_000_000, 750_000, 7_250_000)
 
 
-def test_atomic_import_error_and_feedback_owner_boundary(contract):
-    sample = contract["components"]["examples"]["csvRejected"]["value"]
-    assert sample["accepted"] == 0 and sample["errors"]
+def test_removed_import_and_feedback_owner_boundary(contract):
+    assert "/transactions/import" not in contract["paths"]
     feedback = {"is_confirmed_anomaly": True, "model_version": "v1.0.0",
                 "transaction_fingerprint": "a" * 64}
     validate = validator(contract, {"$ref": "#/components/schemas/FeedbackInput"})
@@ -230,12 +229,8 @@ def test_single_alert_example_header_matches_its_snapshot(contract):
     assert request["content"]["application/json"]["example"]["transaction_fingerprint"] == fingerprint
 
 
-def test_csv_precision_example_rejects_the_whole_file(contract):
-    sample = contract["components"]["examples"]["csvTimestampRejected"]["value"]
-    validator(contract, {"$ref": "#/components/schemas/CsvImportResult"}).validate(sample)
-    assert sample["accepted"] == 0
-    assert sample["errors"][0]["line"] == 3
-    assert sample["errors"][0]["field"] == "timestamp"
+def test_feedback_export_remains_five_fields_without_transaction_upload(contract):
+    assert '/transactions/import' not in contract['paths']
     assert set(contract["components"]["schemas"]["FeedbackRecord"]["properties"]) == {
         "transaction_id", "user_id", "is_confirmed_anomaly", "model_version", "created_at",
     }

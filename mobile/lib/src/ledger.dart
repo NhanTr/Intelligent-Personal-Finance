@@ -1,8 +1,6 @@
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
-import 'demo_repository.dart' show CsvResult;
 import 'design.dart';
 import 'finance.dart';
 
@@ -22,23 +20,51 @@ class LedgerScreen extends StatefulWidget {
   State<LedgerScreen> createState() => LedgerScreenState();
 }
 
-enum _EntryAction { edit, remove }
-
-enum _LedgerAction { importCsv }
+enum _EntryAction { edit, remove, unlink }
 
 class LedgerScreenState extends State<LedgerScreen> {
   static const _pageSize = 30;
   EntryKind? _kind;
   String? _category;
   Period? _period;
-  bool _importing = false;
   bool _writing = false;
+  Map<String, String> _walletNames = {};
   int _visible = _pageSize;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWalletNames();
+  }
+
+  @override
+  void didUpdateWidget(LedgerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.entries, widget.entries)) _loadWalletNames();
+  }
+
+  Future<void> _loadWalletNames() async {
+    final repository = widget.repository;
+    if (repository is! ApiRepository) return;
+    try {
+      final data = await repository.bankingRequest('GET', '/wallets');
+      if (!mounted) return;
+      setState(
+        () => _walletNames = {
+          for (final wallet in (data['items'] as List).cast<Map>())
+            wallet['wallet_id'] as String:
+                '${wallet['name']}${wallet['account_number'] == null ? '' : ' · ${wallet['account_number']}'}',
+        },
+      );
+    } on RequestFailure {
+      // The transaction list still works if wallet names are unavailable.
+    }
+  }
 
   Future<void> addEntry() => _edit();
 
   Future<void> _edit([Entry? existing]) async {
-    if (_writing || _importing) return;
+    if (_writing) return;
     final draft = await showDialog<Entry>(
       context: context,
       builder: (context) => _EntryEditor(
@@ -54,25 +80,47 @@ class LedgerScreenState extends State<LedgerScreen> {
     );
   }
 
+  Future<void> _unlink(Entry entry) async {
+    final repository = widget.repository;
+    if (repository is! ApiRepository || entry.transferId == null) return;
+    await _write(() async {
+      await repository.bankingRequest(
+        'DELETE',
+        '/transfers/${entry.transferId}',
+      );
+    }, 'Đã hủy liên kết. Hai giao dịch cần được phân loại lại.');
+  }
+
   Future<void> _remove(Entry entry) async {
-    if (_writing || _importing) return;
+    if (_writing) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Xóa giao dịch?'),
-        content: Text('${entry.category} · ${money(entry.amount)} · ${dateLabel(entry.day)}'),
+        content: Text(
+          '${entry.category} · ${money(entry.amount)} · ${dateLabel(entry.day)}',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Xóa')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Xóa'),
+          ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
-    await _write(() => widget.repository.deleteEntry(entry.id), 'Đã xóa giao dịch.');
+    await _write(
+      () => widget.repository.deleteEntry(entry.id),
+      'Đã xóa giao dịch.',
+    );
   }
 
   Future<void> _write(Future<void> Function() request, String message) async {
-    if (_writing || _importing) return;
+    if (_writing) return;
     setState(() => _writing = true);
     try {
       await request();
@@ -93,7 +141,9 @@ class LedgerScreenState extends State<LedgerScreen> {
       firstDate: DateTime(1),
       lastDate: DateTime(9999, 12, 31),
       helpText: 'Lọc theo ngày giao dịch',
-      initialDateRange: current == null ? null : DateTimeRange(start: current.start, end: current.end),
+      initialDateRange: current == null
+          ? null
+          : DateTimeRange(start: current.start, end: current.end),
     );
     if (result != null && mounted) {
       setState(() {
@@ -102,65 +152,6 @@ class LedgerScreenState extends State<LedgerScreen> {
       });
     }
   }
-
-  Future<void> _import() async {
-    if (_importing || _writing) return;
-    setState(() => _importing = true);
-    try {
-      final file = await openFile(acceptedTypeGroups: const [
-        XTypeGroup(
-          label: 'CSV', extensions: ['csv'],
-          mimeTypes: ['text/csv', 'text/comma-separated-values'],
-          uniformTypeIdentifiers: ['public.comma-separated-values-text'],
-        ),
-      ]);
-      if (file == null || !mounted) return;
-      final bytes = await file.readAsBytes();
-      if (!mounted) return;
-      final result = await widget.repository.importFile(file.name, bytes);
-      if (!mounted) return;
-      if (result.count > 0) {
-        setState(_clearFilters);
-        widget.onChange();
-      }
-      await _showImportResult(result);
-    } on RequestFailure catch (error) {
-      if (mounted) await _showImportResult(CsvResult(errors: [error.message]));
-    } on FormatException {
-      if (mounted) {
-        await _showImportResult(const CsvResult(errors: ['Không đọc được tệp CSV mã hóa UTF-8.']));
-      }
-    } on Exception {
-      if (mounted) {
-        await _showImportResult(const CsvResult(errors: ['Không mở được tệp. Hãy chọn lại tệp CSV.']));
-      }
-    } finally {
-      if (mounted) setState(() => _importing = false);
-    }
-  }
-
-  Future<void> _showImportResult(CsvResult result) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(result.errors.isEmpty ? 'Đã nhập CSV' : 'CSV cần sửa'),
-      scrollable: true,
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('Đã nhập ${result.count} giao dịch.'),
-          if (result.ignoredOwner)
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Text('Cột user_id được bỏ qua. Mọi dòng nhập thuộc tài khoản đang mở.'),
-            ),
-          for (final error in [...result.errors, ...result.warnings])
-            Padding(padding: const EdgeInsets.only(top: 8), child: Text(error)),
-        ],
-      ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Đóng'))],
-    ),
-  );
 
   void _notify(String message) {
     ScaffoldMessenger.of(context)
@@ -191,28 +182,16 @@ class LedgerScreenState extends State<LedgerScreen> {
     final summary = LedgerSummary(filtered);
     return ScreenContent(
       title: 'Thu chi',
+      description: 'Tiền mặt nhập tay · Ngân hàng tự cập nhật qua SePay.',
       actions: Wrap(
         spacing: 8,
         runSpacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           FilledButton.icon(
-            onPressed: _writing || _importing ? null : addEntry,
+            onPressed: _writing ? null : addEntry,
             icon: const Icon(Icons.add),
             label: const Text('Thêm giao dịch'),
-          ),
-          if (_importing)
-            Semantics(liveRegion: true, child: const Text('Đang đọc tệp…')),
-          PopupMenuButton<_LedgerAction>(
-            enabled: !_importing && !_writing,
-            tooltip: 'Tác vụ Thu chi',
-            onSelected: (_) => _import(),
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: _LedgerAction.importCsv,
-                child: Text('Nhập CSV'),
-              ),
-            ],
           ),
         ],
       ),
@@ -309,7 +288,7 @@ class LedgerScreenState extends State<LedgerScreen> {
                 ? 'Chưa có giao dịch'
                 : 'Không có giao dịch phù hợp',
             message: widget.entries.isEmpty
-                ? 'Thêm giao dịch đầu tiên hoặc nhập CSV để bắt đầu.'
+                ? 'Nhập giao dịch tiền mặt hoặc kết nối SePay để bắt đầu.'
                 : 'Bạn có thể đổi khoảng ngày, loại hoặc danh mục để xem giao dịch khác.',
             icon: Icons.receipt_long_outlined,
           )
@@ -322,8 +301,10 @@ class LedgerScreenState extends State<LedgerScreen> {
                 for (final entry in filtered.take(_visible))
                   _EntryRow(
                     entry: entry,
+                    walletName: _walletNames[entry.walletId],
                     edit: () => _edit(entry),
                     remove: () => _remove(entry),
+                    unlink: () => _unlink(entry),
                   ),
                 if (filtered.length > _visible)
                   Align(
@@ -365,10 +346,14 @@ class _EntryRow extends StatelessWidget {
     required this.entry,
     required this.edit,
     required this.remove,
+    required this.unlink,
+    this.walletName,
   });
   final Entry entry;
   final VoidCallback edit;
   final VoidCallback remove;
+  final VoidCallback unlink;
+  final String? walletName;
 
   @override
   Widget build(BuildContext context) {
@@ -407,6 +392,24 @@ class _EntryRow extends StatelessWidget {
                       details,
                       style: TextStyle(color: palette.muted, fontSize: 12),
                     ),
+                    Text(
+                      entry.bank
+                          ? 'SePay · ${entry.needsReview ? 'Cần xem lại' : 'Đã phân loại'}'
+                          : entry.source == 'cash'
+                          ? 'Tiền mặt'
+                          : 'Dữ liệu cũ',
+                      style: TextStyle(color: palette.muted, fontSize: 12),
+                    ),
+                    if (walletName != null)
+                      Text(
+                        walletName!,
+                        style: TextStyle(color: palette.muted, fontSize: 12),
+                      ),
+                    if (entry.providerContent != null)
+                      Text(
+                        entry.providerContent!,
+                        style: TextStyle(color: palette.muted),
+                      ),
                   ],
                 ),
               ),
@@ -424,9 +427,21 @@ class _EntryRow extends StatelessWidget {
             PopupMenuButton<_EntryAction>(
               padding: EdgeInsets.zero,
               tooltip: 'Thao tác với ${entry.category}',
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: _EntryAction.edit, child: Text('Sửa')),
-                PopupMenuItem(value: _EntryAction.remove, child: Text('Xóa')),
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: _EntryAction.edit,
+                  child: Text('Sửa'),
+                ),
+                if (!entry.bank)
+                  const PopupMenuItem(
+                    value: _EntryAction.remove,
+                    child: Text('Xóa'),
+                  ),
+                if (entry.transferId != null)
+                  const PopupMenuItem(
+                    value: _EntryAction.unlink,
+                    child: Text('Hủy liên kết chuyển nội bộ'),
+                  ),
               ],
               onSelected: (action) {
                 switch (action) {
@@ -434,6 +449,8 @@ class _EntryRow extends StatelessWidget {
                     edit();
                   case _EntryAction.remove:
                     remove();
+                  case _EntryAction.unlink:
+                    unlink();
                 }
               },
             ),
@@ -479,6 +496,8 @@ class _EntryEditorState extends State<_EntryEditor> {
   bool _advancedTime = false;
   bool _showTimeError = false;
   bool get _live => widget.apiCategories.isNotEmpty;
+  bool get _bank => widget.original?.bank ?? false;
+  bool get _linked => widget.original?.transferId != null;
 
   @override
   void dispose() {
@@ -548,7 +567,12 @@ class _EntryEditorState extends State<_EntryEditor> {
         note: _note.text.trim(),
         categoryCode: _live ? _category : null,
         timestamp: timestamp,
-        incomingTransfer: _incoming,
+        incomingTransfer: _bank ? widget.original!.incomingTransfer : _incoming,
+        source: widget.original?.source ?? 'cash',
+        walletId: widget.original?.walletId,
+        providerContent: widget.original?.providerContent,
+        needsReview: widget.original?.needsReview ?? false,
+        transferId: widget.original?.transferId,
       ),
     );
   }
@@ -583,6 +607,7 @@ class _EntryEditorState extends State<_EntryEditor> {
             children: [
               TextFormField(
                 controller: _amount,
+                readOnly: _bank,
                 keyboardType: TextInputType.number,
                 style: numberStyle(context, size: 22),
                 decoration: const InputDecoration(labelText: 'Số tiền (VND)'),
@@ -595,7 +620,7 @@ class _EntryEditorState extends State<_EntryEditor> {
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
-                onPressed: _selectDay,
+                onPressed: _bank ? null : _selectDay,
                 icon: const Icon(Icons.calendar_today_outlined),
                 label: Text(
                   _live ? 'Chọn ngày và giờ' : 'Ngày ${dateLabel(_day)}',
@@ -644,6 +669,7 @@ class _EntryEditorState extends State<_EntryEditor> {
                 if (_advancedTime)
                   TextFormField(
                     controller: _timestamp,
+                    readOnly: _bank,
                     decoration: const InputDecoration(
                       labelText: 'Thời điểm (ISO-8601)',
                       helperText: 'Ví dụ 2026-11-01T12:00:00+07:00',
@@ -660,16 +686,33 @@ class _EntryEditorState extends State<_EntryEditor> {
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Loại giao dịch'),
                 items: [
-                  for (final kind in EntryKind.values)
+                  for (final kind in EntryKind.values.where(
+                    (kind) =>
+                        !_bank ||
+                        kind == EntryKind.transfer ||
+                        kind.name ==
+                            (widget.original!.incomingTransfer
+                                ? 'income'
+                                : 'expense'),
+                  ))
                     DropdownMenuItem(value: kind, child: Text(kind.label)),
                 ],
-                onChanged: (value) {
-                  if (value == null || value == _kind) return;
-                  setState(() {
-                    _kind = value;
-                    _category = null;
-                  });
-                },
+                onChanged: _linked
+                    ? null
+                    : (value) {
+                        if (_bank &&
+                            value != EntryKind.transfer &&
+                            value?.name !=
+                                (widget.original!.incomingTransfer
+                                    ? 'income'
+                                    : 'expense'))
+                          return;
+                        if (value == null || value == _kind) return;
+                        setState(() {
+                          _kind = value;
+                          _category = null;
+                        });
+                      },
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
@@ -684,14 +727,16 @@ class _EntryEditorState extends State<_EntryEditor> {
                       child: Text(widget.apiCategories[name] ?? name),
                     ),
                 ],
-                onChanged: (value) => _category = value,
+                onChanged: _linked ? null : (value) => _category = value,
                 validator: (value) => value == null ? 'Chọn danh mục.' : null,
               ),
               if (_live && _kind == EntryKind.transfer)
                 SwitchListTile(
                   title: const Text('Tiền chuyển vào'),
                   value: _incoming,
-                  onChanged: (value) => setState(() => _incoming = value),
+                  onChanged: _bank
+                      ? null
+                      : (value) => setState(() => _incoming = value),
                 ),
               const SizedBox(height: 12),
               TextFormField(

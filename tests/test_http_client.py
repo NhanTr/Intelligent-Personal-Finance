@@ -1,5 +1,8 @@
 """The UI adapter exercises FastAPI/SQLite without replacing its responses."""
 
+import json
+from pathlib import Path
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -58,15 +61,19 @@ def test_logout_invalid_session_and_owner_boundary(ui_client):
     assert unauthenticated.value.status == 401
 
 
-def test_csv_error_keeps_line_details_and_is_atomic(ui_client):
+def test_manual_validation_and_duplicate_errors_preserve_stored_row(ui_client):
     client, db = ui_client
-    data = b'transaction_id,timestamp,type,amount_vnd,category,is_internal_transfer\nx,2026-11-01T12:00:00+07:00,expense,100,food,false\ny,broken,expense,-1,food,false\n'
     with pytest.raises(HttpApiError) as rejected:
-        client.import_csv("bad.csv", data)
-    assert rejected.value.csv_result["accepted"] == 0
-    assert {e["line"] for e in rejected.value.csv_result["errors"]} == {3}
+        client.create_transaction({**payload(), "amount_vnd": -1})
+    assert rejected.value.status == 422 and rejected.value.code == "VALIDATION_ERROR"
+    assert any(error["field"] == "amount_vnd" for error in rejected.value.details)
+    client.create_transaction(payload())
+    with pytest.raises(HttpApiError) as duplicate:
+        client.create_transaction({**payload(), "amount_vnd": 999})
+    assert duplicate.value.status == 409 and duplicate.value.code == "DUPLICATE_TRANSACTION"
     with db.connect() as conn:
-        assert conn.execute("SELECT count(*) FROM transactions WHERE transaction_id='x'").fetchone()[0] == 0
+        assert [tuple(row) for row in conn.execute("SELECT amount_vnd FROM transactions WHERE transaction_id='ui-test'")] == [(123456,)]
+    assert not hasattr(client, "import_csv")
 
 
 def test_network_failure_has_no_write_retry_or_mock_fallback():
@@ -99,8 +106,8 @@ def test_invalid_response_is_rejected_and_401_clears_session():
 
 def test_stats_and_budget_are_owner_scoped_http_data(ui_client):
     client, _ = ui_client
-    from pathlib import Path
-    client.import_csv("stats.csv", Path("contracts/samples/http_stats_duy.csv").read_bytes())
+    for row in json.loads(Path("frontend/fixtures/manual_transactions.json").read_text(encoding="utf-8")):
+        client.create_transaction(row)
     result = client.stats("2026-11-01", "2026-11-30")
     assert result["totals"] == {"income_vnd": 8000000, "expense_vnd": 750000, "balance_vnd": 7250000}
     assert {r["category"]: r["expense_vnd"] for r in result["categories"]} == {"food": 300000, "transport": 150000, "shopping": 300000}

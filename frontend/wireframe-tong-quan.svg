@@ -35,8 +35,8 @@
     <path class="rule" d="M233 153h310 M233 171h310"/>
     <text class="quiet" x="223" y="204">Cuối bảng: Thu · Chi · Chênh lệch</text>
     <rect class="field" x="223" y="216" width="331" height="34" rx="4"/>
-    <text x="233" y="238">Thêm · Nhập CSV · Sửa hoặc xóa</text>
-    <text class="quiet" x="18" y="279">CSV: chọn file → xem trước hoặc xem lỗi theo dòng → xác nhận nhập</text>
+    <text x="233" y="238">Thêm · Sửa hoặc xóa</text>
+    <text class="quiet" x="18" y="279">Thủ công: nhập giao dịch → kiểm tra dữ liệu → xác nhận lưu</text>
   </g>
 
   <g transform="translate(634 103)">

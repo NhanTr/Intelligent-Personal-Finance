@@ -8,7 +8,7 @@ import pandas as pd
 import altair as alt
 import streamlit as st
 from api_client import MockApiClient, ApiError
-from core import validate, savings, money
+from core import savings, money
 from dashboard import compare_periods
 from ml_contract import MLContractError
 from mock_ml_client import MockMLContractClient
@@ -33,7 +33,6 @@ def switch_account():
 def open_transaction_form():
     st.session_state.nav = "Thu chi"
     st.session_state.tx_actions = True
-    st.session_state.tx_tabs = "Thêm giao dịch"
 
 
 try:
@@ -264,64 +263,25 @@ try:
         if st.session_state.get("notice"):
             st.success(st.session_state.pop("notice"))
 
-        with st.expander("Thêm giao dịch hoặc nhập CSV", key="tx_actions", on_change="rerun"):
-            add_tab, import_tab = st.tabs(["Thêm giao dịch", "Nhập CSV"], key="tx_tabs", on_change="rerun")
-            with add_tab:
-                tx_type = st.selectbox("Loại giao dịch", list(CATEGORIES), key="tx_add_type")
-                with st.form("tx_add"):
-                    a, b = st.columns(2)
-                    day = a.date_input("Ngày giao dịch", dates[1], format="DD/MM/YYYY")
-                    amount = b.number_input("Số tiền (VND)", min_value=0, step=1000)
-                    cat = st.selectbox("Danh mục", CATEGORIES[tx_type])
-                    note = st.text_input("Ghi chú (không bắt buộc)")
-                    add = st.form_submit_button("Thêm giao dịch", type="primary")
-                if add:
-                    if amount <= 0:
-                        st.error("Vui lòng nhập số tiền lớn hơn 0.")
-                    else:
-                        item = {"transaction_id": str(uuid.uuid4()), "date": str(day), "type": TYPES[tx_type],
-                                "amount": amount, "category": cat, "note": note}
-                        client.add_transaction(user, item)
-                        st.session_state.tx_saved_rows = [item]
-                        st.session_state.notice = "Đã thêm giao dịch vào danh sách của phiên."
-                        st.rerun()
-            with import_tab:
-                primary_caption("CSV UTF-8, ngày YYYY-MM-DD, số tiền nguyên và không dùng dấu phân cách hàng nghìn.")
-                st.caption("Chỉ nhập khi toàn bộ file hợp lệ. Mã giao dịch trùng trong file hoặc trong tài khoản sẽ bị từ chối.")
-                upload_id = st.session_state.get("tx_upload_id", 0)
-                upload = st.file_uploader("Chọn file CSV", type="csv", key=f"tx_upload_{upload_id}")
-                if upload:
-                    try:
-                        data = pd.read_csv(upload, encoding="utf-8-sig", dtype=str, keep_default_na=False)
-                        normalized, errors, warnings = validate(data, user, [row["transaction_id"] for row in all_rows])
-                        for warning in warnings:
-                            st.warning(warning)
-                        if errors:
-                            st.error("File có lỗi. Chưa lưu dòng nào.")
-                            data_table("Lỗi CSV", ["Dòng", "Chi tiết"], [(e["line"], e["message"]) for e in errors], scroll=True)
-                        elif data.empty:
-                            st.warning("File không có dòng dữ liệu.")
-                        else:
-                            st.success(f"{len(data)} dòng hợp lệ. Xem trước rồi xác nhận nhập vào phiên.")
-                            data_table("Xem trước CSV", list(data.columns), data.head(20).itertuples(index=False, name=None), scroll=True)
-                            if len(data) > 20:
-                                st.caption("Hiển thị 20 dòng đầu. Toàn bộ file đã được kiểm tra.")
-                            if st.button("Nhập vào phiên giả lập", type="primary"):
-                                result = client.import_transactions(user, data)
-                                if result["errors"]:
-                                    st.error("Không nhập được dữ liệu. Chưa lưu dòng nào.")
-                                    data_table("Lỗi nhập CSV", ["Dòng", "Chi tiết"],
-                                               [(e["line"], e["message"]) for e in result["errors"]], scroll=True)
-                                else:
-                                    imported_ids = set(normalized["transaction_id"].str.strip())
-                                    st.session_state.tx_saved_rows = [
-                                        row for row in client.get_transactions(user) if row["transaction_id"] in imported_ids
-                                    ]
-                                    st.session_state.notice = f"Đã nhập {result['accepted']} giao dịch vào danh sách của phiên."
-                                    st.session_state.tx_upload_id = upload_id + 1
-                                    st.rerun()
-                    except (ValueError, UnicodeError, pd.errors.ParserError) as exc:
-                        st.error(f"Không đọc được CSV: {exc}")
+        with st.expander("Thêm giao dịch", key="tx_actions", on_change="rerun"):
+            tx_type = st.selectbox("Loại giao dịch", list(CATEGORIES), key="tx_add_type")
+            with st.form("tx_add"):
+                a, b = st.columns(2)
+                day = a.date_input("Ngày giao dịch", dates[1], format="DD/MM/YYYY")
+                amount = b.number_input("Số tiền (VND)", min_value=0, step=1000)
+                cat = st.selectbox("Danh mục", CATEGORIES[tx_type])
+                note = st.text_input("Ghi chú (không bắt buộc)")
+                add = st.form_submit_button("Thêm giao dịch", type="primary")
+            if add:
+                if amount <= 0:
+                    st.error("Vui lòng nhập số tiền lớn hơn 0.")
+                else:
+                    item = {"transaction_id": str(uuid.uuid4()), "date": str(day), "type": TYPES[tx_type],
+                            "amount": amount, "category": cat, "note": note}
+                    client.add_transaction(user, item)
+                    st.session_state.tx_saved_rows = [item]
+                    st.session_state.notice = "Đã thêm giao dịch vào danh sách của phiên."
+                    st.rerun()
 
         section_rule("DANH SÁCH GIAO DỊCH")
         if rows:
@@ -334,7 +294,7 @@ try:
                 category_options = CATEGORIES
                 new_type=st.selectbox("Loại giao dịch mới",list(category_options),index=list(category_options).index(type_labels[item["type"]]),key="edit_type_"+item["transaction_id"])
                 options=list(category_options[new_type])
-                # CSV có thể chứa danh mục ngoài danh sách demo; giữ nguyên
+                # Dữ liệu mẫu có thể chứa danh mục ngoài danh sách demo; giữ nguyên
                 # danh mục gốc khi chưa đổi loại để tránh ghi đè âm thầm.
                 if new_type == type_labels[item["type"]] and item["category"] not in options:
                     options.insert(0, item["category"])

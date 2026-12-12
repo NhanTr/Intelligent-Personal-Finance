@@ -30,7 +30,9 @@ void main() {
     Future<void> chooseTheme(String label) async {
       await tester.tap(find.byTooltip('Giao diện'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(CheckedPopupMenuItem<ThemeMode>, label));
+      await tester.tap(
+        find.widgetWithText(CheckedPopupMenuItem<ThemeMode>, label),
+      );
       await tester.pumpAndSettle();
     }
 
@@ -55,17 +57,19 @@ void main() {
     }
 
     await open('Thu chi');
-    final ledgerActions = find.byTooltip('Tác vụ Thu chi');
-    expect(ledgerActions, findsOneWidget);
+    final addEntry = find.widgetWithText(FilledButton, 'Thêm giao dịch').last;
+    expect(find.byTooltip('Tác vụ Thu chi'), findsNothing);
     await chooseTheme('Sáng');
-    expect(ledgerActions, findsOneWidget);
-    expect(Theme.of(tester.element(ledgerActions)).brightness, Brightness.light);
-    await tester.tap(ledgerActions);
-    await tester.pumpAndSettle();
-    expect(find.text('Nhập CSV'), findsOneWidget);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
+    expect(Theme.of(tester.element(addEntry)).brightness, Brightness.light);
+    expect(find.text('Nhập CSV'), findsNothing);
     expect(selectedModes, [ThemeMode.dark, ThemeMode.light]);
+    await open('Ví & NH');
+    expect(find.text('Ví & ngân hàng'), findsOneWidget);
+    await chooseTheme('Tối');
+    expect(
+      Theme.of(tester.element(find.text('Ví & ngân hàng'))).brightness,
+      Brightness.dark,
+    );
     await open('Dự báo');
     expect(find.text('845.000 ₫'), findsOneWidget);
     await tester.tap(find.byType(DropdownButtonFormField<ForecastMode>));

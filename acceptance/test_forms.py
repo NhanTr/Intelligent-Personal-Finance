@@ -32,6 +32,8 @@ runpy.run_path(str(ROOT / "frontend/app.py"), run_name="__main__")
 def test_submitted_id_and_exact_timestamp_survive_form_rerun():
     app = form_app()
     assert not app.exception
+    assert next(widget for widget in app.radio if widget.label == "Thao tác").options == ["Thêm", "Sửa / xóa"]
+    assert not app.get("file_uploader")
     next(widget for widget in app.text_input if widget.label == "Mã giao dịch").set_value("requested-id")
     next(widget for widget in app.text_input if widget.label.startswith("Thời điểm")).set_value("2026-11-01T12:34:56.123456+07:00")
     time.sleep(1.1)

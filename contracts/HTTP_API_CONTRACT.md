@@ -1,3 +1,5 @@
+> **Cập nhật 0.3.0:** Xem [SePay và ví/số dư](../docs/SEPAY.md) cùng `openapi.yaml` hiện tại. Nhập giao dịch CSV đã được gỡ; phần đặc tả CSV bên dưới chỉ là lịch sử bàn giao 0.2.0 và không còn là API đang hỗ trợ. Giao dịch nhập tay thuộc ví tiền mặt; giao dịch ngân hàng nhận qua SePay, khóa số tiền/thời điểm/chiều/xóa. API mới và hành vi hiện tại được mô tả trong hướng dẫn SePay.
+
 # Hợp đồng HTTP và dữ liệu ứng dụng — K1
 
 Phiên bản kỹ thuật **0.2.0**, cập nhật ngày 02/12/2026, liên quan [K1-01 #6](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/6).

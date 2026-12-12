@@ -1,39 +1,28 @@
-from pathlib import Path
 from datetime import date
 import json
-import pandas as pd
 import pytest
 
 from api_client import ApiError, MockApiClient
-from core import savings, validate
-
-ROOT = Path(__file__).resolve().parents[1]
+from core import savings
 
 
-def read_csv(name):
-    return pd.read_csv(ROOT / 'data' / name, dtype=str, keep_default_na=False, encoding='utf-8-sig')
-
-
-def test_example_csv_produces_hand_checked_dashboard_totals():
-    data = read_csv('giao-dich-hop-le.csv')
-    _, errors, _ = validate(data, 'U001')
-    assert not errors
+def test_manual_entries_produce_hand_checked_dashboard_totals(manual_transactions):
     client = MockApiClient()
     client.transactions = []
-    for record in data.to_dict('records'):
-        record['amount'] = int(record['amount'])
+    for record in manual_transactions:
         client.add_transaction('U001', record)
     stats = client.get_stats('U001')
     assert (stats['income'], stats['expense'], stats['balance']) == (8_000_000, 750_000, 7_250_000)
     assert stats['categories'] == {'Ăn uống': 300_000, 'Di chuyển': 150_000, 'Mua sắm': 300_000}
 
 
-def test_csv_error_lines_and_duplicate_fixture():
-    _, errors, _ = validate(read_csv('giao-dich-co-loi.csv'), 'U001')
-    assert {error['line'] for error in errors} == {2, 3, 4, 5, 6}
-    _, errors, _ = validate(read_csv('giao-dich-trung-khoa.csv'), 'U001')
-    assert {error['line'] for error in errors} == {2, 3}
-    assert all('trùng' in e['message'] for e in errors)
+def test_manual_entry_has_no_csv_upload_or_import_client():
+    app = open_demo()
+    app.sidebar.radio[0].set_value('Thu chi').run()
+    assert not app.get('file_uploader')
+    assert not any('CSV' in tab.label for tab in app.tabs)
+    assert not hasattr(app.session_state['client'], 'import_transactions')
+    assert not app.exception
 
 
 def test_filters_are_inclusive_and_user_scoped():

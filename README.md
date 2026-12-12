@@ -1,3 +1,5 @@
+> **Bản SePay (hợp đồng HTTP 0.3.0):** Nhập tay tiền mặt và đồng bộ ngân hàng qua SePay, kèm ví/số dư. Xem [hướng dẫn chạy dữ liệu thật](docs/SEPAY.md). Các phần bàn giao cũ bên dưới phản ánh lịch sử dự án; CSV hiện chỉ dùng nội bộ cho seed/ML và xuất feedback.
+
 # Intelligent Personal Finance Decision Support System — Data & ML Package (`N1–N4`)
 
 Gói dữ liệu, đặc trưng nhân quả, huấn luyện/đánh giá mô hình (`F3` Dự báo chi tiêu 7 ngày & `F4` Phát hiện giao dịch bất thường bằng `IsolationForest`) và hợp đồng tích hợp cho dự án môn **Phát triển hệ thống thông minh**.
@@ -23,7 +25,7 @@ import. Lệnh tái lập snapshot ra thư mục mới nằm trong hợp đồng
 
 Mở bản tích hợp Flutter Web hoặc Android theo [hướng dẫn chạy Flutter](mobile/README.md). Flutter gọi FastAPI để thực hiện F1–F5 trên SQLite và model hiện hành. Kết quả D1 được lưu tại [hồ sơ wireframe](frontend/README.md).
 
-## Backend local K2 — SQLite, đăng nhập, CRUD, CSV, thống kê và ngân sách
+## Backend local K2 — SQLite, đăng nhập, CRUD, SePay, thống kê và ngân sách
 
 Tại thư mục gốc repo, chạy PowerShell:
 
@@ -90,8 +92,8 @@ JSON `user` nhận từ smoke test HTTP thật ngày 02/12/2026 (token đã bỏ
 }
 ```
 
-OpenAPI runtime tại `/openapi.json` và `/docs` liệt kê **18 operation trên 14 path**:
-bốn health/auth, sáu danh mục/CRUD, nhập CSV, ba operation thống kê/ngân sách và bốn ML/feedback.
+OpenAPI runtime tại `/openapi.json` và `/docs` liệt kê các operation hiện hành:
+health/auth, danh mục/CRUD, ví/số dư/SePay và thống kê/ngân sách/ML/feedback.
 Backend tích hợp #8, #15, #9 và #16. Flutter dùng các API này cho F1–F5.
 
 ### CRUD và lọc giao dịch — bàn giao #8 cho Duy
@@ -180,102 +182,9 @@ Kiểm thử auth, tách owner ở lớp lưu trữ, migration, seed/rollback v�
 python scripts/ci/run_tests.py
 ```
 
-### Nhập CSV — bàn giao #15 cho Duy và Nhân
+### Hai nguồn giao dịch
 
-Đăng nhập lại nếu đã chạy logout. Mẫu canonical có bốn giao dịch, dùng ID riêng
-để có thể thử trên DB đã seed:
-
-```powershell
-$session = Invoke-RestMethod "$apiUrl/auth/login" -Method Post -ContentType 'application/json' -Body $loginBody
-$authHeaders = @{ Authorization = "Bearer $($session.access_token)" }
-# curl.exe làm việc trên Windows PowerShell 5.1 và PowerShell 7
-curl.exe --silent --show-error --fail-with-body --request POST "$apiUrl/transactions/import" --header "Authorization: Bearer $($session.access_token)" --form 'file=@contracts/samples/http_transactions_valid.csv;type=text/csv'
-# Lặp lại lệnh trên: HTTP 422, accepted=0; không thêm hoặc ghi đè giao dịch
-```
-
-Không đặt `Content-Type` multipart bằng tay; curl cấp boundary phù hợp. Endpoint
-chỉ nhận đúng một phần file tên `file`. Server xác thực trước khi đọc body, đếm
-byte thực của file khi nhận và kiểm tra boundary kết thúc trước khi xử lý CSV.
-Giới hạn là **5 MiB (5.242.880 byte, tính BOM)** và **10.000 dòng dữ liệu**, không
-tính header. Upload chia chunk/không có Content-Length vẫn chịu cùng giới hạn.
-File vượt byte được dừng đọc sớm; file lỗi không ghi một phần vào DB.
-
-Quy tắc CSV theo [hợp đồng HTTP](contracts/HTTP_API_CONTRACT.md#5-csv-atomic-và-mapping-d1):
-
-- UTF-8 hoặc UTF-8 BOM, phân cách phẩy; LF/CRLF đều được. Có thể quote dấu phẩy
-  và dấu nháy trong ô; cấm newline trong ô để số dòng lỗi là dòng vật lý.
-- Bắt buộc `transaction_id,timestamp,type,amount_vnd,category,is_internal_transfer`;
-  `user_id,note` tùy chọn, thứ tự cột tự do. Thiếu/thừa/lặp cột, rỗng, chỉ header,
-  dòng trống giữa file hoặc sai số ô đều bị từ chối.
-- Timestamp phải có `T`, timezone và tối đa sáu chữ số phần giây, chuẩn hóa UTC+7.
-  Không cắt/làm tròn phần giây. Ngày/offset sai hoặc tràn miền datetime đều lỗi.
-- Tiền dương nguyên VND tối đa 9.007.199.254.740.991; chấp nhận `80000`, `80000.0`,
-  `80000.000`, không qua float. Không nhận dấu phân cách nghìn, ký hiệu tiền,
-  khoa học hoặc phần lẻ khác 0. `1.000` có nghĩa một VND; không dùng nó để ghi 1.000 VND.
-- Boolean chỉ `true/false/True/False`. Loại phải `income/expense`; danh mục canonical
-  và cờ chuyển phải khớp nhau. Note thiếu/rỗng lưu null, tối đa 2.000 ký tự.
-- Owner luôn từ Bearer session. `user_id` khác phiên (kể cả rỗng) chỉ tạo warning
-  `USER_ID_IGNORED` ở đúng dòng. ID trùng xét theo owner của phiên, không theo file.
-  Hai giao dịch cùng tiền/thời điểm nhưng khác ID vẫn là hai bản ghi hợp lệ.
-
-Thành công trả HTTP 200:
-
-```json
-{"accepted":4,"errors":[],"warnings":[]}
-```
-
-Ví dụ một dòng 3 sai timestamp:
-
-```json
-{"accepted":0,"errors":[{"line":3,"field":"timestamp","code":"VALIDATION_ERROR","message":"timestamp requires timezone and at most six fractional digits"}],"warnings":[]}
-```
-
-Client dựa vào status/code/line/field, không phụ thuộc câu chữ message. Header/lỗi
-toàn file dùng line=1; dữ liệu bắt đầu line=2. Lỗi được gom và sắp theo dòng/trường.
-
-| Tình huống | HTTP / phản hồi |
-|---|---|
-| CSV hoặc multipart không hợp lệ; trùng nội file hoặc đã có trong DB | 422, CsvImportResult, accepted=0 |
-| Constraint trùng phát sinh khi ghi đồng thời | 409, CsvImportResult, DUPLICATE_TRANSACTION, accepted=0 |
-| Vượt dung lượng/số dòng | 413, ErrorResponse với CSV_TOO_LARGE |
-| Phiên thiếu/sai/hết hạn/thu hồi | 401 UNAUTHENTICATED, WWW-Authenticate: Bearer |
-| Lỗi DB khác | 500 INTERNAL_ERROR; không lộ chi tiết DB |
-
-Đọc/kiểm tra trùng theo owner trước ghi, query chia nhóm để hỗ trợ 10.000 ID.
-Ghi toàn bộ trong một SQLite transaction; lỗi ở dòng cuối cũng rollback các dòng
-đã ghi trước đó. Không dùng REPLACE/IGNORE, không tự xóa hoặc ghi đè giao dịch.
-Import giữ nguyên ngân sách, feedback, tracking_window và demo_context; lịch sử
-nhập vào không tự được xác nhận là đầy đủ cho dự báo ML.
-
-Mẫu nghiệm thu và kết quả kỳ vọng, được đối soát HTTP/SQLite trong
-`tests/test_api_csv_import.py`:
-
-| Mẫu | Số dòng / expected |
-|---|---|
-| [Canonical bốn dòng](contracts/samples/http_transactions_valid.csv) | accepted=4; thu 8.000.000, chi 750.000, chênh lệch 7.250.000; một chuyển nội bộ |
-| [Canonical demo 200 dòng](contracts/samples/http_demo_transactions_200.csv) | accepted=200; thu 18.228.000, chi 16.643.000, chênh lệch 1.585.000; bảy chuyển nội bộ |
-| Nhập lại hoặc file trộn mới/trùng | accepted=0, DB trước/sau giống nhau |
-| Ba CSV D1 gốc trong frontend/data | Từ chối vì schema chưa canonical; giữ nguyên file để Duy thử mapping #20 |
-
-Bản canonical 200 dòng là bản sao của `data/demo/demo_transactions_valid.csv`,
-**chỉ đổi dấu cách giữa ngày/giờ thành T**, giữ nguyên giá trị và không sửa bản gốc.
-Nhân review mapping tại #10; dữ liệu synthetic dùng cho demo kỹ thuật. Khi thử
-trên DB đã seed, các ID của mẫu 200 dòng có thể đã tồn tại; dùng DB test riêng
-để kiểm chứng accepted=200. API không tự đổi CSV D1 chỉ có ngày/transfer sang
-canonical; người nhập cần xác nhận thời điểm và chiều chuyển trước.
-
-Chạy test bằng Python 3.12/uv.lock (bao gồm python-multipart 0.0.34):
-
-```powershell
-uv sync --python 3.12 --frozen
-uv run --frozen python -m pytest tests/test_api_csv_import.py -q
-```
-
-Nhánh #15 kiểm thử luồng import → xem/lọc/sửa/xóa qua HTTP với CRUD đã vào develop
-từ #34; thống kê #35 có kiểm thử đối soát sau import/CRUD. Nối UI HTTP thật ở #20.
-Mẫu 200 dòng sau import được đọc qua phân trang HTTP rồi đưa vào cleaner ML:
-giữ đủ 200 giao dịch, không loại dòng hoặc khử trùng, giữ bảy dòng chuyển nội bộ.
-Đây là kiểm chứng tương thích dữ liệu; xác nhận bàn giao của Nhân vẫn theo #10.
+Nhập tay cho tiền mặt; ngân hàng tự đồng bộ qua SePay. Tính năng nhập giao dịch CSV đã được gỡ. Xem [thiết lập SePay, tài khoản cá nhân, số dư và tunnel](docs/SEPAY.md).
 
 ### Thống kê và ngân sách — bàn giao #9 cho Duy
 
@@ -356,8 +265,8 @@ uv run --python 3.12 --frozen python -m pytest tests/test_api_stats_budget.py -q
 ```
 
 CSV này là fixture để tái lập kiểm thử và bàn giao, không tự được seed vào DB demo
-tháng 08. Có thể nhập qua POST /transactions/import trên DB kiểm thử riêng.
-Luồng CSV/CRUD → thống kê có kiểm thử tích hợp HTTP/SQLite; UI HTTP thật thuộc #20.
+tháng 08. Có thể tạo từng giao dịch bằng JSON API trên DB kiểm thử riêng.
+Luồng nhập tay/CRUD → thống kê có kiểm thử tích hợp HTTP/SQLite; UI HTTP thật thuộc #20.
 
 ---
 
@@ -426,7 +335,7 @@ uv run --python 3.12 --frozen python -m finance_api serve
 ```
 
 Đổi pointer cần restart. Bundle thiếu/hỏng hoặc không suy luận được chuyển sang
-baseline F3 và `model_unavailable` F4; auth/CRUD/CSV/stats/budget vẫn hoạt động.
+baseline F3 và `model_unavailable` F4; auth/CRUD/SePay/stats/budget vẫn hoạt động.
 Log server ghi version và nguyên nhân fallback; không train/promote trong request.
 `/health` giữ nguyên schema 0.2.0. DB schema v1 đã có bảng feedback nên không cần migration.
 

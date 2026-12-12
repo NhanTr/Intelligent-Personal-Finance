@@ -31,7 +31,7 @@ class InvalidForecastDate(ValueError):
 
 def history_frame(conn: sqlite3.Connection, user_id: str,
                   period: tuple[date, date] | None = None) -> pd.DataFrame:
-    rows = conn.execute("SELECT * FROM transactions WHERE user_id=? ORDER BY timestamp,transaction_id",
+    rows = conn.execute("SELECT " + ",".join(CANONICAL_TX_COLUMNS) + " FROM transactions WHERE user_id=? ORDER BY timestamp,transaction_id",
                         (user_id,)).fetchall()
     records = [Transaction.model_validate(transaction_record(row)).model_dump() for row in rows]
     if period is not None:

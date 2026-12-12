@@ -19,7 +19,8 @@ dependencies = [
     "nbformat>=5.10.0,<6.0.0",
     "fastapi>=0.115.0,<1.0.0",
     "uvicorn>=0.30.0,<1.0.0",
-    "python-multipart==0.0.34",
+    "cryptography>=46.0.0,<47.0.0",
+    "httpx>=0.27.0,<1.0.0",
 ]
 
 [dependency-groups]

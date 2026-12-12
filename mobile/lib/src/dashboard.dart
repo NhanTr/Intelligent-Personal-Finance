@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
+import 'banking_screen.dart';
 import 'column_chart.dart';
 import 'design.dart';
 import 'finance.dart';
@@ -28,10 +29,15 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   Period? _selected;
   Future<LedgerSummary?>? _stats;
+  Future<Map<String, dynamic>>? _balances;
   Period get _period => _selected ?? _defaultPeriod;
 
   void _loadStats() {
     if (!widget.repository.sample) _stats = widget.repository.stats(_period);
+    final repository = widget.repository;
+    if (repository is ApiRepository) {
+      _balances = repository.bankingRequest('GET', '/balances');
+    }
   }
 
   @override
@@ -64,7 +70,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       initialDateRange: DateTimeRange(start: current.start, end: current.end),
       helpText: 'Chọn kỳ thống kê',
     );
-    if (picked != null && mounted) _changePeriod(Period(picked.start, picked.end));
+    if (picked != null && mounted)
+      _changePeriod(Period(picked.start, picked.end));
   }
 
   @override
@@ -102,6 +109,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       children: [
+        if (_balances != null)
+          FutureBuilder<Map<String, dynamic>>(
+            future: _balances,
+            builder: (context, snapshot) => snapshot.hasError
+                ? RetryPanel(retry: () => setState(_loadStats))
+                : snapshot.data == null
+                ? const LinearProgressIndicator()
+                : BalancePanel(data: snapshot.data!),
+          ),
         if (widget.repository.sample)
           ..._summary(
             period,
@@ -118,7 +134,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 return const Center(child: CircularProgressIndicator());
               }
               final totals = snapshot.data;
-              if (totals == null) return RetryPanel(retry: () => setState(_loadStats));
+              if (totals == null)
+                return RetryPanel(retry: () => setState(_loadStats));
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: _summary(
@@ -168,7 +185,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (current.isEmpty)
         InformationPanel(
           title: 'Chưa có dữ liệu trong kỳ',
-          message: 'Thêm giao dịch hoặc nhập CSV để xem tổng quan tài chính.',
+          message:
+              'Nhập giao dịch tiền mặt hoặc kết nối SePay để xem tổng quan tài chính.',
           icon: Icons.receipt_long_outlined,
           action: OutlinedButton(
             onPressed: widget.openLedger,
@@ -222,8 +240,11 @@ class _Overview extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             hasEntries ? money(totals.balance) : '—',
-            style: numberStyle(context, size: 36, color: Colors.white)
-                .copyWith(fontWeight: FontWeight.w900),
+            style: numberStyle(
+              context,
+              size: 36,
+              color: Colors.white,
+            ).copyWith(fontWeight: FontWeight.w900),
           ),
         ],
       ),
@@ -518,7 +539,9 @@ class _ComparisonAmounts extends StatelessWidget {
               textAlign: index == 0 ? TextAlign.start : TextAlign.end,
               style: TextStyle(
                 fontSize: 11,
-                color: header ? SomayColor.of(context).muted : SomayColor.of(context).ink,
+                color: header
+                    ? SomayColor.of(context).muted
+                    : SomayColor.of(context).ink,
                 fontWeight: header ? FontWeight.w700 : FontWeight.w500,
               ),
             ),

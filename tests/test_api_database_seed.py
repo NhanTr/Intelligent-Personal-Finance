@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-from finance_api.db import Database
+from finance_api.db import Database, SCHEMA_VERSION
 from finance_api.seed import load_snapshot, seed_demo
 
 
@@ -69,7 +69,7 @@ def test_seed_exact_snapshot_metadata_and_non_destructive_reinit(empty_db):
     empty_db.initialize()
     with empty_db.connect() as conn:
         assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         assert dict(conn.execute("SELECT user_id,count(*) FROM transactions GROUP BY user_id")) == {
             "user_001": 388, "user_002": 389, "user_003": 414,
         }
@@ -208,7 +208,7 @@ def incomplete_database(path, table, column=None):
                 continue
             fields = [f'"{field}" TEXT' for field in columns if (name, field) != (table, column)]
             conn.execute(f'CREATE TABLE "{name}" ({", ".join(fields)})')
-        conn.execute("PRAGMA user_version=1")
+        conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
     return Database(path)
 
 

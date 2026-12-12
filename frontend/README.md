@@ -20,7 +20,7 @@ $env:FINANCE_API_BASE_URL = "http://127.0.0.1:8000"
 uv run --python 3.12 --frozen --extra ui python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-Vào http://127.0.0.1:8501, chọn U001/U002/U003 và mật khẩu `demo`. Bản tích hợp gọi API có Bearer token riêng theo phiên; backend gán owner. CRUD/lọc/phân trang và CSV canonical dùng SQLite thật. Mất kết nối hiển thị lỗi; thao tác ghi không tự gửi lại. CSV cũ của D1 chỉ có ngày cần bổ sung timestamp có giờ/múi giờ và chiều chuyển nội bộ trước khi dùng.
+Vào http://127.0.0.1:8501, chọn U001/U002/U003 và mật khẩu `demo`. Bản tích hợp gọi API có Bearer token riêng theo phiên; backend gán owner. CRUD/lọc/phân trang dùng SQLite thật. Thu chi chỉ có form thêm, sửa và xóa giao dịch thủ công; không còn nhập giao dịch CSV. Mất kết nối hiển thị lỗi; thao tác ghi không tự gửi lại.
 
 Dashboard lấy thống kê, tuần và hai kỳ cùng số ngày từ `/stats`; chênh lệch là thu trừ chi trong kỳ. Trang Tiết kiệm đọc/lưu năm giả định qua `/budget`, tính ba kịch bản 0%/10%/20% bằng Decimal. Các số tháng chỉ xuất hiện từ giả định đã được API xác nhận lưu; tài khoản chưa cấu hình được ghi rõ. Dự báo 7 ngày không được đổi thành giả định tháng.
 
@@ -52,9 +52,9 @@ Giữ PowerShell mở. Vào [127.0.0.1:8502](http://127.0.0.1:8502) và kiểm t
 
 Chọn màn ở thanh bên trái, ngay trong tab đang mở. Nếu thanh bên đang ẩn, bấm `»` ở góc trên bên trái.
 
-- **Nghiệp vụ** — Dashboard, Thu chi. Muốn nhập CSV, vào **Thu chi → Thêm giao dịch hoặc nhập CSV → Nhập CSV**.
+- **Nghiệp vụ** — Dashboard, Thu chi. Thêm thủ công tại **Thu chi → Thêm giao dịch**.
 - **Thông minh** — Dự báo, Cảnh báo, Tiết kiệm.
 
 ## Rà soát
 
-Nhân mở [phiếu bàn giao D1](docs/00-ban-giao-d1.md) để đối chiếu năm luồng, thử CSV và ghi góp ý. Đây là bản mock dùng dữ liệu giả lập trong phiên.
+Nhân mở [phiếu bàn giao D1](docs/00-ban-giao-d1.md) để đối chiếu năm luồng, thử thêm/sửa/xóa giao dịch và ghi góp ý. Đây là bản mock dùng dữ liệu giả lập trong phiên.

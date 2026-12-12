@@ -12,7 +12,7 @@ Tài liệu mô tả các bước người dùng thực hiện trong bản demo 
 
 ## F1 — Đăng nhập và quản lý thu chi
 
-**Mục tiêu:** người dùng đăng nhập và quản lý các giao dịch thu, chi của mình, bao gồm nhập từ CSV.
+**Mục tiêu:** người dùng đăng nhập và quản lý các giao dịch thu, chi của mình, bằng biểu mẫu thủ công trong wireframe.
 
 **Điều kiện trước:** có tài khoản demo và ứng dụng đang chạy. Dữ liệu giao dịch thuộc tài khoản đang đăng nhập.
 
@@ -24,7 +24,7 @@ Tài liệu mô tả các bước người dùng thực hiện trong bản demo 
 4. Người dùng chọn thêm giao dịch, nhập thời điểm, loại thu/chi, số tiền dương, danh mục và ghi chú tùy chọn.
 5. Người dùng xác nhận lưu. Hệ thống kiểm tra dữ liệu, lưu giao dịch thuộc người dùng hiện tại và cập nhật danh sách.
 6. Người dùng có thể chọn một giao dịch của mình để sửa hoặc xóa; có thể lọc danh sách theo các điều kiện được giao diện hỗ trợ.
-7. Thay vì nhập từng dòng, người dùng chọn nhập CSV, chọn file và gửi dữ liệu. Hệ thống hiển thị kết quả nhập và lỗi theo từng dòng nếu có.
+7. Người dùng đánh dấu chuyển nội bộ trên giao dịch phù hợp; giao dịch này không cộng vào thống kê thu chi. Không có luồng rút/nạp tiền riêng.
 
 **Kết quả:** dữ liệu hợp lệ được lưu và hiển thị cho đúng tài khoản; giao dịch bị xóa không còn trong danh sách. Nhập lại không tạo bản ghi trùng theo khóa mà nhóm thống nhất.
 
@@ -32,11 +32,10 @@ Tài liệu mô tả các bước người dùng thực hiện trong bản demo 
 
 - Đăng nhập sai: hiển thị thông báo để người dùng thử lại, không vào dữ liệu tài khoản.
 - Giao dịch thiếu trường bắt buộc hoặc số tiền không dương: từ chối lưu và chỉ ra lỗi.
-- CSV có dòng sai: hiển thị dòng và nguyên nhân; cách xử lý các dòng hợp lệ trong cùng file cần Khoa xác nhận theo hợp đồng API.
 - Danh sách rỗng hoặc không có kết quả lọc: thông báo rõ trạng thái.
 - Không cho xem/sửa/xóa dữ liệu của tài khoản khác; backend phải kiểm tra quyền sở hữu.
 
-**Màn hình dự kiến:** đăng nhập; danh sách và bộ lọc; biểu mẫu thêm/sửa; khu vực nhập CSV và kết quả nhập.
+**Màn hình dự kiến:** đăng nhập; danh sách và bộ lọc; biểu mẫu thêm/sửa.
 
 ---
 
@@ -165,8 +164,8 @@ Tài liệu mô tả các bước người dùng thực hiện trong bản demo 
 ## Các điểm cần xác nhận trước khi nối API
 
 1. Khoa cung cấp use case, hợp đồng API, JSON mẫu, thông tin tài khoản demo và quy tắc xác thực.
-2. Khoa và Nhân chốt tên trường, định dạng thời gian, mã loại thu/chi, danh mục và khóa chống trùng cho CSV.
-3. Khoa xác nhận cách API nhập CSV xử lý file có cả dòng hợp lệ và dòng lỗi; cấu trúc lỗi theo dòng.
+2. Khoa và Nhân chốt tên trường, định dạng thời gian, mã loại thu/chi, danh mục và khóa chống trùng cho giao dịch.
+3. Khoa xác nhận nguồn giao dịch ngân hàng SePay tự động, giao dịch tiền mặt thủ công và cấu trúc lỗi API.
 4. Nhóm chốt cách chọn hai kỳ, định nghĩa “danh mục tăng mạnh” và cách xử lý chuyển khoản nội bộ.
 5. Nhân và Khoa xác nhận dữ liệu đầu ra dự báo/cảnh báo, nội dung giải thích và ý nghĩa phản hồi đúng/sai.
 6. Nhóm chốt các trường nhập cho mô phỏng, đặc biệt là cách xác định chi phí tùy chọn.

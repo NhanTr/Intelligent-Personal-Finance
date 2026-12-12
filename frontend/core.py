@@ -5,39 +5,26 @@ import pandas as pd
 REQUIRED = ["transaction_id", "date", "type", "amount", "category"]
 
 
-def validate(df, user_id, existing=()):
-    missing = [c for c in REQUIRED if c not in df.columns]
+def validate_transaction(item, existing=()):
+    missing = [key for key in REQUIRED if key not in item or pd.isna(item[key]) or not str(item[key]).strip()]
     if missing:
-        return df, [{"line": "file", "message": "Thiếu cột: " + ", ".join(missing)}], []
-    df = df.copy().reset_index(drop=True)
-    if "note" not in df:
-        df["note"] = ""
-    warnings = []
-    if "user_id" in df and df["user_id"].fillna("").astype(str).ne(user_id).any():
-        warnings.append("user_id trong file khác tài khoản hiện tại và sẽ bị bỏ qua; dữ liệu chỉ thuộc phiên hiện tại.")
-    df["user_id"] = user_id
-    date_strings = df["date"].fillna("").astype(str).str.strip()
-    dates = pd.to_datetime(date_strings, format="%Y-%m-%d", errors="coerce")
-    # Preserve CSV text before calling this function (read_csv(dtype=str)).
-    # Accept digits only: interpreting 150.000 as 150 would silently lose money.
-    raw_amounts = df["amount"].fillna("").astype(str).str.strip()
-    valid_amounts = raw_amounts.str.fullmatch(r"[0-9]+")
-    duplicate = df["transaction_id"].astype(str).duplicated(keep=False) | df["transaction_id"].astype(str).isin(existing)
-    errors = []
-    for i in range(len(df)):
-        issues = []
-        for col in REQUIRED:
-            if pd.isna(df.at[i, col]) or not str(df.at[i, col]).strip():
-                issues.append("thiếu " + col)
-        if pd.isna(dates.iloc[i]) or not date_strings.iloc[i].isascii() or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', date_strings.iloc[i]):
-            issues.append("ngày phải theo YYYY-MM-DD")
-        if not valid_amounts.iloc[i] or len(raw_amounts.iloc[i]) > 16 or int(raw_amounts.iloc[i]) <= 0 or int(raw_amounts.iloc[i]) > 2**53:
-            issues.append("Số tiền phải là số nguyên VND dương, không có dấu phân cách; ví dụ 150.000 nhập thành 150000")
-        if df.at[i, "type"] not in ("income", "expense", "transfer"):
-            issues.append("type phải là income, expense hoặc transfer")
-        if duplicate.iloc[i]: issues.append("trùng transaction_id trong file hoặc dữ liệu hiện có")
-        if issues: errors.append({"line": i + 2, "message": "; ".join(issues)})
-    return df, errors, warnings
+        raise ValueError("Thiếu trường: " + ", ".join(missing))
+    record = item.copy()
+    day = str(record["date"]).strip()
+    if (not day.isascii() or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day)
+            or pd.isna(pd.to_datetime(day, format="%Y-%m-%d", errors="coerce"))):
+        raise ValueError("ngày phải theo YYYY-MM-DD")
+    amount = str(record["amount"]).strip()
+    if not re.fullmatch(r"[0-9]+", amount) or len(amount) > 16 or not 0 < int(amount) <= 2**53:
+        raise ValueError("Số tiền phải là số nguyên VND dương, không có dấu phân cách; ví dụ 150.000 nhập thành 150000")
+    if record["type"] not in ("income", "expense", "transfer"):
+        raise ValueError("type phải là income, expense hoặc transfer")
+    if record["transaction_id"] in existing:
+        raise ValueError("trùng transaction_id trong tài khoản")
+    record["date"] = day
+    record["amount"] = int(amount)
+    record["note"] = "" if pd.isna(record.get("note")) else str(record.get("note", ""))
+    return record
 
 
 def savings(goal, saved, income, essential, optional):

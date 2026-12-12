@@ -39,7 +39,6 @@ abstract interface class AppRepository {
   String newEntryId();
   Future<void> writeEntry(Entry entry, {required bool editing});
   Future<void> deleteEntry(String id);
-  Future<CsvResult> importFile(String name, Uint8List bytes);
   Future<LedgerSummary?> stats(Period period);
   Future<ForecastSample?> forecast(ForecastMode mode);
   Future<AlertBatch?> alerts(AlertMode mode);
@@ -81,9 +80,6 @@ class FixtureRepository implements AppRepository {
       data.save(_account, entry);
   @override
   Future<void> deleteEntry(String id) async => data.remove(_account, id);
-  @override
-  Future<CsvResult> importFile(String name, Uint8List bytes) async =>
-      data.importCsv(_account, utf8.decode(bytes));
   @override
   Future<LedgerSummary?> stats(Period period) async => null;
   @override
@@ -127,6 +123,8 @@ class ApiRepository implements AppRepository {
   String? _token;
   DateTime? _forecastOrigin;
   Map<String, String> _categories = const {};
+  String? userId;
+  bool isDemo = true;
   final _responses = <(String, String), bool>{};
   static final _random = Random.secure();
   static const _timeout = Duration(seconds: 20);
@@ -155,7 +153,6 @@ class ApiRepository implements AppRepository {
   Future<http.Response> _send(
     http.BaseRequest request, {
     bool authenticated = true,
-    bool csvErrors = false,
     bool notifyExpired = true,
   }) async {
     final token = authenticated ? _token : null;
@@ -182,10 +179,6 @@ class ApiRepository implements AppRepository {
     }
     final status = response.statusCode;
     if (status >= 200 && status < 300) return response;
-    if (csvErrors && (status == 409 || status == 422)) {
-      final result = _json(response);
-      if (result.containsKey('accepted')) return response;
-    }
     if (status == 401 && authenticated && notifyExpired) {
       _clear();
       onExpired();
@@ -227,28 +220,33 @@ class ApiRepository implements AppRepository {
 
   void _clear() {
     _token = null;
+    userId = null;
+    isDemo = true;
     _forecastOrigin = null;
     _categories = const {};
     _responses.clear();
   }
 
   @override
-  Future<void> signIn(DemoAccount account, String password) async {
+  Future<void> signIn(DemoAccount account, String password) =>
+      signInPersonal('user_${account.id.substring(1)}', password);
+
+  Future<void> signInPersonal(String id, String password) async {
     final response = await _request(
       'POST',
       '/auth/login',
       authenticated: false,
-      body: {
-        'user_id': 'user_${account.id.substring(1)}',
-        'password': password,
-      },
+      body: {'user_id': id, 'password': password},
     );
     final data = _json(response);
     final user = data['user'] as Map<String, dynamic>;
     final demo = user['demo_context'] as Map<String, dynamic>?;
+    userId = user['user_id'] as String;
+    isDemo = demo != null;
     _token = data['access_token'] as String;
+    final window = user['tracking_window'] as Map<String, dynamic>?;
     _forecastOrigin = demo == null
-        ? null
+        ? (window == null ? null : parseDay(window['end_date'] as String))
         : parseDay(demo['forecast_as_of_date'] as String);
     try {
       final result = _json(await _request('GET', '/categories'));
@@ -279,30 +277,35 @@ class ApiRepository implements AppRepository {
 
   @override
   Future<List<Entry>> entries() async {
-    final entries = <Entry>[];
-    final seen = <String>{};
-    for (var offset = 0; ; offset += 100) {
-      final page = _json(
-        await _request(
-          'GET',
-          '/transactions',
-          query: {'limit': '100', 'offset': '$offset'},
-        ),
-      );
-      final items = (page['items'] as List).cast<Map<String, dynamic>>();
-      for (final row in items) {
-        if (!seen.add(row['transaction_id'] as String)) {
-          throw const RequestFailure(
-            'Danh sách giao dịch không nhất quán. Hãy tải lại.',
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final result = <Entry>[];
+      String? cursor;
+      String? revision;
+      try {
+        do {
+          final page = _json(
+            await _request(
+              'GET',
+              '/transactions',
+              query: {
+                'limit': '100',
+                if (cursor != null) 'cursor': cursor,
+                if (revision != null) 'revision': revision,
+              },
+            ),
           );
-        }
-      }
-      entries.addAll(items.map(_entry));
-      if (offset + items.length >= (page['total'] as int) || items.isEmpty) {
-        break;
+          revision = page['revision'] as String?;
+          result.addAll(
+            (page['items'] as List).cast<Map<String, dynamic>>().map(_entry),
+          );
+          cursor = page['next_cursor'] as String?;
+        } while (cursor != null);
+        return result;
+      } on RequestFailure catch (error) {
+        if (error.status != 409 || attempt == 2) rethrow;
       }
     }
-    return entries;
+    throw const RequestFailure('Danh sách đang thay đổi. Hãy tải lại.');
   }
 
   Entry _entry(Map<String, dynamic> row) {
@@ -326,6 +329,11 @@ class ApiRepository implements AppRepository {
       timestamp: time,
       categoryCode: code,
       incomingTransfer: incoming,
+      source: row['source'] as String? ?? 'legacy',
+      walletId: row['wallet_id'] as String?,
+      providerContent: row['provider_content'] as String?,
+      needsReview: row['needs_review'] == true,
+      transferId: row['transfer_id'] as String?,
     );
   }
 
@@ -342,13 +350,14 @@ class ApiRepository implements AppRepository {
     final transfer = entry.kind == EntryKind.transfer;
     final body = <String, Object?>{
       if (!editing) 'transaction_id': entry.id,
-      'timestamp': timestamp,
-      'type': transfer
-          ? (entry.incomingTransfer ? 'income' : 'expense')
-          : entry.kind.name,
-      'amount_vnd': entry.amount,
-      'category': entry.categoryCode,
-      'is_internal_transfer': transfer,
+      if (!entry.bank) 'timestamp': timestamp,
+      if (!entry.bank)
+        'type': transfer
+            ? (entry.incomingTransfer ? 'income' : 'expense')
+            : entry.kind.name,
+      if (!entry.bank) 'amount_vnd': entry.amount,
+      if (entry.transferId == null) 'category': entry.categoryCode,
+      if (entry.transferId == null) 'is_internal_transfer': transfer,
       'note': entry.note.isEmpty ? null : entry.note,
     };
     await _request(
@@ -365,18 +374,19 @@ class ApiRepository implements AppRepository {
     await _request('DELETE', '/transactions/${Uri.encodeComponent(id)}');
   }
 
-  @override
-  Future<CsvResult> importFile(String name, Uint8List bytes) async {
-    final request = http.MultipartRequest('POST', _uri('/transactions/import'))
-      ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: name));
-    final data = _json(await _send(request, csvErrors: true));
-    String describe(Map row) =>
-        'Dòng ${row['line']} · ${row['field']} — ${row['message']}';
-    return CsvResult(
-      count: data['accepted'] as int,
-      errors: (data['errors'] as List).cast<Map>().map(describe).toList(),
-      warnings: (data['warnings'] as List).cast<Map>().map(describe).toList(),
-    );
+  Future<Map<String, dynamic>> bankingRequest(
+    String method,
+    String path, {
+    Map<String, Object?>? body,
+  }) async {
+    final response = await _request(method, path, body: body);
+    final result = response.statusCode == 204
+        ? <String, dynamic>{}
+        : _json(response);
+    if (method == 'PUT' && path == '/tracking-window') {
+      _forecastOrigin = parseDay(result['end_date'] as String);
+    }
+    return result;
   }
 
   @override

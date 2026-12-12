@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_repository.dart';
+import 'banking_screen.dart';
 import 'dashboard.dart';
 import 'demo_repository.dart';
 import 'design.dart';
@@ -11,7 +14,11 @@ import 'ledger.dart';
 import 'savings_screen.dart';
 
 class DemoApp extends StatefulWidget {
-  const DemoApp({required this.offlineDemo, required this.themeButton, super.key});
+  const DemoApp({
+    required this.offlineDemo,
+    required this.themeButton,
+    super.key,
+  });
 
   final bool offlineDemo;
   final Widget themeButton;
@@ -27,7 +34,8 @@ class _DemoAppState extends State<DemoApp> {
   bool _closing = false;
 
   Future<AppRepository> _load() async {
-    if (widget.offlineDemo) return FixtureRepository(await DemoRepository.load(rootBundle));
+    if (widget.offlineDemo)
+      return FixtureRepository(await DemoRepository.load(rootBundle));
     return _api ??= ApiRepository(onExpired: _expired);
   }
 
@@ -35,7 +43,9 @@ class _DemoAppState extends State<DemoApp> {
     if (!mounted || _account == null) return;
     setState(() => _account = null);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Phiên đã hết hạn. Vui lòng đăng nhập lại.')),
+      const SnackBar(
+        content: Text('Phiên đã hết hạn. Vui lòng đăng nhập lại.'),
+      ),
     );
   }
 
@@ -46,7 +56,9 @@ class _DemoAppState extends State<DemoApp> {
       await repository.signOut();
     } on RequestFailure catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.message)));
       }
     } finally {
       _closing = false;
@@ -70,7 +82,9 @@ class _DemoAppState extends State<DemoApp> {
       final repository = snapshot.data;
       if (repository == null) {
         return Scaffold(
-          body: Center(child: RetryPanel(retry: () => setState(() => _data = _load()))),
+          body: Center(
+            child: RetryPanel(retry: () => setState(() => _data = _load())),
+          ),
         );
       }
       final account = _account;
@@ -108,6 +122,8 @@ class _Login extends StatefulWidget {
 class _LoginState extends State<_Login> {
   final _form = GlobalKey<FormState>();
   final _password = TextEditingController();
+  final _userId = TextEditingController();
+  bool _personal = false;
   DemoAccount _account = DemoAccount.u001;
   bool _showPassword = false;
   bool _submitting = false;
@@ -116,6 +132,7 @@ class _LoginState extends State<_Login> {
   @override
   void dispose() {
     _password.dispose();
+    _userId.dispose();
     super.dispose();
   }
 
@@ -127,7 +144,12 @@ class _LoginState extends State<_Login> {
       _submitting = true;
     });
     try {
-      await widget.repository.signIn(account, _password.text);
+      final repository = widget.repository;
+      if (_personal && repository is ApiRepository) {
+        await repository.signInPersonal(_userId.text.trim(), _password.text);
+      } else {
+        await repository.signIn(account, _password.text);
+      }
       if (mounted) widget.onLogin(account);
     } on RequestFailure catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -139,83 +161,144 @@ class _LoginState extends State<_Login> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
-      child: LayoutBuilder(builder: (context, bounds) {
-        final padding = bounds.maxWidth >= 720 ? 32.0 : 16.0;
-        return SingleChildScrollView(
-          padding: EdgeInsets.all(padding),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: (bounds.maxHeight - padding * 2).clamp(0.0, double.infinity).toDouble()),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 900),
-                child: ResponsivePair(
-                  first: const _Welcome(),
-                  second: Panel(
-                    title: 'Đăng nhập demo',
-                    icon: Icons.lock_outline,
-                    trailing: widget.themeButton,
-                    child: Form(
-                      key: _form,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          DropdownButtonFormField<DemoAccount>(
-                            initialValue: _account, isExpanded: true,
-                            decoration: const InputDecoration(labelText: 'Tài khoản demo'),
-                            items: [
-                              for (final account in DemoAccount.values)
-                                DropdownMenuItem(
-                                  value: account,
-                                  child: Text('${account.id} · ${account.description}', overflow: TextOverflow.ellipsis),
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          final padding = bounds.maxWidth >= 720 ? 32.0 : 16.0;
+          return SingleChildScrollView(
+            padding: EdgeInsets.all(padding),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: (bounds.maxHeight - padding * 2)
+                    .clamp(0.0, double.infinity)
+                    .toDouble(),
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 900),
+                  child: ResponsivePair(
+                    first: const _Welcome(),
+                    second: Panel(
+                      title: 'Đăng nhập',
+                      icon: Icons.lock_outline,
+                      trailing: widget.themeButton,
+                      child: Form(
+                        key: _form,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (!widget.repository.sample)
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: const Text('Tài khoản cá nhân'),
+                                value: _personal,
+                                onChanged: _submitting
+                                    ? null
+                                    : (value) =>
+                                          setState(() => _personal = value),
+                              ),
+                            if (_personal)
+                              TextFormField(
+                                controller: _userId,
+                                decoration: const InputDecoration(
+                                  labelText: 'Tên đăng nhập',
                                 ),
+                                validator: (value) =>
+                                    (value ?? '').trim().isEmpty
+                                    ? 'Nhập tên đăng nhập.'
+                                    : null,
+                              )
+                            else
+                              DropdownButtonFormField<DemoAccount>(
+                                initialValue: _account,
+                                isExpanded: true,
+                                decoration: const InputDecoration(
+                                  labelText: 'Tài khoản demo',
+                                ),
+                                items: [
+                                  for (final account in DemoAccount.values)
+                                    DropdownMenuItem(
+                                      value: account,
+                                      child: Text(
+                                        '${account.id} · ${account.description}',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (account) {
+                                  if (account != null) _account = account;
+                                },
+                              ),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _password,
+                              obscureText: !_showPassword,
+                              autocorrect: false,
+                              enableSuggestions: false,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _enter(),
+                              decoration: InputDecoration(
+                                labelText: _personal
+                                    ? 'Mật khẩu'
+                                    : 'Mật khẩu demo',
+                                helperText: _personal
+                                    ? null
+                                    : 'Mật khẩu mẫu là demo',
+                                suffixIcon: IconButton(
+                                  onPressed: () => setState(
+                                    () => _showPassword = !_showPassword,
+                                  ),
+                                  tooltip: _showPassword
+                                      ? 'Ẩn mật khẩu'
+                                      : 'Hiện mật khẩu',
+                                  icon: Icon(
+                                    _showPassword
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
+                                  ),
+                                ),
+                              ),
+                              validator: (value) => (value ?? '').isEmpty
+                                  ? 'Nhập mật khẩu.'
+                                  : null,
+                            ),
+                            const SizedBox(height: 18),
+                            if (_error case final error?) ...[
+                              Text(
+                                error,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
                             ],
-                            onChanged: (account) { if (account != null) _account = account; },
-                          ),
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            controller: _password,
-                            obscureText: !_showPassword,
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => _enter(),
-                            decoration: InputDecoration(
-                              labelText: 'Mật khẩu demo',
-                              helperText: 'Mật khẩu mẫu là demo',
-                              suffixIcon: IconButton(
-                                onPressed: () => setState(() => _showPassword = !_showPassword),
-                                tooltip: _showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
-                                icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                            FilledButton(
+                              onPressed: _submitting ? null : _enter,
+                              child: Text(
+                                _submitting
+                                    ? 'Đang đăng nhập…'
+                                    : 'Vào không gian tài chính',
                               ),
                             ),
-                            validator: (value) => (value ?? '').isEmpty ? 'Nhập mật khẩu.' : null,
-                          ),
-                          const SizedBox(height: 18),
-                          if (_error case final error?) ...[
-                            Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 10),
+                            Text(
+                              widget.repository.sample
+                                  ? 'Bản mô phỏng dùng dữ liệu mẫu trong phiên.'
+                                  : 'Bản Flutter kết nối máy chủ Sổ Mây.',
+                              style: TextStyle(
+                                color: SomayColor.of(context).muted,
+                              ),
+                            ),
                           ],
-                          FilledButton(
-                            onPressed: _submitting ? null : _enter,
-                            child: Text(_submitting ? 'Đang đăng nhập…' : 'Vào không gian tài chính'),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            widget.repository.sample
-                                ? 'Bản mô phỏng dùng dữ liệu mẫu trong phiên.'
-                                : 'Bản Flutter kết nối máy chủ Sổ Mây.',
-                            style: TextStyle(color: SomayColor.of(context).muted),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      }),
+          );
+        },
+      ),
     ),
   );
 }
@@ -253,7 +336,8 @@ enum _Destination {
   ledger('Thu chi', Icons.receipt_long_outlined),
   forecast('Dự báo', Icons.bar_chart_outlined),
   alerts('Cảnh báo', Icons.notifications_none_outlined),
-  savings('Tiết kiệm', Icons.savings_outlined);
+  savings('Tiết kiệm', Icons.savings_outlined),
+  banking('Ví & NH', Icons.account_balance_wallet_outlined);
 
   const _Destination(this.label, this.icon);
   final String label;
@@ -262,8 +346,11 @@ enum _Destination {
 
 class _Workspace extends StatefulWidget {
   const _Workspace({
-    required this.account, required this.repository, required this.onLogout,
-    required this.themeButton, super.key,
+    required this.account,
+    required this.repository,
+    required this.onLogout,
+    required this.themeButton,
+    super.key,
   });
 
   final DemoAccount account;
@@ -275,13 +362,55 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-class _WorkspaceState extends State<_Workspace> {
+class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
   final _ledger = GlobalKey<LedgerScreenState>();
   _Destination _page = _Destination.dashboard;
   bool _offline = false;
   late Future<List<Entry>> _entries = widget.repository.entries();
 
-  void _refresh() => setState(() => _entries = widget.repository.entries());
+  Timer? _poll;
+  bool _refreshing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (!widget.repository.sample) {
+      _poll = Timer.periodic(const Duration(seconds: 15), (_) {
+        if (WidgetsBinding.instance.lifecycleState ==
+            AppLifecycleState.resumed) {
+          _refresh();
+        }
+      });
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !widget.repository.sample) {
+      _refresh();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    if (_refreshing) return;
+    _refreshing = true;
+    try {
+      final entries = await widget.repository.entries();
+      if (mounted) setState(() => _entries = Future.value(entries));
+    } on RequestFailure {
+      // Preserve visible data during a transient polling failure.
+    } finally {
+      _refreshing = false;
+    }
+  }
 
   void _select(_Destination page) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -313,6 +442,14 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   Widget build(BuildContext context) {
     final account = widget.account;
+    final repository = widget.repository;
+    final personal = repository is ApiRepository && !repository.isDemo;
+    final accountLabel = personal
+        ? repository.userId ?? account.id
+        : account.id;
+    final accountDescription = personal
+        ? 'Tài khoản cá nhân'
+        : account.description;
     final palette = SomayColor.of(context);
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final body = FutureBuilder<List<Entry>>(
@@ -326,20 +463,25 @@ class _WorkspaceState extends State<_Workspace> {
           );
         }
         final entries = snapshot.data;
-        if (entries == null) return const Center(child: CircularProgressIndicator());
+        if (entries == null)
+          return const Center(child: CircularProgressIndicator());
         if (_offline && _page != _Destination.savings) {
           return ScreenContent(
             title: _page.label,
             description: 'Đang giả lập lỗi kết nối trong phiên demo.',
-            children: [RetryPanel(retry: () => setState(() => _offline = false))],
+            children: [
+              RetryPanel(retry: () => setState(() => _offline = false)),
+            ],
           );
         }
         return IndexedStack(
           index: _page.index,
           children: [
             DashboardScreen(
-              repository: widget.repository, entries: entries,
-              openLedger: () => _select(_Destination.ledger), addEntry: _newEntry,
+              repository: widget.repository,
+              entries: entries,
+              openLedger: () => _select(_Destination.ledger),
+              addEntry: _newEntry,
             ),
             LedgerScreen(
               key: _ledger,
@@ -350,6 +492,7 @@ class _WorkspaceState extends State<_Workspace> {
             ForecastScreen(repository: widget.repository, entries: entries),
             AlertsScreen(repository: widget.repository, entries: entries),
             SavingsScreen(repository: widget.repository),
+            BankingScreen(repository: widget.repository, onChange: _refresh),
           ],
         );
       },
@@ -370,7 +513,7 @@ class _WorkspaceState extends State<_Workspace> {
                       vertical: 6,
                       horizontal: 4,
                     ),
-                    child: _AccountBadge(id: account.id),
+                    child: _AccountBadge(id: accountLabel),
                   ),
                   onSelected: (value) {
                     if (value == 'demo') {
@@ -402,8 +545,12 @@ class _WorkspaceState extends State<_Workspace> {
               _Sidebar(
                 key: const ValueKey('navigation'),
                 themeButton: widget.themeButton,
-                account: account, page: _page, select: _select,
-                settings: widget.repository.sample ? _settings : null, logout: widget.onLogout,
+                accountLabel: accountLabel,
+                accountDescription: accountDescription,
+                page: _page,
+                select: _select,
+                settings: widget.repository.sample ? _settings : null,
+                logout: widget.onLogout,
               ),
             Expanded(key: const ValueKey('content'), child: body),
           ],
@@ -438,7 +585,8 @@ class _WorkspaceState extends State<_Workspace> {
 
 class _Sidebar extends StatelessWidget {
   const _Sidebar({
-    required this.account,
+    required this.accountLabel,
+    required this.accountDescription,
     required this.page,
     required this.select,
     required this.settings,
@@ -447,7 +595,8 @@ class _Sidebar extends StatelessWidget {
     super.key,
   });
 
-  final DemoAccount account;
+  final String accountLabel;
+  final String accountDescription;
   final _Destination page;
   final ValueChanged<_Destination> select;
   final VoidCallback? settings;
@@ -513,10 +662,10 @@ class _Sidebar extends StatelessWidget {
           ListTile(
             horizontalTitleGap: 10,
             title: Text(
-              account.id,
+              accountLabel,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            subtitle: Text(account.description),
+            subtitle: Text(accountDescription),
             leading: const IconTile(Icons.person_outline),
           ),
           if (settings != null)

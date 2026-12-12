@@ -1,6 +1,7 @@
 """Authenticated finance HTTP API with persistent ML feedback and safe model fallback."""
 
 from contextlib import asynccontextmanager
+import asyncio
 from datetime import datetime, timedelta, timezone
 import logging
 from pathlib import Path
@@ -22,8 +23,9 @@ from finance_ml.schema import (AnomalyBatchResult, FeedbackRecord, ForecastResul
 from . import CONTRACT_VERSION
 from .config import Settings
 from .db import Database
-from .csv_import import CsvImporter, CsvImportResult, CsvRejected, CsvTooLarge
-from .csv_upload import read_csv_upload
+from .banking import Banking
+from .banking_routes import register_banking
+from .sepay_client import BankingError, SePayClient
 from .models import (Category, CategoryList, ErrorResponse, Health, ID_PATTERN, LoginInput,
                      LoginResult, Transaction, TransactionCreate, TransactionFilters,
                      TransactionPage, TransactionPatch, User)
@@ -96,7 +98,8 @@ def current_user(request: Request) -> CurrentUser:
 
 
 def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
-               model_pointer: Path | None = None) -> FastAPI:
+               model_pointer: Path | None = None, sepay_client=None, sepay_key: str | None = None,
+               start_worker: bool = True) -> FastAPI:
     settings = Settings.from_env()
     db = Database(db_path if db_path is not None else settings.db_path)
     pointer = Path(model_pointer) if model_pointer is not None else settings.model_pointer
@@ -107,12 +110,24 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
         # Prepared once, never generated in the unknown-ID login path.
         app.state.dummy_password_hash = hash_password(secrets.token_urlsafe(32))
         app.state.ml_bundle = await run_in_threadpool(load_bundle, pointer)
-        yield
+        stop = asyncio.Event()
+        worker = asyncio.create_task(app.state.banking.run(stop)) if start_worker else None
+        try:
+            yield
+        finally:
+            stop.set()
+            if worker:
+                await worker
+            if sepay_client is None:
+                app.state.banking.client.close()
 
     app = FastAPI(title="Intelligent Personal Finance — implemented API", version=CONTRACT_VERSION,
                   lifespan=lifespan, responses={500: {"model": ErrorResponse}})
     app.state.db = db
     app.state.clock = clock or SystemClock()
+    app.state.banking = Banking(db, sepay_client or SePayClient(settings.sepay_environment),
+                                sepay_key or settings.sepay_key, app.state.clock.now,
+                                settings.sepay_public_url)
     app.state.login_limiter = LoginLimiter(app.state.clock.monotonic)
 
     @app.exception_handler(ApiError)
@@ -124,14 +139,10 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
         return JSONResponse(error_body(exc.code, exc.message), status_code=exc.status,
                             headers={"Cache-Control": "no-store"})
 
-    @app.exception_handler(CsvRejected)
-    async def csv_error_handler(request: Request, exc: CsvRejected):
-        return JSONResponse(exc.result, status_code=exc.status, headers={"Cache-Control": "no-store"})
-
-    @app.exception_handler(CsvTooLarge)
-    async def csv_size_handler(request: Request, exc: CsvTooLarge):
-        return JSONResponse(error_body("CSV_TOO_LARGE", "CSV vượt giới hạn 5 MiB hoặc 10000 dòng dữ liệu."),
-                            status_code=413, headers={"Cache-Control": "no-store"})
+    @app.exception_handler(BankingError)
+    async def banking_error_handler(request: Request, exc: BankingError):
+        return JSONResponse(error_body(exc.code, exc.message), status_code=exc.status,
+                            headers={"Cache-Control": "no-store"})
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):
@@ -268,19 +279,6 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
         response.headers["Cache-Control"] = "no-store"
         return result
 
-    @app.post("/transactions/import", response_model=CsvImportResult, operation_id="importTransactions",
-              tags=["Transactions"], dependencies=[Depends(bearer)],
-              responses={**auth_errors, 413: {"model": ErrorResponse},
-                         422: {"model": CsvImportResult}, 409: {"model": CsvImportResult}},
-              openapi_extra={"requestBody": {"required": True, "content": {"multipart/form-data": {
-                  "schema": {"type": "object", "additionalProperties": False, "required": ["file"],
-                             "properties": {"file": {"type": "string", "format": "binary"}}}}}}})
-    async def import_transactions(request: Request, owner: Annotated[CurrentUser, Depends(current_user)],
-                                  response: Response) -> dict:
-        raw = await read_csv_upload(request)
-        result = await run_in_threadpool(CsvImporter(db, owner).import_bytes, raw)
-        response.headers["Cache-Control"] = "no-store"
-        return result
     @app.get("/categories", response_model=CategoryList, operation_id="listCategories", tags=["Transactions"],
              responses=auth_errors, dependencies=[Depends(bearer)])
     def categories(owner: Annotated[CurrentUser, Depends(current_user)], response: Response) -> CategoryList:
@@ -342,4 +340,5 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
             raise ApiError(404, "NOT_FOUND", "Không tìm thấy.")
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
+    register_banking(app, current_user, bearer)
     return app

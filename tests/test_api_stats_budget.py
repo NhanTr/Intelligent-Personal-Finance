@@ -14,7 +14,7 @@ import pytest
 import yaml
 
 from finance_api.app import create_app
-from finance_api.db import Database
+from finance_api.db import Database, SCHEMA_VERSION
 from finance_api.models import SeedTransaction
 from finance_api.seed import seed_demo
 from frontend.core import savings
@@ -319,7 +319,7 @@ def test_budget_round_trip_replace_restart_metadata_and_f5(client, headers, db, 
     assert result.json()["budget"] == {**replaced, "user_id": "user_001", "updated_at": "2026-12-07T20:00:01+07:00"}
     with db.connect() as conn:
         assert conn.execute("SELECT count(*) FROM budgets").fetchone()[0] == 1
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
 
 
 @pytest.mark.parametrize("changes", [
@@ -418,11 +418,11 @@ def test_stats_uses_one_read_snapshot_for_range_and_aggregates(client, headers, 
     assert get_stats(client, headers)["totals"]["expense_vnd"] == 1000
 
 
-def test_http_csv_crud_changes_reconcile_statistics_and_budget(client, headers):
-    raw = (ROOT / "contracts/samples/http_stats_duy.csv").read_bytes()
-    imported = client.post("/transactions/import", headers=headers,
-                           files={"file": ("duy.csv", raw, "text/csv")})
-    assert imported.status_code == 200 and imported.json() == dict(accepted=7, errors=[], warnings=[])
+def test_http_manual_crud_changes_reconcile_statistics_and_budget(client, headers):
+    import json
+    rows = json.loads((ROOT / "frontend/fixtures/manual_transactions.json").read_text(encoding="utf-8"))
+    for row in rows:
+        assert client.post('/transactions',headers=headers,json=row).status_code == 201
     assert get_stats(client, headers)["totals"] == dict(income_vnd=8_000_000, expense_vnd=750_000, balance_vnd=7_250_000)
 
     other = auth(client, "user_002")
@@ -454,11 +454,10 @@ def test_http_csv_crud_changes_reconcile_statistics_and_budget(client, headers):
     saved = client.put("/budget", headers=headers, json=BUDGET)
     assert saved.status_code == 200
     assert get_stats(client, headers) == result
-    duplicate = client.post("/transactions/import", headers=headers, files={"file": ("repeat.csv", raw)})
-    assert duplicate.status_code == 422 and duplicate.json()["accepted"] == 0
-    invalid_raw = raw.replace(b"GD00", b"invalid_GD00").replace(b"120000", b"-1")
-    invalid = client.post("/transactions/import", headers=headers, files={"file": ("invalid.csv", invalid_raw)})
-    assert invalid.status_code == 422 and invalid.json()["accepted"] == 0
+    duplicate = client.post('/transactions',headers=headers,json=rows[0])
+    assert duplicate.status_code == 409
+    invalid = client.post('/transactions',headers=headers,json={**rows[0], 'transaction_id':'invalid-new','amount_vnd':-1})
+    assert invalid.status_code == 422
     assert get_stats(client, headers) == result
     assert client.get("/budget", headers=headers).json() == saved.json()
     assert get_stats(client, other)["totals"]["expense_vnd"] == 9_999

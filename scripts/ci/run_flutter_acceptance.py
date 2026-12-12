@@ -25,7 +25,7 @@ from finance_api.seed import seed_demo
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "data/demo/k1_demo_manifest.json"
-SAMPLE = ROOT / "contracts/samples/http_stats_duy.csv"
+MANUAL_TRANSACTIONS = ROOT / "frontend/fixtures/manual_transactions.json"
 
 
 @contextmanager
@@ -98,10 +98,20 @@ def response(page, method, path, action, status):
 
 def fill(page, name, value):
     field = page.get_by_label(name, exact=True)
-    field.click(force=True)
-    page.keyboard.press("Control+A")
-    page.keyboard.insert_text(value)
-    expect(field).to_have_value(value)
+    # Flutter replaces the semantics input after focus. On a busy/headless
+    # renderer the first click can precede that focus transition. Retry only
+    # reversible text entry, never the submit request, and assert the real value.
+    for attempt in range(3):
+        field.click(force=True)
+        page.wait_for_timeout(150)
+        page.keyboard.press("Control+A")
+        page.keyboard.insert_text(value)
+        try:
+            expect(field).to_have_value(value, timeout=1500)
+            return
+        except AssertionError:
+            if attempt == 2:
+                raise
 
 
 def screenshot(page, output, name, recording):
@@ -110,7 +120,7 @@ def screenshot(page, output, name, recording):
     if recording:
         captions = {
             "flutter-login": "Sổ Mây Flutter Web · Dữ liệu demo · Đăng nhập U001",
-            "f1-csv": "F1 · Tạo, sửa, xóa giao dịch và nhập đủ 7 dòng CSV",
+            "f1-manual": "F1 · Tạo, sửa, xóa giao dịch thủ công · Dữ liệu thống kê qua API",
             "f2-dashboard": "F2 · Thu 8.000.000 ₫, chi 750.000 ₫, chênh lệch 7.250.000 ₫",
             "f3-forecast": "F3 · Dự báo 709.187 ₫ cho 22–28/08/2026",
             "f4-feedback": "F4 · Xem lý do và lưu xác nhận vào SQLite",
@@ -133,14 +143,21 @@ def sql(db, query, args=()):
         return connection.execute(query, args).fetchall()
 
 
-def import_csv(page, file, status):
-    def select():
-        with page.expect_file_chooser() as chooser:
-            button(page, "Tác vụ Thu chi")
-            page.get_by_role("menuitem", name="Nhập CSV", exact=True).click(force=True)
-        chooser.value.set_files(file)
-
-    return response(page, "POST", "/transactions/import", select, status)
+def create_statistics_fixtures(base, token):
+    """Create fixed rows through the manual JSON API after the UI CRUD checks."""
+    rows = json.loads(MANUAL_TRANSACTIONS.read_text(encoding="utf-8"))
+    with httpx.Client(base_url=base, headers={"Authorization": f"Bearer {token}"},
+                      trust_env=False, timeout=15) as client:
+        for row in rows:
+            reply = client.post("/transactions", json=row)
+            assert reply.status_code == 201, reply.text
+            saved = reply.json()
+            assert saved["user_id"] == "user_001"
+            assert saved["is_internal_transfer"] == row["is_internal_transfer"]
+        duplicate = client.post("/transactions", json={**rows[0], "amount_vnd": 999})
+        assert duplicate.status_code == 409
+        assert duplicate.json()["error"]["code"] == "DUPLICATE_TRANSACTION"
+    return len(rows)
 
 
 def measure(base, token):
@@ -224,16 +241,14 @@ def exercise(page, base, db, output, record):
     response(page, "DELETE", f"/transactions/{entry_id}", lambda: button(page, "Xóa"), 204)
     assert sql(db, "SELECT note FROM transactions WHERE transaction_id=?", (entry_id,)) == []
 
-    accepted = import_csv(page, SAMPLE, 200)
-    assert accepted["accepted"] == 7
-    text(page, "Đã nhập 7 giao dịch.")
-    screenshot(page, output, "f1-csv", record)
-    button(page, "Đóng")
-    if not record:
-        duplicate = import_csv(page, SAMPLE, 422)
-        assert duplicate["accepted"] == 0 and len(duplicate["errors"]) == 7
-        text(page, "CSV cần sửa")
-        button(page, "Đóng")
+    expect(page.get_by_role("button", name="Nhập CSV", exact=True)).to_have_count(0)
+    expect(page.locator('input[type="file"]')).to_have_count(0)
+    created_fixtures = create_statistics_fixtures(base, signed_in["access_token"])
+    assert created_fixtures == 7
+    assert sql(db, "SELECT amount_vnd FROM transactions WHERE user_id='user_001' AND transaction_id='GD001'") == [(8000000,)]
+    nav(page, "Tổng quan")
+    nav(page, "Thu chi")
+    screenshot(page, output, "f1-manual", record)
     assert sql(db, "SELECT COUNT(*) FROM transactions WHERE user_id='user_001'") == [(395,)]
 
     nav(page, "Tổng quan")
@@ -273,7 +288,7 @@ def exercise(page, base, db, output, record):
                                   urlsplit(r.url).path == "/auth/logout") as logout:
             nav(page, "Đổi tài khoản")
         assert logout.value.status == 204
-        text(page, "Đăng nhập demo")
+        text(page, "Đăng nhập")
         assert sql(db, "SELECT COUNT(*) FROM sessions") == [(0,)]
         page.get_by_role("button", name=re.compile("^Tài khoản demo")).click(force=True)
         page.get_by_role("menuitem", name=re.compile("^U002")).click(force=True)
@@ -286,13 +301,14 @@ def exercise(page, base, db, output, record):
         assert httpx.get(base + "/auth/me", headers={"Authorization": "Bearer " + signed_in["access_token"]}).status_code == 401
 
     return {
-        "flows": ["F1 auth, CRUD and CSV", "F2 statistics", "F3 forecast",
+        "flows": ["F1 auth and manual UI CRUD", "F2 statistics", "F3 forecast",
                   "F4 persistent feedback", "F5 persistent budget"],
-        "csv_imported": 7, "forecast_vnd": 709187, "savings_months": [10, 8, 7],
+        "statistics_fixtures_created_via_json_api": created_fixtures, "forecast_vnd": 709187, "savings_months": [10, 8, 7],
         "invalid_login": "rejected",
         "date_only_entry": "rejected",
         "timestamp_after_picker": updated["timestamp"],
-        "duplicate_import": None if record else "rejected",
+        "duplicate_manual_id": "rejected",
+        "transaction_upload_ui": "absent",
         "cross_account_saved_budget": None if record else "isolated",
         "warm_http_samples_per_route": None if record else 20,
     }

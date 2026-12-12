@@ -34,16 +34,6 @@ def show_error(exc: HttpApiError) -> None:
         st.info(f"Thử lại sau {exc.retry_after} giây.")
     if exc.details:
         st.dataframe(exc.details, hide_index=True)
-    if exc.csv_result:
-        show_csv_result(exc.csv_result)
-
-
-def show_csv_result(result: dict) -> None:
-    st.write(f"Số dòng chấp nhận: {result['accepted']}")
-    for name, label in (("errors", "Lỗi theo dòng"), ("warnings", "Cảnh báo")):
-        if result[name]:
-            st.write(label)
-            st.dataframe(result[name], hide_index=True)
 
 
 def transaction_fields(categories: list[dict], row: dict | None = None) -> dict:
@@ -104,7 +94,7 @@ def transactions_page(client: HttpApiClient) -> None:
     if following.button("Trang sau", disabled=offset + 50 >= page["total"]):
         st.session_state.page_offset = offset + 50
         st.rerun()
-    action = st.radio("Thao tác", ["Thêm", "Sửa / xóa", "Nhập CSV"], horizontal=True)
+    action = st.radio("Thao tác", ["Thêm", "Sửa / xóa"], horizontal=True)
     if action == "Thêm":
         st.session_state.setdefault("create_id", uuid.uuid4().hex)
         with st.form("create"):
@@ -133,17 +123,6 @@ def transactions_page(client: HttpApiClient) -> None:
                 st.session_state.reset_edit = True
                 st.session_state.notice = "Đã xóa giao dịch."
                 st.rerun()
-    else:
-        st.caption("CSV UTF-8, tối đa 5 MiB / 10.000 dòng. Có lỗi hoặc trùng sẽ từ chối cả file.")
-        st.code("transaction_id,timestamp,type,amount_vnd,category,is_internal_transfer,note")
-        st.info("CSV chỉ có ngày cần bổ sung giờ/múi giờ; chuyển nội bộ cần chiều income/expense và category=transfer. Owner luôn lấy từ phiên.")
-        upload = st.file_uploader("CSV canonical", type=["csv"])
-        if st.button("Nhập toàn bộ CSV", disabled=upload is None):
-            result = client.import_csv(upload.name, upload.getvalue())
-            st.session_state.csv_result = result
-            st.rerun()
-        if "csv_result" in st.session_state:
-            show_csv_result(st.session_state.csv_result)
 
 
 if "http_client" not in st.session_state:
