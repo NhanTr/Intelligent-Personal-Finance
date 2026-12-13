@@ -25,6 +25,26 @@ DB, khóa, log và nội dung giao dịch thật chỉ được giữ tại máy
 ghi ảnh/trace tự động. Chỉ `live-summary.json` đã ẩn định danh được chia sẻ.
 Không thực hiện chuyển tiền lại khi runner đang chờ; kiểm tra MB/SePay trước.
 
+Lượt MB hiện hành theo dõi một tài khoản, tài khoản đối ứng khác chủ: giao dịch
+giữ là thu/chi thông thường. Đề xuất 10.000 VND mỗi chiều, anh xác nhận số tiền
+trong terminal. Dùng nguyên nội dung runner cấp; khoản tiền ra có tiền tố `CAFE`
+để kiểm tra tự phân loại Ăn uống, sau đó sửa sang Mua sắm và ghi chú qua UI.
+Xác nhận số dư cả ví tiền mặt và MB trước khi chuyển, giữ nguyên các mốc này
+trong suốt lượt test và khi resume. Phí thực tế vẫn phải được đối soát.
+
+Runner lưu trạng thái trước khi hiển thị hướng dẫn chuyển. Nếu bị ngắt sau khi
+đã thấy hướng dẫn, kiểm tra app ngân hàng rồi chọn `done` hoặc `not-sent`;
+`not-sent` chỉ dùng khi chắc chắn khoản đó chưa được chuyển. Timeout giữ live
+ở pending. Khóa cũ bị mất/đổi thì dừng, không tạo khóa thay thế cho database cũ.
+Khi resume sau khi dừng backend, cập nhật callback SePay sang tunnel mới và dùng
+chức năng gửi lại webhook thật nếu cần; không tạo lại khoản chuyển tiền.
+
+Ca lấy bù chỉ đạt khi giao dịch chưa có trong sổ, webhook đã được lưu lúc backend
+dừng, rồi worker nhập giao dịch sau restart. Giao dịch đã có sẵn không chứng minh
+ca này. Bộ diễn tập tự động chạy cùng luồng live bằng HTTP/SQLite/Flutter thật
+với provider giả lập; diễn tập không thay bằng chứng MB thật. Báo cáo công khai
+không giữ kết quả live đạt từ lượt trước khi lượt mới chưa hoàn tất.
+
 Mỗi lượt có `report.html`, `report.json`, JUnit tổng hợp và log/JUnit/collection
 từng bộ. Ca thiếu, lọc mất, skip, lỗi collection hoặc teardown đều làm gate fail.
 Ngân hàng giả lập không được tính là MB thật. `auto` đạt không đồng nghĩa `full`

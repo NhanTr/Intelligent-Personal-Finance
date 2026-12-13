@@ -345,9 +345,12 @@ def main(argv=None) -> int:
             print(report["message"], flush=True)
             return 1
     if args.mode == "full":
-        from scripts.ci.e2e_live import run_live
+        from scripts.ci.e2e_live import clear_live_result, run_live
+        clear_live_result(directory, report)
         try:
             report["summary"]["live"] = run_live(directory, web, report, interactive=not args.non_interactive)
+            if identity() != report["identity"] or not verify_build(web, report["identity"]):
+                raise RuntimeError("Checkout or Flutter bundle changed during live acceptance")
         except (EOFError, KeyboardInterrupt):
             report["summary"]["live"] = "pending"
             report["message"] = "Live acceptance paused; resume this directory from an interactive terminal."
@@ -355,6 +358,9 @@ def main(argv=None) -> int:
             report["summary"]["live"] = "failed"
             # Never print exception payloads from real banking HTTP responses.
             report["message"] = f"Live acceptance failed ({type(error).__name__}); inspect local private evidence."
+        if report["summary"]["live"] != "passed":
+            report.pop("live", None)
+            (directory / "live-summary.json").unlink(missing_ok=True)
     report["summary"]["full"] = ("passed" if report["summary"]["live"] == "passed"
                                    else "failed" if report["summary"]["live"] == "failed" else "pending_live")
     render_report(directory, report)

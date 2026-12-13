@@ -32,6 +32,7 @@
     "qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[revoked]",
     "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[1360-900]",
     "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[390-844]",
-    "qa/e2e/test_flutter_regression.py::test_cash_checkpoint_edit_delete_and_restart"
+    "qa/e2e/test_flutter_regression.py::test_cash_checkpoint_edit_delete_and_restart",
+    "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits"
   ]
 }
