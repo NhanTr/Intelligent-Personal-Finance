@@ -24,6 +24,10 @@ uv run --no-sync python -m finance_api --db-path $somayDb serve --web-dir mobile
 
 Mở [Sổ Mây trên máy](http://127.0.0.1:8000) và đăng nhập **U001** với mật khẩu demo `demo`. Dịch vụ phục vụ UI web và API cùng origin. Khi mở lại DB đã seed, chạy riêng lệnh `serve`. Dùng `--port 8506` nếu cổng mặc định đã được dùng.
 
+Demo SePay dùng database cá nhân riêng: chạy `seed-qa-accounts` trên đúng DB của
+server để có `qa_a`, `qa_b` / `123456789123`, rồi bật **Tài khoản cá nhân** khi
+đăng nhập. Xem [cấu hình tài khoản cố định](../docs/SEPAY.md#chạy-dữ-liệu-cá-nhân).
+
 ## Chạy Android
 
 Bật API trên máy chạy Android Emulator và cài Flutter, Android SDK, JDK theo hướng dẫn SDK. Trong `mobile/`, chạy `flutter run -d <mã-emulator>`. Android debug dùng `http://10.0.2.2:8000` để truy cập máy chủ host. Có thể đặt địa chỉ riêng bằng `--dart-define=SOMAY_API_URL=https://<máy-chủ>`. Dùng HTTPS cho bản release.
