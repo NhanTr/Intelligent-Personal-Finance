@@ -58,6 +58,7 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
             port = int(self.argv[self.argv.index("--port") + 1])
             self.base = f"http://127.0.0.1:{port}"
             self.sock = socket.socket()
+            self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             self.sock.bind(("127.0.0.1", port))
             self.server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
             self.thread = threading.Thread(target=self.server.run, kwargs={"sockets": [self.sock]}, daemon=True)
