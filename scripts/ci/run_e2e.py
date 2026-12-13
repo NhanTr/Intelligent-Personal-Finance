@@ -347,6 +347,8 @@ def main(argv=None) -> int:
     if args.mode == "full":
         from scripts.ci.e2e_live import clear_live_result, run_live
         clear_live_result(directory, report)
+        report["summary"].update(live="running", full="pending_live")
+        render_report(directory, report)
         try:
             report["summary"]["live"] = run_live(directory, web, report, interactive=not args.non_interactive)
             if identity() != report["identity"] or not verify_build(web, report["identity"]):

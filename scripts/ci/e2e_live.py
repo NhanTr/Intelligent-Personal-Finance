@@ -99,6 +99,35 @@ class LiveState:
         self.data["baseline"] = snapshot
         self.save()
 
+    def observe(self, name, row):
+        movement = self.movement(name)
+        if name == "outgoing" and self.data.get("restart", {}).get("transaction_id") not in (None, row["transaction_id"]):
+            raise AssertionError("Restart proof refers to a different transaction")
+        if "snapshot" in movement:
+            assert_preserved([movement["snapshot"]], [row])
+        else:
+            assert_classification(row, "other" if name == "incoming" else "food")
+            movement["initial_classification"] = row["category"]
+            movement["snapshot"] = row
+        movement.update(phase="observed", transaction_id=row["transaction_id"])
+        self.save()
+
+    def preserve_bank_rows(self, rows):
+        if "bank_rows" in self.data:
+            assert_preserved(self.data["bank_rows"], rows)
+        self.data["bank_rows"] = rows
+        self.save()
+
+    def complete_edit(self, row, rows):
+        expected = self.data["edit_intent"]
+        assert_preserved([expected], [row])
+        originals = [r for r in self.data["bank_rows"] if r["transaction_id"] != row["transaction_id"]]
+        assert_preserved([*originals, expected], rows)
+        self.movement("outgoing")["snapshot"] = row
+        self.data.update(edit_completed=True, bank_rows=rows)
+        self.data.pop("edit_intent")
+        self.save()
+
     def begin_outage(self, at):
         self.data["restart"] = {"stopped_at": at, "row_absent_when_stopped": True}
         self.save()
@@ -141,6 +170,10 @@ def assert_classification(row, expected):
     if (row["category"] != expected or row["classification_source"] != source
             or bool(row["needs_review"]) != (expected == "other") or row["is_internal_transfer"]):
         raise AssertionError("Live classification does not match the planned content")
+
+
+def is_mb(code):
+    return re.sub(r"[^a-z0-9]", "", code.casefold()) in {"mb", "mbbank", "mbb", "mbbankvn"}
 
 
 def available_port():
@@ -375,7 +408,7 @@ def run_live(directory, web, report, *, interactive=True):
 
                 connection = get("/integrations/sepay")["connection"]
                 selected = [a for a in connection["accounts"] if a["selected"]]
-                if len(selected) != 1 or "mb" not in selected[0]["bank_code"].lower() or connection["environment"] != "live":
+                if len(selected) != 1 or not is_mb(selected[0]["bank_code"]) or connection["environment"] != "live":
                     raise ValueError("Select exactly one live MB account")
                 bank = selected[0]
                 connection_id = connection["connection_id"]
@@ -406,7 +439,12 @@ def run_live(directory, web, report, *, interactive=True):
                 state.setdefault("cash_rows", cash_rows)
                 if state["cash_rows"] != cash_rows:
                     raise AssertionError("Cash transactions changed during bank acceptance")
-                live.save()
+                if state.get('edit_intent') and not state.get('edit_completed'):
+                    planned_edit = state['edit_intent']
+                    current = next((r for r in rows() if r['transaction_id'] == planned_edit['transaction_id']), None)
+                    if current is not None and all(current[k] == planned_edit[k] for k in planned_edit):
+                        live.complete_edit(current, rows())
+                live.preserve_bank_rows(rows())
 
                 def observe(name):
                     if name not in state["movements"]:
@@ -422,6 +460,8 @@ def run_live(directory, web, report, *, interactive=True):
                             movement.update(phase="planned", recovery_not_sent_at=now())
                             live.save()
                     if not existing and movement["phase"] == "planned":
+                        required_input(f"Xác nhận tài khoản đối ứng khoản {name} khác chủ MB. Gõ different-owner: ", {"different-owner"})
+                        movement["counterparty"] = "different_owner"
                         live.instruct(name)
                         print(f"Anh tự chuyển {movement['amount']} VND {'VÀO MB' if name == 'incoming' else 'RA khỏi MB'}, nội dung: {movement['content']}", flush=True)
                         required_input("Gõ done sau khi ngân hàng xác nhận thành công; không chuyển lại khi chờ đồng bộ: ", {"done"})
@@ -439,11 +479,9 @@ def run_live(directory, web, report, *, interactive=True):
                     result = found[0]
                     if name == "outgoing" and not state.get("restart", {}).get("observed_at"):
                         live.complete_restart(result["transaction_id"])
-                    if "initial_classification" not in movement:
-                        assert_classification(result, "other" if name == "incoming" else "food")
-                        movement["initial_classification"] = result["category"]
+                    live.observe(name, result)
                     received = wait_until(lambda: event(name))
-                    movement.update(phase="observed", transaction_id=result["transaction_id"], webhook_event_id=received["event_id"])
+                    movement["webhook_event_id"] = received["event_id"]
                     live.save()
                     required_input("Đối chiếu MB và SePay: đúng số tiền/chiều/nội dung/thời điểm? Gõ matched: ", {"matched"})
                     return result
@@ -460,6 +498,7 @@ def run_live(directory, web, report, *, interactive=True):
                 if outgoing is None:
                     return pending("Chưa quan sát đủ lượt lấy bù tiền ra.")
                 wait_until(synchronized)
+                live.preserve_bank_rows(rows())
                 before = rows()
 
                 def resync():
@@ -480,36 +519,45 @@ def run_live(directory, web, report, *, interactive=True):
 
                 resync()
                 assert_preserved(before, rows())
-                required_input("Trong UI mở đúng giao dịch tiền ra vừa test, chọn Sửa, để nguyên hộp thoại. Gõ ready: ", {"ready"})
-                amount_field = page.get_by_label('Số tiền (VND)', exact=True)
-                amount_field.click(force=True)
-                expect(amount_field).to_have_js_property('readOnly', True)
-                amount_before = amount_field.input_value()
-                page.keyboard.press('Control+A')
-                page.keyboard.insert_text('1')
-                expect(amount_field).to_have_value(amount_before)
-                expect(page.get_by_role('button', name='Chọn ngày và giờ', exact=True)).to_be_disabled()
-                page.get_by_role('button', name='Thời điểm nâng cao', exact=True).click(force=True)
-                time_field = page.get_by_label('Thời điểm (ISO-8601)', exact=True)
-                time_field.click(force=True)
-                expect(time_field).to_have_js_property('readOnly', True)
-                time_before = time_field.input_value()
-                page.keyboard.press('Control+A')
-                page.keyboard.insert_text('2000-01-01T00:00:00+07:00')
-                expect(time_field).to_have_value(time_before)
-                from scripts.ci.run_flutter_acceptance import fill
-                page.get_by_role('button', name=re.compile('^Danh mục')).last.click(force=True)
-                page.get_by_role('menuitem', name='Mua sắm', exact=True).click(force=True)
-                fill(page, 'Ghi chú', 'E2E-live-note')
-                with page.expect_response(lambda r: r.request.method == 'PATCH' and r.url == api_base+'/transactions/'+outgoing['transaction_id']) as saved:
-                    page.get_by_role('button', name='Lưu', exact=True).click(force=True)
-                if saved.value.status != 200:
-                    raise AssertionError('Live UI note update failed')
-                edited = next(r for r in rows() if r['transaction_id'] == outgoing['transaction_id'])
-                if edited['note'] != 'E2E-live-note' or edited['category'] != 'shopping' or edited['is_internal_transfer']:
-                    raise AssertionError('Live UI classification/note was not saved')
+                live.preserve_bank_rows(rows())
+                if not state.get('edit_completed'):
+                    required_input("Trong UI mở đúng giao dịch tiền ra vừa test, chọn Sửa, để nguyên hộp thoại. Gõ ready: ", {"ready"})
+                    amount_field = page.get_by_label('Số tiền (VND)', exact=True)
+                    amount_field.click(force=True)
+                    expect(amount_field).to_have_js_property('readOnly', True)
+                    amount_before = amount_field.input_value()
+                    page.keyboard.press('Control+A')
+                    page.keyboard.insert_text('1')
+                    expect(amount_field).to_have_value(amount_before)
+                    expect(page.get_by_role('button', name='Chọn ngày và giờ', exact=True)).to_be_disabled()
+                    page.get_by_role('button', name='Thời điểm nâng cao', exact=True).click(force=True)
+                    time_field = page.get_by_label('Thời điểm (ISO-8601)', exact=True)
+                    time_field.click(force=True)
+                    expect(time_field).to_have_js_property('readOnly', True)
+                    time_before = time_field.input_value()
+                    page.keyboard.press('Control+A')
+                    page.keyboard.insert_text('2000-01-01T00:00:00+07:00')
+                    expect(time_field).to_have_value(time_before)
+                    from scripts.ci.run_flutter_acceptance import fill
+                    page.get_by_role('button', name=re.compile('^Danh mục')).last.click(force=True)
+                    page.get_by_role('menuitem', name='Mua sắm', exact=True).click(force=True)
+                    fill(page, 'Ghi chú', 'E2E-live-note')
+                    expected_edit = {**outgoing, 'category': 'shopping', 'note': 'E2E-live-note',
+                                     'classification_source': 'manual', 'needs_review': 0}
+                    state['edit_intent'] = expected_edit
+                    live.save()
+                    with page.expect_response(lambda r: r.request.method == 'PATCH' and r.url == api_base+'/transactions/'+outgoing['transaction_id']) as saved:
+                        page.get_by_role('button', name='Lưu', exact=True).click(force=True)
+                    if saved.value.status != 200:
+                        raise AssertionError('Live UI note update failed')
+                    edited = next(r for r in rows() if r['transaction_id'] == outgoing['transaction_id'])
+                    if edited['note'] != 'E2E-live-note' or edited['category'] != 'shopping' or edited['is_internal_transfer']:
+                        raise AssertionError('Live UI classification/note was not saved')
+                    live.complete_edit(edited, rows())
+                before_edit_resync = rows()
                 resync()
-                assert_preserved([incoming, edited], rows())
+                assert_preserved(before_edit_resync, rows())
+                live.preserve_bank_rows(rows())
                 live.freeze_baseline(baseline())
                 with db.connect() as conn:
                     current_cash = [dict(r) for r in conn.execute("SELECT t.* FROM transactions t JOIN transaction_details d USING(user_id,transaction_id) WHERE t.user_id='e2e-live' AND d.source='cash' ORDER BY t.transaction_id")]
@@ -530,6 +578,8 @@ def run_live(directory, web, report, *, interactive=True):
                     if not page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'):
                         raise AssertionError('Horizontal overflow in live banking UI')
                     required_input(f"Đối chiếu UI {viewport['width']}px: số dư tiền mặt/MB/tổng đúng, hiển thị đủ? Gõ matched: ", {'matched'})
+                if not all(live.movement(name).get('counterparty') == 'different_owner' for name in ('incoming', 'outgoing')):
+                    raise AssertionError('Counterparty ownership has not been confirmed for both movements')
                 if any(r['is_internal_transfer'] for r in (matches('incoming')[0], matches('outgoing')[0])):
                     raise AssertionError('Different-owner test movements must remain ordinary income/expense')
                 state['checks'] += ['real_incoming', 'real_outgoing', 'signed_provider_webhooks', 'bank_fact_locks_ui',

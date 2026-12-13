@@ -15,7 +15,7 @@ from uuid import UUID
 
 from fastapi.staticfiles import StaticFiles
 import httpx
-from playwright.sync_api import expect, sync_playwright as real_playwright
+from playwright.sync_api import expect
 import uvicorn
 
 from finance_api.app import create_app
@@ -26,12 +26,13 @@ from scripts.ci import e2e_live
 from scripts.ci.run_flutter_acceptance import fill
 
 
-def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch):
+def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, browser):
     web = Path(os.environ.get("SOMAY_E2E_WEB_DIR", Path(__file__).resolve().parents[2] / "mobile/build/web"))
     assert (web / "index.html").exists(), "Build Flutter web before the live runner rehearsal"
     provider, processes, browsers = Provider(), [], []
     public = "https://rehearsal.trycloudflare.com"
     actual_get = httpx.get
+    attempt = {"number": 1}
 
     class LocalService:
         def __init__(self, argv, env, log, ledger):
@@ -76,38 +77,37 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch):
 
     class BrowserRuntime:
         def __enter__(self):
-            self.manager = real_playwright()
-            runtime = self.manager.__enter__()
             def launch(**kwargs):
-                browser = runtime.chromium.launch(headless=True)
-                browsers.append(browser)
-                return browser
+                launched = browser.browser_type.launch(headless=True)
+                browsers.append(launched)
+                return launched
             return SimpleNamespace(chromium=SimpleNamespace(launch=launch))
 
         def __exit__(self, *args):
-            return self.manager.__exit__(*args)
+            return False
 
     def public_get(url, **kwargs):
         if url.startswith(public):
-            url = processes[1].base + url[len(public):]
+            url = processes[-2].base + url[len(public):]
         return actual_get(url, **kwargs)
 
     def answer(prompt, expected=None):
         print("Rehearsal step:", prompt, flush=True)
-        api, gateway = processes[:2]
-        page = browsers[0].contexts[0].pages[0]
+        api, gateway = processes[-3:-1]
+        page = browsers[-1].contexts[0].pages[0]
         if prompt.startswith("Đăng nhập, cấu hình"):
             with httpx.Client(base_url=api.base, trust_env=False) as client:
                 session = client.post("/auth/login", json={"user_id": "e2e-live", "password": PASSWORD}).json()
                 client.headers["Authorization"] = "Bearer " + session["access_token"]
-                client.post("/wallets", json={"name": "Tiền mặt"}).raise_for_status()
-                connected = client.put("/integrations/sepay", json={"api_token": TOKEN}).json()
-                answer.cid = connected["connection"]["connection_id"]
-                answer.secret = connected["webhook_secret"]
-                client.post("/integrations/sepay/accounts", json={"account_ids": [ACCOUNT]}).raise_for_status()
-                for wallet in client.get("/wallets").json()["items"]:
-                    client.put("/wallets/"+wallet["wallet_id"]+"/opening-balance", json={"amount_vnd": 1000000,
-                        "as_of": (datetime.now(timezone.utc)-timedelta(days=1)).isoformat()}).raise_for_status()
+                if attempt["number"] == 1:
+                    client.post("/wallets", json={"name": "Tiền mặt"}).raise_for_status()
+                    connected = client.put("/integrations/sepay", json={"api_token": TOKEN}).json()
+                    answer.cid = connected["connection"]["connection_id"]
+                    answer.secret = connected["webhook_secret"]
+                    client.post("/integrations/sepay/accounts", json={"account_ids": [ACCOUNT]}).raise_for_status()
+                    for wallet in client.get("/wallets").json()["items"]:
+                        client.put("/wallets/"+wallet["wallet_id"]+"/opening-balance", json={"amount_vnd": 1000000,
+                            "as_of": (datetime.now(timezone.utc)-timedelta(days=1)).isoformat()}).raise_for_status()
                 client.post("/integrations/sepay/webhook-url", json={"url": public}).raise_for_status()
             page.get_by_role("switch", name="Tài khoản cá nhân", exact=True).click(force=True)
             fill(page, "Tên đăng nhập", "e2e-live")
@@ -118,8 +118,12 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch):
             expect(page.get_by_text(re.compile(r"^e2e-live(?:\s|$)")).first).to_be_attached(timeout=20000)
             return "ready"
         if prompt.startswith("Số tiền "):
+            assert attempt["number"] == 1, "Resume must not replan transferred amounts"
             return "10000"
+        if prompt.startswith("Xác nhận tài khoản đối ứng"):
+            return "different-owner"
         if prompt.startswith("Gõ done sau khi ngân hàng"):
+            assert attempt["number"] == 1, "Resume must not ask for an executed transfer"
             state = json.loads((tmp_path / "live-private/state.json").read_text(encoding="utf-8"))
             name = "outgoing" if "outgoing" in state["movements"] else "incoming"
             movement = state["movements"][name]
@@ -140,11 +144,14 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch):
                        headers={"X-SePay-Signature": signature, "X-SePay-Timestamp": ts}).raise_for_status()
             return "done"
         if prompt.startswith("Trong UI mở đúng"):
+            assert attempt["number"] == 1, "Resume must verify completed edits, not rewrite them"
             page.get_by_text("Thu chi", exact=True).first.click(force=True)
             page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).click(force=True)
             page.get_by_role("menuitem", name="Sửa", exact=True).click(force=True)
             return "ready"
         if prompt.startswith("Số dư MB hiện tại"):
+            if attempt["number"] == 1:
+                raise EOFError("Pause after persistent note/category edit")
             return "1000000"
         if prompt.startswith("Đối chiếu"):
             return "matched"
@@ -158,7 +165,16 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch):
     monkeypatch.setattr(e2e_live.httpx, "get", public_get)
     monkeypatch.setattr("playwright.sync_api.sync_playwright", BrowserRuntime)
     report = {}
+    import pytest
+    with pytest.raises(EOFError):
+        e2e_live.run_live(tmp_path, web, report)
+    first = e2e_live.LiveState(tmp_path / "live-private")
+    assert first.data["edit_completed"]
+    original_ids = [m["transaction_id"] for m in first.data["movements"].values()]
+    attempt["number"] = 2
     assert e2e_live.run_live(tmp_path, web, report) == "passed"
+    resumed = e2e_live.LiveState(tmp_path / "live-private")
+    assert [m["transaction_id"] for m in resumed.data["movements"].values()] == original_ids
     assert report["live"]["counterparty"] == "different_owner"
     assert "restart_catchup" in report["live"]["checks"]
     assert all(p.process is None for p in processes)

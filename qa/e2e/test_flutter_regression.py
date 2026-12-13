@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 import httpx
 import pytest
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import expect
 
 from finance_api.db import Database
 from finance_api.seed import seed_demo
@@ -73,14 +73,6 @@ def web_dir():
 def base(web_dir, demo_db, evidence):
     with serve_flutter(web_dir, demo_db, evidence / "api.log") as url:
         yield url
-
-
-@pytest.fixture(scope="session")
-def browser():
-    with sync_playwright() as runtime:
-        browser = runtime.chromium.launch()
-        yield browser
-        browser.close()
 
 
 @pytest.fixture

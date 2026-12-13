@@ -116,6 +116,47 @@ def test_pending_attempt_removes_stale_pass_and_public_summary(tmp_path):
     assert not summary.exists()
 
 
+def test_resume_rejects_replaced_transaction_or_lost_completed_edit(tmp_path):
+    live = LiveState(tmp_path)
+    live.plan("outgoing", 10000)
+    original = bank_row(category="food", classification_source="rule", needs_review=0)
+    live.observe("outgoing", original)
+    live.preserve_bank_rows([original])
+    expected = bank_row(category="shopping", note="E2E-live-note", classification_source="manual", needs_review=0)
+    live.data["edit_intent"] = expected
+    live.complete_edit(expected, [expected])
+    resumed = LiveState(tmp_path)
+    resumed.observe("outgoing", expected)
+    with pytest.raises(AssertionError):
+        resumed.observe("outgoing", original)
+    with pytest.raises(AssertionError):
+        resumed.observe("outgoing", {**expected, "transaction_id": "recreated"})
+
+
+def test_edit_recovery_cannot_replace_other_original_evidence(tmp_path):
+    live = LiveState(tmp_path)
+    live.plan("outgoing", 10000)
+    row = bank_row(category="food", classification_source="rule", needs_review=0)
+    other = bank_row("other")
+    live.observe("outgoing", row)
+    live.preserve_bank_rows([row, other])
+    edited = {**row, "category": "shopping", "classification_source": "manual", "note": "edit"}
+    live.data["edit_intent"] = edited
+    live.save()
+    with pytest.raises(AssertionError):
+        LiveState(tmp_path).complete_edit(edited, [edited])
+    resumed = LiveState(tmp_path)
+    resumed.complete_edit(edited, [edited, other, bank_row("new")])
+    assert resumed.data["edit_completed"] is True
+
+
+@pytest.mark.parametrize("code,expected", [("MB", True), ("MBBank", True), ("MBB", True),
+                                          ("Vietcombank", False), ("Techcombank", False), ("VPB", False)])
+def test_live_account_must_be_mb(code, expected):
+    from scripts.ci.e2e_live import is_mb
+    assert is_mb(code) is expected
+
+
 @pytest.mark.parametrize("outcome", ["pending", "failed", "changed"])
 def test_full_runner_cannot_retain_a_pass_after_an_incomplete_attempt(tmp_path, monkeypatch, outcome):
     from scripts.ci import run_e2e, e2e_live
@@ -134,6 +175,10 @@ def test_full_runner_cannot_retain_a_pass_after_an_incomplete_attempt(tmp_path, 
     captured = []
     monkeypatch.setattr(run_e2e, "render_report", lambda _, value: captured.append(value))
     def attempt(directory, web, value, **kwargs):
+        on_disk = json.loads((directory / "report.json").read_text())
+        assert on_disk["summary"]["live"] == "running"
+        assert on_disk["summary"]["full"] == "pending_live"
+        assert "live" not in on_disk
         value["live"] = {"status": "passed"}
         (directory / "live-summary.json").write_text(json.dumps(value["live"]))
         if outcome == "failed":
@@ -142,6 +187,10 @@ def test_full_runner_cannot_retain_a_pass_after_an_incomplete_attempt(tmp_path, 
             monkeypatch.setattr(run_e2e, "identity", lambda: {"commit": "changed"})
             return "passed"
         return "pending"
+    def render(directory, value):
+        (directory / "report.json").write_text(json.dumps(value))
+        captured.append(value)
+    monkeypatch.setattr(run_e2e, "render_report", render)
     monkeypatch.setattr(e2e_live, "run_live", attempt)
     assert run_e2e.main(["--mode", "full", "--resume", str(run)]) == (2 if outcome == "pending" else 1)
     assert "live" not in captured[0]
