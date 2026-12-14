@@ -233,7 +233,10 @@ def main():
                     page.screenshot(path=args.output/'sepay-settings-390.png',full_page=True)
                     assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
                     button('Ngắt kết nối')
-                    response('DELETE','/integrations/sepay',lambda:button('Ngắt kết nối'),204)
+                    confirmation = page.get_by_role('alertdialog')
+                    expect(confirmation).to_be_visible()
+                    response('DELETE','/integrations/sepay',
+                             lambda: confirmation.get_by_role('button',name='Ngắt kết nối',exact=True).click(),204)
                     assert http.get('/integrations/sepay').json()['connection']['status']=='disconnected'
                 assert not errors,errors
                 assert all(method=='GET' for method,path in observed)
