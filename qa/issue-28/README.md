@@ -1,3 +1,12 @@
+# Hồ sơ lịch sử issue #28
+
+Các kết quả và ma trận dưới đây thuộc phiên bản trước khi loại bỏ nhập CSV và thêm
+SePay; không chứng nhận develop hiện tại. Bộ test đang duy trì nằm ở `qa/e2e/`,
+và [hướng dẫn chạy hiện hành](../../acceptance/README.md#e2e-hiện-hành-flutter-sepay-và-mb-thật).
+Giữ nguyên bằng chứng cũ để đối chiếu. Không chạy `assemble.py --write` để ghi đè
+lịch sử bằng kết quả mới.
+
+
 # Hồi quy Flutter trên develop — D4-04 (#28)
 
 Hồ sơ ghi lượt đối chiếu ngày **11/12/2026** và lượt sau review ngày **12/12/2026**. Các lượt kiểm tra dùng Flutter Web, Chromium 145, FastAPI, SQLite và model v1.0.0. Commit nguồn là `a59a75bc5d57193f2ae25dc13bcf474367e08f44`, cây Git `1524a9315e58532ebba2ba1ed4177e8433808cea`. Flutter 3.50.2 và Python 3.12.13 chạy trên Windows. Mỗi nhóm ca dùng bản sao SQLite riêng từ manifest `k1_synthetic_three_users` với 1.191 giao dịch synthetic.
