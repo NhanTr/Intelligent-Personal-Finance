@@ -33,6 +33,14 @@ chưa từng chạy; nếu có bằng chứng cũ phải thu hồi trước khi 
 
 ## Điều kiện cho lần mở test
 
+**Cổng tự động đã đạt trên cây sạch `e6846c0`**: 546 Python, 90 hồi quy
+Streamlit, 33 E2E; Flutter analyze/test/build, F1–F5 và SePay giả lập đều đạt.
+[Báo cáo](automatic/report.json) gắn commit, tree, source hash và bundle Web;
+`dirty=false`, `auto=passed`, `live=pending`, `full=pending_live`. Đây là venv
+mới cài 73 gói frozen trên Windows/Python 3.12.10, SQLite riêng. Giới hạn:
+kiểm chứng tự động bởi Codex trên máy Khoa; không thay bằng chứng một người
+thứ hai cài trên máy khác, không chứng nhận Android hoặc MB thật.
+
 Khoa xác nhận cấu hình/hash trên và chấp nhận phương pháp rà AI thay hai người.
 Sau xác nhận, kiểm lại hash và audit trên đúng ứng viên, chạy lệnh ghi trong
 `preflight.json` **một lần**. Nếu phát hiện lần chạy trước, dừng để đối chiếu.
