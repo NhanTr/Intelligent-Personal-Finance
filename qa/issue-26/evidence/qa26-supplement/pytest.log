@@ -1,0 +1,11 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.13, pytest-8.4.2, pluggy-1.7.0
+rootdir: C:\Users\admin\.codex\worktrees\duy-d4-integrated-qa-20261209-221943\Intelligent-Personal-Finance
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.8
+collected 18 items
+
+.cache\issue-26\supplement\test_supplement.py ..................         [100%]
+
+- generated xml file: C:\Users\admin\.codex\worktrees\duy-d4-integrated-qa-20261209-221943\Intelligent-Personal-Finance\.cache\issue-26\qa26-supplement\junit.xml -
+======================= 18 passed in 165.27s (0:02:45) ========================

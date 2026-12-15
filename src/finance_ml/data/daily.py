@@ -6,7 +6,8 @@ from datetime import timedelta
 import numpy as np
 import pandas as pd
 
-from finance_ml.schema import ESSENTIAL_CATEGORIES, EXPENSE_CATEGORIES, ProfileWindow, VN_TZ
+from finance_ml.schema import ESSENTIAL_CATEGORIES, EXPENSE_CATEGORIES, ProfileWindow
+from finance_ml.data.cleaning import vn_timestamp_series
 
 
 def aggregate_daily_spending(
@@ -49,7 +50,7 @@ def aggregate_daily_spending(
             grid_df[col] = 0.0
         return grid_df[base_cols]
 
-    ts_vn = pd.to_datetime(exp["timestamp"], utc=True).dt.tz_convert(VN_TZ)
+    ts_vn = vn_timestamp_series(exp["timestamp"])
     exp["date"] = ts_vn.dt.date
 
     # Keep only dates strictly inside each user's confirmed tracking window

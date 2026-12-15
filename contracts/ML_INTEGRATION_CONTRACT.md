@@ -26,18 +26,35 @@ ML_BUNDLE = ModelBundleLoader(Path("artifacts/models/active.json"), allow_baseli
 
 ```python
 from datetime import date
+import json
+from pathlib import Path
 import pandas as pd
 from finance_ml.inference.predictor import predict_next_7d
+
+manifest = json.loads(Path("data/demo/k1_demo_manifest.json").read_text(encoding="utf-8"))
+profile = next(p for p in manifest["profiles"] if p["user_id"] == "user_001")
+as_of = date.fromisoformat(manifest["forecast_as_of_date"])
+tracking_start = date.fromisoformat(profile["tracking_start_date"])
+tracking_end = date.fromisoformat(profile["tracking_end_date"])
+# Backend kiểm tra metadata đã xác nhận trước khi gọi predictor.
+# Thiếu khoảng hoặc as_of ngoài khoảng: trả insufficient_data, không suy từ min/max giao dịch.
+assert tracking_start <= as_of <= tracking_end
 
 result = predict_next_7d(
     transactions_df=user_tx_df,          # DataFrame giao dịch của user_id lấy từ SQLite
     user_id="user_001",
-    as_of_date=date(2026, 9, 15),
+    as_of_date=as_of,                    # Demo: 2026-08-21, dự báo 22–28/08 trước tập test
     bundle=ML_BUNDLE,
-    tracking_start_date=None,            # Tùy chọn: truyền ngày tạo tài khoản nếu DB có lưu
+    tracking_start_date=tracking_start,  # Lịch sử đầy đủ từ manifest/DB; KHÔNG dùng ngày tạo tài khoản
 )
 payload_dict = result.model_dump(mode="json")
 ```
+
+Metadata seed dùng [manifest demo chung](../data/demo/k1_demo_manifest.json); HTTP
+login và `/auth/me` công khai `demo_context.forecast_as_of_date` để UI gửi cùng ngày
+gốc. CSV demo 200 dòng cũ không xác nhận lịch sử đầy đủ đến ngày cuối file. Phần
+kiểm tra khoảng thuộc HTTP adapter; predictor Python hiện có không tự biết ngày
+kết thúc đã xác nhận. Hợp đồng HTTP 0.2.0 quy định việc kiểm tra này và cách seed.
 
 **Các trạng thái `status` trả về cho UI của Duy (`D3`):**
 - `"ok"`: Dự báo thành công từ mô hình đã chọn trên validation (`predicted_total_vnd` là số thực `>= 0`, đơn vị `"VND"`).
@@ -72,6 +89,11 @@ Khi người dùng bấm xác nhận cảnh báo đúng/sai trên UI (`D3`), bac
 - `is_confirmed_anomaly` (`bool`: `true` nếu người dùng xác nhận đúng là bất thường, `false` nếu báo nhầm)
 - `model_version` (`str`: lấy từ `AnomalyBatchResult.model_version`)
 - `created_at` (`ISO-8601 datetime`)
+
+HTTP request còn yêu cầu `transaction_fingerprint` từ header của lần lấy chi tiết
+cảnh báo đơn lẻ. Đây là điều kiện chống phản hồi cũ, không phải trường thứ sáu của
+FeedbackRecord/CSV. Backend so sánh trong cùng transaction ghi DB; khác dấu trả
+`409 STALE_TRANSACTION`. Xem [quy tắc fingerprint HTTP](HTTP_API_CONTRACT.md#snapshot-và-lưu-feedback-f4).
 
 Khi cần huấn luyện lại mô hình từ dữ liệu cập nhật + file CSV phản hồi xuất từ DB, chạy:
 

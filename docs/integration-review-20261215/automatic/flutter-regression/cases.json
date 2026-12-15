@@ -1,0 +1,735 @@
+{
+  "collected": [
+    "qa/e2e/test_banking_runtime.py::test_pagination_failure_is_atomic_then_process_restart_catches_up",
+    "qa/e2e/test_banking_runtime.py::test_retry_after_cannot_be_bypassed_by_manual_sync_and_webhooks",
+    "qa/e2e/test_banking_runtime.py::test_reconciliation_preserves_rows_and_manual_category_on_resync",
+    "qa/e2e/test_banking_runtime.py::test_one_bank_internal_transfer_and_other_owner_cannot_access",
+    "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T02]",
+    "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T03]",
+    "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T04]",
+    "qa/e2e/test_flutter_regression.py::test_T07_combined_filters",
+    "qa/e2e/test_flutter_regression.py::test_transaction_csv_removed",
+    "qa/e2e/test_flutter_regression.py::test_T13_T14_T42_account_isolation",
+    "qa/e2e/test_flutter_regression.py::test_T15_requires_session",
+    "qa/e2e/test_flutter_regression.py::test_T17_T37_dashboard_zero_and_new_spending",
+    "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T18]",
+    "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T19]",
+    "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T20]",
+    "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T38]",
+    "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-zero]",
+    "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-negative]",
+    "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-T40-day-27]",
+    "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T40-day-28]",
+    "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-empty]",
+    "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[missing]",
+    "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[corrupt]",
+    "qa/e2e/test_flutter_regression.py::test_T24_T25_T27_T41_alert_details_and_feedback",
+    "qa/e2e/test_flutter_regression.py::test_T41_empty_alerts",
+    "qa/e2e/test_flutter_regression.py::test_T26_T30_reject_stale_and_offline_feedback",
+    "qa/e2e/test_flutter_regression.py::test_T28_missing_seed_csv",
+    "qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[expired]",
+    "qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[revoked]",
+    "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[1360-900]",
+    "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[390-844]",
+    "qa/e2e/test_flutter_regression.py::test_cash_checkpoint_edit_delete_and_restart",
+    "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits"
+  ],
+  "deselected": [],
+  "reports": [
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_pagination_failure_is_atomic_then_process_restart_catches_up",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.20311870001023635,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_pagination_failure_is_atomic_then_process_restart_catches_up",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 6.937401499977568,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_pagination_failure_is_atomic_then_process_restart_catches_up",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.11862680001650006,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_retry_after_cannot_be_bypassed_by_manual_sync_and_webhooks",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.1991342999972403,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_retry_after_cannot_be_bypassed_by_manual_sync_and_webhooks",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 3.850270700000692,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_retry_after_cannot_be_bypassed_by_manual_sync_and_webhooks",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.13888119999319315,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_reconciliation_preserves_rows_and_manual_category_on_resync",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.1934709000051953,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_reconciliation_preserves_rows_and_manual_category_on_resync",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 2.523921699990751,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_reconciliation_preserves_rows_and_manual_category_on_resync",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.18611030001193285,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_one_bank_internal_transfer_and_other_owner_cannot_access",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.22372310000355355,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_one_bank_internal_transfer_and_other_owner_cannot_access",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 2.2938824000011664,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_banking_runtime.py::test_one_bank_internal_transfer_and_other_owner_cannot_access",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.18644800002221018,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T02]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 5.179818500007968,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T02]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 5.203014400001848,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T02]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 1.0820842999964952,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T03]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 4.124422399996547,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T03]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 6.507226500019897,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T03]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 1.1475812999997288,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T04]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 4.792672299983678,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T04]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 6.883183900004951,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T04]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 1.0930119999975432,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T07_combined_filters",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 5.277643000008538,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T07_combined_filters",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 7.231026499997824,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T07_combined_filters",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.7473842999897897,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_transaction_csv_removed",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.6288147999730427,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_transaction_csv_removed",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 3.2228368999785744,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_transaction_csv_removed",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.6434191000007559,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T13_T14_T42_account_isolation",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.6127394000068307,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T13_T14_T42_account_isolation",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 10.031368500000099,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T13_T14_T42_account_isolation",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 1.3359556999930646,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T15_requires_session",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.6753725999733433,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T15_requires_session",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.2815497000119649,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T15_requires_session",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.26423059997614473,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T17_T37_dashboard_zero_and_new_spending",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.666504199994961,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T17_T37_dashboard_zero_and_new_spending",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 7.018654800020158,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T17_T37_dashboard_zero_and_new_spending",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.820033500000136,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T18]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.6167147000087425,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T18]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 5.6955161999794655,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T18]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.799633900023764,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T19]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.720209299994167,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T19]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 5.152022700000089,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T19]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.7750926000007894,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T20]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.6754556999949273,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T20]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 5.22318329999689,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T20]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.7866011000005528,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T38]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.618222599994624,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T38]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 5.906152600015048,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T38]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.8258694999967702,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-zero]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.62730379999266,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-zero]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 5.497621399990749,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-zero]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.8219106000033207,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-negative]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.624271900014719,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-negative]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 5.883554600004572,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-negative]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.8651320000062697,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-T40-day-27]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 4.126733500015689,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-T40-day-27]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 3.5908610000042245,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-T40-day-27]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.8849311000085436,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T40-day-28]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 4.193745099997614,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T40-day-28]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 3.3235702000092715,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T40-day-28]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.7940576000255533,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-empty]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 4.175734399992507,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-empty]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 3.9228604000236373,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-empty]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.7820571000047494,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[missing]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0046387999900616705,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[missing]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 13.270211399998516,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[missing]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.6760174999944866,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[corrupt]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.005869799992069602,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[corrupt]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 13.197689900000114,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[corrupt]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.6823020999727305,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T24_T25_T27_T41_alert_details_and_feedback",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.005699499975889921,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T24_T25_T27_T41_alert_details_and_feedback",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 20.41760339998291,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T24_T25_T27_T41_alert_details_and_feedback",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 1.1861406000098214,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T41_empty_alerts",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.6881673999887425,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T41_empty_alerts",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 3.4271448999934364,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T41_empty_alerts",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.7593783999909647,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T26_T30_reject_stale_and_offline_feedback",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 3.65043449998484,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T26_T30_reject_stale_and_offline_feedback",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 4.603468599991174,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T26_T30_reject_stale_and_offline_feedback",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.8687416999891866,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T28_missing_seed_csv",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.006446600018534809,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T28_missing_seed_csv",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.44422750000376254,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_T28_missing_seed_csv",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00039499998092651367,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[expired]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 5.273356599995168,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[expired]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 17.775346500013256,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[expired]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.9196861000091303,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[revoked]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 4.18676179999602,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[revoked]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 18.530618399992818,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[revoked]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.7667059999948833,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[1360-900]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 4.177100400003837,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[1360-900]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 9.170080600015353,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[1360-900]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 1.1008206000260543,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[390-844]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 5.922809400013648,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[390-844]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 7.81749580000178,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[390-844]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.9354364000027999,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_cash_checkpoint_edit_delete_and_restart",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.004771500010974705,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_cash_checkpoint_edit_delete_and_restart",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 20.950143599999137,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_flutter_regression.py::test_cash_checkpoint_edit_delete_and_restart",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.7062550999980886,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.004679800011217594,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 30.787400800007163,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.42686080001294613,
+      "wasxfail": null
+    }
+  ],
+  "complete": true,
+  "pytest_exit_code": 0
+}

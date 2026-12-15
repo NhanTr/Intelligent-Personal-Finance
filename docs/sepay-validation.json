@@ -1,0 +1,379 @@
+{
+  "schema_version": "2",
+  "acceptance_criteria": [
+    {
+      "id": "cash-bank-ledger",
+      "claim": "Manual cash, SePay v2 bank ledger, categorized transactions and calculated wallet balances",
+      "test_refs": [
+        "tests/test_sepay.py::test_cash_and_bank_balances_transfer_and_category_survive_resync"
+      ]
+    },
+    {
+      "id": "durable-webhook",
+      "claim": "Authenticated durable HMAC webhook, duplicate/restart safety, no direct webhook ledger writes",
+      "test_refs": [
+        "tests/test_sepay.py::test_webhook_durable_duplicate_concurrent_hmac_and_v2_only_writer",
+        "tests/test_sepay.py::test_failure_does_not_publish_partial_and_restart_catches_up"
+      ]
+    },
+    {
+      "id": "secrets-tenants",
+      "claim": "Encrypted per-user secrets, isolated data and live/sandbox mismatch rejected",
+      "test_refs": [
+        "tests/test_sepay.py::test_isolation_secret_encryption_reconnect_disconnect_and_csv_removed",
+        "tests/test_sepay.py::test_environment_change_never_sends_stored_token"
+      ]
+    },
+    {
+      "id": "reconciliation-backoff",
+      "claim": "Missing/mutated provider records invalidate completeness and Retry-After cannot be bypassed",
+      "test_refs": [
+        "tests/test_sepay.py::test_provider_mutations_require_reconciliation_and_preserve_ledger",
+        "tests/test_sepay.py::test_manual_webhook_and_checkpoint_cannot_bypass_retry_after",
+        "tests/test_sepay.py::test_global_provider_limiter_honors_retry_after"
+      ]
+    },
+    {
+      "id": "migration",
+      "claim": "Schema v1 migrated with backup and legacy records preserved",
+      "test_refs": [
+        "tests/test_sepay.py::test_migration_v1_backup_and_legacy_preservation"
+      ]
+    },
+    {
+      "id": "ui",
+      "claim": "Personal setup, cash checkpoint, SePay configuration and internal transfer at1360px/390px",
+      "test_refs": [
+        "scripts/ci/run_sepay_acceptance.py"
+      ]
+    },
+    {
+      "id": "f1-f5",
+      "claim": "Existing five features retain real Flutter/HTTP/SQLite/ML behavior with CSV upload absent",
+      "test_refs": [
+        "scripts/ci/run_flutter_acceptance.py"
+      ]
+    }
+  ],
+  "command": [
+    ".venv/Scripts/python.exe",
+    "-m",
+    "pytest",
+    "tests/test_http_contract.py",
+    "tests/test_api_auth.py",
+    "tests/test_sepay.py",
+    "-q",
+    "--junitxml=.cache/sepay-final-contract.xml"
+  ],
+  "execution": {
+    "runner": "pytest",
+    "junit": ".cache/sepay-final-contract.xml"
+  },
+  "tier": "integration",
+  "negative_paths": [
+    "invalid or replayed HMAC rejected",
+    "bank money edits/deletion rejected",
+    "owner mismatch rejected",
+    "missing or changed provider row keeps previous ledger and marks incomplete",
+    "live/sandbox mismatch rejected before outbound token",
+    "429 retry enforced",
+    "CSV input absent"
+  ],
+  "negative_path_bindings": [
+    {
+      "path": "invalid or replayed HMAC rejected",
+      "test_ref": "tests/test_sepay.py::test_webhook_durable_duplicate_concurrent_hmac_and_v2_only_writer"
+    },
+    {
+      "path": "bank money edits/deletion rejected",
+      "test_ref": "tests/test_sepay.py::test_cash_and_bank_balances_transfer_and_category_survive_resync"
+    },
+    {
+      "path": "owner mismatch rejected",
+      "test_ref": "tests/test_sepay.py::test_isolation_secret_encryption_reconnect_disconnect_and_csv_removed"
+    },
+    {
+      "path": "missing or changed provider row keeps previous ledger and marks incomplete",
+      "test_ref": "tests/test_sepay.py::test_provider_mutations_require_reconciliation_and_preserve_ledger"
+    },
+    {
+      "path": "live/sandbox mismatch rejected before outbound token",
+      "test_ref": "tests/test_sepay.py::test_environment_change_never_sends_stored_token"
+    },
+    {
+      "path": "429 retry enforced",
+      "test_ref": "tests/test_sepay.py::test_global_provider_limiter_honors_retry_after"
+    },
+    {
+      "path": "CSV input absent",
+      "test_ref": "tests/test_sepay.py::test_isolation_secret_encryption_reconnect_disconnect_and_csv_removed"
+    }
+  ],
+  "limitations": [
+    "SePay HTTP transport simulated; no live MB account/token configured or verified.",
+    "All wallet balances are calculated; provider accumulated is retained for reconciliation only.",
+    "Local demo and tunnel must run for timely receipt; API sync catches up after interruption.",
+    "Flutter analysis has info-only existing deprecation/style diagnostics."
+  ],
+  "implementer_id": "parent-codex",
+  "reviewer": {
+    "id": "01a26a67-0ca0-7e52-abc2-243f646da78f",
+    "status": "independent-reviewed",
+    "observed": "Three reproduced defects corrected and independently re-reviewed;14/14 SePay tests passed; response model review found no unacceptable issue."
+  },
+  "content_sha256": "2ddab49bfdba5e0655e7b4cc8d795417d5a5baf949067f399078cc8983de23d9",
+  "content_paths": [
+    ".github/workflows/ci.yml",
+    "contracts/HTTP_API_CONTRACT.md",
+    "contracts/ML_INTEGRATION_CONTRACT.md",
+    "contracts/openapi.yaml",
+    "contracts/samples/anomaly_request.json",
+    "contracts/samples/anomaly_response.json",
+    "contracts/samples/forecast_request.json",
+    "contracts/samples/forecast_response_insufficient.json",
+    "contracts/samples/forecast_response_ok.json",
+    "contracts/samples/http_demo_transactions_200.csv",
+    "contracts/samples/http_stats_duy.csv",
+    "contracts/samples/http_transactions_valid.csv",
+    "frontend/.streamlit/config.toml",
+    "frontend/README.md",
+    "frontend/api_client.py",
+    "frontend/app.py",
+    "frontend/chay-wireframe-d1.bat",
+    "frontend/contract_adapter.py",
+    "frontend/core.py",
+    "frontend/dashboard.py",
+    "frontend/docs/00-ban-giao-d1.md",
+    "frontend/docs/01-luong-su-dung.md",
+    "frontend/docs/02-wireframe.md",
+    "frontend/docs/03-test-case.md",
+    "frontend/docs/04-hop-dong-api-nhap.md",
+    "frontend/docs/images/01-dang-nhap.png",
+    "frontend/docs/images/02-thu-chi.png",
+    "frontend/docs/images/03-dashboard.png",
+    "frontend/docs/images/04-du-bao.png",
+    "frontend/docs/images/05-canh-bao.png",
+    "frontend/docs/images/06-tiet-kiem.png",
+    "frontend/fixtures/anomalies.json",
+    "frontend/fixtures/forecast.json",
+    "frontend/fixtures/manual_transactions.json",
+    "frontend/fixtures/transactions.json",
+    "frontend/http_client.py",
+    "frontend/http_ml.py",
+    "frontend/http_reports.py",
+    "frontend/ml_contract.py",
+    "frontend/mock_ml_client.py",
+    "frontend/pytest.ini",
+    "frontend/requirements.txt",
+    "frontend/tests/conftest.py",
+    "frontend/tests/test_d1.py",
+    "frontend/tests/test_f1_f5_chain.py",
+    "frontend/tests/test_feedback.py",
+    "frontend/tests/test_flow_evidence.py",
+    "frontend/tests/test_forecast_contract.py",
+    "frontend/tests/test_ml_contract_integration.py",
+    "frontend/tests/test_mock_ml_client.py",
+    "frontend/tests/test_review_fixes.py",
+    "frontend/ui.css",
+    "frontend/ui_components.py",
+    "frontend/wireframe-tong-quan.svg",
+    "frontend/wireframe_d1.py",
+    "mobile/lib/main.dart",
+    "mobile/lib/src/app.dart",
+    "mobile/lib/src/app_repository.dart",
+    "mobile/lib/src/banking_screen.dart",
+    "mobile/lib/src/column_chart.dart",
+    "mobile/lib/src/dashboard.dart",
+    "mobile/lib/src/demo_repository.dart",
+    "mobile/lib/src/design.dart",
+    "mobile/lib/src/finance.dart",
+    "mobile/lib/src/insights.dart",
+    "mobile/lib/src/ledger.dart",
+    "mobile/lib/src/savings_screen.dart",
+    "mobile/pubspec.lock",
+    "mobile/pubspec.yaml",
+    "pyproject.toml",
+    "scripts/build_colab_notebook.py",
+    "scripts/build_demo_snapshot.py",
+    "scripts/ci/branch_policy.py",
+    "scripts/ci/run_acceptance.py",
+    "scripts/ci/run_flutter_acceptance.py",
+    "scripts/ci/run_sepay_acceptance.py",
+    "scripts/ci/run_tests.py",
+    "scripts/evaluate.py",
+    "scripts/generate_data.py",
+    "scripts/http_contract_reference.py",
+    "scripts/prepare_public_data.py",
+    "scripts/retrain.py",
+    "scripts/run_eda.py",
+    "scripts/train.py",
+    "src/finance_api/__init__.py",
+    "src/finance_api/__main__.py",
+    "src/finance_api/app.py",
+    "src/finance_api/banking.py",
+    "src/finance_api/banking_models.py",
+    "src/finance_api/banking_routes.py",
+    "src/finance_api/config.py",
+    "src/finance_api/db.py",
+    "src/finance_api/ml_models.py",
+    "src/finance_api/ml_runtime.py",
+    "src/finance_api/ml_service.py",
+    "src/finance_api/models.py",
+    "src/finance_api/rate_limit.py",
+    "src/finance_api/reporting.py",
+    "src/finance_api/reporting_models.py",
+    "src/finance_api/repository.py",
+    "src/finance_api/security.py",
+    "src/finance_api/seed.py",
+    "src/finance_api/sepay_client.py",
+    "src/finance_api/wallets.py",
+    "src/finance_api/webhook_gateway.py",
+    "src/finance_ml/__init__.py",
+    "src/finance_ml/config.py",
+    "src/finance_ml/data/__init__.py",
+    "src/finance_ml/data/cleaning.py",
+    "src/finance_ml/data/daily.py",
+    "src/finance_ml/data/io.py",
+    "src/finance_ml/data/public_adapter.py",
+    "src/finance_ml/data/synthetic.py",
+    "src/finance_ml/evaluation/__init__.py",
+    "src/finance_ml/evaluation/metrics.py",
+    "src/finance_ml/evaluation/rolling_cv.py",
+    "src/finance_ml/evaluation/split.py",
+    "src/finance_ml/evaluation/test_guard.py",
+    "src/finance_ml/features/__init__.py",
+    "src/finance_ml/features/anomaly_features.py",
+    "src/finance_ml/features/forecast_features.py",
+    "src/finance_ml/inference/__init__.py",
+    "src/finance_ml/inference/benchmark.py",
+    "src/finance_ml/inference/loader.py",
+    "src/finance_ml/inference/predictor.py",
+    "src/finance_ml/models/__init__.py",
+    "src/finance_ml/models/anomaly.py",
+    "src/finance_ml/models/forecast.py",
+    "src/finance_ml/models/registry.py",
+    "src/finance_ml/reporting/__init__.py",
+    "src/finance_ml/reporting/eda.py",
+    "src/finance_ml/reporting/model_card.py",
+    "src/finance_ml/reporting/review_export.py",
+    "src/finance_ml/schema.py",
+    "tests/test_acceptance_runner.py",
+    "tests/test_api_auth.py",
+    "tests/test_api_database_seed.py",
+    "tests/test_api_ml.py",
+    "tests/test_api_ml_runtime.py",
+    "tests/test_api_stats_budget.py",
+    "tests/test_api_transactions.py",
+    "tests/test_branch_policy.py",
+    "tests/test_causal_features.py",
+    "tests/test_cleaning_and_daily.py",
+    "tests/test_colab_package.py",
+    "tests/test_data_streams.py",
+    "tests/test_demo_snapshot.py",
+    "tests/test_http_client.py",
+    "tests/test_http_contract.py",
+    "tests/test_http_reference.py",
+    "tests/test_inference_and_retrain.py",
+    "tests/test_models_and_registry.py",
+    "tests/test_reporting_and_contracts.py",
+    "tests/test_schema_and_config.py",
+    "tests/test_sepay.py",
+    "tests/test_split_and_leakage.py",
+    "uv.lock"
+  ],
+  "output_sha256": "6056644a5a8d3abd317a9543def2a3f401ac7d8883bfea362de805b229241021",
+  "flutter_js_sha256": "474f238e44a9335cd24970aaac25f2b94916b747d72a5525d1aed998a55a24f7",
+  "ui_receipt": {
+    "personal_login": true,
+    "cash_checkpoint_ui": true,
+    "token_settings_ui": true,
+    "account_selection_ui": true,
+    "hmac_webhook": true,
+    "v2_sync": true,
+    "total_vnd": 2500000,
+    "internal_transfer_ui": true,
+    "bank_fact_locks": true,
+    "csv_removed": true,
+    "disconnect_ui": true,
+    "viewports": [
+      1360,
+      390
+    ],
+    "horizontal_overflow": false,
+    "provider": "simulated httpx transport",
+    "live_bank_tested": false
+  },
+  "f1_f5_receipt": {
+    "sha": "1092b02adbbb8899a7e948fc93899681f0324e46",
+    "git_tree_sha": "8466a56ecf275ecfd95a8bf448584d99a25bac4b",
+    "worktree_dirty": true,
+    "started_at": "2026-12-12T14:16:34.846672+00:00",
+    "flutter_js_sha256": "474f238e44a9335cd24970aaac25f2b94916b747d72a5525d1aed998a55a24f7",
+    "manifest_sha256": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390",
+    "chromium": "145.0.7632.6",
+    "seconds": 37.647985,
+    "flows": [
+      "F1 auth and manual UI CRUD",
+      "F2 statistics",
+      "F3 forecast",
+      "F4 persistent feedback",
+      "F5 persistent budget"
+    ],
+    "statistics_fixtures_created_via_json_api": 7,
+    "forecast_vnd": 709187,
+    "savings_months": [
+      10,
+      8,
+      7
+    ],
+    "invalid_login": "rejected",
+    "date_only_entry": "rejected",
+    "timestamp_after_picker": "2026-11-14T12:34:56.123456+07:00",
+    "duplicate_manual_id": "rejected",
+    "transaction_upload_ui": "absent",
+    "cross_account_saved_budget": "isolated",
+    "warm_http_samples_per_route": 20
+  },
+  "final_suite": {
+    "command": [
+      ".venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "--junitxml=.cache/sepay-final-all.xml"
+    ],
+    "tests": 505,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "output_sha256": "75ab92a1fafb63d38707f3518da04cafd6e6f7ff533d161022e8bdafd8f4cbb6"
+  },
+  "legacy_suite": {
+    "tests": 90,
+    "failures": 0,
+    "errors": 0,
+    "command": [
+      ".venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "frontend/tests",
+      "-q",
+      "--junitxml=.cache/sepay-legacy.xml"
+    ]
+  },
+  "flutter_tests": {
+    "tests": 14,
+    "result": "passed",
+    "command": [
+      "flutter",
+      "test",
+      "--no-pub"
+    ]
+  },
+  "ci_followup": {
+    "failed_run": 48984070556,
+    "failure": "Flutter semantic input amount field empty after first focus on headless runner",
+    "fix": "Bounded retry of focus/text input only, asserting actual DOM value; submit operations never retried",
+    "local_verification": "Both browser suites passed;5 acceptance gate tests passed"
+  }
+}

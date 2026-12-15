@@ -1,0 +1,19 @@
+{
+  "authorized_by": "Khoa (user in this conversation)",
+  "authorization_text": "ok thực hiện đi em",
+  "recorded_at": "2026-12-15T18:38:59.246693+07:00",
+  "authorization_scope": "Accept delegated AI review exception; freeze specified model/config/data and run final synthetic test once; preserve results and update report/model card/slide.",
+  "approved_preflight_source": "9cc467467664abe56e8e2523a32f69fcb090e70b",
+  "verified_source_commit": "e481f2ca53e31a9c2164383def277613d6b3b83a",
+  "verified_preflight_sha256_lf": "0a6d1cbb67eefd3b9a01c8e7108599dc35695cf2f005ec3b4d4a687c01d84a47",
+  "model_version": "v1.0.0",
+  "config_hash": "1968cd04cb6f343d",
+  "seed": 42,
+  "threshold": 0.07651422320743163,
+  "hash_verification": "All declared preflight source/config/model/data hashes match; runtime model matches repository; no prior final-test artifacts or attempt marker found.",
+  "runtime": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "policy": "One execution; no automatic retry or test-driven tuning. Approval is a user decision recorded by Codex, not a GitHub approval/signature by another team member."
+}

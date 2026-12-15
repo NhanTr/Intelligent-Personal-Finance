@@ -1,0 +1,228 @@
+"""SQLite migration and connections; schema changes never discard existing data."""
+
+from contextlib import contextmanager
+from pathlib import Path
+import sqlite3
+from collections.abc import Iterator
+
+
+SCHEMA_VERSION = 2
+# Presence is required even for nullable columns used by auth/seed/storage.
+REQUIRED_COLUMNS = {
+    "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
+              "tracking_end_date", "demo_dataset_id", "demo_dataset_version",
+              "demo_forecast_as_of_date"},
+    "sessions": {"token_hash", "user_id", "expires_at"},
+    "transactions": {"user_id", "transaction_id", "timestamp", "type", "amount_vnd",
+                     "category", "is_internal_transfer", "note"},
+    "budgets": {"user_id", "monthly_income_vnd", "essential_expense_vnd",
+                "discretionary_expense_vnd", "target_vnd", "current_savings_vnd", "updated_at"},
+    "anomaly_feedback": {"user_id", "transaction_id", "model_version",
+                         "is_confirmed_anomaly", "created_at"},
+}
+REQUIRED_COLUMNS.update({
+    "wallets": {"wallet_id", "user_id", "kind", "opening_balance_vnd", "opening_at"},
+    "sepay_connections": {"connection_id", "user_id", "token_cipher", "secret_cipher", "status"},
+    "bank_accounts": {"provider_id", "connection_id", "wallet_id"},
+    "transaction_details": {"user_id", "transaction_id", "source", "wallet_id", "provider_transaction_id"},
+    "webhook_inbox": {"connection_id", "event_id", "received_at"},
+    "sync_jobs": {"connection_id", "requested", "completed", "next_attempt"},
+    "balance_checkpoints": {"checkpoint_id", "wallet_id", "amount_vnd", "as_of", "reason"},
+    "category_rules": {"rule_id", "user_id", "keyword", "category"},
+    "ledger_revisions": {"user_id", "revision"},
+    "transaction_audit": {"audit_id", "user_id", "transaction_id", "before_json", "after_json"},
+})
+MIGRATION_1 = (
+    """CREATE TABLE users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        password_hash TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        tracking_start_date TEXT,
+        tracking_end_date TEXT,
+        demo_dataset_id TEXT,
+        demo_dataset_version TEXT,
+        demo_forecast_as_of_date TEXT,
+        CHECK ((tracking_start_date IS NULL AND tracking_end_date IS NULL) OR
+               (tracking_start_date IS NOT NULL AND tracking_end_date IS NOT NULL
+                AND tracking_start_date <= tracking_end_date)),
+        CHECK ((demo_dataset_id IS NULL AND demo_dataset_version IS NULL AND demo_forecast_as_of_date IS NULL) OR
+               (demo_dataset_id IS NOT NULL AND demo_dataset_version IS NOT NULL AND demo_forecast_as_of_date IS NOT NULL
+                AND tracking_start_date IS NOT NULL AND tracking_end_date IS NOT NULL
+                AND demo_forecast_as_of_date BETWEEN tracking_start_date AND tracking_end_date))
+    )""",
+    """CREATE TABLE sessions (
+        token_hash TEXT PRIMARY KEY NOT NULL CHECK(length(token_hash) = 64),
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        expires_at TEXT NOT NULL
+    )""",
+    """CREATE TABLE transactions (
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        transaction_id TEXT NOT NULL,
+        timestamp TEXT NOT NULL,
+        type TEXT NOT NULL CHECK(type IN ('income', 'expense')),
+        amount_vnd INTEGER NOT NULL CHECK(typeof(amount_vnd) = 'integer' AND amount_vnd BETWEEN 1 AND 9007199254740991),
+        category TEXT NOT NULL CHECK(category IN ('food','transport','housing','utilities','shopping','entertainment',
+            'health','education','salary','bonus','transfer','other')),
+        is_internal_transfer INTEGER NOT NULL CHECK(is_internal_transfer IN (0,1)),
+        note TEXT CHECK(note IS NULL OR length(note) <= 2000),
+        PRIMARY KEY(user_id, transaction_id),
+        CHECK((category = 'transfer') = is_internal_transfer)
+    )""",
+    """CREATE TABLE budgets (
+        user_id TEXT PRIMARY KEY NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        monthly_income_vnd INTEGER NOT NULL CHECK(typeof(monthly_income_vnd) = 'integer' AND monthly_income_vnd BETWEEN 0 AND 9007199254740991),
+        essential_expense_vnd INTEGER NOT NULL CHECK(typeof(essential_expense_vnd) = 'integer' AND essential_expense_vnd BETWEEN 0 AND 9007199254740991),
+        discretionary_expense_vnd INTEGER NOT NULL CHECK(typeof(discretionary_expense_vnd) = 'integer' AND discretionary_expense_vnd BETWEEN 0 AND 9007199254740991),
+        target_vnd INTEGER NOT NULL CHECK(typeof(target_vnd) = 'integer' AND target_vnd BETWEEN 0 AND 9007199254740991),
+        current_savings_vnd INTEGER NOT NULL CHECK(typeof(current_savings_vnd) = 'integer' AND current_savings_vnd BETWEEN 0 AND 9007199254740991),
+        updated_at TEXT NOT NULL
+    )""",
+    """CREATE TABLE anomaly_feedback (
+        user_id TEXT NOT NULL,
+        transaction_id TEXT NOT NULL,
+        model_version TEXT NOT NULL,
+        is_confirmed_anomaly INTEGER NOT NULL CHECK(is_confirmed_anomaly IN (0,1)),
+        created_at TEXT NOT NULL,
+        PRIMARY KEY(user_id, transaction_id, model_version),
+        FOREIGN KEY(user_id, transaction_id) REFERENCES transactions(user_id, transaction_id) ON DELETE CASCADE
+    )""",
+    "CREATE INDEX transactions_owner_time ON transactions(user_id, timestamp DESC, transaction_id)",
+    "CREATE INDEX sessions_expiry ON sessions(expires_at)",
+)
+
+MIGRATION_2 = (
+    """CREATE TABLE wallets (
+        wallet_id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(user_id),
+        name TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('cash','bank')),
+        bank_code TEXT, account_number TEXT, opening_balance_vnd INTEGER, opening_at TEXT,
+        active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), created_at TEXT NOT NULL,
+        UNIQUE(user_id,wallet_id),
+        CHECK((opening_balance_vnd IS NULL) = (opening_at IS NULL)),
+        CHECK(opening_balance_vnd IS NULL OR (typeof(opening_balance_vnd)='integer'
+            AND opening_balance_vnd BETWEEN 0 AND 9007199254740991)))""",
+    "CREATE UNIQUE INDEX one_cash_wallet ON wallets(user_id) WHERE kind='cash'",
+    """CREATE TABLE sepay_connections (
+        connection_id TEXT PRIMARY KEY, user_id TEXT NOT NULL UNIQUE REFERENCES users(user_id),
+        environment TEXT NOT NULL CHECK(environment IN ('live','sandbox')),
+        token_cipher TEXT, secret_cipher TEXT, status TEXT NOT NULL,
+        public_url TEXT, webhook_verified_at TEXT, last_sync_at TEXT, last_error TEXT,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL)""",
+    """CREATE TABLE bank_accounts (
+        connection_id TEXT NOT NULL REFERENCES sepay_connections(connection_id),
+        provider_id TEXT NOT NULL, environment TEXT NOT NULL,
+        bank_code TEXT NOT NULL, account_number TEXT NOT NULL, name TEXT NOT NULL,
+        wallet_id TEXT REFERENCES wallets(wallet_id), available INTEGER NOT NULL DEFAULT 1,
+        PRIMARY KEY(connection_id,provider_id), UNIQUE(environment,provider_id))""",
+    """CREATE TABLE transaction_details (
+        user_id TEXT NOT NULL, transaction_id TEXT NOT NULL,
+        source TEXT NOT NULL CHECK(source IN ('cash','sepay','legacy')),
+        wallet_id TEXT, provider_transaction_id TEXT, provider_content TEXT,
+        provider_reference TEXT, provider_accumulated INTEGER,
+        classification_source TEXT NOT NULL DEFAULT 'manual',
+        needs_review INTEGER NOT NULL DEFAULT 0 CHECK(needs_review IN (0,1)),
+        transfer_id TEXT, PRIMARY KEY(user_id,transaction_id),
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE,
+        FOREIGN KEY(user_id,wallet_id) REFERENCES wallets(user_id,wallet_id),
+        UNIQUE(wallet_id,provider_transaction_id))""",
+    """CREATE TABLE webhook_inbox (
+        connection_id TEXT NOT NULL REFERENCES sepay_connections(connection_id),
+        event_id INTEGER NOT NULL, received_at TEXT NOT NULL, body_cipher TEXT NOT NULL,
+        PRIMARY KEY(connection_id,event_id))""",
+    """CREATE TABLE sync_jobs (
+        connection_id TEXT PRIMARY KEY REFERENCES sepay_connections(connection_id),
+        requested INTEGER NOT NULL DEFAULT 1, completed INTEGER NOT NULL DEFAULT 0,
+        attempts INTEGER NOT NULL DEFAULT 0, next_attempt REAL NOT NULL DEFAULT 0)""",
+    """CREATE TABLE balance_checkpoints (
+        checkpoint_id TEXT PRIMARY KEY, wallet_id TEXT NOT NULL REFERENCES wallets(wallet_id),
+        amount_vnd INTEGER NOT NULL, as_of TEXT NOT NULL, reason TEXT NOT NULL,
+        created_at TEXT NOT NULL)""",
+    """CREATE TABLE category_rules (
+        rule_id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(user_id),
+        keyword TEXT NOT NULL, category TEXT NOT NULL, type TEXT,
+        UNIQUE(user_id,keyword,type))""",
+    """CREATE TABLE transaction_audit (
+        audit_id INTEGER PRIMARY KEY, user_id TEXT NOT NULL, transaction_id TEXT NOT NULL,
+        before_json TEXT NOT NULL, after_json TEXT NOT NULL, created_at TEXT NOT NULL)""",
+    """CREATE TABLE ledger_revisions (
+        user_id TEXT PRIMARY KEY REFERENCES users(user_id), revision INTEGER NOT NULL DEFAULT 0)""",
+    *(f"""CREATE TRIGGER revision_{table}_{event.lower()} AFTER {event} ON {table}
+        BEGIN INSERT INTO ledger_revisions(user_id,revision) VALUES ({ref}.user_id,1)
+        ON CONFLICT(user_id) DO UPDATE SET revision=revision+1; END"""
+      for table in ('transactions','transaction_details')
+      for event, ref in (('INSERT','NEW'),('UPDATE','NEW'),('DELETE','OLD'))),
+)
+
+
+class Database:
+    def __init__(self, path: Path):
+        self.path = Path(path)
+
+    @contextmanager
+    def connect(self) -> Iterator[sqlite3.Connection]:
+        # mode=rw prevents an accidental empty DB when init-db has not been run.
+        conn = sqlite3.connect(self.path.resolve().as_uri() + "?mode=rw", uri=True, timeout=5)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        try:
+            yield conn
+        finally:
+            conn.close()
+
+    def initialize(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        # Only the explicit initialization command may create a file.
+        conn = sqlite3.connect(self.path, timeout=5)
+        try:
+            conn.execute("PRAGMA foreign_keys = ON")
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+            if version == SCHEMA_VERSION:
+                self.validate()
+                return
+            if version == 1:
+                # SQLite backup includes committed WAL data; never overwrite an earlier backup.
+                from datetime import datetime, timezone
+                stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
+                backup_path = self.path.with_name(self.path.name + f'.v1-{stamp}.bak')
+                with sqlite3.connect(backup_path) as backup:
+                    conn.backup(backup)
+            conn.execute("BEGIN IMMEDIATE")
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+            if version > SCHEMA_VERSION:
+                raise ValueError("DB schema is newer than this application")
+            if version == 0:
+                for statement in MIGRATION_1:
+                    conn.execute(statement)
+            if version < 2:
+                for statement in MIGRATION_2:
+                    conn.execute(statement)
+            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def validate(self) -> None:
+        try:
+            self.path.stat()
+        except FileNotFoundError as exc:
+            raise ValueError("DB file does not exist; run python -m finance_api init-db first") from exc
+        except OSError as exc:
+            raise ValueError(f"DB cannot be accessed ({type(exc).__name__}): {exc}") from exc
+        try:
+            with self.connect() as conn:
+                if conn.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+                    raise ValueError("Unsupported DB schema; use the matching application version")
+                tables = {row["name"] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                for table, required in REQUIRED_COLUMNS.items():
+                    if table not in tables:
+                        raise ValueError(f"DB schema v{SCHEMA_VERSION} is missing table: {table}")
+                    columns = {row["name"] for row in conn.execute(f'PRAGMA table_info("{table}")')}
+                    missing = required - columns
+                    if missing:
+                        raise ValueError(f"DB schema v{SCHEMA_VERSION} table {table} is missing columns: "
+                                         + ", ".join(sorted(missing)))
+        except sqlite3.Error as exc:
+            name = getattr(exc, "sqlite_errorname", type(exc).__name__)
+            raise ValueError(f"DB cannot be read ({name}): {exc}") from exc

@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 import math
 from typing import Any
+import numpy as np
 import pandas as pd
 from pydantic import BaseModel, Field
 
@@ -29,6 +30,17 @@ class CleaningReport(BaseModel):
     deduplicated_rows: int = 0
     internal_transfer_rows: int = 0
     error_breakdown: dict[str, int] = Field(default_factory=dict)
+
+
+def vn_timestamp_series(values: pd.Series) -> pd.Series:
+    """Preserve the HTTP calendar/microsecond range without nanosecond overflow.
+
+    Build local microseconds explicitly: pandas coercion of timezone-aware
+    Timestamp objects near year 1 can overflow or silently reinterpret the year.
+    The canonical input is already normalized to Vietnam's fixed UTC+7 zone.
+    """
+    local = [ensure_vn_datetime(pd.Timestamp(value).to_pydatetime()).replace(tzinfo=None) for value in values]
+    return pd.Series(np.array(local, dtype="datetime64[us]"), index=values.index).dt.tz_localize(VN_TZ)
 
 
 def _parse_vn_timestamp(val: Any) -> datetime | None:

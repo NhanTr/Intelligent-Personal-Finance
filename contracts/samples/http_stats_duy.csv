@@ -1,0 +1,8 @@
+transaction_id,user_id,timestamp,type,amount_vnd,category,is_internal_transfer,note
+GD001,user_001,2026-11-01T12:00:00+07:00,income,8000000,salary,false,Luong thang
+GD002,user_001,2026-11-02T12:00:00+07:00,expense,120000,food,false,An trua
+GD003,user_001,2026-11-03T12:00:00+07:00,expense,50000,transport,false,Xang xe
+GD004,user_001,2026-11-09T12:00:00+07:00,expense,180000,food,false,An toi
+GD005,user_001,2026-11-10T12:00:00+07:00,expense,300000,shopping,false,Do dung
+GD006,user_001,2026-11-12T12:00:00+07:00,expense,100000,transport,false,Xang xe
+GD007,user_001,2026-11-13T12:00:00+07:00,expense,500000,transfer,true,Khong tinh thu chi

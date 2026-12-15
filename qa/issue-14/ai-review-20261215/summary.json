@@ -1,0 +1,31 @@
+{
+  "performed_on": "2026-12-15",
+  "actual_reviewer": "Codex AI",
+  "authorization": "Khoa delegated both roles in this session",
+  "independent_human_reviews": 0,
+  "config_hash": "1968cd04cb6f343d",
+  "seed": 42,
+  "source_sha256_lf": "2d185b02fc3c1231387fba8605fd6c36e1ef9b1b7ac9231a2c7cb37eaea067f7",
+  "sample_count": 60,
+  "labels_by_pass": {
+    "khoa": {
+      "hop_ly": 58,
+      "khong_du_ngu_canh": 2
+    },
+    "duy": {
+      "hop_ly": 58,
+      "khong_du_ngu_canh": 2
+    }
+  },
+  "by_sampling_group": {
+    "random_sample": {
+      "hop_ly": 30
+    },
+    "top_alert": {
+      "hop_ly": 28,
+      "khong_du_ngu_canh": 2
+    }
+  },
+  "disagreements": 0,
+  "limitation": "Same AI and context for both passes; agreement is not inter-rater reliability, accuracy, fraud detection performance or independent human acceptance. No retraining or threshold tuning uses these labels."
+}

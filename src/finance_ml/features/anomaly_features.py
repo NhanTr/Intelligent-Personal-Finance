@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import OneHotEncoder
 
-from finance_ml.schema import CANONICAL_CATEGORIES, VN_TZ, normalize_category
+from finance_ml.schema import CANONICAL_CATEGORIES, normalize_category
+from finance_ml.data.cleaning import vn_timestamp_series
 
 NUMERIC_ANOMALY_COLS: tuple[str, ...] = (
     "log_amount",
@@ -95,7 +96,7 @@ def transform_anomaly_features(
     else:
         combined = target
 
-    combined["_ts"] = pd.to_datetime(combined["timestamp"], utc=True).dt.tz_convert(VN_TZ)
+    combined["_ts"] = vn_timestamp_series(combined["timestamp"])
     combined["_cat"] = combined["category"].map(normalize_category)
     combined["_amt"] = combined["amount_vnd"].astype(float)
     combined = combined.sort_values(["user_id", "_ts", "_is_target", "_orig_pos"], kind="mergesort").reset_index(drop=True)
@@ -122,9 +123,9 @@ def transform_anomaly_features(
             cur_ts = ts_list[i]
             while strict_end < i and ts_list[strict_end] < cur_ts:
                 strict_end += 1
-            while left_24h < strict_end and ts_list[left_24h] < cur_ts - delta_24h:
+            while left_24h < strict_end and cur_ts - ts_list[left_24h] > delta_24h:
                 left_24h += 1
-            while left_7d < strict_end and ts_list[left_7d] < cur_ts - delta_7d:
+            while left_7d < strict_end and cur_ts - ts_list[left_7d] > delta_7d:
                 left_7d += 1
 
             if not is_target_list[i]:

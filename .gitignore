@@ -5,6 +5,7 @@ __pycache__/
 *$py.class
 .pytest_cache/
 .ruff_cache/
+.cache/
 *.egg-info/
 dist/
 build/
@@ -16,6 +17,16 @@ build/
 data/raw/*
 !data/raw/.gitkeep
 data/processed/
+data/runtime/
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.*.bak
+*.db
+*.db-*
+*.log
+.env
+.env.local
+.env.*
 *private*
 *.secret*
 
@@ -31,6 +42,11 @@ artifacts/synthetic/models/*
 !artifacts/synthetic/models/active.json
 !artifacts/synthetic/models/v1.0.0/
 !artifacts/synthetic/anomaly_manual_review_validation.csv
+!artifacts/synthetic/anomaly_manual_review_test.csv
+!artifacts/synthetic/metrics/
+artifacts/synthetic/metrics/*
+!artifacts/synthetic/metrics/test_evaluation_lock.json
+!artifacts/synthetic/metrics/test_metrics.json
 data/manifest.json
 docs/.eda_sections.json
 
