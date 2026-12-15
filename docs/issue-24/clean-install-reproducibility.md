@@ -1,5 +1,7 @@
 # Biên bản Cài sạch Bản Ứng viên Độc lập và Xác minh Khả năng Tái lập — `N4-02` (#24)
 
+> **Giới hạn sau review 15/12/2026:** bằng chứng bên dưới thuộc SHA `bd63933`, không chứng nhận ứng viên hiện tại. Các ca trong bảng chủ yếu chứng minh HTTP/API; chưa có log/ảnh đủ để xác nhận thao tác Flutter trong lượt cài macOS này. Giữ #24 mở đến khi đối chiếu SHA ứng viên mới, cài sạch và có kết quả UI/API tương ứng. Khoa đã bổ sung hướng dẫn POSIX và pin Flutter trong đợt tích hợp; kiểm chứng bổ sung do Codex thực hiện sẽ ghi riêng, không gán cho Nhân.
+
 - **Issue:** [#24 — `[N4-02]` Cài sạch bản ứng viên và xác minh khả năng tái lập](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/24)
 - **Người thực hiện (Người cài độc lập thứ hai):** Nhân (`@NhanTr`)
 - **Người rà soát & chủ sở hữu đóng gói `#23`:** Khoa (`@KhoaTryHard`)
