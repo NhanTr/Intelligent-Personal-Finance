@@ -1,5 +1,15 @@
 # Biên bản Áp dụng và Kiểm chứng GitHub Settings, Branch Rulesets & PR Phát hành Quy trình — `OPS-01` (#5)
 
+> **Đọc lại 15/12/2026 — Khoa (AI hỗ trợ theo ủy quyền):** JSON bên dưới là
+> ảnh chụp lịch sử do Nhân bàn giao ngày 13/12, không mô tả cấu hình hiện tại.
+> API `/rules/branches/develop` và `/rules/branches/main` hiện đều trả
+> `required_approving_review_count = 0`, khác yêu cầu `1` trong file cấu hình và
+> `CONTRIBUTING.md`. PR, resolve conversations, strict checks (`develop=true`,
+> `main=false`), chặn xóa/force-push vẫn có hiệu lực; repo tắt rebase và tự xóa
+> nhánh. Tài khoản Khoa có Write, không có Admin; đợt review này không sửa ruleset.
+> Tiếp tục gửi review thực tế trước merge. **#5 còn mở** để chủ repo đối chiếu
+> approval và hoàn tất PR phát hành #57; merge hồ sơ này chưa hoàn tất OPS-01.
+
 - **Issue:** [#5 — `[OPS-01]` Hoàn tất bảo vệ main/develop và đưa quy trình lên main](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/5)
 - **Người thực hiện:** Nhân (`@NhanTr` — Admin / Chủ repository)
 - **Người rà soát:** Khoa (`@KhoaTryHard`)
@@ -204,5 +214,7 @@ Kiểm tra trực tiếp trạng thái PR của chủ repo (`NhanTr`) sau khi k�
 ---
 
 ## 3. Điều kiện Hoàn tất Đóng Issue `#5`
-- Toàn bộ cấu hình Settings và 2 Branch Rulesets (`29399493`, `29399494`) đã hoạt động thực tế trên GitHub.
-- Khi `@KhoaTryHard` hoàn tất review và chọn **Create a merge commit** cho [PR #57](https://github.com/NhanTr/Intelligent-Personal-Finance/pull/57) (`develop → main`) cùng Squash merge PR lưu biên bản minh chứng này vào `develop`, toàn bộ 6/6 tiêu chí của `#5` chính thức khép lại.
+- Chủ repo đối chiếu sai lệch approval nêu trên và đọc lại hai ruleset
+  (`29399493`, `29399494`) với yêu cầu nhóm trước khi đánh dấu hoàn thành.
+- #5 chỉ được đóng sau nghiệm thu cấu hình hiện hành và PR phát hành #57
+  (`develop → main`, Merge commit). Đợt tích hợp 15/12 chỉ merge hồ sơ vào develop.
