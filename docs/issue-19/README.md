@@ -18,16 +18,18 @@
 - **Nội dung Slide kỹ thuật ML & Lời dẫn 3 phút (`05:00–08:00`, ghép vào `so-may-demo.pptx` của Duy):** [`slide-ml-ky-thuat.md`](slide-ml-ky-thuat.md)
 
 ### 1.2. Hệ thống biểu đồ & tệp nguồn số liệu gốc đã khóa (tái lập từ `seed = 42`)
+
+Các đường dẫn hình dưới đây là output được sinh cục bộ và không được Git theo dõi. Metrics đã lưu được liên kết trực tiếp tới hồ sơ bằng chứng; không chạy lại test cuối để tạo báo cáo.
 | Hình / Tệp nguồn | Đường dẫn trong Repo | Nơi chèn đề xuất | Lệnh tái lập (không mở khóa `test`) |
 | :--- | :--- | :--- | :--- |
-| Xu hướng chi tiêu ngày (`EDA`) | [`artifacts/synthetic/figures/daily_spending_trend.png`](../../artifacts/synthetic/figures/daily_spending_trend.png) | Báo cáo Mục 1.3 | `uv run --no-sync python scripts/run_eda.py --dataset synthetic` |
-| Tỷ trọng chi tiêu theo danh mục (`EDA`) | [`artifacts/synthetic/figures/category_share.png`](../../artifacts/synthetic/figures/category_share.png) | Báo cáo Mục 1.3 | `uv run --no-sync python scripts/run_eda.py --dataset synthetic` |
-| Phân phối log số tiền giao dịch (`EDA`) | [`artifacts/synthetic/figures/amount_log_distribution.png`](../../artifacts/synthetic/figures/amount_log_distribution.png) | Báo cáo Mục 1.3 | `uv run --no-sync python scripts/run_eda.py --dataset synthetic` |
-| So sánh Validation MAE 3 mô hình F3 | [`artifacts/synthetic/figures/forecast_val_comparison.png`](../../artifacts/synthetic/figures/forecast_val_comparison.png) | Báo cáo Mục 4.1 & Slide 6 | `uv run --no-sync python scripts/evaluate.py --dataset synthetic` |
-| Phân phối điểm bất thường & ngưỡng F4 | [`artifacts/synthetic/figures/anomaly_score_distribution.png`](../../artifacts/synthetic/figures/anomaly_score_distribution.png) | Báo cáo Mục 4.2 & Slide 7 | `uv run --no-sync python scripts/evaluate.py --dataset synthetic` |
+| Xu hướng chi tiêu ngày (`EDA`) | `artifacts/synthetic/figures/daily_spending_trend.png` (sinh cục bộ) | Báo cáo Mục 1.3 | `uv run --no-sync python scripts/run_eda.py --dataset synthetic` |
+| Tỷ trọng chi tiêu theo danh mục (`EDA`) | `artifacts/synthetic/figures/category_share.png` (sinh cục bộ) | Báo cáo Mục 1.3 | `uv run --no-sync python scripts/run_eda.py --dataset synthetic` |
+| Phân phối log số tiền giao dịch (`EDA`) | `artifacts/synthetic/figures/amount_log_distribution.png` (sinh cục bộ) | Báo cáo Mục 1.3 | `uv run --no-sync python scripts/run_eda.py --dataset synthetic` |
+| So sánh Validation MAE 3 mô hình F3 | `artifacts/synthetic/figures/forecast_val_comparison.png` (sinh cục bộ) | Báo cáo Mục 4.1 & Slide 6 | `uv run --no-sync python scripts/evaluate.py --dataset synthetic` |
+| Phân phối điểm bất thường & ngưỡng F4 | `artifacts/synthetic/figures/anomaly_score_distribution.png` (sinh cục bộ) | Báo cáo Mục 4.2 & Slide 7 | `uv run --no-sync python scripts/evaluate.py --dataset synthetic` |
 | Kết quả test cuối một lần | [Audit/metrics/log/hash](../integration-review-20261215/final-test/README.md) | Báo cáo Mục 4.3 và Slide 6–7 | Chỉ đọc kết quả đã lưu; không chạy unlock-test lại |
-| Số liệu Validation & Rolling CV | [`artifacts/synthetic/metrics/validation_metrics.json`](../../artifacts/synthetic/metrics/validation_metrics.json) | Báo cáo Bảng 2, 3, 4 | Tự sinh cùng `scripts/evaluate.py` |
-| Số liệu Benchmark bất thường chèn riêng | [`artifacts/synthetic/metrics/synthetic_anomaly_eval.json`](../../artifacts/synthetic/metrics/synthetic_anomaly_eval.json) | Báo cáo Bảng 5 | Tự sinh cùng `scripts/evaluate.py` |
+| Số liệu Validation & Rolling CV | [validation_metrics.json](../integration-review-20261215/final-test/validation_metrics.json) | Báo cáo Bảng 2, 3, 4 | Tự sinh cùng `scripts/evaluate.py` |
+| Số liệu Benchmark bất thường chèn riêng | [synthetic_anomaly_eval.json](../integration-review-20261215/final-test/synthetic_anomaly_eval.json) | Báo cáo Bảng 5 | Tự sinh cùng `scripts/evaluate.py` |
 | Độ trễ Python ML lượt final-test Windows (`25` lần) | [latency_benchmark.json](../integration-review-20261215/final-test/latency_benchmark.json) | Báo cáo Bảng 7 & Slide 8 | Đọc bằng chứng lượt chạy 15/12; macOS là số đo lịch sử riêng |
 | Độ trễ HTTP API tích hợp (`20` lần/API) | [`docs/issue-27/demo/latency.json`](../issue-27/demo/latency.json) | Báo cáo Bảng 7 & Slide 8 | Từ bàn giao QA Flutter `#27` của Duy |
 
