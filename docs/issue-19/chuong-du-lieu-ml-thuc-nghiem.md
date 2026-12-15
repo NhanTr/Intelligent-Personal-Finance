@@ -189,7 +189,8 @@ Hệ thống yêu cầu thời gian phản hồi suy luận `<= 3.0 giây` cho 1
 
 | Tầng đo & Nguồn biên nhận | Cấu hình môi trường đo | Số lần đo | Trung vị / Mean | P95 | Chậm nhất (Max) | Kết luận SLA |
 | :--- | :--- | ---: | ---: | ---: | ---: | :---: |
-| **Python ML trực tiếp (`F3 + F4`)**<br>`artifacts/synthetic/metrics/latency_benchmark.json` | `macOS-27.2.1-arm64-arm-64bit` (`Apple Silicon arm64`), `Python 3.12.11` | `25` lượt | `Mean = 71.00 ms`<br>(`P50 = 69.41 ms`) | **`75.60 ms`** | `103.50 ms` | **Đạt** (`< 3,000 ms`) |
+| **Python ML trực tiếp (`F3 + F4`)**<br>Biên bản Nhân ngày 13/12 (số đo lịch sử) | `macOS-27.2.1-arm64-arm-64bit` (`Apple Silicon arm64`), `Python 3.12.11` | `25` lượt | `Mean = 71.00 ms`<br>(`P50 = 69.41 ms`) | **`75.60 ms`** | `103.50 ms` | **Đạt** (`< 3,000 ms`) |
+| **Python ML trực tiếp — lượt final-test 15/12/2026**<br>[latency_benchmark.json](../integration-review-20261215/final-test/latency_benchmark.json) | Windows 11 AMD64, Python 3.12.10 | 25 lượt | Mean = 210.35 ms | **264.14 ms** | 267.96 ms | **Đạt** |
 | **HTTP `GET /forecast?as_of_date=2026-08-21`**<br>`docs/issue-27/demo/latency.json` | FastAPI + SQLite phiên `U001` tích hợp trên máy chạy smoke QA (`#27`) | `20` lượt | `Median = 72.65 ms` | **`78.63 ms`** | `82.32 ms` | **Đạt** (`< 3,000 ms`) |
 | **HTTP `GET /anomalies`**<br>`docs/issue-27/demo/latency.json` | FastAPI + SQLite phiên `U001` (`365` giao dịch chi tiêu) trên máy chạy smoke QA (`#27`) | `20` lượt | `Median = 134.75 ms` | **`147.39 ms`** | `196.94 ms` | **Đạt** (`< 3,000 ms`) |
 

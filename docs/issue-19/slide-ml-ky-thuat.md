@@ -61,6 +61,7 @@
     - `GET /forecast`: `Median = 72.7 ms` · **`P95 = 78.6 ms`** · `Max = 82.3 ms`.
     - `GET /anomalies`: `Median = 134.8 ms` · **`P95 = 147.4 ms`** · `Max = 196.9 ms`.
   - → Nhanh hơn ngưỡng `3 giây` hơn **20 lần**.
+- **Lượt Windows bổ sung 15/12 (25 lần, Py3.12.10):** mean `210.35 ms`, P95 `264.14 ms`, max `267.96 ms`; số macOS/HTTP phía trên thuộc lượt lịch sử khác.
 - **Giới hạn ghi nhận trung thực:**
   1. Số liệu hiện tại đo trên dữ liệu **mô phỏng (`synthetic`)** phục vụ kiểm chứng kỹ thuật đa user VND, không thay thế kiểm chứng trên sao kê thực tế bên ngoài.
   2. Hồ sơ mới `< 28` ngày chưa dự báo ML; các cú sốc chi tiêu đột xuất phi chu kỳ vẫn tạo sai số lớn hơn hồ sơ chi đều.

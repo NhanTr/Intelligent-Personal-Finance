@@ -25,9 +25,10 @@
 | Phân phối log số tiền giao dịch (`EDA`) | [`artifacts/synthetic/figures/amount_log_distribution.png`](../../artifacts/synthetic/figures/amount_log_distribution.png) | Báo cáo Mục 1.3 | `uv run --no-sync python scripts/run_eda.py --dataset synthetic` |
 | So sánh Validation MAE 3 mô hình F3 | [`artifacts/synthetic/figures/forecast_val_comparison.png`](../../artifacts/synthetic/figures/forecast_val_comparison.png) | Báo cáo Mục 4.1 & Slide 6 | `uv run --no-sync python scripts/evaluate.py --dataset synthetic` |
 | Phân phối điểm bất thường & ngưỡng F4 | [`artifacts/synthetic/figures/anomaly_score_distribution.png`](../../artifacts/synthetic/figures/anomaly_score_distribution.png) | Báo cáo Mục 4.2 & Slide 7 | `uv run --no-sync python scripts/evaluate.py --dataset synthetic` |
+| Kết quả test cuối một lần | [Audit/metrics/log/hash](../integration-review-20261215/final-test/README.md) | Báo cáo Mục 4.3 và Slide 6–7 | Chỉ đọc kết quả đã lưu; không chạy unlock-test lại |
 | Số liệu Validation & Rolling CV | [`artifacts/synthetic/metrics/validation_metrics.json`](../../artifacts/synthetic/metrics/validation_metrics.json) | Báo cáo Bảng 2, 3, 4 | Tự sinh cùng `scripts/evaluate.py` |
 | Số liệu Benchmark bất thường chèn riêng | [`artifacts/synthetic/metrics/synthetic_anomaly_eval.json`](../../artifacts/synthetic/metrics/synthetic_anomaly_eval.json) | Báo cáo Bảng 5 | Tự sinh cùng `scripts/evaluate.py` |
-| Độ trễ suy luận Python ML (`25` lần) | [`artifacts/synthetic/metrics/latency_benchmark.json`](../../artifacts/synthetic/metrics/latency_benchmark.json) | Báo cáo Bảng 7 & Slide 8 | Tự sinh cùng `scripts/evaluate.py` |
+| Độ trễ Python ML lượt final-test Windows (`25` lần) | [latency_benchmark.json](../integration-review-20261215/final-test/latency_benchmark.json) | Báo cáo Bảng 7 & Slide 8 | Đọc bằng chứng lượt chạy 15/12; macOS là số đo lịch sử riêng |
 | Độ trễ HTTP API tích hợp (`20` lần/API) | [`docs/issue-27/demo/latency.json`](../issue-27/demo/latency.json) | Báo cáo Bảng 7 & Slide 8 | Từ bàn giao QA Flutter `#27` của Duy |
 
 ---
@@ -46,7 +47,7 @@ Các số validation/benchmark/demo giữ nguồn lịch sử của Nhân/Duy. B
 | Kết quả F4 Validation (`n = 782`) | `IsolationForest` (`threshold = 0.076514`), cảnh báo **`40 / 782` (`5.12%`)** — điểm bất thường **không phải xác suất gian lận** | `validation_metrics.json` |
 | Kết quả F4 Chèn mô phỏng tách riêng (`n = 461`) | `48` bất thường chèn thật; báo `69` cảnh báo (`45` TP, `24` FP, `3` FN) → `Precision = 0.652`, `Recall = 0.938`, `F1 = 0.769` | `synthetic_anomaly_eval.json` |
 | Trạng thái Tập `Test` & Rà validation `#14` | `unlock_count=1`; RF MAE 317,216.29 VND, cải thiện 86.40%; hai lượt AI 58 hợp lý + 2 thiếu ngữ cảnh/lượt theo ngoại lệ Khoa chốt | [Audit/metrics](../integration-review-20261215/final-test/README.md), `qa/issue-14/README.md` |
-| Hiệu năng suy luận (`SLA <= 3.0s`) | Python ML (`25` lần, macOS arm64 Py3.12.11): `Mean = 71.00 ms`, **`P95 = 75.60 ms`**, `Max = 103.50 ms`; HTTP API (`20` lần/API): Forecast **`P95 = 78.63 ms`**, Anomaly **`P95 = 147.39 ms`** | `latency_benchmark.json`, `docs/issue-27/demo/latency.json` |
+| Hiệu năng suy luận (`SLA <= 3.0s`) | Windows final-test (`25` lần, Py3.12.10): mean `210.35 ms`, **P95 `264.14 ms`**, max `267.96 ms`. Lịch sử macOS (`25` lần): P95 `75.60 ms`; HTTP (`20` lần/API): Forecast P95 `78.63 ms`, Anomaly P95 `147.39 ms` | [Windows](../integration-review-20261215/final-test/latency_benchmark.json); macOS: biên bản Nhân 13/12; HTTP: `docs/issue-27/demo/latency.json` |
 
 ---
 

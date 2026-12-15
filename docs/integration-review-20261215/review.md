@@ -39,7 +39,7 @@ trong mã và kiểm thử thực thi. Đây không phải chứng nhận tuyệ
   vững, worker/gateway, HMAC/chống trùng, sửa note và disconnect SePay đều đạt.
 - Báo cáo source/bundle hashes, receipt và case records tại [automatic/](automatic/report.json).
 - ML validation tái lập từ seed 42, hash model/dữ liệu trong [preflight.json](preflight.json).
-- Không gọi unlock-test; mô hình active của repo giữ v1.0.0. MB thật và native
+- Cổng tự động trên e6846c0 không gọi unlock-test; mô hình active của repo giữ v1.0.0. MB thật và native
   Android chưa được chứng nhận. Môi trường cài sạch là venv riêng trên máy Khoa,
   người thực hiện Codex; không gán kết quả này cho người khác.
 
@@ -49,9 +49,9 @@ trong mã và kiểm thử thực thi. Đây không phải chứng nhận tuyệ
 #58 → `70c3e3e`, #60 → `3b5ae42`, #61 → `4413afc`, #62 → `87320d2`.
 Mỗi PR được cập nhật với develop, review và đủ năm check xanh trước merge;
 giữ nhánh phiên bản. #54 đóng do được thay thế bởi #64. #57 giữ ngoài phạm vi.
-PR bổ sung #65 chưa merge: cần người khác review phần Khoa, CI commit cuối và
-Khoa đã xác nhận và test đã chạy đúng một lần; xem final-test/. Nhân/Duy đã được request review, chưa có approval
-tại thời điểm ghi biên bản.
+PR bổ sung #65 chưa merge: cần người khác review phần Khoa và CI trên commit cuối.
+Khoa đã xác nhận cấu hình/hash; test đã chạy đúng một lần, xem [final-test/](final-test/README.md).
+Nhân/Duy đã được request review, chưa có approval tại thời điểm ghi biên bản.
 
 Khoa đã chốt ngoại lệ phương pháp AI và cấu hình/hash; test đã đánh giá một lần và kết quả được đồng bộ vào model card, chương/slide/signoff. #5 cần
 chủ repo đối chiếu approval và xử lý phát hành #57 riêng. Chỉ đóng #14/#17/#19/

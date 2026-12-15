@@ -31,7 +31,7 @@ Tài liệu này phục vụ diễn tập cá nhân của **Nhân (`@NhanTr`)** 
 > Nhóm nhấn mạnh điểm bất thường là độ lệch thống kê so với thói quen chi tiêu, **không phải xác suất gian lận**, và hệ thống không tự xóa hay chặn giao dịch — bởi các hóa đơn định kỳ giá trị lớn như tiền thuê nhà cũng có thể lệch mạnh so với trung vị ăn uống hằng ngày. Thay vào đó, người dùng xem lý do tiếng Việt và xác nhận **Đúng hoặc Sai** có đối chiếu `Transaction-Fingerprint`. Phản hồi xuất ra CSV 5 cột, qua bộ ánh xạ khóa đa người dùng `[user_id, transaction_id]` để huấn luyện ứng viên mới, và chỉ được kích hoạt khi vượt qua **Quality Gate**, giữ nguyên bản cũ để rollback nếu suy giảm."
 
 ### Phút 3 (`07:10–08:00` · 50 giây · Slide 8) — Hiệu năng SLA & Giới hạn trung thực
-> "Về hiệu năng, nhờ nạp bundle `v1.0.0` một lần khi khởi động FastAPI, cả 25 lượt đo trực tiếp ở tầng Python ML lẫn 40 lượt đo HTTP thực tế đều đạt độ trễ P95 dưới **150 mili-giây** — nhanh hơn mục tiêu 3 giây hơn **20 lần**.
+> "Về hiệu năng, nhờ nạp bundle `v1.0.0` một lần khi khởi động FastAPI, lượt macOS/HTTP lịch sử có P95 dưới 150 mili-giây. Lượt Windows mới 25 lần có P95 264,14 mili-giây; cả hai nguồn đều đạt mục tiêu 3 giây và được ghi riêng cấu hình máy.
 >
 > Cuối cùng, nhóm ghi nhận rõ ba giới hạn trung thực: thứ nhất, số liệu hiện tại đo trên bộ dữ liệu mô phỏng có tính chu kỳ nên không đồng nhất với hiệu quả trên sao kê ngân hàng thực tế; thứ hai, hồ sơ dưới 28 ngày và các khoản chi đột xuất phi chu kỳ vẫn là giới hạn tự nhiên của dự báo chuỗi thời gian ngắn; và thứ ba, việc huấn luyện lại chạy theo lô có kiểm định ngoại tuyến chứ không tự thay mô hình trực tuyến trên từng request."
 
