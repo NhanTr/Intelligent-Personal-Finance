@@ -1,5 +1,7 @@
 # Bàn giao Chương Báo cáo Dữ liệu/ML/Thực nghiệm và Slide Kỹ thuật — `N4-01` (#19)
 
+> **Rà tích hợp 15/12/2026:** đây là bàn giao chương/slide ở trạng thái trước đánh giá test cuối. Kết quả 60 mẫu mới là hai lượt AI được Khoa ủy quyền, không phải hai người độc lập; xem [hồ sơ phương pháp](../../qa/issue-14/ai-review-20261215/summary.json). Cấu hình/model vẫn v1.0.0; #19 còn mở đến khi đối chiếu kết quả test và nghiệm thu cuối.
+
 - **Issue:** [#19 — `[N4-01]` Hoàn thiện chương dữ liệu/ML/thực nghiệm và slide kỹ thuật](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/19)
 - **Người thực hiện:** Nhân (`@NhanTr`)
 - **Người rà soát & ghép báo cáo tổng hợp:** Khoa (`@KhoaTryHard`)

@@ -1,5 +1,7 @@
 # Nội dung Slide Kỹ thuật ML và Lời dẫn Trình bày 3 Phút (`05:00–08:00`) — `N4-01` (#19)
 
+> **Cập nhật 15/12/2026:** khi trình bày 60 mẫu, ghi rõ hai lượt do AI theo ủy quyền Khoa: 58 hợp lý + 2 thiếu ngữ cảnh mỗi lượt. Không trình bày như hai người độc lập, không gọi tỷ lệ này là accuracy/precision. Test cuối vẫn đang khóa; thay trạng thái chỉ khi có audit/kết quả được nghiệm thu.
+
 > **Hướng dẫn ghép vào bộ Slide nhóm (`docs/issue-27/so-may-demo.pptx` & `kich-ban-10-phut.md`):**
 > Phần trình bày của **Nhân (`@NhanTr`)** kéo dài **3 phút (`05:00–08:00`)**, nối tiếp ngay sau phần Demo trực tiếp `F1–F5` trên Flutter Web của Duy (`02:00–05:00`) và mở đường cho phần tổng kết QA & giới hạn của cả nhóm (`08:00–10:00`). Gồm **3 slide kỹ thuật gọn, trực quan (Slide 6, Slide 7, Slide 8)**.
 
