@@ -1,5 +1,7 @@
 # Chương Dữ liệu, Tiền xử lý, Mô hình Học máy và Thực nghiệm Đánh giá
 
+> **Cập nhật phương pháp 15/12/2026:** Khoa ủy quyền Codex làm thay hai phần rà mẫu. Hai lượt AI cùng có 58 `hop_ly`, 2 `khong_du_ngu_canh`; không phải hai đánh giá con người độc lập. Xem [phiếu và ngữ cảnh](../../qa/issue-14/ai-review-20261215/summary.json). Validation và model/ngưỡng giữ nguyên; test cuối vẫn chờ xác nhận hồ sơ khóa cấu hình.
+
 > **Ghi chú ghép báo cáo tổng hợp:** Chương này do **Nhân (`@NhanTr`)** biên soạn và kiểm chứng số liệu từ mã nguồn khóa `uv.lock` (Python `3.12.11`, `seed = 42`, model bundle `v1.0.0`, `config_hash = 1968cd04cb6f343d`), đảm nhận phần **Dữ liệu, Tiền xử lý, Mô hình F3/F4, Thực nghiệm và Hạn chế** trong báo cáo cuối môn. Toàn bộ con số khớp trực tiếp với [`docs/model_card.md`](../model_card.md), [`docs/eda_report.md`](../eda_report.md) và chương giao diện/kiểm thử [`docs/issue-27/chuong-ui-kiem-thu.md`](../issue-27/chuong-ui-kiem-thu.md).
 
 ---
@@ -123,7 +125,7 @@ Khi cửa sổ huấn luyện mở rộng dần từ Fold 1 sang Fold 3, sai s�
 | :--- | ---: | :--- | :--- |
 | **1. Tập Validation `synthetic` thường** (`validation_metrics.json`) | `782` giao dịch chi tiêu (đã loại chuyển nội bộ) | Số cảnh báo: **`40 / 782`** (**`5.12%`**), `threshold = 0.076514` | Phù hợp dải vận hành mục tiêu `1%–10%` để không gây quá tải thông báo cho người dùng. |
 | **2. Nhánh chèn bất thường mô phỏng tách riêng** (`synthetic_anomaly_eval.json`) | `461` giao dịch (`48` bất thường chèn thật, `413` bình thường) | Báo `69` cảnh báo (`45` TP, `24` FP, `3` FN): **`Precision = 0.652`**, **`Recall = 0.938`**, **`F1 = 0.769`** | Chỉ đo khả năng bắt các mẫu đột biến chèn theo kịch bản mô phỏng; không đại diện độ chính xác ngoài thực tế. |
-| **3. Phiếu rà soát thủ công độc lập 60 mẫu** (`qa/issue-14/review-sheet.csv`) | `60` dòng Validation (`30 top_alert` + `30 random_sample` trên 8 hồ sơ) | Đã xác nhận toàn vẹn SHA-256 nguồn tại `#10/#14`; đang chờ hoàn tất 2 lượt gán nhãn độc lập Duy & Khoa (`#14`) | Đánh giá mức độ hợp lý của cảnh báo dưới góc nhìn người dùng con người, tách biệt với nhãn chèn tự động. |
+| **3. Rà 60 mẫu bằng AI theo ủy quyền** (`qa/issue-14/ai-review-20261215/`) | `60` dòng Validation (`30 top_alert` + `30 random_sample` trên 8 hồ sơ) | Nguồn SHA-256 đã xác nhận; mỗi lượt AI: 58 hợp lý, 2 thiếu ngữ cảnh. Nhóm top_alert: 28 hợp lý, 2 thiếu ngữ cảnh; nhóm ngẫu nhiên: 30 hợp lý | Nhận xét kỹ thuật của cùng AI trên ngữ cảnh trước giao dịch; không phải ground truth hay hai người độc lập, tách biệt nhãn chèn. |
 
 *(Biểu đồ phân phối điểm: `artifacts/synthetic/figures/anomaly_score_distribution.png`).*
 
