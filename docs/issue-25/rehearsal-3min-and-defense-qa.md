@@ -1,5 +1,7 @@
 # Kịch bản Diễn tập Phần ML 3 Phút (`05:00–08:00`) và Cẩm nang Hỏi – Đáp Phản biện — `N4-03` (#25)
 
+> **Cập nhật phương pháp 15/12/2026:** mô tả rà 60 mẫu là hai lượt AI theo ủy quyền, không phải hai người đánh giá độc lập. Khi hỏi kết quả test, chỉ dùng audit/metrics đã được chốt; tại thời điểm cập nhật test vẫn khóa. Kết luận khả năng áp dụng ngoài dữ liệu mô phỏng cần đánh giá riêng.
+
 Tài liệu này phục vụ diễn tập cá nhân của **Nhân (`@NhanTr`)** và tổng duyệt 10 phút cùng **Khoa** và **Duy** (khớp trực tiếp khung giờ `05:00–08:00` trong [`docs/issue-27/kich-ban-10-phut.md`](../issue-27/kich-ban-10-phut.md)).
 
 ---
@@ -62,5 +64,5 @@ Tài liệu này phục vụ diễn tập cá nhân của **Nhân (`@NhanTr`)** 
 
 ### Câu 6 — Về Giới hạn và Hướng phát triển: *Tại sao MAE của Random Forest giảm tới 78,48% trên tập này, ra thực tế có giữ được mức đó không, và tại sao không dùng dự báo 7 ngày nhân 4 để làm mô phỏng tiết kiệm tháng ở F5?*
 - **Trả lời gọn:**
-  - Mức cải thiện `+78,48%` đạt được vì dữ liệu `synthetic` có chu kỳ hóa đơn đầu/cuối tháng rõ rệt (`days_to_month_end` đóng góp `56.79%` độ quan trọng đặc trưng của RF, trong khi `baseline_last_7d` luôn bị lệch pha ngay trước và sau tuần đóng tiền nhà). Ngoài đời thực, sao kê cá nhân có nhiều khoản chi đột xuất phi chu kỳ (y tế, hiếu hỉ, du lịch), nên sai số thực tế chắc chắn sẽ cao hơn — nhóm trình bày rõ đây là minh họa kỹ thuật đa user VND, không phải cam kết độ chính xác thương mại.
+  - Mức cải thiện `+78,48%` đạt được vì dữ liệu `synthetic` có chu kỳ hóa đơn đầu/cuối tháng rõ rệt (`days_to_month_end` đóng góp `56.79%` độ quan trọng đặc trưng của RF, trong khi `baseline_last_7d` luôn bị lệch pha ngay trước và sau tuần đóng tiền nhà). Ngoài đời thực, sao kê cá nhân có nhiều khoản chi đột xuất phi chu kỳ (y tế, hiếu hỉ, du lịch), nên sai số thực tế có thể khác đáng kể và cần đánh giá riêng — nhóm trình bày rõ đây là minh họa kỹ thuật đa user VND, không phải cam kết độ chính xác thương mại.
   - Nhóm **cấm nhân dự báo 7 ngày lên thành tháng** vì 1 tuần cụ thể (có hoặc không có kỳ đóng tiền thuê nhà) không đại diện tuyến tính cho cả tháng 30 ngày; việc nhân 4 sẽ khuếch đại sai số chu kỳ lên 4 lần. Do đó F3 chỉ báo đúng tầm ngắn hạn 7 ngày, còn F5 mô phỏng tiết kiệm dài hạn dựa trên giả định thu nhập/chi thiết yếu/chi tùy chọn tháng tường minh của người dùng.

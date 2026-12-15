@@ -1,5 +1,7 @@
 # Biên bản Ký Xác nhận Cuối Phần Dữ liệu / Học máy (`ML Final Sign-off`) — `N4-03` (#25)
 
+> **Trạng thái sau review 15/12/2026: bàn giao trước nghiệm thu cuối.** Các hash/số liệu và chữ ký do Nhân bàn giao dưới đây phản ánh ngày 13/12, SHA `bd63933`. Tập test cuối chưa mở; #17/#24/#25 chưa nghiệm thu cuối. Hai lượt rà mẫu bổ sung do Codex thực hiện theo ủy quyền Khoa, không phải hai người độc lập. Ruleset hiện yêu cầu 0 approval (xem #58); #57 vẫn chờ phát hành. Hồ sơ khóa cấu hình mới lưu tại [integration-review-20261215](../integration-review-20261215/README.md).
+
 - **Issue:** [#25 — `[N4-03]` Xác nhận dữ liệu/mô hình cuối và diễn tập phần ML](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/25)
 - **Người ký xác nhận (Chủ sở hữu gói `N1–N4`):** Nhân (`@NhanTr`)
 - **Người rà soát & nhận gói phát hành (`#29 K4-02`):** Khoa (`@KhoaTryHard`)
