@@ -1,0 +1,15 @@
+{
+  "n_runs": 25,
+  "mean_latency_sec": 0.21035310400067828,
+  "p50_latency_sec": 0.20762159998412244,
+  "p95_latency_sec": 0.2641400199965574,
+  "max_latency_sec": 0.26795989999664016,
+  "sla_limit_sec": 3.0,
+  "meets_3s_sla": true,
+  "machine_info": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "python_version": "3.12.10"
+  }
+}

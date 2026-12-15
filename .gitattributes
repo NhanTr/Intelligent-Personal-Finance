@@ -4,3 +4,7 @@
 
 # Acceptance report digests refer to exact bytes, including original log newlines.
 /docs/integration-review-20261215/automatic/** -text
+/docs/integration-review-20261215/final-test/** -text
+/artifacts/synthetic/metrics/test_evaluation_lock.json -text
+/artifacts/synthetic/metrics/test_metrics.json -text
+/artifacts/synthetic/anomaly_manual_review_test.csv -text

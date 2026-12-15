@@ -1,0 +1,18 @@
+{
+  "algorithm": "SHA-256 exact bytes",
+  "files": {
+    "anomaly_manual_review_test.csv": "2b5bd0568dccd4c1241d15e7076fb1b3c1c5d079483e18ac2f77d91bc961b7b5",
+    "authorization.json": "91eb7c26100789fe279d74a1fcdf1622fe7782654f88e56f20d3e2076ecb64ea",
+    "evaluate.log": "95dba0ce48323cda3708f0912cbfdf96dfcc3c7023c07c3ce0a801924d3f7cea",
+    "execution.json": "80ab7b45eeb70a461b72d847da628d7ee043388f891db27746739a812f92dc93",
+    "latency_benchmark.json": "87e471273173fd84b0eb69bfc7d0db6c77e989ecc84668f980e83bdf287290c9",
+    "model_card.md": "6a64e7cd4b7e09b4414df494ebf918c1e1a6f6bff64065b46ace2081bb145f7f",
+    "synthetic_anomaly_eval.json": "9a4534d36fb97c4aad99a5f11a405e7ae40b4ebb93532c50e1bbc2d3af12843c",
+    "test_evaluation_lock.json": "3de4b1afdc84e072b1500ed6246c809c733649288a618a47f49cd5d04051a501",
+    "test_metrics.json": "42d30db9eb6fa34b0322cc46544ef8ae82d16830ae8ee7b840859b7583d6e3d1",
+    "validation_metrics.json": "c9f679e948a165a0db51ae52a6f13a111fe4551e6ac35a8d0048951be1038624"
+  },
+  "post_run_frozen_input_hashes": "all match preflight",
+  "unlock_count": 1,
+  "automatic_retries": 0
+}
