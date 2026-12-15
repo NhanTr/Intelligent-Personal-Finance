@@ -11,9 +11,9 @@ import numpy as np
 import pandas as pd
 
 from finance_ml.config import PipelineConfig, load_config
-from finance_ml.data.cleaning import _parse_bool, _parse_vn_timestamp, clean_transactions
+from finance_ml.data.cleaning import _parse_vn_timestamp, clean_transactions
 from finance_ml.data.daily import aggregate_daily_spending
-from finance_ml.data.io import filter_eligible_windows, load_processed_stream
+from finance_ml.data.io import filter_eligible_windows
 from finance_ml.evaluation.split import assign_forecast_origins, assign_transaction_splits, compute_time_cutoffs
 from finance_ml.features.forecast_features import FORECAST_FEATURE_COLUMNS, build_forecast_dataset
 from finance_ml.inference.loader import ModelBundleLoader
@@ -24,20 +24,119 @@ from finance_ml.models.registry import save_model_bundle, set_active_pointer
 from finance_ml.schema import FeedbackRecord, ProfileWindow
 
 
+FEEDBACK_REQUIRED_COLUMNS: tuple[str, ...] = (
+    "transaction_id",
+    "user_id",
+    "is_confirmed_anomaly",
+    "model_version",
+    "created_at",
+)
+
+
+def _clean_nonempty_str(val: Any) -> str | None:
+    if val is None or (isinstance(val, float) and math.isnan(val)):
+        return None
+    try:
+        if pd.isna(val):
+            return None
+    except (TypeError, ValueError):
+        pass
+    text = str(val).strip()
+    return text if text else None
+
+
+def _parse_strict_feedback_bool(val: Any) -> bool | None:
+    if isinstance(val, (bool, np.bool_)):
+        return bool(val)
+    if val is None or (isinstance(val, float) and math.isnan(val)):
+        return None
+    if isinstance(val, (int, np.integer, float, np.floating)):
+        if val == 1:
+            return True
+        if val == 0:
+            return False
+        return None
+    text = str(val).strip().lower()
+    if text in {"true", "1", "yes", "y"}:
+        return True
+    if text in {"false", "0", "no", "n"}:
+        return False
+    return None
+
+
+def encode_scoped_transaction_id(user_id: str, transaction_id: str) -> str:
+    """Build deterministic 1-to-1 internal key from (user_id, transaction_id) per HTTP contract."""
+    return json.dumps([user_id, transaction_id], ensure_ascii=False, separators=(",", ":"))
+
+
+def scope_multi_user_pipeline_inputs(
+    transactions_df: pd.DataFrame,
+    feedback_df: pd.DataFrame | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+    """Map transaction_id -> [user_id, transaction_id] on copies only, keeping caller data untouched."""
+    tx_copy = transactions_df.copy()
+    if {"user_id", "transaction_id"}.issubset(tx_copy.columns) and not tx_copy.empty:
+        scoped_tx_ids: list[Any] = []
+        for uid_raw, tid_raw in zip(tx_copy["user_id"], tx_copy["transaction_id"]):
+            uid = _clean_nonempty_str(uid_raw)
+            tid = _clean_nonempty_str(tid_raw)
+            scoped_tx_ids.append(
+                encode_scoped_transaction_id(uid, tid) if (uid is not None and tid is not None) else tid_raw
+            )
+        tx_copy["transaction_id"] = scoped_tx_ids
+
+    if feedback_df is None:
+        return tx_copy, None
+
+    fb_copy = feedback_df.copy()
+    if len(fb_copy.columns) > 0:
+        missing_cols = set(FEEDBACK_REQUIRED_COLUMNS) - set(fb_copy.columns)
+        if missing_cols:
+            raise ValueError(f"Missing required feedback columns: {sorted(missing_cols)}")
+
+    if {"user_id", "transaction_id"}.issubset(fb_copy.columns) and not fb_copy.empty:
+        scoped_fb_ids: list[Any] = []
+        for uid_raw, tid_raw in zip(fb_copy["user_id"], fb_copy["transaction_id"]):
+            uid = _clean_nonempty_str(uid_raw)
+            tid = _clean_nonempty_str(tid_raw)
+            scoped_fb_ids.append(
+                encode_scoped_transaction_id(uid, tid) if (uid is not None and tid is not None) else tid_raw
+            )
+        fb_copy["transaction_id"] = scoped_fb_ids
+
+    return tx_copy, fb_copy
+
+
 def _normalize_feedback_df(feedback_df: pd.DataFrame | None) -> pd.DataFrame | None:
-    if feedback_df is None or feedback_df.empty:
+    if feedback_df is None:
+        return None
+    if len(feedback_df.columns) > 0:
+        missing_cols = set(FEEDBACK_REQUIRED_COLUMNS) - set(feedback_df.columns)
+        if missing_cols:
+            raise ValueError(f"Missing required feedback columns: {sorted(missing_cols)}")
+    if feedback_df.empty:
         return None
 
     parsed_rows: list[dict[str, Any]] = []
     for row in feedback_df.to_dict(orient="records"):
+        tx_id = _clean_nonempty_str(row.get("transaction_id"))
+        user_id = _clean_nonempty_str(row.get("user_id"))
+        model_version = _clean_nonempty_str(row.get("model_version"))
+        confirmed = _parse_strict_feedback_bool(row.get("is_confirmed_anomaly"))
         ts = _parse_vn_timestamp(row.get("created_at"))
-        if ts is None:
+        if (
+            tx_id is None
+            or user_id is None
+            or model_version is None
+            or confirmed is None
+            or ts is None
+        ):
             continue
         rec = FeedbackRecord(
-            transaction_id=str(row["transaction_id"]).strip(),
-            user_id=str(row["user_id"]).strip(),
-            is_confirmed_anomaly=_parse_bool(row.get("is_confirmed_anomaly")),
-            model_version=str(row.get("model_version", "unknown")).strip() or "unknown",
+            transaction_id=tx_id,
+            user_id=user_id,
+            is_confirmed_anomaly=confirmed,
+            model_version=model_version,
             created_at=ts,
         )
         parsed_rows.append(
@@ -54,8 +153,8 @@ def _normalize_feedback_df(feedback_df: pd.DataFrame | None) -> pd.DataFrame | N
         return None
 
     norm = pd.DataFrame(parsed_rows)
-    norm = norm.sort_values(["created_at", "transaction_id"], kind="mergesort")
-    norm = norm.drop_duplicates(subset=["transaction_id"], keep="last").reset_index(drop=True)
+    norm = norm.sort_values(["created_at", "user_id", "transaction_id"], kind="mergesort")
+    norm = norm.drop_duplicates(subset=["user_id", "transaction_id"], keep="last").reset_index(drop=True)
     return norm
 
 
@@ -84,7 +183,8 @@ def retrain_and_maybe_promote(
         else None
     )
 
-    clean_df, _ = clean_transactions(transactions_df)
+    scoped_tx_df, scoped_fb_df = scope_multi_user_pipeline_inputs(transactions_df, feedback_df)
+    clean_df, _ = clean_transactions(scoped_tx_df)
     core_windows = filter_eligible_windows(profile_windows, min_days=180)
     core_df = clean_df[clean_df["user_id"].isin(core_windows.keys())].copy()
 
@@ -114,7 +214,7 @@ def retrain_and_maybe_promote(
     train_exp = exp_split[exp_split["split"] == "train"]
     val_exp = exp_split[exp_split["split"] == "validation"]
 
-    norm_fb = _normalize_feedback_df(feedback_df)
+    norm_fb = _normalize_feedback_df(scoped_fb_df)
     confirmed_train_ids: set[str] = set()
     val_fb_subset: pd.DataFrame | None = None
     if norm_fb is not None and not norm_fb.empty:
@@ -200,6 +300,34 @@ def retrain_and_maybe_promote(
     return report
 
 
+def load_retrain_inputs(
+    proc_dir: Path, feedback_csv: Path | None = None,
+) -> tuple[pd.DataFrame, dict[str, ProfileWindow], pd.DataFrame | None]:
+    """Read public IDs before the retrain adapter scopes and cleans them.
+
+    The general processed-stream loader cleans by transaction_id alone, which
+    would discard another user's transaction before the namespace adapter runs.
+    Read identifier columns as text so numeric-looking IDs also match feedback.
+    """
+    tx_path = proc_dir / "transactions.csv"
+    win_path = proc_dir / "profile_windows.json"
+    if not tx_path.exists() or not win_path.exists():
+        raise FileNotFoundError(f"Processed stream not found in {proc_dir}. Run data preparation first.")
+    transactions = pd.read_csv(
+        tx_path, dtype={"transaction_id": str, "user_id": str}, keep_default_na=False,
+    )
+    raw_windows = json.loads(win_path.read_text(encoding="utf-8"))
+    windows = {key: ProfileWindow.model_validate(value) for key, value in raw_windows.items()}
+    feedback = None
+    if feedback_csv is not None:
+        feedback = pd.read_csv(
+            feedback_csv,
+            dtype={"transaction_id": str, "user_id": str, "model_version": str},
+            keep_default_na=False,
+        )
+    return transactions, windows, feedback
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Retrain F3 & F4 models with updated transactions and feedback.")
     parser.add_argument("--dataset", choices=["synthetic", "real_public"], default="synthetic")
@@ -212,13 +340,12 @@ def main() -> None:
 
     cfg = load_config(args.config)
     proc_dir = args.root / "data" / "processed" / args.dataset
-    clean_df, windows = load_processed_stream(proc_dir)
-    fb_df = pd.read_csv(args.feedback_csv) if args.feedback_csv and args.feedback_csv.exists() else None
+    transactions_df, windows, fb_df = load_retrain_inputs(proc_dir, args.feedback_csv)
 
     ds_art_dir = args.root / "artifacts" / args.dataset
     global_ptr = (args.root / "artifacts" / "models" / "active.json") if args.dataset == "synthetic" else None
     rep = retrain_and_maybe_promote(
-        clean_df,
+        transactions_df,
         windows,
         fb_df,
         ds_art_dir,
