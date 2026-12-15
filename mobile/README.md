@@ -24,6 +24,21 @@ uv run --no-sync python -m finance_api --db-path $somayDb serve --web-dir mobile
 
 Mở [Sổ Mây trên máy](http://127.0.0.1:8000) và đăng nhập **U001** với mật khẩu demo `demo`. Dịch vụ phục vụ UI web và API cùng origin. Khi mở lại DB đã seed, chạy riêng lệnh `serve`. Dùng `--port 8506` nếu cổng mặc định đã được dùng.
 
+macOS/Linux dùng cùng phiên bản Flutter **3.50.2** (revision
+`7ba05ddf9b7af365a5d690bd7c42718d74a17a75`) để `--enforce-lockfile` khớp CI:
+
+```bash
+uv sync --python 3.12 --frozen
+(cd mobile && flutter pub get --enforce-lockfile && flutter build web --no-pub --no-web-resources-cdn)
+somay_db="$PWD/.cache/somay-flutter/finance.sqlite3"
+uv run --no-sync python -m finance_api --db-path "$somay_db" init-db
+uv run --no-sync python -m finance_api --db-path "$somay_db" seed-demo --manifest data/demo/k1_demo_manifest.json
+uv run --no-sync python -m finance_api --db-path "$somay_db" serve --web-dir mobile/build/web
+```
+
+Nếu Flutter khác phiên bản, cài đúng SDK trước; không cập nhật lockfile để bỏ
+qua lỗi phụ thuộc. Khi dùng artifact Web từ CI, chọn artifact của đúng SHA ứng viên.
+
 Demo SePay dùng database cá nhân riêng: chạy `seed-qa-accounts` trên đúng DB của
 server để có `qa_a`, `qa_b` / `123456789123`, rồi bật **Tài khoản cá nhân** khi
 đăng nhập. Xem [cấu hình tài khoản cố định](../docs/SEPAY.md#chạy-dữ-liệu-cá-nhân).
