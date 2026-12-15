@@ -42,6 +42,9 @@ def serve_flutter(web, db, logs, *, model_pointer=ROOT / "artifacts/models/activ
             env={**os.environ, "FINANCE_MODEL_POINTER": str(model_pointer)},
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
+        process_record = logs.parent / "processes.jsonl"
+        with process_record.open("a", encoding="utf-8") as ledger:
+            ledger.write(json.dumps({"pid": process.pid, "state": "started", "command": process.args}) + "\n")
         try:
             with httpx.Client(timeout=1.0, trust_env=False) as client:
                 until = time.monotonic() + 40
@@ -71,6 +74,8 @@ def serve_flutter(web, db, logs, *, model_pointer=ROOT / "artifacts/models/activ
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait(timeout=5)
+            with process_record.open("a", encoding="utf-8") as ledger:
+                ledger.write(json.dumps({"pid": process.pid, "state": "stopped", "exit_code": process.poll()}) + "\n")
 
 
 def button(page, name):

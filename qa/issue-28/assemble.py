@@ -273,6 +273,7 @@ if __name__ == "__main__":
     parser.add_argument("--run-final", action="store_true", help="Run pytest and capture final provenance")
     parser.add_argument("--write", action="store_true", help="Update the evidence and matrix after verification")
     args = parser.parse_args()
+    raise SystemExit("Historical issue-28 assembler is read-only. Use scripts/ci/run_e2e.py for current acceptance.")
     require(not (args.run_final and args.write), "Run and assemble are separate operations.")
     if args.run_final:
         run_final()
