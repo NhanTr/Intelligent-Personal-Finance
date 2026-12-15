@@ -38,6 +38,16 @@ uv run --frozen python -m finance_api seed-demo --manifest data/demo/k1_demo_man
 uv run --frozen python -m finance_api serve
 ```
 
+Trên macOS/Linux (`bash`/`zsh`), chạy từ gốc repo với SQLite mới:
+
+```bash
+uv sync --python 3.12 --frozen
+finance_db="$PWD/.cache/clean-demo/finance.sqlite3"
+uv run --no-sync python -m finance_api --db-path "$finance_db" init-db
+uv run --no-sync python -m finance_api --db-path "$finance_db" seed-demo --manifest data/demo/k1_demo_manifest.json
+uv run --no-sync python -m finance_api --db-path "$finance_db" serve
+```
+
 Server chạy tại `http://127.0.0.1:8000` với một worker, không tin proxy headers.
 `init-db` chạy lại giữ nguyên dữ liệu. `seed-demo` chỉ nhận DB rỗng đã khởi tạo;
 seed lại sẽ báo lỗi và giữ nguyên DB. Startup kiểm tra schema, không tự seed.
@@ -45,12 +55,14 @@ seed lại sẽ báo lỗi và giữ nguyên DB. Startup kiểm tra schema, khô
 `python -m finance_api --db-path <đường-dẫn> init-db` (dùng cùng đường dẫn cho seed/serve).
 DB và session lưu bền qua restart, phiên vẫn hết hạn tám giờ kể từ lúc login.
 
-Startup và `init-db` kiểm tra version, đủ năm bảng và tất cả cột schema v1,
-kể cả các cột metadata demo nullable. Cách xử lý khi lệnh báo `Command failed`:
+Startup và `init-db` kiểm tra schema v2, các bảng/cột bắt buộc cho tài khoản,
+giao dịch, ML và SePay; kể cả metadata demo nullable. `init-db` nâng schema v1
+lên v2 và giữ dữ liệu hiện có. Cách xử lý khi lệnh báo `Command failed`:
 
 - File DB chưa tồn tại: chạy `init-db` với đúng đường dẫn đã chọn.
 - Thiếu bảng/cột hoặc sai version: thông báo chỉ rõ schema không tương thích;
-  kiểm tra phiên bản ứng dụng/DB và bản sao lưu. Lệnh không tự vá hay xóa DB cũ.
+  kiểm tra phiên bản ứng dụng/DB và bản sao lưu. Lệnh không tự xóa dữ liệu hoặc
+  vá một schema bị hỏng.
 - File sai định dạng, DB bị khóa hoặc không có quyền truy cập: thông báo giữ
   nguyên nhân và mã lỗi SQLite (hoặc lỗi hệ điều hành); xử lý nguyên nhân đó.
 - CSV seed lỗi cú pháp: thông báo ghi dòng vật lý parser đang đọc, thoát mã 1,

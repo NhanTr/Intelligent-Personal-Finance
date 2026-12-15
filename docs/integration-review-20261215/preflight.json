@@ -1,0 +1,70 @@
+{
+  "status": "evaluated_once_pending_pr_review",
+  "source_commit": "9cc467467664abe56e8e2523a32f69fcb090e70b",
+  "dataset": "synthetic",
+  "config_hash": "1968cd04cb6f343d",
+  "seed": 42,
+  "model_version": "v1.0.0",
+  "forecast": "random_forest",
+  "rf_params": {
+    "n_estimators": 100,
+    "max_depth": 6,
+    "min_samples_leaf": 2
+  },
+  "anomaly_threshold": 0.07651422320743163,
+  "test_period": [
+    "2026-08-29",
+    "2026-10-27"
+  ],
+  "hashes_sha256_lf": {
+    "configs/default.yaml": "4e30861241db00e4089b34df7f25a969b1dcdaf6ed52f6aeff36ce180e185127",
+    "uv.lock": "ff34dcd19792593a947f48a657f6043e8dcabe501def2700b0781e90299aab6b",
+    "artifacts/models/active.json": "502964d296162dfbd2e2c1be3238f895c30ab939ef443c703ea12aed6889890c",
+    "artifacts/synthetic/models/v1.0.0/bundle.joblib": "03ebf53ea3151afef3f019188c7d9d275d3895202ab31d7f627e1492bd21665f",
+    "artifacts/synthetic/models/v1.0.0/metadata.json": "7cd5f82c112a78afeaabd12dd523c2fdd88f08142f3fc3db26bffaa7e74a2d43",
+    "artifacts/synthetic/anomaly_manual_review_validation.csv": "2d185b02fc3c1231387fba8605fd6c36e1ef9b1b7ac9231a2c7cb37eaea067f7",
+    "data/demo/k1_demo_manifest.json": "e40d9f86536d2f5df4c01c2c7de5f6be629df2163eaef08586318529370eb390",
+    "data/demo/k1_demo_transactions.csv": "9f5f9dba17c72649ea803341a686c8c1257e9763f2a1f4e655cb037725f67252",
+    "evaluation-input/anomaly_eval.csv": "e95878a02774d15974a651654f984687d2d64a62ab74b7bdaddefb2d9d307a89",
+    "evaluation-input/manifest.json": "6821c0e188264dc0e4b236374e89426b8b453a6cc491e5f54683e0e8b9d5f8b9",
+    "evaluation-input/profile_windows.json": "bcf824d158ce6757438a5480cdd2cf4ac46dbbc8982236dfb0d1e21bc0281d62",
+    "evaluation-input/transactions.csv": "b8690cd3a826bee65f78aaec3e02fb1582e1f73c2006ec342e4309e05b56953d"
+  },
+  "review_method": "Both roles performed by Codex AI under Khoa authorization; zero independent human reviews",
+  "review_summary": {
+    "per_pass": {
+      "hop_ly": 58,
+      "khong_du_ngu_canh": 2
+    },
+    "top_alert": {
+      "hop_ly": 28,
+      "khong_du_ngu_canh": 2
+    },
+    "random_sample": {
+      "hop_ly": 30
+    }
+  },
+  "test_evaluation_performed": true,
+  "unlock_count": 1,
+  "planned_command": "uv run --no-sync python scripts/evaluate.py --dataset synthetic --root .cache/ml-final-evaluation --unlock-test --reason \"Khoa approved final frozen v1.0.0 evaluation, AI review exception documented (#17)\"",
+  "policy": "Freeze model, features, threshold, split and seed before test. No tuning/promoting/retraining from final test. Preserve all outputs even if result misses target.",
+  "prior_automatic_candidate": "e6846c0f3190f86a9c7ee68aeca7bda36bd662cd",
+  "develop_commit": "87320d2f892d36557ee232a2bb306dcd7a89e970",
+  "source_files_sha256_lf": {
+    "scripts/evaluate.py": "63a891f2b03b850392db949b37db23413fa99478a8c672627b5ddc87cb0e3995",
+    "src/finance_ml/reporting/model_card.py": "75cc745d47db03f8ba43831c3db69973fa23e54ce95ff94ce1ad56948455910f",
+    "src/finance_ml/evaluation/test_guard.py": "f7ad38ac45e04659f5c51b88583d6b4c58c5b224a03675803e704daa7d66e401"
+  },
+  "additional_validation": "Nine reporting/guard tests passed for incomplete-audit state fix; full CI on PR #65 is required separately from earlier e6846c0 E2E.",
+  "audit_scan": {
+    "git_log_all_test_artifacts": "",
+    "local_final_test_artifacts": [],
+    "tracked_notebook_output_count": 0,
+    "colab_package_available_locally": false,
+    "limitation": "Cannot inspect unshared machines/Colab sessions; Nhan prior audit is historical handoff, not proof of all external execution."
+  },
+  "executed_source_commit": "97b89ef73b8980fc8f13b8add876f20ac949a3d1",
+  "test_evaluation_audit_at": "2026-12-15T18:39:52.772519+07:00",
+  "authorization_record": "final-test/authorization.json",
+  "results": "final-test/test_metrics.json"
+}

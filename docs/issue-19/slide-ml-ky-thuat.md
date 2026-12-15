@@ -1,6 +1,6 @@
 # Nội dung Slide Kỹ thuật ML và Lời dẫn Trình bày 3 Phút (`05:00–08:00`) — `N4-01` (#19)
 
-> **Cập nhật 15/12/2026:** khi trình bày 60 mẫu, ghi rõ hai lượt do AI theo ủy quyền Khoa: 58 hợp lý + 2 thiếu ngữ cảnh mỗi lượt. Không trình bày như hai người độc lập, không gọi tỷ lệ này là accuracy/precision. Test cuối vẫn đang khóa; thay trạng thái chỉ khi có audit/kết quả được nghiệm thu.
+> **Cập nhật 15/12/2026:** khi trình bày 60 mẫu, ghi rõ hai lượt do AI theo ủy quyền Khoa: 58 hợp lý + 2 thiếu ngữ cảnh mỗi lượt. Không trình bày như hai người độc lập, không gọi tỷ lệ này là accuracy/precision. Test đã đánh giá một lần (`unlock_count=1`); RF MAE 317,216 VND, cải thiện 86.40%; nguồn [final-test](../integration-review-20261215/final-test/README.md).
 
 > **Hướng dẫn ghép vào bộ Slide nhóm (`docs/issue-27/so-may-demo.pptx` & `kich-ban-10-phut.md`):**
 > Phần trình bày của **Nhân (`@NhanTr`)** kéo dài **3 phút (`05:00–08:00`)**, nối tiếp ngay sau phần Demo trực tiếp `F1–F5` trên Flutter Web của Duy (`02:00–05:00`) và mở đường cho phần tổng kết QA & giới hạn của cả nhóm (`08:00–10:00`). Gồm **3 slide kỹ thuật gọn, trực quan (Slide 6, Slide 7, Slide 8)**.
@@ -14,19 +14,20 @@
   - Dự báo tổng chi **7 ngày tiếp theo (VND)** khi có **`>= 28` ngày** lịch sử xác nhận (`< 28` ngày trả `insufficient_data`; mất model tự chuyển `fallback_baseline`).
   - **Không quy đổi 7 ngày thành dự báo tháng**; tách chuyển khoản nội bộ (`116 / 4,182` giao dịch) và chỉ điền `0 VND` trong cửa sổ theo dõi.
 - **Chia tập thời gian `60/20/20` (`seed = 42`) & Purge biên 7 ngày:**
-  - `Train (01/01–29/06)` → `Validation (30/06–28/08)` → `Test (29/08–27/10 · giữ khóa kiểm toán 1-shot)`.
+  - `Train (01/01–29/06)` → `Validation (30/06–28/08)` → `Test (29/08–27/10 · đã đánh giá 1 lần, audit lưu Git)`.
   - `16` đặc trưng nhân quả (`date <= origin_date`); trọng số cao nhất: `days_to_month_end` (`56.8%`), `daily_std_28d` (`13.7%`).
 - **Kết quả Validation (`synthetic`, `n = 64` mẫu = `8` hồ sơ × `8` cửa sổ, không dùng MAPE):**
   - `baseline_last_7d`: `MAE = 2,325,125 VND` (`RMSE = 3,281,353 VND`)
   - `linear_regression`: `MAE = 1,009,690 VND` (`+56.57%`)
   - **`random_forest` (`v1.0.0`)**: **`MAE = 500,308 VND`** (`RMSE = 1,024,847 VND`, **`+78.48%`**, vượt ở cả `8/8` hồ sơ & `3/3` fold Rolling CV).
   - *Khớp màn hình Demo `U001`:* Ngày gốc `21/08/2026` → dự báo `22–28/08/2026` = **`709.187 VND`**.
+- **Test cuối synthetic (`n=64`, 8 hồ sơ):** baseline MAE `2,332,547 VND`; LR `761,424 VND`; RF **`317,216 VND`**, RMSE **`428,210 VND`**, giảm MAE **`86.40%`**. Model/ngưỡng đã khóa trước test; không tối ưu lại từ kết quả này.
 - **Hình chèn vào Slide 6:** `artifacts/synthetic/figures/forecast_val_comparison.png`
 
 ### Lời dẫn trình bày (Speaker Notes — 70 giây)
 > "Tiếp nối con số dự báo **709.187 đồng** cho tuần 22–28/08 mà Duy vừa mở trên tài khoản U001, mình xin giải thích cơ chế học máy phía sau F3. Hệ thống chỉ dự báo tổng chi **7 ngày tới bằng VND** khi người dùng có đủ tối thiểu **28 ngày lịch sử**, tuyệt đối không nhân quy đổi thành dự báo tháng; nếu chưa đủ 28 ngày API trả trạng thái thiếu lịch sử, còn nếu thiếu tệp mô hình hệ thống tự động hạ về baseline tổng chi 7 ngày gần nhất để không bao giờ sập luồng người dùng.
 >
-> Dữ liệu mô phỏng 9 hồ sơ với 4.182 giao dịch được tách riêng chuyển khoản nội bộ, cắt theo thời gian 60/20/20 và **purge hoàn toàn các cửa sổ 7 ngày vắt qua ranh giới tập** để chống rò rỉ tương lai. Trên 64 cửa sổ Validation, nhờ nắm bắt tương tác giữa số ngày còn lại tới cuối tháng và biến động chi tiêu 28 ngày, Random Forest giảm MAE từ **2,33 triệu xuống còn 500 nghìn đồng** — cải thiện **78,48%** trên dữ liệu mô phỏng có tính chu kỳ. Lưu ý đây là kết quả trên tập Validation mô phỏng, còn tập Test cuối kỳ được khóa kiểm toán bằng `TestLockGuard` chỉ mở đúng 1 lần sau khi khóa cấu hình."
+> Dữ liệu mô phỏng 9 hồ sơ với 4.182 giao dịch được tách riêng chuyển khoản nội bộ, cắt theo thời gian 60/20/20 và **purge hoàn toàn các cửa sổ 7 ngày vắt qua ranh giới tập** để chống rò rỉ tương lai. Trên 64 cửa sổ Validation, nhờ nắm bắt tương tác giữa số ngày còn lại tới cuối tháng và biến động chi tiêu 28 ngày, Random Forest giảm MAE từ **2,33 triệu xuống còn 500 nghìn đồng** — cải thiện **78,48%** trên dữ liệu mô phỏng có tính chu kỳ. Lưu ý đây là kết quả trên tập Validation mô phỏng, tập Test đã đánh giá đúng một lần sau khi khóa cấu hình: MAE RF 317.216 đồng, cải thiện 86,40% so baseline trên 64 cửa sổ synthetic."
 
 ---
 
@@ -41,6 +42,8 @@
   - UI xác nhận **Đúng/Sai** có `Transaction-Fingerprint` chống dữ liệu cũ → xuất CSV 5 trường → adapter ánh xạ 1–1 `[user_id, transaction_id]` chống đụng mã đa user → huấn luyện ứng viên mới (`v1.1.0`).
   - **Cổng chất lượng (`Quality Gate`):** Chỉ cập nhật `active.json` khi đồng thời đạt `MAE`, tỷ lệ cảnh báo `[1%, 10%]` và smoke test; giữ nguyên bản `v1.0.0` để rollback nếu ứng viên suy giảm.
 - **Hình chèn vào Slide 7:** `artifacts/synthetic/figures/anomaly_score_distribution.png`
+
+- **Test F4 (nguồn riêng):** `44/779 = 5.65%` cảnh báo tại cùng ngưỡng `0.076514`; không có nhãn gian lận độc lập để báo precision/recall trên test thường.
 
 ### Lời dẫn trình bày (Speaker Notes — 60 giây)
 > "Ở chức năng F4, nhóm dùng Isolation Forest chấm điểm từng khoản chi chỉ dựa trên lịch sử trước thời điểm giao dịch đó. Với ngưỡng khóa từ Validation, tỷ lệ cảnh báo giữ ở mức **5,12%** — vừa đủ để người dùng kiểm tra mà không gây nhiễu, đồng thời bắt được **93,8%** các mẫu bất thường chèn trong tập benchmark riêng.
@@ -58,6 +61,7 @@
     - `GET /forecast`: `Median = 72.7 ms` · **`P95 = 78.6 ms`** · `Max = 82.3 ms`.
     - `GET /anomalies`: `Median = 134.8 ms` · **`P95 = 147.4 ms`** · `Max = 196.9 ms`.
   - → Nhanh hơn ngưỡng `3 giây` hơn **20 lần**.
+- **Lượt Windows bổ sung 15/12 (25 lần, Py3.12.10):** mean `210.35 ms`, P95 `264.14 ms`, max `267.96 ms`; số macOS/HTTP phía trên thuộc lượt lịch sử khác.
 - **Giới hạn ghi nhận trung thực:**
   1. Số liệu hiện tại đo trên dữ liệu **mô phỏng (`synthetic`)** phục vụ kiểm chứng kỹ thuật đa user VND, không thay thế kiểm chứng trên sao kê thực tế bên ngoài.
   2. Hồ sơ mới `< 28` ngày chưa dự báo ML; các cú sốc chi tiêu đột xuất phi chu kỳ vẫn tạo sai số lớn hơn hồ sơ chi đều.

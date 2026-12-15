@@ -1,0 +1,22 @@
+{
+  "started_at": "2026-12-15T18:39:29.608193+07:00",
+  "source_commit": "97b89ef73b8980fc8f13b8add876f20ac949a3d1",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "scripts/evaluate.py",
+    "--dataset",
+    "synthetic",
+    "--root",
+    ".cache/ml-final-evaluation",
+    "--unlock-test",
+    "--reason",
+    "Khoa approved final frozen v1.0.0 evaluation, AI review exception documented (#17)"
+  ],
+  "status": "completed",
+  "automatic_retries": 0,
+  "finished_at": "2026-12-15T18:39:53.455767+07:00",
+  "exit_code": 0
+}

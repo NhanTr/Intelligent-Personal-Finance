@@ -1,5 +1,7 @@
 # Hồ sơ Kiểm toán Chia tập, Chống Rò rỉ Nhân quả & Đề xuất Khóa Cấu hình Trước Khi Mở Tập Test Độc lập — `N3-01` (#17 · Giai đoạn Khóa Cấu hình)
 
+> **Cập nhật hiện hành 15/12/2026:** Khoa đã xác nhận cấu hình/hash và ngoại lệ rà AI trong hội thoại. Codex đánh giá đúng một lần, audit `2026-12-15T18:39:52.772519+07:00`, `unlock_count=1`, không retry. RandomForest MAE test **317,216.29 VND**, RMSE **428,210.33 VND**, cải thiện **86.40%** so baseline trên **64 cửa sổ** (8 hồ sơ × 8). F4: **44/779 cảnh báo (5.65%)**, ngưỡng cố định `0.07651422320743163`. [Kết quả và audit](../integration-review-20261215/final-test/README.md). Nội dung “đang khóa/chờ xác nhận” bên dưới là hồ sơ lịch sử trước lần chạy, không phải trạng thái hiện tại.
+
 - **Issue:** [#17 — `[N3-01]` Khóa cấu hình và đánh giá tập test độc lập đúng quy trình](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/17)
 - **Người thực hiện:** Nhân (`@NhanTr`)
 - **Người rà soát & xác nhận khóa cấu hình:** Khoa (`@KhoaTryHard`)

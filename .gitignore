@@ -42,6 +42,11 @@ artifacts/synthetic/models/*
 !artifacts/synthetic/models/active.json
 !artifacts/synthetic/models/v1.0.0/
 !artifacts/synthetic/anomaly_manual_review_validation.csv
+!artifacts/synthetic/anomaly_manual_review_test.csv
+!artifacts/synthetic/metrics/
+artifacts/synthetic/metrics/*
+!artifacts/synthetic/metrics/test_evaluation_lock.json
+!artifacts/synthetic/metrics/test_metrics.json
 data/manifest.json
 docs/.eda_sections.json
 

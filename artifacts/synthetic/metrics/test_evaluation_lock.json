@@ -1,0 +1,11 @@
+{
+  "unlock_count": 1,
+  "history": [
+    {
+      "timestamp": "2026-12-15T18:39:52.772519+07:00",
+      "reason": "Khoa approved final frozen v1.0.0 evaluation, AI review exception documented (#17)",
+      "config_hash": "1968cd04cb6f343d",
+      "is_implementation_bugfix_rerun": false
+    }
+  ]
+}

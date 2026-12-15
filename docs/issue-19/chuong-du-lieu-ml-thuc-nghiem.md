@@ -1,6 +1,6 @@
 # Chương Dữ liệu, Tiền xử lý, Mô hình Học máy và Thực nghiệm Đánh giá
 
-> **Cập nhật phương pháp 15/12/2026:** Khoa ủy quyền Codex làm thay hai phần rà mẫu. Hai lượt AI cùng có 58 `hop_ly`, 2 `khong_du_ngu_canh`; không phải hai đánh giá con người độc lập. Xem [phiếu và ngữ cảnh](../../qa/issue-14/ai-review-20261215/summary.json). Validation và model/ngưỡng giữ nguyên; test cuối vẫn chờ xác nhận hồ sơ khóa cấu hình.
+> **Cập nhật phương pháp 15/12/2026:** Khoa ủy quyền Codex làm thay hai phần rà mẫu. Hai lượt AI cùng có 58 `hop_ly`, 2 `khong_du_ngu_canh`; không phải hai đánh giá con người độc lập. Xem [phiếu và ngữ cảnh](../../qa/issue-14/ai-review-20261215/summary.json). Validation và model/ngưỡng giữ nguyên; Khoa đã chốt hồ sơ, test cuối đã đánh giá đúng một lần (`unlock_count=1`); nguồn ở mục 4.3.
 
 > **Ghi chú ghép báo cáo tổng hợp:** Chương này do **Nhân (`@NhanTr`)** biên soạn và kiểm chứng số liệu từ mã nguồn khóa `uv.lock` (Python `3.12.11`, `seed = 42`, model bundle `v1.0.0`, `config_hash = 1968cd04cb6f343d`), đảm nhận phần **Dữ liệu, Tiền xử lý, Mô hình F3/F4, Thực nghiệm và Hạn chế** trong báo cáo cuối môn. Toàn bộ con số khớp trực tiếp với [`docs/model_card.md`](../model_card.md), [`docs/eda_report.md`](../eda_report.md) và chương giao diện/kiểm thử [`docs/issue-27/chuong-ui-kiem-thu.md`](../issue-27/chuong-ui-kiem-thu.md).
 
@@ -129,10 +129,30 @@ Khi cửa sổ huấn luyện mở rộng dần từ Fold 1 sang Fold 3, sai s�
 
 *(Biểu đồ phân phối điểm: `artifacts/synthetic/figures/anomaly_score_distribution.png`).*
 
-### 4.3. Trạng thái Đánh giá Tập `Test` Độc lập Cuối kỳ (`2026-08-29` → `2026-10-27`)
-Tuân thủ quy tắc chống rò rỉ dữ liệu nghiêm ngặt của dự án (`TestLockGuard` tại `src/finance_ml/evaluation/test_guard.py`), tập `test` độc lập chỉ được phép mở khóa **đúng 1 lần duy nhất** sau khi cấu hình mô hình đã khóa với người rà soát (`@KhoaTryHard`) tại [`#17 N3-01`](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/17) ([PR #59](https://github.com/NhanTr/Intelligent-Personal-Finance/pull/59)).
-- **Trạng thái tại thời điểm lập bản thảo này:** **`ĐANG KHÓA (unlock_count = 0)`** — tuyệt đối không mở tập `test` sớm chỉ để điền số vào báo cáo.
-- **Vị trí cập nhật 1 lần sau khi `#17` mở khóa:** Ngay khi chạy lệnh 1-shot `scripts/evaluate.py --dataset synthetic --unlock-test`, số liệu từ `artifacts/synthetic/metrics/test_metrics.json` và dấu vết `test_evaluation_lock.json` sẽ được điền nguyên văn vào mục này mà không chỉnh sửa bất kỳ tham số nào của `v1.0.0`.
+### 4.3. Đánh giá Tập `Test` Độc lập Cuối kỳ (`2026-08-29` → `2026-10-27`)
+
+Sau xác nhận Khoa trong hội thoại, Codex chạy đúng một lần trên source `97b89ef`, audit `2026-12-15T18:39:52.772519+07:00`, `unlock_count=1`, không retry. Model/config/ngưỡng giữ nguyên; kết quả này không dùng để chọn lại tham số.
+
+RandomForest MAE test **317,216.29 VND**, RMSE **428,210.33 VND**, cải thiện **86.40%** so baseline trên **64 cửa sổ** (8 hồ sơ × 8). F4: **44/779 cảnh báo (5.65%)**, ngưỡng cố định `0.07651422320743163`.
+
+| Mô hình | MAE test (VND) | RMSE test (VND) | Số mẫu | Cải thiện MAE so baseline |
+| --- | ---: | ---: | ---: | ---: |
+| `baseline_last_7d` | 2,332,546.88 | 3,322,519.50 | 64 | — |
+| `linear_regression` | 761,424.06 | 974,599.45 | 64 | 67.36% |
+| `random_forest` | 317,216.29 | 428,210.33 | 64 | 86.40% |
+
+| Hồ sơ | Số mẫu | Baseline MAE | LinearReg MAE | RF MAE | RF RMSE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `user_001` | 8 | 975,750.00 | 640,276.38 | 229,939.05 | 304,358.23 |
+| `user_002` | 8 | 1,122,000.00 | 509,949.60 | 177,655.00 | 202,232.15 |
+| `user_003` | 8 | 1,816,125.00 | 493,362.45 | 300,644.91 | 391,244.28 |
+| `user_004` | 8 | 2,849,750.00 | 1,008,653.74 | 610,234.12 | 747,148.46 |
+| `user_005` | 8 | 2,507,000.00 | 665,108.72 | 278,488.68 | 366,751.85 |
+| `user_006` | 8 | 2,384,625.00 | 660,844.53 | 262,977.00 | 309,674.62 |
+| `user_007` | 8 | 3,721,500.00 | 1,049,733.47 | 373,230.85 | 409,791.27 |
+| `user_008` | 8 | 3,283,625.00 | 1,063,463.59 | 304,560.70 | 473,015.69 |
+
+Nguồn số đầy đủ: [test_metrics.json](../integration-review-20261215/final-test/test_metrics.json), [audit](../integration-review-20261215/final-test/test_evaluation_lock.json), [lệnh/log và hash](../integration-review-20261215/final-test/README.md). Mục tiêu giảm MAE 10% đạt trên holdout synthetic theo thời gian. Không suy ra hiệu quả ngoài thực tế; tỷ lệ cảnh báo F4 không phải precision/recall hoặc xác suất gian lận.
 
 ---
 
@@ -169,7 +189,8 @@ Hệ thống yêu cầu thời gian phản hồi suy luận `<= 3.0 giây` cho 1
 
 | Tầng đo & Nguồn biên nhận | Cấu hình môi trường đo | Số lần đo | Trung vị / Mean | P95 | Chậm nhất (Max) | Kết luận SLA |
 | :--- | :--- | ---: | ---: | ---: | ---: | :---: |
-| **Python ML trực tiếp (`F3 + F4`)**<br>`artifacts/synthetic/metrics/latency_benchmark.json` | `macOS-27.2.1-arm64-arm-64bit` (`Apple Silicon arm64`), `Python 3.12.11` | `25` lượt | `Mean = 71.00 ms`<br>(`P50 = 69.41 ms`) | **`75.60 ms`** | `103.50 ms` | **Đạt** (`< 3,000 ms`) |
+| **Python ML trực tiếp (`F3 + F4`)**<br>Biên bản Nhân ngày 13/12 (số đo lịch sử) | `macOS-27.2.1-arm64-arm-64bit` (`Apple Silicon arm64`), `Python 3.12.11` | `25` lượt | `Mean = 71.00 ms`<br>(`P50 = 69.41 ms`) | **`75.60 ms`** | `103.50 ms` | **Đạt** (`< 3,000 ms`) |
+| **Python ML trực tiếp — lượt final-test 15/12/2026**<br>[latency_benchmark.json](../integration-review-20261215/final-test/latency_benchmark.json) | Windows 11 AMD64, Python 3.12.10 | 25 lượt | Mean = 210.35 ms | **264.14 ms** | 267.96 ms | **Đạt** |
 | **HTTP `GET /forecast?as_of_date=2026-08-21`**<br>`docs/issue-27/demo/latency.json` | FastAPI + SQLite phiên `U001` tích hợp trên máy chạy smoke QA (`#27`) | `20` lượt | `Median = 72.65 ms` | **`78.63 ms`** | `82.32 ms` | **Đạt** (`< 3,000 ms`) |
 | **HTTP `GET /anomalies`**<br>`docs/issue-27/demo/latency.json` | FastAPI + SQLite phiên `U001` (`365` giao dịch chi tiêu) trên máy chạy smoke QA (`#27`) | `20` lượt | `Median = 134.75 ms` | **`147.39 ms`** | `196.94 ms` | **Đạt** (`< 3,000 ms`) |
 

@@ -1,6 +1,6 @@
 # Kịch bản Diễn tập Phần ML 3 Phút (`05:00–08:00`) và Cẩm nang Hỏi – Đáp Phản biện — `N4-03` (#25)
 
-> **Cập nhật phương pháp 15/12/2026:** mô tả rà 60 mẫu là hai lượt AI theo ủy quyền, không phải hai người đánh giá độc lập. Khi hỏi kết quả test, chỉ dùng audit/metrics đã được chốt; tại thời điểm cập nhật test vẫn khóa. Kết luận khả năng áp dụng ngoài dữ liệu mô phỏng cần đánh giá riêng.
+> **Cập nhật phương pháp 15/12/2026:** mô tả rà 60 mẫu là hai lượt AI theo ủy quyền, không phải hai người đánh giá độc lập. Khi hỏi kết quả test, chỉ dùng audit/metrics đã được chốt; test đã đánh giá đúng một lần, `unlock_count=1`; nguồn final-test. Kết luận khả năng áp dụng ngoài dữ liệu mô phỏng cần đánh giá riêng.
 
 Tài liệu này phục vụ diễn tập cá nhân của **Nhân (`@NhanTr`)** và tổng duyệt 10 phút cùng **Khoa** và **Duy** (khớp trực tiếp khung giờ `05:00–08:00` trong [`docs/issue-27/kich-ban-10-phut.md`](../issue-27/kich-ban-10-phut.md)).
 
@@ -23,7 +23,7 @@ Tài liệu này phục vụ diễn tập cá nhân của **Nhân (`@NhanTr`)** 
 >
 > Ở F3, hệ thống dự báo tổng chi tiêu **7 ngày tiếp theo bằng đồng Việt Nam** chỉ khi hồ sơ có đủ tối thiểu **28 ngày lịch sử đã xác nhận**, và tuyệt đối **không nhân hệ số quy đổi 7 ngày thành dự báo tháng**. Nếu tài khoản mới dưới 28 ngày, API trả trạng thái `insufficient_data` thay vì đoán số 0; nếu thiếu tệp mô hình, hệ thống tự động hạ về `baseline_last_7d` — tức tổng chi 7 ngày gần nhất — để ứng dụng luôn vận hành an toàn.
 >
-> Toàn bộ 4.182 giao dịch mô phỏng trên 9 hồ sơ được tách riêng chuyển khoản nội bộ, cắt theo thời gian 60/20/20 và **purge hoàn toàn các cửa sổ 7 ngày vắt qua ranh giới tập** để không rò rỉ tương lai. Trên 64 cửa sổ Validation, Random Forest giảm sai số MAE từ **2,33 triệu xuống còn 500 nghìn đồng**, cải thiện **78,48%** so với baseline và vượt ở cả 8/8 hồ sơ; tập Test cuối kỳ được khóa bằng `TestLockGuard` để chỉ mở đúng một lần duy nhất."
+> Toàn bộ 4.182 giao dịch mô phỏng trên 9 hồ sơ được tách riêng chuyển khoản nội bộ, cắt theo thời gian 60/20/20 và **purge hoàn toàn các cửa sổ 7 ngày vắt qua ranh giới tập** để không rò rỉ tương lai. Trên 64 cửa sổ Validation, Random Forest giảm sai số MAE từ **2,33 triệu xuống còn 500 nghìn đồng**, cải thiện **78,48%** so với baseline và vượt ở cả 8/8 hồ sơ; sau khóa cấu hình, Test được đánh giá đúng một lần: RF MAE 317.216 VND, giảm 86,40% so baseline trên 64 cửa sổ synthetic; F4 test 44/779 cảnh báo (5,65%)."
 
 ### Phút 2 (`06:10–07:10` · 60 giây · Slide 7) — Cảnh báo bất thường (F4) & Vòng Feedback/Retrain
 > "Ở F4, nhóm dùng **Isolation Forest** với các đặc trưng hoàn toàn nhân quả tính từ lịch sử trước thời điểm giao dịch. Với ngưỡng khóa tại phân vị 0,95 trên Validation (`0,0765`), tỷ lệ cảnh báo giữ ở mức **5,12%** — không gây quá tải thông báo — đồng thời phát hiện được **93,8%** mẫu bất thường trên tập chèn kiểm thử riêng.
@@ -31,7 +31,7 @@ Tài liệu này phục vụ diễn tập cá nhân của **Nhân (`@NhanTr`)** 
 > Nhóm nhấn mạnh điểm bất thường là độ lệch thống kê so với thói quen chi tiêu, **không phải xác suất gian lận**, và hệ thống không tự xóa hay chặn giao dịch — bởi các hóa đơn định kỳ giá trị lớn như tiền thuê nhà cũng có thể lệch mạnh so với trung vị ăn uống hằng ngày. Thay vào đó, người dùng xem lý do tiếng Việt và xác nhận **Đúng hoặc Sai** có đối chiếu `Transaction-Fingerprint`. Phản hồi xuất ra CSV 5 cột, qua bộ ánh xạ khóa đa người dùng `[user_id, transaction_id]` để huấn luyện ứng viên mới, và chỉ được kích hoạt khi vượt qua **Quality Gate**, giữ nguyên bản cũ để rollback nếu suy giảm."
 
 ### Phút 3 (`07:10–08:00` · 50 giây · Slide 8) — Hiệu năng SLA & Giới hạn trung thực
-> "Về hiệu năng, nhờ nạp bundle `v1.0.0` một lần khi khởi động FastAPI, cả 25 lượt đo trực tiếp ở tầng Python ML lẫn 40 lượt đo HTTP thực tế đều đạt độ trễ P95 dưới **150 mili-giây** — nhanh hơn mục tiêu 3 giây hơn **20 lần**.
+> "Về hiệu năng, nhờ nạp bundle `v1.0.0` một lần khi khởi động FastAPI, lượt macOS/HTTP lịch sử có P95 dưới 150 mili-giây. Lượt Windows mới 25 lần có P95 264,14 mili-giây; cả hai nguồn đều đạt mục tiêu 3 giây và được ghi riêng cấu hình máy.
 >
 > Cuối cùng, nhóm ghi nhận rõ ba giới hạn trung thực: thứ nhất, số liệu hiện tại đo trên bộ dữ liệu mô phỏng có tính chu kỳ nên không đồng nhất với hiệu quả trên sao kê ngân hàng thực tế; thứ hai, hồ sơ dưới 28 ngày và các khoản chi đột xuất phi chu kỳ vẫn là giới hạn tự nhiên của dự báo chuỗi thời gian ngắn; và thứ ba, việc huấn luyện lại chạy theo lô có kiểm định ngoại tuyến chứ không tự thay mô hình trực tuyến trên từng request."
 

@@ -1,0 +1,1989 @@
+{
+  "collected": [
+    "tests/test_d1.py::test_optional_note_and_user_scope",
+    "tests/test_d1.py::test_duplicate_and_bad_amount",
+    "tests/test_d1.py::test_transfer_and_scope",
+    "tests/test_d1.py::test_legacy_ml_fixtures_do_not_block_transactions",
+    "tests/test_d1.py::test_savings",
+    "tests/test_d1.py::test_ui_smoke",
+    "tests/test_d1.py::test_all_pages",
+    "tests/test_d1.py::test_amount_text_must_be_plain_digits",
+    "tests/test_d1.py::test_mock_edit_delete_user_scope",
+    "tests/test_d1.py::test_weeks_are_chronological_after_backdated_and_future_transactions",
+    "tests/test_d1.py::test_savings_whole_month_boundary",
+    "tests/test_d1.py::test_savings_rounds_discounted_discretionary_expense_up_to_whole_vnd",
+    "tests/test_f1_f5_chain.py::test_end_to_end_f1_to_f5_with_fixed_mock_data",
+    "tests/test_feedback.py::test_feedback_records_model_version_and_time_in_mock_session",
+    "tests/test_feedback.py::test_feedback_rejects_invalid_cross_user_and_error",
+    "tests/test_flow_evidence.py::test_manual_entries_produce_hand_checked_dashboard_totals",
+    "tests/test_flow_evidence.py::test_manual_entry_has_no_csv_upload_or_import_client",
+    "tests/test_flow_evidence.py::test_filters_are_inclusive_and_user_scoped",
+    "tests/test_flow_evidence.py::test_forecast_and_feedback_mock_statuses_are_scoped",
+    "tests/test_flow_evidence.py::test_savings_three_scenarios_and_nonpositive_income",
+    "tests/test_flow_evidence.py::test_ui_add_transaction_rejects_zero_then_updates_session",
+    "tests/test_flow_evidence.py::test_ui_edit_preserves_existing_category_not_in_demo_list",
+    "tests/test_flow_evidence.py::test_ui_dashboard_reconciles_sample_dataset",
+    "tests/test_flow_evidence.py::test_dashboard_no_transactions_is_distinct_from_zero_balance",
+    "tests/test_flow_evidence.py::test_account_switch_resets_navigation_and_transaction_filters",
+    "tests/test_flow_evidence.py::test_new_transaction_visible_after_save_even_outside_active_filters",
+    "tests/test_flow_evidence.py::test_dashboard_chart_and_comparison_table_reconcile_for_both_granularities",
+    "tests/test_flow_evidence.py::test_ui_dashboard_explains_largest_increase_without_threshold_claim",
+    "tests/test_flow_evidence.py::test_ui_forecast_seven_days_and_insufficient_history",
+    "tests/test_flow_evidence.py::test_ui_alert_feedback_survives_page_navigation",
+    "tests/test_flow_evidence.py::test_ui_contract_fallback_and_unavailable_states",
+    "tests/test_flow_evidence.py::test_ui_contract_displays_only_flagged_items",
+    "tests/test_flow_evidence.py::test_ui_paginates_large_flagged_batch",
+    "tests/test_flow_evidence.py::test_unavailable_ml_fixtures_do_not_block_non_ml_pages",
+    "tests/test_flow_evidence.py::test_ui_savings_displays_three_correct_scenarios",
+    "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[unit-USD]",
+    "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[value--1]",
+    "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[value-1200]",
+    "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[to-2026-11-23]",
+    "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[generated_at-2026-11-16T09:00:00]",
+    "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[model_version-]",
+    "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[used_fallback-yes]",
+    "tests/test_forecast_contract.py::test_forecast_valid_and_insufficient",
+    "tests/test_ml_contract_integration.py::test_forecast_samples_and_baseline_keep_contract_fields",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change0]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change1]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change2]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change3]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change4]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change5]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change6]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change7]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change8]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change9]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change10]",
+    "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change11]",
+    "tests/test_ml_contract_integration.py::test_forecast_insufficient_does_not_invent_zero",
+    "tests/test_ml_contract_integration.py::test_anomaly_batch_uses_real_sample_including_nonflagged",
+    "tests/test_ml_contract_integration.py::test_anomaly_unavailable_and_empty_ok_are_distinct",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change0]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change1]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change2]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change3]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change4]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change5]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[amount_vnd-0]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[anomaly_score-inf]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[is_anomaly-true]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[timestamp-2026-09-14T19:30:00]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[reasons-wrong]",
+    "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[threshold-0.5]",
+    "tests/test_ml_contract_integration.py::test_user_scope_and_feedback_timestamp",
+    "tests/test_mock_ml_client.py::test_forecast_ok_is_contract_sample_with_demo_user_remapped_only",
+    "tests/test_mock_ml_client.py::test_forecast_three_states_are_explicit_and_isolated",
+    "tests/test_mock_ml_client.py::test_anomaly_samples_preserve_flags_counts_and_do_not_mix_identities",
+    "tests/test_mock_ml_client.py::test_anomaly_empty_vs_unavailable_are_not_conflated",
+    "tests/test_mock_ml_client.py::test_feedback_five_contract_fields_and_session_isolation[True]",
+    "tests/test_mock_ml_client.py::test_feedback_five_contract_fields_and_session_isolation[False]",
+    "tests/test_mock_ml_client.py::test_feedback_rejects_wrong_user_unflagged_and_bad_value",
+    "tests/test_mock_ml_client.py::test_simulated_error_prevents_reads_and_feedback",
+    "tests/test_review_fixes.py::test_categories_are_complete_and_resolve_both_ways",
+    "tests/test_review_fixes.py::test_date_only_and_transfer_require_explicit_assumptions",
+    "tests/test_review_fixes.py::test_timestamp_is_preserved_and_unknown_fields_not_guessed",
+    "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch0]",
+    "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch1]",
+    "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch2]",
+    "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch3]",
+    "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch4]",
+    "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch5]",
+    "tests/test_review_fixes.py::test_mock_duplicate_add_and_rounding"
+  ],
+  "deselected": [],
+  "reports": [
+    {
+      "nodeid": "tests/test_d1.py::test_optional_note_and_user_scope",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0001579000090714544,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_optional_note_and_user_scope",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0025419000012334436,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_optional_note_and_user_scope",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00018309999722987413,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_duplicate_and_bad_amount",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012770001194439828,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_duplicate_and_bad_amount",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0015064000035636127,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_duplicate_and_bad_amount",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00012379998224787414,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_transfer_and_scope",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 9.950000094249845e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_transfer_and_scope",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.003935000015189871,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_transfer_and_scope",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010350000229664147,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_legacy_ml_fixtures_do_not_block_transactions",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00018629999249242246,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_legacy_ml_fixtures_do_not_block_transactions",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.000692299974616617,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_legacy_ml_fixtures_do_not_block_transactions",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00011299998732283711,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_savings",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 9.9799974123016e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_savings",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0009030000073835254,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_savings",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00012129999231547117,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_ui_smoke",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00010759997530840337,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_ui_smoke",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 8.02999350000755,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_ui_smoke",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00019660001271404326,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_all_pages",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00018179998733103275,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_all_pages",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.6562471000070218,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_all_pages",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0011254000128246844,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_amount_text_must_be_plain_digits",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0002560000284574926,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_amount_text_must_be_plain_digits",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.01318169999285601,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_amount_text_must_be_plain_digits",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00014119999832473695,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_mock_edit_delete_user_scope",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00010740000288933516,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_mock_edit_delete_user_scope",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0009929999941959977,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_mock_edit_delete_user_scope",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010620002285577357,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_weeks_are_chronological_after_backdated_and_future_transactions",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 9.859999408945441e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_weeks_are_chronological_after_backdated_and_future_transactions",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0020112000056542456,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_weeks_are_chronological_after_backdated_and_future_transactions",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00011290001566521823,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_savings_whole_month_boundary",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00020650000078603625,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_savings_whole_month_boundary",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00016220001270994544,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_savings_whole_month_boundary",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00013159998343326151,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_savings_rounds_discounted_discretionary_expense_up_to_whole_vnd",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00013100000796839595,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_savings_rounds_discounted_discretionary_expense_up_to_whole_vnd",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00016460000188089907,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_d1.py::test_savings_rounds_discounted_discretionary_expense_up_to_whole_vnd",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 8.869997691363096e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_f1_f5_chain.py::test_end_to_end_f1_to_f5_with_fixed_mock_data",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0008715000003576279,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_f1_f5_chain.py::test_end_to_end_f1_to_f5_with_fixed_mock_data",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0025175999908242375,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_f1_f5_chain.py::test_end_to_end_f1_to_f5_with_fixed_mock_data",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0001430999836884439,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_feedback.py::test_feedback_records_model_version_and_time_in_mock_session",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00011580000864341855,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_feedback.py::test_feedback_records_model_version_and_time_in_mock_session",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0016086999967228621,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_feedback.py::test_feedback_records_model_version_and_time_in_mock_session",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00011169997742399573,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_feedback.py::test_feedback_rejects_invalid_cross_user_and_error",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00010050000855699182,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_feedback.py::test_feedback_rejects_invalid_cross_user_and_error",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0008273999847006053,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_feedback.py::test_feedback_rejects_invalid_cross_user_and_error",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010099998326040804,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_manual_entries_produce_hand_checked_dashboard_totals",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0005619000003207475,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_manual_entries_produce_hand_checked_dashboard_totals",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0020970999903511256,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_manual_entries_produce_hand_checked_dashboard_totals",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00014329998521134257,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_manual_entry_has_no_csv_upload_or_import_client",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00011399999493733048,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_manual_entry_has_no_csv_upload_or_import_client",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.3276682000141591,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_manual_entry_has_no_csv_upload_or_import_client",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00015899998834356666,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_filters_are_inclusive_and_user_scoped",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012580002658069134,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_filters_are_inclusive_and_user_scoped",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0016460999904666096,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_filters_are_inclusive_and_user_scoped",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00017869999282993376,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_forecast_and_feedback_mock_statuses_are_scoped",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00017109999316744506,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_forecast_and_feedback_mock_statuses_are_scoped",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.002955400006612763,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_forecast_and_feedback_mock_statuses_are_scoped",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00015389997861348093,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_savings_three_scenarios_and_nonpositive_income",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012740000966005027,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_savings_three_scenarios_and_nonpositive_income",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.000162799988174811,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_savings_three_scenarios_and_nonpositive_income",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00011549997725524008,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_add_transaction_rejects_zero_then_updates_session",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00024220001068897545,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_add_transaction_rejects_zero_then_updates_session",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.43750190001446754,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_add_transaction_rejects_zero_then_updates_session",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00014150000060908496,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_edit_preserves_existing_category_not_in_demo_list",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00016259998665191233,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_edit_preserves_existing_category_not_in_demo_list",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.4276545000029728,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_edit_preserves_existing_category_not_in_demo_list",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0001511000155005604,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_dashboard_reconciles_sample_dataset",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00016269998741336167,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_dashboard_reconciles_sample_dataset",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.291547000000719,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_dashboard_reconciles_sample_dataset",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00019760002032853663,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_dashboard_no_transactions_is_distinct_from_zero_balance",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00015479998546652496,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_dashboard_no_transactions_is_distinct_from_zero_balance",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.3615618000039831,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_dashboard_no_transactions_is_distinct_from_zero_balance",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0003809999907389283,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_account_switch_resets_navigation_and_transaction_filters",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0001792000257410109,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_account_switch_resets_navigation_and_transaction_filters",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.6251802000042517,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_account_switch_resets_navigation_and_transaction_filters",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00013940001372247934,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_new_transaction_visible_after_save_even_outside_active_filters",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00010450000991113484,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_new_transaction_visible_after_save_even_outside_active_filters",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.4360556000028737,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_new_transaction_visible_after_save_even_outside_active_filters",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00013530001160688698,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_dashboard_chart_and_comparison_table_reconcile_for_both_granularities",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00011229998199269176,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_dashboard_chart_and_comparison_table_reconcile_for_both_granularities",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.4909789999946952,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_dashboard_chart_and_comparison_table_reconcile_for_both_granularities",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00015589999384246767,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_dashboard_explains_largest_increase_without_threshold_claim",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00014009998994879425,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_dashboard_explains_largest_increase_without_threshold_claim",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.41336790000787005,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_dashboard_explains_largest_increase_without_threshold_claim",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00014069999451749027,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_forecast_seven_days_and_insufficient_history",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00010079998173750937,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_forecast_seven_days_and_insufficient_history",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.696833299996797,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_forecast_seven_days_and_insufficient_history",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00013620001845993102,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_alert_feedback_survives_page_navigation",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00011560000712051988,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_alert_feedback_survives_page_navigation",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.49919459997909144,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_alert_feedback_survives_page_navigation",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00013489997945725918,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_contract_fallback_and_unavailable_states",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 9.950000094249845e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_contract_fallback_and_unavailable_states",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.46382590002031066,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_contract_fallback_and_unavailable_states",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0001362999901175499,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_contract_displays_only_flagged_items",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0001092999882530421,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_contract_displays_only_flagged_items",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.3184956999903079,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_contract_displays_only_flagged_items",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00012849998893216252,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_paginates_large_flagged_batch",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00011110000195913017,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_paginates_large_flagged_batch",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.41092850000131875,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_paginates_large_flagged_batch",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00021050000214017928,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_unavailable_ml_fixtures_do_not_block_non_ml_pages",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0001577999792061746,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_unavailable_ml_fixtures_do_not_block_non_ml_pages",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.5580643000139389,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_unavailable_ml_fixtures_do_not_block_non_ml_pages",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00015240002539940178,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_savings_displays_three_correct_scenarios",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00010400000610388815,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_savings_displays_three_correct_scenarios",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.370003700023517,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_flow_evidence.py::test_ui_savings_displays_three_correct_scenarios",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0001354999840259552,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[unit-USD]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00018060000729747117,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[unit-USD]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0009475999977439642,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[unit-USD]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00011649998486973345,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[value--1]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00014180000289343297,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[value--1]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0008911000040825456,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[value--1]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010429997928440571,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[value-1200]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0001419999753125012,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[value-1200]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.001262500009033829,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[value-1200]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00011980000999756157,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[to-2026-11-23]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00016190001042559743,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[to-2026-11-23]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0010338999854866415,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[to-2026-11-23]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010309999925084412,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[generated_at-2026-11-16T09:00:00]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00014380001812241971,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[generated_at-2026-11-16T09:00:00]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0008427000138908625,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[generated_at-2026-11-16T09:00:00]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010629999451339245,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[model_version-]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00014230000670067966,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[model_version-]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0009012999944388866,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[model_version-]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00016730002244003117,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[used_fallback-yes]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00020680000307038426,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[used_fallback-yes]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0012503000034485012,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_rejects_bad_contract[used_fallback-yes]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00014910000027157366,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_valid_and_insufficient",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00013070000568404794,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_valid_and_insufficient",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.001222899998538196,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_forecast_contract.py::test_forecast_valid_and_insufficient",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00016110000433400273,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_samples_and_baseline_keep_contract_fields",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00014490002649836242,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_samples_and_baseline_keep_contract_fields",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0005985000170767307,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_samples_and_baseline_keep_contract_fields",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00019550000433810055,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change0]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0002308000111952424,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change0]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0005163000023458153,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change0]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00017400001524947584,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change1]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00023029997828416526,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change1]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0004864000075031072,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change1]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00021779999951831996,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change2]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0002120999852195382,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change2]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0003649999853223562,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change2]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.000142400007462129,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change3]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00017690000822767615,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change3]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0003403000009711832,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change3]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00031109998235478997,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change4]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00024729999131523073,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change4]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0005978000117465854,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change4]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0003015999973285943,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change5]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00019940000493079424,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change5]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00038410001434385777,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change5]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00015369997709058225,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change6]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00020249999943189323,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change6]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0008190000080503523,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change6]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00030300000798888505,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change7]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0002688999811653048,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change7]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0004372999828774482,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change7]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00016379999578930438,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change8]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00020020001102238894,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change8]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00037769999471493065,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change8]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00016219998360611498,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change9]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00016960001084953547,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change9]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00034100000630132854,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change9]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00018220001948066056,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change10]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00018020000425167382,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change10]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00036429997999221087,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change10]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0001674999948590994,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change11]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00018049997743219137,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change11]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00037709999014623463,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_rejects_bad_payload[change11]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00016349999350495636,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_insufficient_does_not_invent_zero",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0001396999869029969,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_insufficient_does_not_invent_zero",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0003487000067252666,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_forecast_insufficient_does_not_invent_zero",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00014459999511018395,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_batch_uses_real_sample_including_nonflagged",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0001380999747198075,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_batch_uses_real_sample_including_nonflagged",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00042460000258870423,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_batch_uses_real_sample_including_nonflagged",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00015619999612681568,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_unavailable_and_empty_ok_are_distinct",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012859998969361186,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_unavailable_and_empty_ok_are_distinct",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0003344000142533332,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_unavailable_and_empty_ok_are_distinct",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00016900000628083944,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change0]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0005794999888166785,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change0]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00037230001180432737,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change0]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00014990000636316836,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change1]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00018859998090192676,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change1]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00039319999632425606,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change1]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00015740000526420772,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change2]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00018400000408291817,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change2]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00035570000181905925,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change2]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00016419999883510172,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change3]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00017970000044442713,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change3]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00038309997762553394,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change3]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00015410000924021006,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change4]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00019190000602975488,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change4]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00032029999420046806,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change4]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0001543999824207276,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change5]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00017419998766854405,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change5]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00038869999116286635,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_batch[change5]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00015490001533180475,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[amount_vnd-0]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00023669999791309237,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[amount_vnd-0]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0003963999915868044,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[amount_vnd-0]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00016070000128820539,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[anomaly_score-inf]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00018519998411647975,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[anomaly_score-inf]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00030899999546818435,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[anomaly_score-inf]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010299999848939478,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[is_anomaly-true]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00013589998707175255,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[is_anomaly-true]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00025240000104531646,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[is_anomaly-true]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 9.57000011112541e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[timestamp-2026-09-14T19:30:00]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012779998360201716,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[timestamp-2026-09-14T19:30:00]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00024709998979233205,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[timestamp-2026-09-14T19:30:00]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010720000136643648,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[reasons-wrong]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00013000000035390258,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[reasons-wrong]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00023979999241419137,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[reasons-wrong]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 9.529999806545675e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[threshold-0.5]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012209999840706587,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[threshold-0.5]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00023299999884329736,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_anomaly_rejects_bad_item[threshold-0.5]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 9.109999518841505e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_user_scope_and_feedback_timestamp",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0001204000145662576,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_user_scope_and_feedback_timestamp",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0002829000004567206,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_ml_contract_integration.py::test_user_scope_and_feedback_timestamp",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 8.629998774267733e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_forecast_ok_is_contract_sample_with_demo_user_remapped_only",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00011709998943842947,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_forecast_ok_is_contract_sample_with_demo_user_remapped_only",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0007957000052556396,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_forecast_ok_is_contract_sample_with_demo_user_remapped_only",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00014239997835829854,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_forecast_three_states_are_explicit_and_isolated",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00010750000365078449,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_forecast_three_states_are_explicit_and_isolated",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.000825399998575449,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_forecast_three_states_are_explicit_and_isolated",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0001503000094089657,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_anomaly_samples_preserve_flags_counts_and_do_not_mix_identities",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0002801999798975885,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_anomaly_samples_preserve_flags_counts_and_do_not_mix_identities",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0014313999854493886,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_anomaly_samples_preserve_flags_counts_and_do_not_mix_identities",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0004034999874420464,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_anomaly_empty_vs_unavailable_are_not_conflated",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.0002908000024035573,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_anomaly_empty_vs_unavailable_are_not_conflated",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0009677000052761286,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_anomaly_empty_vs_unavailable_are_not_conflated",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00012199999764561653,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_feedback_five_contract_fields_and_session_isolation[True]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.000146100006531924,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_feedback_five_contract_fields_and_session_isolation[True]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00100449999445118,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_feedback_five_contract_fields_and_session_isolation[True]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.0001272000081371516,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_feedback_five_contract_fields_and_session_isolation[False]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00014590000500902534,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_feedback_five_contract_fields_and_session_isolation[False]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0010765999904833734,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_feedback_five_contract_fields_and_session_isolation[False]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010210002074018121,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_feedback_rejects_wrong_user_unflagged_and_bad_value",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 8.890000754036009e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_feedback_rejects_wrong_user_unflagged_and_bad_value",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0005895000067539513,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_feedback_rejects_wrong_user_unflagged_and_bad_value",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 8.990001515485346e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_simulated_error_prevents_reads_and_feedback",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 8.719999459572136e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_simulated_error_prevents_reads_and_feedback",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0005441000103019178,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_mock_ml_client.py::test_simulated_error_prevents_reads_and_feedback",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 9.610000415705144e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_categories_are_complete_and_resolve_both_ways",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012079998850822449,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_categories_are_complete_and_resolve_both_ways",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00022899999748915434,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_categories_are_complete_and_resolve_both_ways",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010410000686533749,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_date_only_and_transfer_require_explicit_assumptions",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 8.929998148232698e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_date_only_and_transfer_require_explicit_assumptions",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00012719997903332114,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_date_only_and_transfer_require_explicit_assumptions",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010480001219548285,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_timestamp_is_preserved_and_unknown_fields_not_guessed",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 8.940001134760678e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_timestamp_is_preserved_and_unknown_fields_not_guessed",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.00015119998715817928,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_timestamp_is_preserved_and_unknown_fields_not_guessed",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 8.700002217665315e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch0]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00016999998479150236,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch0]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0023181999858934432,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch0]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00012290000449866056,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch1]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00014059999375604093,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch1]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0017590000061318278,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch1]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010240002302452922,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch2]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012010001228190958,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch2]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0017872999887913465,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch2]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010159998782910407,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch3]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012840001727454364,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch3]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0015032000083010644,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch3]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010040000779554248,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch4]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012069998774677515,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch4]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0017769999976735562,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch4]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00010040000779554248,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch5]",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 0.00012260000221431255,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch5]",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0015494000108446926,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_add_update_reject_bad_values_without_mutation[patch5]",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 9.929999941959977e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_duplicate_add_and_rounding",
+      "when": "setup",
+      "outcome": "passed",
+      "seconds": 9.23000043258071e-05,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_duplicate_add_and_rounding",
+      "when": "call",
+      "outcome": "passed",
+      "seconds": 0.0008278000168502331,
+      "wasxfail": null
+    },
+    {
+      "nodeid": "tests/test_review_fixes.py::test_mock_duplicate_add_and_rounding",
+      "when": "teardown",
+      "outcome": "passed",
+      "seconds": 0.00011699998867698014,
+      "wasxfail": null
+    }
+  ],
+  "complete": true,
+  "pytest_exit_code": 0
+}

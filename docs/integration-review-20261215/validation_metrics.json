@@ -1,0 +1,236 @@
+{
+  "dataset": "synthetic",
+  "model_version": "v1.0.0",
+  "selected_forecast_model": "random_forest",
+  "forecast_validation": {
+    "baseline_last_7d": {
+      "unit": "VND",
+      "mae_vnd": 2325125.0,
+      "rmse_vnd": 3281353.384085597,
+      "n_samples": 64,
+      "per_user": {
+        "user_001": {
+          "mae_vnd": 990750.0,
+          "rmse_vnd": 1266817.0744034043,
+          "n_samples": 8
+        },
+        "user_002": {
+          "mae_vnd": 1078500.0,
+          "rmse_vnd": 1420034.0664927727,
+          "n_samples": 8
+        },
+        "user_003": {
+          "mae_vnd": 1860500.0,
+          "rmse_vnd": 2351041.0460049394,
+          "n_samples": 8
+        },
+        "user_004": {
+          "mae_vnd": 2637250.0,
+          "rmse_vnd": 3531176.6098568337,
+          "n_samples": 8
+        },
+        "user_005": {
+          "mae_vnd": 2419625.0,
+          "rmse_vnd": 3106055.3560746466,
+          "n_samples": 8
+        },
+        "user_006": {
+          "mae_vnd": 2599625.0,
+          "rmse_vnd": 3256085.8595866296,
+          "n_samples": 8
+        },
+        "user_007": {
+          "mae_vnd": 3748625.0,
+          "rmse_vnd": 5059554.760549588,
+          "n_samples": 8
+        },
+        "user_008": {
+          "mae_vnd": 3266125.0,
+          "rmse_vnd": 4321058.478544349,
+          "n_samples": 8
+        }
+      },
+      "improvement_vs_baseline_pct": null,
+      "meets_10pct_target": null
+    },
+    "linear_regression": {
+      "unit": "VND",
+      "mae_vnd": 1009690.4824646749,
+      "rmse_vnd": 1446200.075680302,
+      "n_samples": 64,
+      "per_user": {
+        "user_001": {
+          "mae_vnd": 958868.1996177246,
+          "rmse_vnd": 1521501.0785856673,
+          "n_samples": 8
+        },
+        "user_002": {
+          "mae_vnd": 1035584.6319588315,
+          "rmse_vnd": 1686980.7032541079,
+          "n_samples": 8
+        },
+        "user_003": {
+          "mae_vnd": 976649.4420328657,
+          "rmse_vnd": 1480738.6502908869,
+          "n_samples": 8
+        },
+        "user_004": {
+          "mae_vnd": 887135.9422472217,
+          "rmse_vnd": 1115768.7126361819,
+          "n_samples": 8
+        },
+        "user_005": {
+          "mae_vnd": 1074873.81556195,
+          "rmse_vnd": 1491726.521835286,
+          "n_samples": 8
+        },
+        "user_006": {
+          "mae_vnd": 719107.4053320208,
+          "rmse_vnd": 1237002.530154723,
+          "n_samples": 8
+        },
+        "user_007": {
+          "mae_vnd": 1277573.959300718,
+          "rmse_vnd": 1493762.6023163644,
+          "n_samples": 8
+        },
+        "user_008": {
+          "mae_vnd": 1147730.463666067,
+          "rmse_vnd": 1465200.0162757959,
+          "n_samples": 8
+        }
+      },
+      "baseline_mae_vnd": 2325125.0,
+      "improvement_vs_baseline_pct": 56.57478705597872,
+      "meets_10pct_target": true
+    },
+    "random_forest": {
+      "unit": "VND",
+      "mae_vnd": 500307.64846745215,
+      "rmse_vnd": 1024847.28409136,
+      "n_samples": 64,
+      "per_user": {
+        "user_001": {
+          "mae_vnd": 202307.4740599142,
+          "rmse_vnd": 254114.58219347976,
+          "n_samples": 8
+        },
+        "user_002": {
+          "mae_vnd": 145235.1212623394,
+          "rmse_vnd": 179499.6967466241,
+          "n_samples": 8
+        },
+        "user_003": {
+          "mae_vnd": 350719.72846093046,
+          "rmse_vnd": 464864.1430358008,
+          "n_samples": 8
+        },
+        "user_004": {
+          "mae_vnd": 675894.1176208087,
+          "rmse_vnd": 1312876.910983086,
+          "n_samples": 8
+        },
+        "user_005": {
+          "mae_vnd": 488776.25867111067,
+          "rmse_vnd": 801637.1567478756,
+          "n_samples": 8
+        },
+        "user_006": {
+          "mae_vnd": 746093.9106652037,
+          "rmse_vnd": 1041762.3129660863,
+          "n_samples": 8
+        },
+        "user_007": {
+          "mae_vnd": 794561.3666280755,
+          "rmse_vnd": 1783695.834255486,
+          "n_samples": 8
+        },
+        "user_008": {
+          "mae_vnd": 598873.2103712345,
+          "rmse_vnd": 1206853.4094294368,
+          "n_samples": 8
+        }
+      },
+      "baseline_mae_vnd": 2325125.0,
+      "improvement_vs_baseline_pct": 78.48254831600657,
+      "meets_10pct_target": true
+    }
+  },
+  "rolling_cv": [
+    {
+      "fold": 1,
+      "train_end": "2026-04-30",
+      "val_start": "2026-05-01",
+      "val_end": "2026-06-09",
+      "models": {
+        "baseline_last_7d": {
+          "mae_vnd": 2684650.0,
+          "rmse_vnd": 3497818.2843023734,
+          "n_samples": 40
+        },
+        "linear_regression": {
+          "mae_vnd": 1220618.4173495364,
+          "rmse_vnd": 1420368.2737264303,
+          "n_samples": 40
+        },
+        "random_forest": {
+          "mae_vnd": 558800.8265411031,
+          "rmse_vnd": 917695.2904587374,
+          "n_samples": 40
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "train_end": "2026-06-09",
+      "val_start": "2026-06-10",
+      "val_end": "2026-07-19",
+      "models": {
+        "baseline_last_7d": {
+          "mae_vnd": 1948700.0,
+          "rmse_vnd": 2903655.609744379,
+          "n_samples": 40
+        },
+        "linear_regression": {
+          "mae_vnd": 1131804.6920488211,
+          "rmse_vnd": 1451218.9199688656,
+          "n_samples": 40
+        },
+        "random_forest": {
+          "mae_vnd": 498555.7222079063,
+          "rmse_vnd": 792663.0070232219,
+          "n_samples": 40
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "train_end": "2026-07-19",
+      "val_start": "2026-07-20",
+      "val_end": "2026-08-28",
+      "models": {
+        "baseline_last_7d": {
+          "mae_vnd": 1975200.0,
+          "rmse_vnd": 2994060.3116837842,
+          "n_samples": 40
+        },
+        "linear_regression": {
+          "mae_vnd": 872450.42654523,
+          "rmse_vnd": 1090551.3285356618,
+          "n_samples": 40
+        },
+        "random_forest": {
+          "mae_vnd": 259807.86004692246,
+          "rmse_vnd": 316222.6447120517,
+          "n_samples": 40
+        }
+      }
+    }
+  ],
+  "anomaly_validation": {
+    "threshold": 0.07651422320743163,
+    "total_evaluated": 782,
+    "flagged_count": 40,
+    "alert_rate": 0.05115089514066496
+  }
+}

@@ -1,5 +1,21 @@
 # Rà độc lập cảnh báo validation — D4-01 (#14)
 
+## Cập nhật theo ủy quyền ngày 15/12/2026
+
+Khoa yêu cầu Codex thực hiện thay cả hai phần Khoa và Duy. Kết quả tại
+[hồ sơ AI](ai-review-20261215/summary.json) gồm hai phiếu 60/60 có lý do và
+[ngữ cảnh nhân quả](ai-review-20261215/causal-context.json). Mỗi lượt có 58 nhãn
+`hop_ly`, 2 `khong_du_ngu_canh` (hai khoản y tế có rất ít lịch sử). Nhóm
+`top_alert`: 28 hợp lý, 2 thiếu ngữ cảnh; nhóm ngẫu nhiên: 30 hợp lý.
+
+Hai phiếu cùng do AI thực hiện từ cùng nguồn; số bất đồng bằng 0 không đo độ
+tin cậy giữa hai người. Không phải nhãn độc lập của Khoa/Duy hoặc ground truth
+gian lận. Giữ phiếu và CSV nguồn gốc nguyên vẹn; bản ghép có provenance tại
+[reviewed-validation.csv](ai-review-20261215/reviewed-validation.csv). Các nhãn
+không được đưa vào retrain hoặc dùng đổi ngưỡng model v1.0.0.
+
+Khoa đã chấp nhận ngoại lệ phương pháp này cùng cấu hình/hash trước lần đánh giá test ngày 15/12/2026. [Xác nhận và audit](../../docs/integration-review-20261215/final-test/README.md) ghi rõ người thực hiện Codex, số người rà độc lập vẫn là 0. #14/#17 chờ nghiệm thu hồ sơ PR #65.
+
 ## Bộ mẫu để Nhân xác nhận
 
 Dùng [CSV xuất từ validation](../../artifacts/synthetic/anomaly_manual_review_validation.csv) tại commit `e025080f9879b02247631c2926025fd850c5b515`. SHA-256 của tệp nguồn là `b803e80c4ab4f569f4e02761ec175d69262079fbde1dca3d71ecabf59479632e`. Phiên bản nguồn là [bundle synthetic v1.0.0](../../artifacts/synthetic/models/v1.0.0/metadata.json), cấu hình `1968cd04cb6f343d`, seed 42. Metadata ghi kỳ validation từ 30/06 đến 28/08/2026. Các dòng đã chọn có thời điểm từ 02/07 đến 28/08/2026 theo UTC+7.
@@ -20,10 +36,10 @@ Duy và Khoa hoàn thành 60 dòng riêng, ghi thời điểm và phiên bản t
 
 Ghép phiếu theo `transaction_id`. Xác thực đủ 60 mã duy nhất mỗi phiếu, đủ nhãn trong ba giá trị cho phép và có ghi chú từng dòng. Điền vào bản bàn giao `duy_label` và `khoa_label` từ đúng lượt đánh giá. Giữ các cột nguồn, ghi bất đồng theo mã và nguyên nhân trong `reviewer_notes` hoặc biên bản liên kết. Báo số lượng theo nhóm mẫu, số đồng ý, số bất đồng và số thiếu ngữ cảnh. Nhân xem xét cảnh báo sai dựa trên các kết luận đã đối chiếu, nêu rõ cỡ mẫu và giới hạn chọn mẫu, rồi dùng kết quả cho #17 và #19.
 
-Tập này là **validation synthetic chọn theo điểm và lấy mẫu bổ sung**. Tỷ lệ theo nhóm chỉ mô tả 60 dòng đã rà. Nhãn bất thường chèn sẵn thuộc dữ liệu mô phỏng và cần báo cáo riêng với nhãn nhận xét thủ công. Tập test cuối kỳ giữ nguyên khóa.
+Tập này là **validation synthetic chọn theo điểm và lấy mẫu bổ sung**. Tỷ lệ theo nhóm chỉ mô tả 60 dòng đã rà. Nhãn bất thường chèn sẵn thuộc dữ liệu mô phỏng và cần báo cáo riêng với nhãn nhận xét thủ công. Tại thời điểm chuẩn bị phiếu, tập test cuối kỳ giữ khóa; trạng thái hiện tại đã đánh giá một lần theo audit final-test.
 
 ## Trạng thái bàn giao
 
 - Đã kiểm tra phiên bản, hash và cấu trúc bộ mẫu, đồng thời chuẩn bị tiêu chí và phiếu gán nhãn.
 - Cột nhãn nguồn có **Duy 0/60, Khoa 0/60**. Chưa có số bất đồng hay kết luận cảnh báo sai.
-- Còn chờ Nhân xác nhận nguồn theo #10, hai lượt rà độc lập và biên bản thống nhất. Hồ sơ này dùng để review cách chuẩn bị #14.
+- Nhân đã xác nhận nguồn; phương pháp hai người ban đầu được thay bằng hai lượt AI theo ủy quyền và chấp nhận của Khoa. Không tự điền hoặc nhận danh tính người khác.
