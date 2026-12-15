@@ -54,3 +54,11 @@ CI chỉ kiểm tra guard bằng dữ liệu tạm, không mở tập test cuố
 
 PR #57 và live ngân hàng thật nằm ngoài đợt tích hợp này. #5 còn sai lệch approval
 (thực tế 0, yêu cầu 1); #24/#25 chỉ được nghiệm thu trên bằng chứng đúng ứng viên.
+
+## Bổ sung kiểm tra trạng thái audit
+
+PR #65 bổ sung xử lý báo cáo khi audit đã tồn tại nhưng chưa có test metrics:
+model card ghi rõ lần mở chưa hoàn chỉnh, không báo test chưa mở. Chín test
+reporting/guard đạt sau sửa. Kết quả cổng tự động e6846c0 ở trên thuộc ứng viên
+trước bổ sung renderer này; CI của PR #65 kiểm chứng commit cập nhật. Model,
+đặc trưng, split, ngưỡng và mã tính metrics không thay đổi.

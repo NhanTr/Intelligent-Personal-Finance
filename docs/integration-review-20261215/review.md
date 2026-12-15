@@ -25,6 +25,7 @@ trong mã và kiểm thử thực thi. Đây không phải chứng nhận tuyệ
 | Trung bình | #25 là signoff trước test cuối, còn phụ thuộc #17/#24 | Ghi trạng thái bàn giao trước nghiệm thu cuối; không ký thay Nhân/Duy hoặc đóng issue sớm. |
 | Trung bình | Hai lượt con người #14 còn thiếu; người dùng ủy quyền AI làm thay | Lưu cả hai phiếu AI, 60 ngữ cảnh nhân quả và giới hạn phương pháp. 58 hợp lý + 2 thiếu ngữ cảnh/lượt; chưa nghiệm thu như hai người độc lập. |
 | Trung bình | Evaluate sinh lại CSV review và xóa nhãn; artifacts metrics mặc định bị ignore | Dùng root thực nghiệm riêng, giữ phiếu gốc; sao bằng chứng vào docs có Git theo dõi. |
+| Trung bình | Model card báo chưa mở nếu có audit nhưng metrics chưa hoàn chỉnh | PR #65 phân biệt lần mở đã ghi audit với chưa mở; test mô phỏng metrics mất sau audit, không mở test thật. |
 | Thấp | README còn ghi schema v1, thiếu lệnh POSIX | Cập nhật v2, migration giữ dữ liệu, lệnh macOS/Linux và pin Flutter đúng CI. |
 | Thấp | #54 trùng toàn bộ nội dung đã vào #64 | Đóng #54 theo xác nhận Khoa, dẫn #64 và giữ nhánh. |
 
