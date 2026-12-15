@@ -24,6 +24,10 @@ uv run --no-sync python -m finance_api --db-path $somayDb serve --web-dir mobile
 
 Mở [Sổ Mây trên máy](http://127.0.0.1:8000) và đăng nhập **U001** với mật khẩu demo `demo`. Dịch vụ phục vụ UI web và API cùng origin. Khi mở lại DB đã seed, chạy riêng lệnh `serve`. Dùng `--port 8506` nếu cổng mặc định đã được dùng.
 
+Demo SePay dùng database cá nhân riêng: chạy `seed-qa-accounts` trên đúng DB của
+server để có `qa_a`, `qa_b` / `123456789123`, rồi bật **Tài khoản cá nhân** khi
+đăng nhập. Xem [cấu hình tài khoản cố định](../docs/SEPAY.md#chạy-dữ-liệu-cá-nhân).
+
 ## Chạy Android
 
 Bật API trên máy chạy Android Emulator và cài Flutter, Android SDK, JDK theo hướng dẫn SDK. Trong `mobile/`, chạy `flutter run -d <mã-emulator>`. Android debug dùng `http://10.0.2.2:8000` để truy cập máy chủ host. Có thể đặt địa chỉ riêng bằng `--dart-define=SOMAY_API_URL=https://<máy-chủ>`. Dùng HTTPS cho bản release.
@@ -37,6 +41,10 @@ Bật API trên máy chạy Android Emulator và cài Flutter, Android SDK, JDK 
 5. **Tiết kiệm.** Nhập năm giả định và bấm **Lưu và so sánh kịch bản**. Ba kịch bản 0%, 10%, 20% giảm chi tùy chọn giữ quy tắc làm tròn VND nguyên và làm tròn lên số tháng. Mẫu 12/2/8/4/3 triệu VND cho 10, 8 và 7 tháng.
 
 ## Kiểm thử
+
+Bộ nghiệm thu đầy đủ hiện hành có một lệnh cho tự động và một chế độ chờ MB thật:
+[hướng dẫn E2E](../acceptance/README.md#e2e-hiện-hành-flutter-sepay-và-mb-thật).
+CI chứng nhận phần tự động; báo cáo toàn bộ chỉ đạt khi phần live cùng phiên bản đạt.
 
 Chạy `flutter analyze --no-fatal-infos` và `flutter test` trong `mobile/`. Bộ chạy xuyên suốt dùng Chromium, SQLite riêng và bản Flutter Web đã build.
 

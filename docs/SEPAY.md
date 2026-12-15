@@ -15,6 +15,22 @@ uv run --no-sync python -m finance_api --db-path $somayDb create-user nhan
 
 Lệnh tạo tài khoản hỏi mật khẩu hai lần, nhập ẩn, tối thiểu 12 ký tự. Không dùng database đã seed-demo cho ngân hàng thật. Tạo một database mới cho sandbox, đặt `FINANCE_SEPAY_ENV=sandbox`; mặc định là `live`. Không đổi môi trường để dùng lại một kết nối đã lưu.
 
+Để demo thủ công với tài khoản cố định, dùng cùng đường dẫn DB cho seed và server:
+
+```powershell
+$somayDb = Join-Path $PWD '.cache/manual-demo-20261213/personal.sqlite3'
+uv run --no-sync python -m finance_api --db-path $somayDb init-db
+uv run --no-sync python -m finance_api --db-path $somayDb seed-qa-accounts
+```
+
+Bật **Tài khoản cá nhân** khi đăng nhập. Hai tài khoản `qa_a`, `qa_b` dùng mật khẩu
+demo `123456789123`. Lệnh tạo tài khoản thiếu hoặc đặt lại mật khẩu hai tài khoản
+này, giữ giao dịch/ví/kết nối SePay và các user khác; khi đổi mật khẩu sẽ thu hồi
+phiên cũ của user đó. Chạy lại với mật khẩu đã đúng không thay đổi dữ liệu.
+Thông tin cố định chỉ dành cho demo cục bộ và chỉ được seed khi chạy lệnh này.
+Lệnh in đường dẫn DB thực tế để tránh seed một nơi rồi chạy server ở nơi khác.
+Nếu đang dùng `data/runtime/personal.sqlite3`, thay `$somayDb` cho khớp trước khi seed.
+
 Tạo khóa mã hóa trên máy, giữ trong file riêng được Git bỏ qua; không đưa khóa vào Git, báo cáo hoặc tin nhắn:
 
 ```powershell
@@ -64,6 +80,10 @@ Quick Tunnel có thể đổi URL mỗi lần chạy. Cập nhật origin trong 
 - Giao dịch SePay khóa số tiền, thời gian, chiều và thao tác xóa. Danh mục, ghi chú chỉnh được; phân loại đã sửa không bị ghi đè khi đồng bộ. Quy tắc riêng ưu tiên hơn quy tắc mặc định; mâu thuẫn/không khớp chuyển về Khác/cần xem lại. Quy tắc chỉ áp dụng giao dịch nhận mới.
 
 ## Đồng bộ, kiểm tra và phục hồi
+
+Nghiệm thu tự động kết hợp MB thật dùng [runner E2E](../acceptance/README.md#e2e-hiện-hành-flutter-sepay-và-mb-thật).
+Phần live dùng một MB, anh thực hiện giao dịch ngân hàng và xác nhận đối soát;
+ghép hai ngân hàng chỉ được kiểm chứng bằng giả lập khi chỉ theo dõi MB.
 
 Webhook ký `{timestamp}.{raw_body}`, HMAC-SHA256, timestamp trong ±300 giây. Server trả `200 {"success":true}` sau khi lưu inbox và yêu cầu đồng bộ trong một transaction SQLite. Inbox gửi trùng không tạo thêm job hoặc giao dịch.
 
