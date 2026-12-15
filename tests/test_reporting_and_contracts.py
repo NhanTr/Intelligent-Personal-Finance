@@ -197,3 +197,10 @@ def test_model_card_renders_per_user_rolling_cv_and_test_audit_in_isolated_tmp(t
     assert "Approved final evaluation (#17)" in card_md
     assert "11/195" in card_md
     assert "không phải xác suất gian lận" in card_md
+
+    # A crash after writing the one-shot audit must never look like an unused test.
+    (m_dir / "test_metrics.json").unlink()
+    incomplete = render_model_card(tmp_path / "model_card.md", tmp_path / "artifacts").read_text(encoding="utf-8")
+    assert "ĐÃ GHI NHẬN LẦN MỞ TEST" in incomplete
+    assert "ĐANG KHÓA" not in incomplete
+    assert "không coi là chưa mở hoặc tự chạy lại" in incomplete

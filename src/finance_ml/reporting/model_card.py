@@ -139,7 +139,14 @@ def _format_stream_card(dataset_name: str, ds_dir: Path) -> str:
 
     lines.append("")
     lines.append("### Kết quả trên Tập Test Độc lập")
-    if not test_path.exists():
+    if not test_path.exists() and lock_path.exists():
+        lock_data = json.loads(lock_path.read_text(encoding="utf-8"))
+        lines.extend([
+            "- **Trạng thái:** **ĐÃ GHI NHẬN LẦN MỞ TEST, CHƯA CÓ KẾT QUẢ HOÀN CHỈNH**.",
+            f"- **Số lần mở khóa đã ghi audit:** `{lock_data.get('unlock_count', 'n/a')}`.",
+            "- Giữ audit và log lỗi để đối chiếu; không coi là chưa mở hoặc tự chạy lại.",
+        ])
+    elif not test_path.exists():
         lines.append(
             "- **Trạng thái:** **ĐANG KHÓA (Quy tắc 2A — Pre-Test / Validation Ready)** — Tập `test` chưa mở để bảo toàn tính độc lập tuyệt đối. Khi nhóm chốt cấu hình cuối, chạy `scripts/evaluate.py --dataset "
             f"{dataset_name} --unlock-test --reason '<lý do>'` đúng 1 lần để cập nhật mục này."
