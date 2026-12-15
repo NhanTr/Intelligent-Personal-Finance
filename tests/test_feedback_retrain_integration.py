@@ -19,10 +19,55 @@ from finance_ml.data.synthetic import generate_synthetic_dataset
 from scripts.retrain import (
     _normalize_feedback_df,
     encode_scoped_transaction_id,
+    load_retrain_inputs,
     retrain_and_maybe_promote,
     scope_multi_user_pipeline_inputs,
 )
 from test_api_auth import bearer, clock, db, login, template_db  # noqa: F401
+
+
+def test_cli_preserves_colliding_public_ids_before_namespace_adapter(tmp_path, monkeypatch, capsys):
+    import sys
+    from scripts import retrain
+
+    proc = tmp_path / "data" / "processed" / "synthetic"
+    proc.mkdir(parents=True)
+    rows = [
+        {"transaction_id": "001", "user_id": uid,
+         "timestamp": "2026-05-01T10:00:00+07:00", "type": "expense",
+         "amount_vnd": 100000, "category": "food", "is_internal_transfer": False}
+        for uid in ["NA", "002"]
+    ]
+    pd.DataFrame(rows).to_csv(proc / "transactions.csv", index=False)
+    (proc / "profile_windows.json").write_text(json.dumps({
+        uid: {"user_id": uid, "tracking_start_date": "2026-01-01",
+              "tracking_end_date": "2026-10-27"} for uid in ["NA", "002"]
+    }), encoding="utf-8")
+    feedback_path = tmp_path / "feedback.csv"
+    pd.DataFrame([
+        {"transaction_id": "001", "user_id": uid, "is_confirmed_anomaly": flag,
+         "model_version": "v1.0.0", "created_at": "2026-05-02T10:00:00+07:00"}
+        for uid, flag in [("NA", True), ("002", False)]
+    ]).to_csv(feedback_path, index=False)
+
+    def capture(transactions, windows, feedback, *args, **kwargs):
+        assert transactions["transaction_id"].tolist() == ["001", "001"]
+        assert transactions["user_id"].tolist() == ["NA", "002"]
+        assert set(windows) == {"NA", "002"}
+        scoped_tx, scoped_fb = scope_multi_user_pipeline_inputs(transactions, feedback)
+        cleaned, report = clean_transactions(scoped_tx)
+        assert len(cleaned) == 2 and report.deduplicated_rows == 0
+        normalized = _normalize_feedback_df(scoped_fb)
+        assert set(normalized["transaction_id"]) == set(cleaned["transaction_id"])
+        return {"cli_inputs_preserved": True}
+
+    monkeypatch.setattr(retrain, "retrain_and_maybe_promote", capture)
+    monkeypatch.setattr(sys, "argv", ["retrain.py", "--root", str(tmp_path),
+        "--version", "v1.1.0", "--feedback-csv", str(feedback_path)])
+    retrain.main()
+    assert json.loads(capsys.readouterr().out)["cli_inputs_preserved"] is True
+    with pytest.raises(FileNotFoundError):
+        load_retrain_inputs(proc, tmp_path / "missing.csv")
 
 
 def test_namespace_adapter_encodes_one_to_one_on_copy_without_mutating_inputs():

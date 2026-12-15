@@ -13,7 +13,7 @@ import pandas as pd
 from finance_ml.config import PipelineConfig, load_config
 from finance_ml.data.cleaning import _parse_vn_timestamp, clean_transactions
 from finance_ml.data.daily import aggregate_daily_spending
-from finance_ml.data.io import filter_eligible_windows, load_processed_stream
+from finance_ml.data.io import filter_eligible_windows
 from finance_ml.evaluation.split import assign_forecast_origins, assign_transaction_splits, compute_time_cutoffs
 from finance_ml.features.forecast_features import FORECAST_FEATURE_COLUMNS, build_forecast_dataset
 from finance_ml.inference.loader import ModelBundleLoader
@@ -300,6 +300,34 @@ def retrain_and_maybe_promote(
     return report
 
 
+def load_retrain_inputs(
+    proc_dir: Path, feedback_csv: Path | None = None,
+) -> tuple[pd.DataFrame, dict[str, ProfileWindow], pd.DataFrame | None]:
+    """Read public IDs before the retrain adapter scopes and cleans them.
+
+    The general processed-stream loader cleans by transaction_id alone, which
+    would discard another user's transaction before the namespace adapter runs.
+    Read identifier columns as text so numeric-looking IDs also match feedback.
+    """
+    tx_path = proc_dir / "transactions.csv"
+    win_path = proc_dir / "profile_windows.json"
+    if not tx_path.exists() or not win_path.exists():
+        raise FileNotFoundError(f"Processed stream not found in {proc_dir}. Run data preparation first.")
+    transactions = pd.read_csv(
+        tx_path, dtype={"transaction_id": str, "user_id": str}, keep_default_na=False,
+    )
+    raw_windows = json.loads(win_path.read_text(encoding="utf-8"))
+    windows = {key: ProfileWindow.model_validate(value) for key, value in raw_windows.items()}
+    feedback = None
+    if feedback_csv is not None:
+        feedback = pd.read_csv(
+            feedback_csv,
+            dtype={"transaction_id": str, "user_id": str, "model_version": str},
+            keep_default_na=False,
+        )
+    return transactions, windows, feedback
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Retrain F3 & F4 models with updated transactions and feedback.")
     parser.add_argument("--dataset", choices=["synthetic", "real_public"], default="synthetic")
@@ -312,13 +340,12 @@ def main() -> None:
 
     cfg = load_config(args.config)
     proc_dir = args.root / "data" / "processed" / args.dataset
-    clean_df, windows = load_processed_stream(proc_dir)
-    fb_df = pd.read_csv(args.feedback_csv) if args.feedback_csv and args.feedback_csv.exists() else None
+    transactions_df, windows, fb_df = load_retrain_inputs(proc_dir, args.feedback_csv)
 
     ds_art_dir = args.root / "artifacts" / args.dataset
     global_ptr = (args.root / "artifacts" / "models" / "active.json") if args.dataset == "synthetic" else None
     rep = retrain_and_maybe_promote(
-        clean_df,
+        transactions_df,
         windows,
         fb_df,
         ds_art_dir,

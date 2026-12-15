@@ -1,5 +1,14 @@
 # Biên bản Minh chứng Vòng Phản hồi `Feedback → Retrain → Quality Gate → Active Model` — `N3-02` (#18)
 
+> **Rà tích hợp 15/12/2026 (Khoa, AI hỗ trợ theo ủy quyền):** phát hiện CLI dùng
+> `load_processed_stream` làm sạch/khử trùng theo ID công khai trước adapter, có thể
+> mất giao dịch của user khác. CLI hiện đọc ID dưới dạng text rồi giao dữ liệu thô
+> cho adapter; giữ được cả mã `001` và user `NA`, đồng bộ với CSV feedback. File
+> feedback được chỉ định nhưng không tồn tại sẽ báo lỗi thay vì bỏ qua. Ca hồi quy
+> mới chạy qua `main()` chứng minh không mất hai giao dịch trùng ID giữa hai user.
+> Sáu ca trong `test_feedback_retrain_integration.py` chạy đạt sau sửa; không mở
+> tập test ML cuối kỳ, không thay con trỏ model active của repo.
+
 - **Issue:** [#18 — `[N3-02]` Chứng minh feedback → retrain → kiểm định → phiên bản mô hình](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/18)
 - **Người thực hiện:** Nhân (`@NhanTr`)
 - **Người rà soát:** Khoa (`@KhoaTryHard`)
