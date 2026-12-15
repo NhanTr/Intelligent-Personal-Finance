@@ -1,5 +1,23 @@
 # Rà độc lập cảnh báo validation — D4-01 (#14)
 
+## Cập nhật theo ủy quyền ngày 15/12/2026
+
+Khoa yêu cầu Codex thực hiện thay cả hai phần Khoa và Duy. Kết quả tại
+[hồ sơ AI](ai-review-20261215/summary.json) gồm hai phiếu 60/60 có lý do và
+[ngữ cảnh nhân quả](ai-review-20261215/causal-context.json). Mỗi lượt có 58 nhãn
+`hop_ly`, 2 `khong_du_ngu_canh` (hai khoản y tế có rất ít lịch sử). Nhóm
+`top_alert`: 28 hợp lý, 2 thiếu ngữ cảnh; nhóm ngẫu nhiên: 30 hợp lý.
+
+Hai phiếu cùng do AI thực hiện từ cùng nguồn; số bất đồng bằng 0 không đo độ
+tin cậy giữa hai người. Không phải nhãn độc lập của Khoa/Duy hoặc ground truth
+gian lận. Giữ phiếu và CSV nguồn gốc nguyên vẹn; bản ghép có provenance tại
+[reviewed-validation.csv](ai-review-20261215/reviewed-validation.csv). Các nhãn
+không được đưa vào retrain hoặc dùng đổi ngưỡng model v1.0.0.
+
+Đây là thay đổi phương pháp so với yêu cầu hai người ban đầu. Khoa sẽ xác nhận
+ngoại lệ này cùng hồ sơ khóa cấu hình trước lần mở test cuối kỳ; đến lúc đó #14
+và #17 chưa được ghi nhận nghiệm thu cuối.
+
 ## Bộ mẫu để Nhân xác nhận
 
 Dùng [CSV xuất từ validation](../../artifacts/synthetic/anomaly_manual_review_validation.csv) tại commit `e025080f9879b02247631c2926025fd850c5b515`. SHA-256 của tệp nguồn là `b803e80c4ab4f569f4e02761ec175d69262079fbde1dca3d71ecabf59479632e`. Phiên bản nguồn là [bundle synthetic v1.0.0](../../artifacts/synthetic/models/v1.0.0/metadata.json), cấu hình `1968cd04cb6f343d`, seed 42. Metadata ghi kỳ validation từ 30/06 đến 28/08/2026. Các dòng đã chọn có thời điểm từ 02/07 đến 28/08/2026 theo UTC+7.

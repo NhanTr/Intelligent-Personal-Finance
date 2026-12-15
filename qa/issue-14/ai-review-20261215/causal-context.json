@@ -1,0 +1,2127 @@
+[
+  {
+    "transaction_id": "syn_user_001_00297",
+    "user_id": "user_001",
+    "timestamp": "2026-07-02T10:16:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 1799000.0,
+    "min_vnd": 1786000.0,
+    "max_vnd": 1809000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_001_00055",
+        "timestamp": "2026-02-02T03:13:00+00:00",
+        "amount_vnd": 1786000.0
+      },
+      {
+        "id": "syn_user_001_00098",
+        "timestamp": "2026-03-02T03:32:00+00:00",
+        "amount_vnd": 1796000.0
+      },
+      {
+        "id": "syn_user_001_00149",
+        "timestamp": "2026-04-02T03:45:00+00:00",
+        "amount_vnd": 1800000.0
+      },
+      {
+        "id": "syn_user_001_00201",
+        "timestamp": "2026-05-02T03:09:00+00:00",
+        "amount_vnd": 1804000.0
+      },
+      {
+        "id": "syn_user_001_00247",
+        "timestamp": "2026-06-02T03:23:00+00:00",
+        "amount_vnd": 1798000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_001_00303",
+    "user_id": "user_001",
+    "timestamp": "2026-07-04T12:44:00+07:00",
+    "prior_same_category_count": 209,
+    "median_vnd": 39000.0,
+    "min_vnd": 17000.0,
+    "max_vnd": 111000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_001_00293",
+        "timestamp": "2026-06-30T12:24:00+00:00",
+        "amount_vnd": 27000.0
+      },
+      {
+        "id": "syn_user_001_00295",
+        "timestamp": "2026-07-01T00:54:00+00:00",
+        "amount_vnd": 66000.0
+      },
+      {
+        "id": "syn_user_001_00300",
+        "timestamp": "2026-07-02T05:20:00+00:00",
+        "amount_vnd": 48000.0
+      },
+      {
+        "id": "syn_user_001_00299",
+        "timestamp": "2026-07-02T12:19:00+00:00",
+        "amount_vnd": 31000.0
+      },
+      {
+        "id": "syn_user_001_00302",
+        "timestamp": "2026-07-03T12:24:00+00:00",
+        "amount_vnd": 88000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_001_00329",
+    "user_id": "user_001",
+    "timestamp": "2026-07-21T19:23:00+07:00",
+    "prior_same_category_count": 226,
+    "median_vnd": 39000.0,
+    "min_vnd": 17000.0,
+    "max_vnd": 111000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_001_00323",
+        "timestamp": "2026-07-17T00:56:00+00:00",
+        "amount_vnd": 87000.0
+      },
+      {
+        "id": "syn_user_001_00324",
+        "timestamp": "2026-07-18T00:23:00+00:00",
+        "amount_vnd": 33000.0
+      },
+      {
+        "id": "syn_user_001_00325",
+        "timestamp": "2026-07-18T05:55:00+00:00",
+        "amount_vnd": 48000.0
+      },
+      {
+        "id": "syn_user_001_00326",
+        "timestamp": "2026-07-19T05:47:00+00:00",
+        "amount_vnd": 83000.0
+      },
+      {
+        "id": "syn_user_001_00328",
+        "timestamp": "2026-07-20T05:39:00+00:00",
+        "amount_vnd": 94000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_001_00352",
+    "user_id": "user_001",
+    "timestamp": "2026-08-01T08:26:00+07:00",
+    "prior_same_category_count": 55,
+    "median_vnd": 32000.0,
+    "min_vnd": 24000.0,
+    "max_vnd": 41000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_001_00330",
+        "timestamp": "2026-07-21T01:15:00+00:00",
+        "amount_vnd": 33000.0
+      },
+      {
+        "id": "syn_user_001_00332",
+        "timestamp": "2026-07-22T01:04:00+00:00",
+        "amount_vnd": 25000.0
+      },
+      {
+        "id": "syn_user_001_00337",
+        "timestamp": "2026-07-25T01:55:00+00:00",
+        "amount_vnd": 33000.0
+      },
+      {
+        "id": "syn_user_001_00343",
+        "timestamp": "2026-07-26T01:15:00+00:00",
+        "amount_vnd": 37000.0
+      },
+      {
+        "id": "syn_user_001_00349",
+        "timestamp": "2026-07-30T01:55:00+00:00",
+        "amount_vnd": 32000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_001_00354",
+    "user_id": "user_001",
+    "timestamp": "2026-08-02T10:11:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 1798000.0,
+    "min_vnd": 1784000.0,
+    "max_vnd": 1809000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_001_00098",
+        "timestamp": "2026-03-02T03:32:00+00:00",
+        "amount_vnd": 1796000.0
+      },
+      {
+        "id": "syn_user_001_00149",
+        "timestamp": "2026-04-02T03:45:00+00:00",
+        "amount_vnd": 1800000.0
+      },
+      {
+        "id": "syn_user_001_00201",
+        "timestamp": "2026-05-02T03:09:00+00:00",
+        "amount_vnd": 1804000.0
+      },
+      {
+        "id": "syn_user_001_00247",
+        "timestamp": "2026-06-02T03:23:00+00:00",
+        "amount_vnd": 1798000.0
+      },
+      {
+        "id": "syn_user_001_00297",
+        "timestamp": "2026-07-02T03:16:00+00:00",
+        "amount_vnd": 1784000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_001_00372",
+    "user_id": "user_001",
+    "timestamp": "2026-08-10T19:57:00+07:00",
+    "prior_same_category_count": 252,
+    "median_vnd": 40000.0,
+    "min_vnd": 17000.0,
+    "max_vnd": 111000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_001_00365",
+        "timestamp": "2026-08-06T00:41:00+00:00",
+        "amount_vnd": 43000.0
+      },
+      {
+        "id": "syn_user_001_00366",
+        "timestamp": "2026-08-07T12:54:00+00:00",
+        "amount_vnd": 65000.0
+      },
+      {
+        "id": "syn_user_001_00368",
+        "timestamp": "2026-08-08T05:26:00+00:00",
+        "amount_vnd": 22000.0
+      },
+      {
+        "id": "syn_user_001_00367",
+        "timestamp": "2026-08-08T05:41:00+00:00",
+        "amount_vnd": 56000.0
+      },
+      {
+        "id": "syn_user_001_00370",
+        "timestamp": "2026-08-09T12:36:00+00:00",
+        "amount_vnd": 70000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_001_00387",
+    "user_id": "user_001",
+    "timestamp": "2026-08-21T07:43:00+07:00",
+    "prior_same_category_count": 262,
+    "median_vnd": 40500.0,
+    "min_vnd": 17000.0,
+    "max_vnd": 111000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_001_00379",
+        "timestamp": "2026-08-15T12:42:00+00:00",
+        "amount_vnd": 100000.0
+      },
+      {
+        "id": "syn_user_001_00382",
+        "timestamp": "2026-08-16T12:30:00+00:00",
+        "amount_vnd": 62000.0
+      },
+      {
+        "id": "syn_user_001_00384",
+        "timestamp": "2026-08-18T12:42:00+00:00",
+        "amount_vnd": 57000.0
+      },
+      {
+        "id": "syn_user_001_00385",
+        "timestamp": "2026-08-19T05:37:00+00:00",
+        "amount_vnd": 90000.0
+      },
+      {
+        "id": "syn_user_001_00386",
+        "timestamp": "2026-08-20T05:54:00+00:00",
+        "amount_vnd": 80000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_001_00396",
+    "user_id": "user_001",
+    "timestamp": "2026-08-26T07:48:00+07:00",
+    "prior_same_category_count": 268,
+    "median_vnd": 40000.0,
+    "min_vnd": 17000.0,
+    "max_vnd": 111000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_001_00388",
+        "timestamp": "2026-08-21T05:12:00+00:00",
+        "amount_vnd": 24000.0
+      },
+      {
+        "id": "syn_user_001_00389",
+        "timestamp": "2026-08-23T12:33:00+00:00",
+        "amount_vnd": 78000.0
+      },
+      {
+        "id": "syn_user_001_00392",
+        "timestamp": "2026-08-24T00:46:00+00:00",
+        "amount_vnd": 39000.0
+      },
+      {
+        "id": "syn_user_001_00391",
+        "timestamp": "2026-08-24T12:49:00+00:00",
+        "amount_vnd": 39000.0
+      },
+      {
+        "id": "syn_user_001_00395",
+        "timestamp": "2026-08-26T00:46:00+00:00",
+        "amount_vnd": 25000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_002_00309",
+    "user_id": "user_002",
+    "timestamp": "2026-07-02T10:43:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 2188000.0,
+    "min_vnd": 2179000.0,
+    "max_vnd": 2217000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_002_00048",
+        "timestamp": "2026-02-02T03:01:00+00:00",
+        "amount_vnd": 2186000.0
+      },
+      {
+        "id": "syn_user_002_00100",
+        "timestamp": "2026-03-02T03:36:00+00:00",
+        "amount_vnd": 2179000.0
+      },
+      {
+        "id": "syn_user_002_00144",
+        "timestamp": "2026-04-02T03:56:00+00:00",
+        "amount_vnd": 2190000.0
+      },
+      {
+        "id": "syn_user_002_00201",
+        "timestamp": "2026-05-02T03:32:00+00:00",
+        "amount_vnd": 2214000.0
+      },
+      {
+        "id": "syn_user_002_00258",
+        "timestamp": "2026-06-02T03:53:00+00:00",
+        "amount_vnd": 2217000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_002_00321",
+    "user_id": "user_002",
+    "timestamp": "2026-07-10T19:28:00+07:00",
+    "prior_same_category_count": 220,
+    "median_vnd": 52000.0,
+    "min_vnd": 24000.0,
+    "max_vnd": 141000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_002_00315",
+        "timestamp": "2026-07-05T05:10:00+00:00",
+        "amount_vnd": 126000.0
+      },
+      {
+        "id": "syn_user_002_00317",
+        "timestamp": "2026-07-06T12:08:00+00:00",
+        "amount_vnd": 66000.0
+      },
+      {
+        "id": "syn_user_002_00318",
+        "timestamp": "2026-07-07T00:31:00+00:00",
+        "amount_vnd": 67000.0
+      },
+      {
+        "id": "syn_user_002_00319",
+        "timestamp": "2026-07-08T05:58:00+00:00",
+        "amount_vnd": 125000.0
+      },
+      {
+        "id": "syn_user_002_00322",
+        "timestamp": "2026-07-10T00:03:00+00:00",
+        "amount_vnd": 33000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_002_00324",
+    "user_id": "user_002",
+    "timestamp": "2026-07-11T12:01:00+07:00",
+    "prior_same_category_count": 221,
+    "median_vnd": 52000.0,
+    "min_vnd": 24000.0,
+    "max_vnd": 141000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_002_00317",
+        "timestamp": "2026-07-06T12:08:00+00:00",
+        "amount_vnd": 66000.0
+      },
+      {
+        "id": "syn_user_002_00318",
+        "timestamp": "2026-07-07T00:31:00+00:00",
+        "amount_vnd": 67000.0
+      },
+      {
+        "id": "syn_user_002_00319",
+        "timestamp": "2026-07-08T05:58:00+00:00",
+        "amount_vnd": 125000.0
+      },
+      {
+        "id": "syn_user_002_00322",
+        "timestamp": "2026-07-10T00:03:00+00:00",
+        "amount_vnd": 33000.0
+      },
+      {
+        "id": "syn_user_002_00321",
+        "timestamp": "2026-07-10T12:28:00+00:00",
+        "amount_vnd": 41000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_002_00333",
+    "user_id": "user_002",
+    "timestamp": "2026-07-19T15:00:00+07:00",
+    "prior_same_category_count": 1,
+    "median_vnd": 99000.0,
+    "min_vnd": 99000.0,
+    "max_vnd": 99000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_002_00069",
+        "timestamp": "2026-02-14T10:09:00+00:00",
+        "amount_vnd": 99000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_002_00342",
+    "user_id": "user_002",
+    "timestamp": "2026-07-26T19:10:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 304000.0,
+    "min_vnd": 296000.0,
+    "max_vnd": 335000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_002_00087",
+        "timestamp": "2026-02-26T12:50:00+00:00",
+        "amount_vnd": 298000.0
+      },
+      {
+        "id": "syn_user_002_00131",
+        "timestamp": "2026-03-26T12:46:00+00:00",
+        "amount_vnd": 305000.0
+      },
+      {
+        "id": "syn_user_002_00188",
+        "timestamp": "2026-04-26T12:23:00+00:00",
+        "amount_vnd": 303000.0
+      },
+      {
+        "id": "syn_user_002_00247",
+        "timestamp": "2026-05-26T12:11:00+00:00",
+        "amount_vnd": 335000.0
+      },
+      {
+        "id": "syn_user_002_00291",
+        "timestamp": "2026-06-26T12:48:00+00:00",
+        "amount_vnd": 327000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_002_00351",
+    "user_id": "user_002",
+    "timestamp": "2026-08-02T10:15:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 2190000.0,
+    "min_vnd": 2179000.0,
+    "max_vnd": 2217000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_002_00100",
+        "timestamp": "2026-03-02T03:36:00+00:00",
+        "amount_vnd": 2179000.0
+      },
+      {
+        "id": "syn_user_002_00144",
+        "timestamp": "2026-04-02T03:56:00+00:00",
+        "amount_vnd": 2190000.0
+      },
+      {
+        "id": "syn_user_002_00201",
+        "timestamp": "2026-05-02T03:32:00+00:00",
+        "amount_vnd": 2214000.0
+      },
+      {
+        "id": "syn_user_002_00258",
+        "timestamp": "2026-06-02T03:53:00+00:00",
+        "amount_vnd": 2217000.0
+      },
+      {
+        "id": "syn_user_002_00309",
+        "timestamp": "2026-07-02T03:43:00+00:00",
+        "amount_vnd": 2197000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_002_00369",
+    "user_id": "user_002",
+    "timestamp": "2026-08-11T19:17:00+07:00",
+    "prior_same_category_count": 251,
+    "median_vnd": 52000.0,
+    "min_vnd": 24000.0,
+    "max_vnd": 141000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_002_00362",
+        "timestamp": "2026-08-07T12:52:00+00:00",
+        "amount_vnd": 38000.0
+      },
+      {
+        "id": "syn_user_002_00364",
+        "timestamp": "2026-08-08T05:55:00+00:00",
+        "amount_vnd": 92000.0
+      },
+      {
+        "id": "syn_user_002_00365",
+        "timestamp": "2026-08-09T12:35:00+00:00",
+        "amount_vnd": 125000.0
+      },
+      {
+        "id": "syn_user_002_00367",
+        "timestamp": "2026-08-10T05:02:00+00:00",
+        "amount_vnd": 90000.0
+      },
+      {
+        "id": "syn_user_002_00368",
+        "timestamp": "2026-08-11T05:38:00+00:00",
+        "amount_vnd": 41000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_002_00392",
+    "user_id": "user_002",
+    "timestamp": "2026-08-25T07:36:00+07:00",
+    "prior_same_category_count": 265,
+    "median_vnd": 52000.0,
+    "min_vnd": 24000.0,
+    "max_vnd": 141000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_002_00383",
+        "timestamp": "2026-08-19T05:53:00+00:00",
+        "amount_vnd": 37000.0
+      },
+      {
+        "id": "syn_user_002_00382",
+        "timestamp": "2026-08-19T12:42:00+00:00",
+        "amount_vnd": 48000.0
+      },
+      {
+        "id": "syn_user_002_00385",
+        "timestamp": "2026-08-20T00:35:00+00:00",
+        "amount_vnd": 79000.0
+      },
+      {
+        "id": "syn_user_002_00388",
+        "timestamp": "2026-08-21T12:44:00+00:00",
+        "amount_vnd": 86000.0
+      },
+      {
+        "id": "syn_user_002_00391",
+        "timestamp": "2026-08-23T12:01:00+00:00",
+        "amount_vnd": 94000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_003_00326",
+    "user_id": "user_003",
+    "timestamp": "2026-07-02T10:08:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 3798500.0,
+    "min_vnd": 3766000.0,
+    "max_vnd": 3829000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_003_00050",
+        "timestamp": "2026-02-02T03:20:00+00:00",
+        "amount_vnd": 3782000.0
+      },
+      {
+        "id": "syn_user_003_00106",
+        "timestamp": "2026-03-02T03:32:00+00:00",
+        "amount_vnd": 3766000.0
+      },
+      {
+        "id": "syn_user_003_00157",
+        "timestamp": "2026-04-02T03:34:00+00:00",
+        "amount_vnd": 3829000.0
+      },
+      {
+        "id": "syn_user_003_00211",
+        "timestamp": "2026-05-02T03:20:00+00:00",
+        "amount_vnd": 3796000.0
+      },
+      {
+        "id": "syn_user_003_00273",
+        "timestamp": "2026-06-02T03:34:00+00:00",
+        "amount_vnd": 3818000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_003_00364",
+    "user_id": "user_003",
+    "timestamp": "2026-07-26T19:02:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 593500.0,
+    "min_vnd": 523000.0,
+    "max_vnd": 615000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_003_00096",
+        "timestamp": "2026-02-26T12:58:00+00:00",
+        "amount_vnd": 615000.0
+      },
+      {
+        "id": "syn_user_003_00145",
+        "timestamp": "2026-03-26T12:58:00+00:00",
+        "amount_vnd": 523000.0
+      },
+      {
+        "id": "syn_user_003_00201",
+        "timestamp": "2026-04-26T12:16:00+00:00",
+        "amount_vnd": 601000.0
+      },
+      {
+        "id": "syn_user_003_00259",
+        "timestamp": "2026-05-26T12:29:00+00:00",
+        "amount_vnd": 591000.0
+      },
+      {
+        "id": "syn_user_003_00314",
+        "timestamp": "2026-06-26T12:16:00+00:00",
+        "amount_vnd": 596000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_003_00377",
+    "user_id": "user_003",
+    "timestamp": "2026-08-02T10:38:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 3798000.0,
+    "min_vnd": 3766000.0,
+    "max_vnd": 3829000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_003_00106",
+        "timestamp": "2026-03-02T03:32:00+00:00",
+        "amount_vnd": 3766000.0
+      },
+      {
+        "id": "syn_user_003_00157",
+        "timestamp": "2026-04-02T03:34:00+00:00",
+        "amount_vnd": 3829000.0
+      },
+      {
+        "id": "syn_user_003_00211",
+        "timestamp": "2026-05-02T03:20:00+00:00",
+        "amount_vnd": 3796000.0
+      },
+      {
+        "id": "syn_user_003_00273",
+        "timestamp": "2026-06-02T03:34:00+00:00",
+        "amount_vnd": 3818000.0
+      },
+      {
+        "id": "syn_user_003_00326",
+        "timestamp": "2026-07-02T03:08:00+00:00",
+        "amount_vnd": 3798000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_003_00380",
+    "user_id": "user_003",
+    "timestamp": "2026-08-03T12:02:00+07:00",
+    "prior_same_category_count": 261,
+    "median_vnd": 76000.0,
+    "min_vnd": 37000.0,
+    "max_vnd": 238000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_003_00373",
+        "timestamp": "2026-07-30T00:16:00+00:00",
+        "amount_vnd": 54000.0
+      },
+      {
+        "id": "syn_user_003_00372",
+        "timestamp": "2026-07-30T12:39:00+00:00",
+        "amount_vnd": 71000.0
+      },
+      {
+        "id": "syn_user_003_00375",
+        "timestamp": "2026-07-31T12:42:00+00:00",
+        "amount_vnd": 147000.0
+      },
+      {
+        "id": "syn_user_003_00376",
+        "timestamp": "2026-08-01T12:31:00+00:00",
+        "amount_vnd": 152000.0
+      },
+      {
+        "id": "syn_user_003_00378",
+        "timestamp": "2026-08-02T05:16:00+00:00",
+        "amount_vnd": 235000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_003_00399",
+    "user_id": "user_003",
+    "timestamp": "2026-08-13T07:44:00+07:00",
+    "prior_same_category_count": 274,
+    "median_vnd": 76000.0,
+    "min_vnd": 37000.0,
+    "max_vnd": 238000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_003_00393",
+        "timestamp": "2026-08-10T05:07:00+00:00",
+        "amount_vnd": 133000.0
+      },
+      {
+        "id": "syn_user_003_00395",
+        "timestamp": "2026-08-11T12:54:00+00:00",
+        "amount_vnd": 59000.0
+      },
+      {
+        "id": "syn_user_003_00396",
+        "timestamp": "2026-08-11T12:54:00+00:00",
+        "amount_vnd": 65000.0
+      },
+      {
+        "id": "syn_user_003_00398",
+        "timestamp": "2026-08-12T00:25:00+00:00",
+        "amount_vnd": 62000.0
+      },
+      {
+        "id": "syn_user_003_00397",
+        "timestamp": "2026-08-12T00:26:00+00:00",
+        "amount_vnd": 84000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_003_00401",
+    "user_id": "user_003",
+    "timestamp": "2026-08-14T19:14:00+07:00",
+    "prior_same_category_count": 275,
+    "median_vnd": 76000.0,
+    "min_vnd": 37000.0,
+    "max_vnd": 238000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_003_00395",
+        "timestamp": "2026-08-11T12:54:00+00:00",
+        "amount_vnd": 59000.0
+      },
+      {
+        "id": "syn_user_003_00396",
+        "timestamp": "2026-08-11T12:54:00+00:00",
+        "amount_vnd": 65000.0
+      },
+      {
+        "id": "syn_user_003_00398",
+        "timestamp": "2026-08-12T00:25:00+00:00",
+        "amount_vnd": 62000.0
+      },
+      {
+        "id": "syn_user_003_00397",
+        "timestamp": "2026-08-12T00:26:00+00:00",
+        "amount_vnd": 84000.0
+      },
+      {
+        "id": "syn_user_003_00399",
+        "timestamp": "2026-08-13T00:44:00+00:00",
+        "amount_vnd": 134000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_003_00412",
+    "user_id": "user_003",
+    "timestamp": "2026-08-20T08:51:00+07:00",
+    "prior_same_category_count": 69,
+    "median_vnd": 60000.0,
+    "min_vnd": 44000.0,
+    "max_vnd": 75000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_003_00391",
+        "timestamp": "2026-08-09T01:44:00+00:00",
+        "amount_vnd": 70000.0
+      },
+      {
+        "id": "syn_user_003_00394",
+        "timestamp": "2026-08-10T01:56:00+00:00",
+        "amount_vnd": 55000.0
+      },
+      {
+        "id": "syn_user_003_00400",
+        "timestamp": "2026-08-13T01:09:00+00:00",
+        "amount_vnd": 70000.0
+      },
+      {
+        "id": "syn_user_003_00405",
+        "timestamp": "2026-08-16T01:40:00+00:00",
+        "amount_vnd": 47000.0
+      },
+      {
+        "id": "syn_user_003_00407",
+        "timestamp": "2026-08-17T01:30:00+00:00",
+        "amount_vnd": 64000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_003_00416",
+    "user_id": "user_003",
+    "timestamp": "2026-08-26T19:51:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 591000.0,
+    "min_vnd": 523000.0,
+    "max_vnd": 615000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_003_00145",
+        "timestamp": "2026-03-26T12:58:00+00:00",
+        "amount_vnd": 523000.0
+      },
+      {
+        "id": "syn_user_003_00201",
+        "timestamp": "2026-04-26T12:16:00+00:00",
+        "amount_vnd": 601000.0
+      },
+      {
+        "id": "syn_user_003_00259",
+        "timestamp": "2026-05-26T12:29:00+00:00",
+        "amount_vnd": 591000.0
+      },
+      {
+        "id": "syn_user_003_00314",
+        "timestamp": "2026-06-26T12:16:00+00:00",
+        "amount_vnd": 596000.0
+      },
+      {
+        "id": "syn_user_003_00364",
+        "timestamp": "2026-07-26T12:02:00+00:00",
+        "amount_vnd": 531000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_003_00421",
+    "user_id": "user_003",
+    "timestamp": "2026-08-28T08:53:00+07:00",
+    "prior_same_category_count": 70,
+    "median_vnd": 60000.0,
+    "min_vnd": 44000.0,
+    "max_vnd": 75000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_003_00394",
+        "timestamp": "2026-08-10T01:56:00+00:00",
+        "amount_vnd": 55000.0
+      },
+      {
+        "id": "syn_user_003_00400",
+        "timestamp": "2026-08-13T01:09:00+00:00",
+        "amount_vnd": 70000.0
+      },
+      {
+        "id": "syn_user_003_00405",
+        "timestamp": "2026-08-16T01:40:00+00:00",
+        "amount_vnd": 47000.0
+      },
+      {
+        "id": "syn_user_003_00407",
+        "timestamp": "2026-08-17T01:30:00+00:00",
+        "amount_vnd": 64000.0
+      },
+      {
+        "id": "syn_user_003_00412",
+        "timestamp": "2026-08-20T01:51:00+00:00",
+        "amount_vnd": 57000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_004_00331",
+    "user_id": "user_004",
+    "timestamp": "2026-07-02T10:15:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 5506000.0,
+    "min_vnd": 5468000.0,
+    "max_vnd": 5545000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_004_00055",
+        "timestamp": "2026-02-02T03:45:00+00:00",
+        "amount_vnd": 5524000.0
+      },
+      {
+        "id": "syn_user_004_00115",
+        "timestamp": "2026-03-02T03:21:00+00:00",
+        "amount_vnd": 5468000.0
+      },
+      {
+        "id": "syn_user_004_00166",
+        "timestamp": "2026-04-02T03:53:00+00:00",
+        "amount_vnd": 5512000.0
+      },
+      {
+        "id": "syn_user_004_00220",
+        "timestamp": "2026-05-02T03:03:00+00:00",
+        "amount_vnd": 5484000.0
+      },
+      {
+        "id": "syn_user_004_00275",
+        "timestamp": "2026-06-02T03:04:00+00:00",
+        "amount_vnd": 5545000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_004_00373",
+    "user_id": "user_004",
+    "timestamp": "2026-07-26T19:45:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 794500.0,
+    "min_vnd": 737000.0,
+    "max_vnd": 862000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_004_00106",
+        "timestamp": "2026-02-26T12:30:00+00:00",
+        "amount_vnd": 851000.0
+      },
+      {
+        "id": "syn_user_004_00149",
+        "timestamp": "2026-03-26T12:12:00+00:00",
+        "amount_vnd": 803000.0
+      },
+      {
+        "id": "syn_user_004_00208",
+        "timestamp": "2026-04-26T12:32:00+00:00",
+        "amount_vnd": 737000.0
+      },
+      {
+        "id": "syn_user_004_00267",
+        "timestamp": "2026-05-26T12:01:00+00:00",
+        "amount_vnd": 771000.0
+      },
+      {
+        "id": "syn_user_004_00319",
+        "timestamp": "2026-06-26T12:49:00+00:00",
+        "amount_vnd": 862000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_004_00381",
+    "user_id": "user_004",
+    "timestamp": "2026-07-31T12:58:00+07:00",
+    "prior_same_category_count": 256,
+    "median_vnd": 111000.0,
+    "min_vnd": 46000.0,
+    "max_vnd": 317000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_004_00375",
+        "timestamp": "2026-07-26T12:29:00+00:00",
+        "amount_vnd": 79000.0
+      },
+      {
+        "id": "syn_user_004_00376",
+        "timestamp": "2026-07-27T00:04:00+00:00",
+        "amount_vnd": 154000.0
+      },
+      {
+        "id": "syn_user_004_00377",
+        "timestamp": "2026-07-28T05:37:00+00:00",
+        "amount_vnd": 81000.0
+      },
+      {
+        "id": "syn_user_004_00378",
+        "timestamp": "2026-07-28T12:31:00+00:00",
+        "amount_vnd": 67000.0
+      },
+      {
+        "id": "syn_user_004_00380",
+        "timestamp": "2026-07-30T00:13:00+00:00",
+        "amount_vnd": 130000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_004_00384",
+    "user_id": "user_004",
+    "timestamp": "2026-08-02T10:18:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 5512000.0,
+    "min_vnd": 5468000.0,
+    "max_vnd": 5545000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_004_00115",
+        "timestamp": "2026-03-02T03:21:00+00:00",
+        "amount_vnd": 5468000.0
+      },
+      {
+        "id": "syn_user_004_00166",
+        "timestamp": "2026-04-02T03:53:00+00:00",
+        "amount_vnd": 5512000.0
+      },
+      {
+        "id": "syn_user_004_00220",
+        "timestamp": "2026-05-02T03:03:00+00:00",
+        "amount_vnd": 5484000.0
+      },
+      {
+        "id": "syn_user_004_00275",
+        "timestamp": "2026-06-02T03:04:00+00:00",
+        "amount_vnd": 5545000.0
+      },
+      {
+        "id": "syn_user_004_00331",
+        "timestamp": "2026-07-02T03:15:00+00:00",
+        "amount_vnd": 5521000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_005_00295",
+    "user_id": "user_005",
+    "timestamp": "2026-07-02T10:01:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 4480000.0,
+    "min_vnd": 4469000.0,
+    "max_vnd": 4504000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_005_00046",
+        "timestamp": "2026-02-02T03:14:00+00:00",
+        "amount_vnd": 4504000.0
+      },
+      {
+        "id": "syn_user_005_00099",
+        "timestamp": "2026-03-02T03:24:00+00:00",
+        "amount_vnd": 4474000.0
+      },
+      {
+        "id": "syn_user_005_00155",
+        "timestamp": "2026-04-02T03:26:00+00:00",
+        "amount_vnd": 4488000.0
+      },
+      {
+        "id": "syn_user_005_00206",
+        "timestamp": "2026-05-02T03:44:00+00:00",
+        "amount_vnd": 4471000.0
+      },
+      {
+        "id": "syn_user_005_00246",
+        "timestamp": "2026-06-02T03:42:00+00:00",
+        "amount_vnd": 4469000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_005_00329",
+    "user_id": "user_005",
+    "timestamp": "2026-07-21T08:39:00+07:00",
+    "prior_same_category_count": 51,
+    "median_vnd": 71000.0,
+    "min_vnd": 53000.0,
+    "max_vnd": 88000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_005_00292",
+        "timestamp": "2026-06-29T01:36:00+00:00",
+        "amount_vnd": 75000.0
+      },
+      {
+        "id": "syn_user_005_00304",
+        "timestamp": "2026-07-05T01:15:00+00:00",
+        "amount_vnd": 85000.0
+      },
+      {
+        "id": "syn_user_005_00310",
+        "timestamp": "2026-07-08T01:23:00+00:00",
+        "amount_vnd": 60000.0
+      },
+      {
+        "id": "syn_user_005_00313",
+        "timestamp": "2026-07-09T01:45:00+00:00",
+        "amount_vnd": 74000.0
+      },
+      {
+        "id": "syn_user_005_00318",
+        "timestamp": "2026-07-12T01:40:00+00:00",
+        "amount_vnd": 82000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_005_00332",
+    "user_id": "user_005",
+    "timestamp": "2026-07-23T12:10:00+07:00",
+    "prior_same_category_count": 232,
+    "median_vnd": 85000.0,
+    "min_vnd": 39000.0,
+    "max_vnd": 283000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_005_00324",
+        "timestamp": "2026-07-18T12:11:00+00:00",
+        "amount_vnd": 115000.0
+      },
+      {
+        "id": "syn_user_005_00327",
+        "timestamp": "2026-07-19T00:12:00+00:00",
+        "amount_vnd": 142000.0
+      },
+      {
+        "id": "syn_user_005_00328",
+        "timestamp": "2026-07-21T12:35:00+00:00",
+        "amount_vnd": 170000.0
+      },
+      {
+        "id": "syn_user_005_00331",
+        "timestamp": "2026-07-22T00:10:00+00:00",
+        "amount_vnd": 57000.0
+      },
+      {
+        "id": "syn_user_005_00330",
+        "timestamp": "2026-07-22T00:58:00+00:00",
+        "amount_vnd": 98000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_005_00336",
+    "user_id": "user_005",
+    "timestamp": "2026-07-26T19:46:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 648500.0,
+    "min_vnd": 622000.0,
+    "max_vnd": 691000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_005_00088",
+        "timestamp": "2026-02-26T12:33:00+00:00",
+        "amount_vnd": 683000.0
+      },
+      {
+        "id": "syn_user_005_00142",
+        "timestamp": "2026-03-26T12:11:00+00:00",
+        "amount_vnd": 691000.0
+      },
+      {
+        "id": "syn_user_005_00194",
+        "timestamp": "2026-04-26T12:13:00+00:00",
+        "amount_vnd": 639000.0
+      },
+      {
+        "id": "syn_user_005_00237",
+        "timestamp": "2026-05-26T12:13:00+00:00",
+        "amount_vnd": 657000.0
+      },
+      {
+        "id": "syn_user_005_00288",
+        "timestamp": "2026-06-26T12:26:00+00:00",
+        "amount_vnd": 640000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_005_00348",
+    "user_id": "user_005",
+    "timestamp": "2026-08-02T10:40:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 4476000.0,
+    "min_vnd": 4469000.0,
+    "max_vnd": 4504000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_005_00099",
+        "timestamp": "2026-03-02T03:24:00+00:00",
+        "amount_vnd": 4474000.0
+      },
+      {
+        "id": "syn_user_005_00155",
+        "timestamp": "2026-04-02T03:26:00+00:00",
+        "amount_vnd": 4488000.0
+      },
+      {
+        "id": "syn_user_005_00206",
+        "timestamp": "2026-05-02T03:44:00+00:00",
+        "amount_vnd": 4471000.0
+      },
+      {
+        "id": "syn_user_005_00246",
+        "timestamp": "2026-06-02T03:42:00+00:00",
+        "amount_vnd": 4469000.0
+      },
+      {
+        "id": "syn_user_005_00295",
+        "timestamp": "2026-07-02T03:01:00+00:00",
+        "amount_vnd": 4476000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_005_00368",
+    "user_id": "user_005",
+    "timestamp": "2026-08-15T12:10:00+07:00",
+    "prior_same_category_count": 259,
+    "median_vnd": 87000.0,
+    "min_vnd": 39000.0,
+    "max_vnd": 283000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_005_00362",
+        "timestamp": "2026-08-11T05:56:00+00:00",
+        "amount_vnd": 113000.0
+      },
+      {
+        "id": "syn_user_005_00363",
+        "timestamp": "2026-08-11T12:33:00+00:00",
+        "amount_vnd": 55000.0
+      },
+      {
+        "id": "syn_user_005_00364",
+        "timestamp": "2026-08-12T12:28:00+00:00",
+        "amount_vnd": 126000.0
+      },
+      {
+        "id": "syn_user_005_00365",
+        "timestamp": "2026-08-13T05:08:00+00:00",
+        "amount_vnd": 127000.0
+      },
+      {
+        "id": "syn_user_005_00366",
+        "timestamp": "2026-08-14T05:44:00+00:00",
+        "amount_vnd": 222000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_005_00370",
+    "user_id": "user_005",
+    "timestamp": "2026-08-16T17:20:00+07:00",
+    "prior_same_category_count": 2,
+    "median_vnd": 295500.0,
+    "min_vnd": 275000.0,
+    "max_vnd": 316000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_005_00120",
+        "timestamp": "2026-03-14T07:18:00+00:00",
+        "amount_vnd": 316000.0
+      },
+      {
+        "id": "syn_user_005_00277",
+        "timestamp": "2026-06-20T08:04:00+00:00",
+        "amount_vnd": 275000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_006_00327",
+    "user_id": "user_006",
+    "timestamp": "2026-07-02T10:18:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 5027500.0,
+    "min_vnd": 4961000.0,
+    "max_vnd": 5044000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_006_00063",
+        "timestamp": "2026-02-02T03:16:00+00:00",
+        "amount_vnd": 5038000.0
+      },
+      {
+        "id": "syn_user_006_00118",
+        "timestamp": "2026-03-02T03:44:00+00:00",
+        "amount_vnd": 5035000.0
+      },
+      {
+        "id": "syn_user_006_00169",
+        "timestamp": "2026-04-02T03:40:00+00:00",
+        "amount_vnd": 5020000.0
+      },
+      {
+        "id": "syn_user_006_00224",
+        "timestamp": "2026-05-02T03:39:00+00:00",
+        "amount_vnd": 5044000.0
+      },
+      {
+        "id": "syn_user_006_00278",
+        "timestamp": "2026-06-02T03:55:00+00:00",
+        "amount_vnd": 4999000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_006_00340",
+    "user_id": "user_006",
+    "timestamp": "2026-07-16T08:49:00+07:00",
+    "prior_same_category_count": 53,
+    "median_vnd": 74000.0,
+    "min_vnd": 55000.0,
+    "max_vnd": 92000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_006_00308",
+        "timestamp": "2026-06-18T01:18:00+00:00",
+        "amount_vnd": 75000.0
+      },
+      {
+        "id": "syn_user_006_00313",
+        "timestamp": "2026-06-21T01:39:00+00:00",
+        "amount_vnd": 72000.0
+      },
+      {
+        "id": "syn_user_006_00321",
+        "timestamp": "2026-06-26T01:17:00+00:00",
+        "amount_vnd": 61000.0
+      },
+      {
+        "id": "syn_user_006_00324",
+        "timestamp": "2026-06-28T01:01:00+00:00",
+        "amount_vnd": 82000.0
+      },
+      {
+        "id": "syn_user_006_00334",
+        "timestamp": "2026-07-06T01:33:00+00:00",
+        "amount_vnd": 71000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_006_00356",
+    "user_id": "user_006",
+    "timestamp": "2026-07-26T19:20:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 711000.0,
+    "min_vnd": 665000.0,
+    "max_vnd": 760000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_006_00110",
+        "timestamp": "2026-02-26T12:14:00+00:00",
+        "amount_vnd": 724000.0
+      },
+      {
+        "id": "syn_user_006_00161",
+        "timestamp": "2026-03-26T12:26:00+00:00",
+        "amount_vnd": 698000.0
+      },
+      {
+        "id": "syn_user_006_00213",
+        "timestamp": "2026-04-26T12:35:00+00:00",
+        "amount_vnd": 760000.0
+      },
+      {
+        "id": "syn_user_006_00265",
+        "timestamp": "2026-05-26T12:35:00+00:00",
+        "amount_vnd": 755000.0
+      },
+      {
+        "id": "syn_user_006_00319",
+        "timestamp": "2026-06-26T12:29:00+00:00",
+        "amount_vnd": 685000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_006_00367",
+    "user_id": "user_006",
+    "timestamp": "2026-08-02T10:23:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 5020000.0,
+    "min_vnd": 4961000.0,
+    "max_vnd": 5044000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_006_00118",
+        "timestamp": "2026-03-02T03:44:00+00:00",
+        "amount_vnd": 5035000.0
+      },
+      {
+        "id": "syn_user_006_00169",
+        "timestamp": "2026-04-02T03:40:00+00:00",
+        "amount_vnd": 5020000.0
+      },
+      {
+        "id": "syn_user_006_00224",
+        "timestamp": "2026-05-02T03:39:00+00:00",
+        "amount_vnd": 5044000.0
+      },
+      {
+        "id": "syn_user_006_00278",
+        "timestamp": "2026-06-02T03:55:00+00:00",
+        "amount_vnd": 4999000.0
+      },
+      {
+        "id": "syn_user_006_00327",
+        "timestamp": "2026-07-02T03:18:00+00:00",
+        "amount_vnd": 4969000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_006_00398",
+    "user_id": "user_006",
+    "timestamp": "2026-08-26T19:49:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 724000.0,
+    "min_vnd": 665000.0,
+    "max_vnd": 773000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_006_00161",
+        "timestamp": "2026-03-26T12:26:00+00:00",
+        "amount_vnd": 698000.0
+      },
+      {
+        "id": "syn_user_006_00213",
+        "timestamp": "2026-04-26T12:35:00+00:00",
+        "amount_vnd": 760000.0
+      },
+      {
+        "id": "syn_user_006_00265",
+        "timestamp": "2026-05-26T12:35:00+00:00",
+        "amount_vnd": 755000.0
+      },
+      {
+        "id": "syn_user_006_00319",
+        "timestamp": "2026-06-26T12:29:00+00:00",
+        "amount_vnd": 685000.0
+      },
+      {
+        "id": "syn_user_006_00356",
+        "timestamp": "2026-07-26T12:20:00+00:00",
+        "amount_vnd": 773000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00328",
+    "user_id": "user_007",
+    "timestamp": "2026-07-02T10:45:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 7473500.0,
+    "min_vnd": 7430000.0,
+    "max_vnd": 7521000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00067",
+        "timestamp": "2026-02-02T03:39:00+00:00",
+        "amount_vnd": 7502000.0
+      },
+      {
+        "id": "syn_user_007_00120",
+        "timestamp": "2026-03-02T03:33:00+00:00",
+        "amount_vnd": 7521000.0
+      },
+      {
+        "id": "syn_user_007_00171",
+        "timestamp": "2026-04-02T03:12:00+00:00",
+        "amount_vnd": 7496000.0
+      },
+      {
+        "id": "syn_user_007_00225",
+        "timestamp": "2026-05-02T03:47:00+00:00",
+        "amount_vnd": 7451000.0
+      },
+      {
+        "id": "syn_user_007_00280",
+        "timestamp": "2026-06-02T03:44:00+00:00",
+        "amount_vnd": 7447000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00329",
+    "user_id": "user_007",
+    "timestamp": "2026-07-02T19:26:00+07:00",
+    "prior_same_category_count": 230,
+    "median_vnd": 139500.0,
+    "min_vnd": 58000.0,
+    "max_vnd": 428000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00321",
+        "timestamp": "2026-06-27T12:54:00+00:00",
+        "amount_vnd": 145000.0
+      },
+      {
+        "id": "syn_user_007_00324",
+        "timestamp": "2026-06-28T00:06:00+00:00",
+        "amount_vnd": 130000.0
+      },
+      {
+        "id": "syn_user_007_00323",
+        "timestamp": "2026-06-28T00:20:00+00:00",
+        "amount_vnd": 163000.0
+      },
+      {
+        "id": "syn_user_007_00326",
+        "timestamp": "2026-06-30T05:01:00+00:00",
+        "amount_vnd": 194000.0
+      },
+      {
+        "id": "syn_user_007_00327",
+        "timestamp": "2026-07-01T00:21:00+00:00",
+        "amount_vnd": 274000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00340",
+    "user_id": "user_007",
+    "timestamp": "2026-07-07T19:26:00+07:00",
+    "prior_same_category_count": 237,
+    "median_vnd": 140000.0,
+    "min_vnd": 58000.0,
+    "max_vnd": 428000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00332",
+        "timestamp": "2026-07-04T12:13:00+00:00",
+        "amount_vnd": 172000.0
+      },
+      {
+        "id": "syn_user_007_00335",
+        "timestamp": "2026-07-05T00:38:00+00:00",
+        "amount_vnd": 292000.0
+      },
+      {
+        "id": "syn_user_007_00337",
+        "timestamp": "2026-07-06T00:43:00+00:00",
+        "amount_vnd": 89000.0
+      },
+      {
+        "id": "syn_user_007_00338",
+        "timestamp": "2026-07-06T12:13:00+00:00",
+        "amount_vnd": 122000.0
+      },
+      {
+        "id": "syn_user_007_00341",
+        "timestamp": "2026-07-07T00:57:00+00:00",
+        "amount_vnd": 104000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00350",
+    "user_id": "user_007",
+    "timestamp": "2026-07-11T19:42:00+07:00",
+    "prior_same_category_count": 244,
+    "median_vnd": 138500.0,
+    "min_vnd": 58000.0,
+    "max_vnd": 428000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00345",
+        "timestamp": "2026-07-09T00:48:00+00:00",
+        "amount_vnd": 113000.0
+      },
+      {
+        "id": "syn_user_007_00344",
+        "timestamp": "2026-07-09T12:29:00+00:00",
+        "amount_vnd": 75000.0
+      },
+      {
+        "id": "syn_user_007_00348",
+        "timestamp": "2026-07-10T00:12:00+00:00",
+        "amount_vnd": 126000.0
+      },
+      {
+        "id": "syn_user_007_00347",
+        "timestamp": "2026-07-10T12:39:00+00:00",
+        "amount_vnd": 128000.0
+      },
+      {
+        "id": "syn_user_007_00349",
+        "timestamp": "2026-07-11T05:05:00+00:00",
+        "amount_vnd": 119000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00354",
+    "user_id": "user_007",
+    "timestamp": "2026-07-12T19:17:00+07:00",
+    "prior_same_category_count": 8,
+    "median_vnd": 362000.0,
+    "min_vnd": 256000.0,
+    "max_vnd": 478000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00246",
+        "timestamp": "2026-05-16T09:43:00+00:00",
+        "amount_vnd": 256000.0
+      },
+      {
+        "id": "syn_user_007_00278",
+        "timestamp": "2026-05-31T08:32:00+00:00",
+        "amount_vnd": 395000.0
+      },
+      {
+        "id": "syn_user_007_00325",
+        "timestamp": "2026-06-28T08:07:00+00:00",
+        "amount_vnd": 478000.0
+      },
+      {
+        "id": "syn_user_007_00333",
+        "timestamp": "2026-07-04T13:08:00+00:00",
+        "amount_vnd": 279000.0
+      },
+      {
+        "id": "syn_user_007_00336",
+        "timestamp": "2026-07-05T12:10:00+00:00",
+        "amount_vnd": 412000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00361",
+    "user_id": "user_007",
+    "timestamp": "2026-07-16T19:46:00+07:00",
+    "prior_same_category_count": 250,
+    "median_vnd": 138000.0,
+    "min_vnd": 58000.0,
+    "max_vnd": 428000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00352",
+        "timestamp": "2026-07-12T05:06:00+00:00",
+        "amount_vnd": 103000.0
+      },
+      {
+        "id": "syn_user_007_00351",
+        "timestamp": "2026-07-12T05:39:00+00:00",
+        "amount_vnd": 179000.0
+      },
+      {
+        "id": "syn_user_007_00355",
+        "timestamp": "2026-07-13T12:14:00+00:00",
+        "amount_vnd": 104000.0
+      },
+      {
+        "id": "syn_user_007_00356",
+        "timestamp": "2026-07-13T12:29:00+00:00",
+        "amount_vnd": 105000.0
+      },
+      {
+        "id": "syn_user_007_00359",
+        "timestamp": "2026-07-15T12:13:00+00:00",
+        "amount_vnd": 248000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00374",
+    "user_id": "user_007",
+    "timestamp": "2026-07-26T19:44:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 1206500.0,
+    "min_vnd": 1091000.0,
+    "max_vnd": 1318000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00110",
+        "timestamp": "2026-02-26T12:29:00+00:00",
+        "amount_vnd": 1091000.0
+      },
+      {
+        "id": "syn_user_007_00160",
+        "timestamp": "2026-03-26T12:25:00+00:00",
+        "amount_vnd": 1148000.0
+      },
+      {
+        "id": "syn_user_007_00213",
+        "timestamp": "2026-04-26T12:52:00+00:00",
+        "amount_vnd": 1223000.0
+      },
+      {
+        "id": "syn_user_007_00266",
+        "timestamp": "2026-05-26T12:15:00+00:00",
+        "amount_vnd": 1265000.0
+      },
+      {
+        "id": "syn_user_007_00317",
+        "timestamp": "2026-06-26T12:47:00+00:00",
+        "amount_vnd": 1190000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00375",
+    "user_id": "user_007",
+    "timestamp": "2026-07-26T12:06:00+07:00",
+    "prior_same_category_count": 260,
+    "median_vnd": 138500.0,
+    "min_vnd": 58000.0,
+    "max_vnd": 428000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00366",
+        "timestamp": "2026-07-20T05:38:00+00:00",
+        "amount_vnd": 115000.0
+      },
+      {
+        "id": "syn_user_007_00369",
+        "timestamp": "2026-07-21T05:52:00+00:00",
+        "amount_vnd": 198000.0
+      },
+      {
+        "id": "syn_user_007_00371",
+        "timestamp": "2026-07-22T00:33:00+00:00",
+        "amount_vnd": 105000.0
+      },
+      {
+        "id": "syn_user_007_00370",
+        "timestamp": "2026-07-22T00:52:00+00:00",
+        "amount_vnd": 140000.0
+      },
+      {
+        "id": "syn_user_007_00372",
+        "timestamp": "2026-07-24T12:19:00+00:00",
+        "amount_vnd": 267000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00387",
+    "user_id": "user_007",
+    "timestamp": "2026-08-02T10:38:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 7496000.0,
+    "min_vnd": 7430000.0,
+    "max_vnd": 7524000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00120",
+        "timestamp": "2026-03-02T03:33:00+00:00",
+        "amount_vnd": 7521000.0
+      },
+      {
+        "id": "syn_user_007_00171",
+        "timestamp": "2026-04-02T03:12:00+00:00",
+        "amount_vnd": 7496000.0
+      },
+      {
+        "id": "syn_user_007_00225",
+        "timestamp": "2026-05-02T03:47:00+00:00",
+        "amount_vnd": 7451000.0
+      },
+      {
+        "id": "syn_user_007_00280",
+        "timestamp": "2026-06-02T03:44:00+00:00",
+        "amount_vnd": 7447000.0
+      },
+      {
+        "id": "syn_user_007_00328",
+        "timestamp": "2026-07-02T03:45:00+00:00",
+        "amount_vnd": 7524000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00408",
+    "user_id": "user_007",
+    "timestamp": "2026-08-14T07:27:00+07:00",
+    "prior_same_category_count": 282,
+    "median_vnd": 141000.0,
+    "min_vnd": 58000.0,
+    "max_vnd": 428000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00402",
+        "timestamp": "2026-08-11T05:34:00+00:00",
+        "amount_vnd": 138000.0
+      },
+      {
+        "id": "syn_user_007_00403",
+        "timestamp": "2026-08-11T12:39:00+00:00",
+        "amount_vnd": 91000.0
+      },
+      {
+        "id": "syn_user_007_00405",
+        "timestamp": "2026-08-12T00:01:00+00:00",
+        "amount_vnd": 227000.0
+      },
+      {
+        "id": "syn_user_007_00407",
+        "timestamp": "2026-08-13T00:24:00+00:00",
+        "amount_vnd": 126000.0
+      },
+      {
+        "id": "syn_user_007_00406",
+        "timestamp": "2026-08-13T00:52:00+00:00",
+        "amount_vnd": 110000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_007_00430",
+    "user_id": "user_007",
+    "timestamp": "2026-08-26T19:13:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 1223000.0,
+    "min_vnd": 1091000.0,
+    "max_vnd": 1318000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_007_00160",
+        "timestamp": "2026-03-26T12:25:00+00:00",
+        "amount_vnd": 1148000.0
+      },
+      {
+        "id": "syn_user_007_00213",
+        "timestamp": "2026-04-26T12:52:00+00:00",
+        "amount_vnd": 1223000.0
+      },
+      {
+        "id": "syn_user_007_00266",
+        "timestamp": "2026-05-26T12:15:00+00:00",
+        "amount_vnd": 1265000.0
+      },
+      {
+        "id": "syn_user_007_00317",
+        "timestamp": "2026-06-26T12:47:00+00:00",
+        "amount_vnd": 1190000.0
+      },
+      {
+        "id": "syn_user_007_00374",
+        "timestamp": "2026-07-26T12:44:00+00:00",
+        "amount_vnd": 1285000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_008_00338",
+    "user_id": "user_008",
+    "timestamp": "2026-07-02T10:02:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 6487000.0,
+    "min_vnd": 6470000.0,
+    "max_vnd": 6562000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_008_00057",
+        "timestamp": "2026-02-02T03:30:00+00:00",
+        "amount_vnd": 6476000.0
+      },
+      {
+        "id": "syn_user_008_00109",
+        "timestamp": "2026-03-02T03:38:00+00:00",
+        "amount_vnd": 6490000.0
+      },
+      {
+        "id": "syn_user_008_00168",
+        "timestamp": "2026-04-02T03:24:00+00:00",
+        "amount_vnd": 6562000.0
+      },
+      {
+        "id": "syn_user_008_00227",
+        "timestamp": "2026-05-02T03:02:00+00:00",
+        "amount_vnd": 6484000.0
+      },
+      {
+        "id": "syn_user_008_00284",
+        "timestamp": "2026-06-02T03:38:00+00:00",
+        "amount_vnd": 6550000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_008_00350",
+    "user_id": "user_008",
+    "timestamp": "2026-07-09T19:09:00+07:00",
+    "prior_same_category_count": 235,
+    "median_vnd": 125000.0,
+    "min_vnd": 58000.0,
+    "max_vnd": 448000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_008_00342",
+        "timestamp": "2026-07-04T00:11:00+00:00",
+        "amount_vnd": 150000.0
+      },
+      {
+        "id": "syn_user_008_00343",
+        "timestamp": "2026-07-04T00:11:00+00:00",
+        "amount_vnd": 83000.0
+      },
+      {
+        "id": "syn_user_008_00348",
+        "timestamp": "2026-07-06T00:03:00+00:00",
+        "amount_vnd": 201000.0
+      },
+      {
+        "id": "syn_user_008_00349",
+        "timestamp": "2026-07-07T00:39:00+00:00",
+        "amount_vnd": 180000.0
+      },
+      {
+        "id": "syn_user_008_00351",
+        "timestamp": "2026-07-09T00:09:00+00:00",
+        "amount_vnd": 108000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_008_00377",
+    "user_id": "user_008",
+    "timestamp": "2026-07-21T07:00:00+07:00",
+    "prior_same_category_count": 252,
+    "median_vnd": 124000.0,
+    "min_vnd": 58000.0,
+    "max_vnd": 448000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_008_00370",
+        "timestamp": "2026-07-18T12:46:00+00:00",
+        "amount_vnd": 304000.0
+      },
+      {
+        "id": "syn_user_008_00372",
+        "timestamp": "2026-07-19T05:03:00+00:00",
+        "amount_vnd": 107000.0
+      },
+      {
+        "id": "syn_user_008_00373",
+        "timestamp": "2026-07-19T12:14:00+00:00",
+        "amount_vnd": 157000.0
+      },
+      {
+        "id": "syn_user_008_00374",
+        "timestamp": "2026-07-20T05:03:00+00:00",
+        "amount_vnd": 100000.0
+      },
+      {
+        "id": "syn_user_008_00375",
+        "timestamp": "2026-07-20T05:19:00+00:00",
+        "amount_vnd": 80000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_008_00385",
+    "user_id": "user_008",
+    "timestamp": "2026-07-24T08:08:00+07:00",
+    "prior_same_category_count": 66,
+    "median_vnd": 102000.0,
+    "min_vnd": 76000.0,
+    "max_vnd": 126000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_008_00367",
+        "timestamp": "2026-07-15T01:33:00+00:00",
+        "amount_vnd": 125000.0
+      },
+      {
+        "id": "syn_user_008_00369",
+        "timestamp": "2026-07-17T01:27:00+00:00",
+        "amount_vnd": 81000.0
+      },
+      {
+        "id": "syn_user_008_00371",
+        "timestamp": "2026-07-18T01:23:00+00:00",
+        "amount_vnd": 89000.0
+      },
+      {
+        "id": "syn_user_008_00378",
+        "timestamp": "2026-07-21T01:49:00+00:00",
+        "amount_vnd": 103000.0
+      },
+      {
+        "id": "syn_user_008_00383",
+        "timestamp": "2026-07-23T01:11:00+00:00",
+        "amount_vnd": 81000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_008_00388",
+    "user_id": "user_008",
+    "timestamp": "2026-07-26T19:08:00+07:00",
+    "prior_same_category_count": 6,
+    "median_vnd": 956000.0,
+    "min_vnd": 905000.0,
+    "max_vnd": 1010000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_008_00099",
+        "timestamp": "2026-02-26T12:35:00+00:00",
+        "amount_vnd": 932000.0
+      },
+      {
+        "id": "syn_user_008_00150",
+        "timestamp": "2026-03-26T12:17:00+00:00",
+        "amount_vnd": 905000.0
+      },
+      {
+        "id": "syn_user_008_00219",
+        "timestamp": "2026-04-26T12:01:00+00:00",
+        "amount_vnd": 1010000.0
+      },
+      {
+        "id": "syn_user_008_00270",
+        "timestamp": "2026-05-26T12:26:00+00:00",
+        "amount_vnd": 906000.0
+      },
+      {
+        "id": "syn_user_008_00329",
+        "timestamp": "2026-06-26T12:16:00+00:00",
+        "amount_vnd": 982000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_008_00402",
+    "user_id": "user_008",
+    "timestamp": "2026-07-30T19:44:00+07:00",
+    "prior_same_category_count": 269,
+    "median_vnd": 123000.0,
+    "min_vnd": 58000.0,
+    "max_vnd": 448000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_008_00396",
+        "timestamp": "2026-07-28T00:41:00+00:00",
+        "amount_vnd": 129000.0
+      },
+      {
+        "id": "syn_user_008_00397",
+        "timestamp": "2026-07-28T05:53:00+00:00",
+        "amount_vnd": 94000.0
+      },
+      {
+        "id": "syn_user_008_00399",
+        "timestamp": "2026-07-29T05:38:00+00:00",
+        "amount_vnd": 139000.0
+      },
+      {
+        "id": "syn_user_008_00400",
+        "timestamp": "2026-07-29T12:12:00+00:00",
+        "amount_vnd": 100000.0
+      },
+      {
+        "id": "syn_user_008_00401",
+        "timestamp": "2026-07-30T05:29:00+00:00",
+        "amount_vnd": 121000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_008_00408",
+    "user_id": "user_008",
+    "timestamp": "2026-08-02T10:17:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 6490000.0,
+    "min_vnd": 6470000.0,
+    "max_vnd": 6562000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_008_00109",
+        "timestamp": "2026-03-02T03:38:00+00:00",
+        "amount_vnd": 6490000.0
+      },
+      {
+        "id": "syn_user_008_00168",
+        "timestamp": "2026-04-02T03:24:00+00:00",
+        "amount_vnd": 6562000.0
+      },
+      {
+        "id": "syn_user_008_00227",
+        "timestamp": "2026-05-02T03:02:00+00:00",
+        "amount_vnd": 6484000.0
+      },
+      {
+        "id": "syn_user_008_00284",
+        "timestamp": "2026-06-02T03:38:00+00:00",
+        "amount_vnd": 6550000.0
+      },
+      {
+        "id": "syn_user_008_00338",
+        "timestamp": "2026-07-02T03:02:00+00:00",
+        "amount_vnd": 6523000.0
+      }
+    ]
+  },
+  {
+    "transaction_id": "syn_user_008_00452",
+    "user_id": "user_008",
+    "timestamp": "2026-08-26T19:36:00+07:00",
+    "prior_same_category_count": 7,
+    "median_vnd": 973000.0,
+    "min_vnd": 905000.0,
+    "max_vnd": 1010000.0,
+    "recent_prior_transactions": [
+      {
+        "id": "syn_user_008_00150",
+        "timestamp": "2026-03-26T12:17:00+00:00",
+        "amount_vnd": 905000.0
+      },
+      {
+        "id": "syn_user_008_00219",
+        "timestamp": "2026-04-26T12:01:00+00:00",
+        "amount_vnd": 1010000.0
+      },
+      {
+        "id": "syn_user_008_00270",
+        "timestamp": "2026-05-26T12:26:00+00:00",
+        "amount_vnd": 906000.0
+      },
+      {
+        "id": "syn_user_008_00329",
+        "timestamp": "2026-06-26T12:16:00+00:00",
+        "amount_vnd": 982000.0
+      },
+      {
+        "id": "syn_user_008_00388",
+        "timestamp": "2026-07-26T12:08:00+00:00",
+        "amount_vnd": 973000.0
+      }
+    ]
+  }
+]
