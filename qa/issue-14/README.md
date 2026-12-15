@@ -14,9 +14,7 @@ gian lận. Giữ phiếu và CSV nguồn gốc nguyên vẹn; bản ghép có p
 [reviewed-validation.csv](ai-review-20261215/reviewed-validation.csv). Các nhãn
 không được đưa vào retrain hoặc dùng đổi ngưỡng model v1.0.0.
 
-Đây là thay đổi phương pháp so với yêu cầu hai người ban đầu. Khoa sẽ xác nhận
-ngoại lệ này cùng hồ sơ khóa cấu hình trước lần mở test cuối kỳ; đến lúc đó #14
-và #17 chưa được ghi nhận nghiệm thu cuối.
+Khoa đã chấp nhận ngoại lệ phương pháp này cùng cấu hình/hash trước lần đánh giá test ngày 15/12/2026. [Xác nhận và audit](../../docs/integration-review-20261215/final-test/README.md) ghi rõ người thực hiện Codex, số người rà độc lập vẫn là 0. #14/#17 chờ nghiệm thu hồ sơ PR #65.
 
 ## Bộ mẫu để Nhân xác nhận
 
@@ -38,10 +36,10 @@ Duy và Khoa hoàn thành 60 dòng riêng, ghi thời điểm và phiên bản t
 
 Ghép phiếu theo `transaction_id`. Xác thực đủ 60 mã duy nhất mỗi phiếu, đủ nhãn trong ba giá trị cho phép và có ghi chú từng dòng. Điền vào bản bàn giao `duy_label` và `khoa_label` từ đúng lượt đánh giá. Giữ các cột nguồn, ghi bất đồng theo mã và nguyên nhân trong `reviewer_notes` hoặc biên bản liên kết. Báo số lượng theo nhóm mẫu, số đồng ý, số bất đồng và số thiếu ngữ cảnh. Nhân xem xét cảnh báo sai dựa trên các kết luận đã đối chiếu, nêu rõ cỡ mẫu và giới hạn chọn mẫu, rồi dùng kết quả cho #17 và #19.
 
-Tập này là **validation synthetic chọn theo điểm và lấy mẫu bổ sung**. Tỷ lệ theo nhóm chỉ mô tả 60 dòng đã rà. Nhãn bất thường chèn sẵn thuộc dữ liệu mô phỏng và cần báo cáo riêng với nhãn nhận xét thủ công. Tập test cuối kỳ giữ nguyên khóa.
+Tập này là **validation synthetic chọn theo điểm và lấy mẫu bổ sung**. Tỷ lệ theo nhóm chỉ mô tả 60 dòng đã rà. Nhãn bất thường chèn sẵn thuộc dữ liệu mô phỏng và cần báo cáo riêng với nhãn nhận xét thủ công. Tại thời điểm chuẩn bị phiếu, tập test cuối kỳ giữ khóa; trạng thái hiện tại đã đánh giá một lần theo audit final-test.
 
 ## Trạng thái bàn giao
 
 - Đã kiểm tra phiên bản, hash và cấu trúc bộ mẫu, đồng thời chuẩn bị tiêu chí và phiếu gán nhãn.
 - Cột nhãn nguồn có **Duy 0/60, Khoa 0/60**. Chưa có số bất đồng hay kết luận cảnh báo sai.
-- Còn chờ Nhân xác nhận nguồn theo #10, hai lượt rà độc lập và biên bản thống nhất. Hồ sơ này dùng để review cách chuẩn bị #14.
+- Nhân đã xác nhận nguồn; phương pháp hai người ban đầu được thay bằng hai lượt AI theo ủy quyền và chấp nhận của Khoa. Không tự điền hoặc nhận danh tính người khác.

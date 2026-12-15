@@ -1,11 +1,8 @@
 # Hồ sơ khóa cấu hình trước nghiệm thu ML cuối — 15/12/2026
 
-**Trạng thái: chờ Khoa xác nhận trước mở test.** Mã ứng viên hiện hành trong
-[preflight.json](preflight.json): `9cc467467664abe56e8e2523a32f69fcb090e70b`,
-đã tích hợp develop `87320d2`. Bản E2E đầy đủ trước đó là `e6846c0`;
-bản hiện hành bổ sung xử lý trạng thái audit chưa hoàn chỉnh và tài liệu.
-Các hash evaluate/guard/renderer/config/model/dữ liệu được ghi riêng để kiểm tra
-trước thao tác mở test; không coi kết quả E2E cũ là kiểm chứng cùng SHA hiện tại.
+**Trạng thái: đã đánh giá test đúng một lần sau xác nhận Khoa.** Audit `2026-12-15T18:39:52.772519+07:00`, `unlock_count=1`, không chạy lại. RandomForest MAE test **317,216.29 VND**, RMSE **428,210.33 VND**, cải thiện **86.40%** so baseline trên **64 cửa sổ** (8 hồ sơ × 8). F4: **44/779 cảnh báo (5.65%)**, ngưỡng cố định `0.07651422320743163`.
+
+Kết quả và dấu vết đầy đủ tại [final-test/](final-test/README.md). Source thực thi `97b89ef` chỉ thêm bản ghi xác nhận vào ứng viên `e481f2c`; các hash model/config/data/evaluate/guard/renderer đã đối chiếu preflight. Model v1.0.0 giữ nguyên. PR #65 chờ review/CI trước tích hợp; các nội dung chuẩn bị dưới đây được giữ để truy vết.
 
 ## Cấu hình đề nghị giữ cố định
 
@@ -44,7 +41,7 @@ mới cài 73 gói frozen trên Windows/Python 3.12.10, SQLite riêng. Giới h�
 kiểm chứng tự động bởi Codex trên máy Khoa; không thay bằng chứng một người
 thứ hai cài trên máy khác, không chứng nhận Android hoặc MB thật.
 
-Khoa xác nhận cấu hình/hash trên và chấp nhận phương pháp rà AI thay hai người.
+Khoa đã xác nhận cấu hình/hash và chấp nhận phương pháp rà AI thay hai người; lần chạy được ghi ở final-test/. Phần quy trình sau là mô tả trước khi thực hiện.
 Sau xác nhận, kiểm lại hash và audit trên đúng ứng viên, chạy lệnh ghi trong
 `preflight.json` **một lần**. Nếu phát hiện lần chạy trước, dừng để đối chiếu.
 Không đổi model, đặc trưng, ngưỡng, split hoặc seed từ kết quả test; mục tiêu không

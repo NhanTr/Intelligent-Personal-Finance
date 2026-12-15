@@ -10,7 +10,8 @@
     "synthetic_anomaly_eval.json": "9a4534d36fb97c4aad99a5f11a405e7ae40b4ebb93532c50e1bbc2d3af12843c",
     "test_evaluation_lock.json": "3de4b1afdc84e072b1500ed6246c809c733649288a618a47f49cd5d04051a501",
     "test_metrics.json": "42d30db9eb6fa34b0322cc46544ef8ae82d16830ae8ee7b840859b7583d6e3d1",
-    "validation_metrics.json": "c9f679e948a165a0db51ae52a6f13a111fe4551e6ac35a8d0048951be1038624"
+    "validation_metrics.json": "c9f679e948a165a0db51ae52a6f13a111fe4551e6ac35a8d0048951be1038624",
+    "approved-preflight.json": "0a6d1cbb67eefd3b9a01c8e7108599dc35695cf2f005ec3b4d4a687c01d84a47"
   },
   "post_run_frozen_input_hashes": "all match preflight",
   "unlock_count": 1,

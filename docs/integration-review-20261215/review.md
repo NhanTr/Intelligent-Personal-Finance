@@ -50,10 +50,9 @@ trong mã và kiểm thử thực thi. Đây không phải chứng nhận tuyệ
 Mỗi PR được cập nhật với develop, review và đủ năm check xanh trước merge;
 giữ nhánh phiên bản. #54 đóng do được thay thế bởi #64. #57 giữ ngoài phạm vi.
 PR bổ sung #65 chưa merge: cần người khác review phần Khoa, CI commit cuối và
-xác nhận cụ thể trước mở test. Nhân/Duy đã được request review, chưa có approval
+Khoa đã xác nhận và test đã chạy đúng một lần; xem final-test/. Nhân/Duy đã được request review, chưa có approval
 tại thời điểm ghi biên bản.
 
-Khoa chốt ngoại lệ phương pháp AI và cấu hình/hash trước mở test một lần.
-Sau đó đồng bộ kết quả thực đo vào model card, chương/slide và signoff. #5 cần
+Khoa đã chốt ngoại lệ phương pháp AI và cấu hình/hash; test đã đánh giá một lần và kết quả được đồng bộ vào model card, chương/slide/signoff. #5 cần
 chủ repo đối chiếu approval và xử lý phát hành #57 riêng. Chỉ đóng #14/#17/#19/
 #24/#25 khi phần nghiệm thu tương ứng có bằng chứng đủ và được chốt.

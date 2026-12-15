@@ -1,6 +1,6 @@
 # Bàn giao Chương Báo cáo Dữ liệu/ML/Thực nghiệm và Slide Kỹ thuật — `N4-01` (#19)
 
-> **Rà tích hợp 15/12/2026:** đây là bàn giao chương/slide ở trạng thái trước đánh giá test cuối. Kết quả 60 mẫu mới là hai lượt AI được Khoa ủy quyền, không phải hai người độc lập; xem [hồ sơ phương pháp](../../qa/issue-14/ai-review-20261215/summary.json). Cấu hình/model vẫn v1.0.0; #19 còn mở đến khi đối chiếu kết quả test và nghiệm thu cuối.
+> **Rà tích hợp 15/12/2026:** đã cập nhật kết quả test một lần sau xác nhận Khoa; audit và metrics tại [final-test/](../integration-review-20261215/final-test/README.md). Kết quả 60 mẫu mới là hai lượt AI được Khoa ủy quyền, không phải hai người độc lập; xem [hồ sơ phương pháp](../../qa/issue-14/ai-review-20261215/summary.json). Cấu hình/model vẫn v1.0.0; #19 còn chờ nghiệm thu PR #65; bảng số test đã được đối chiếu từ metrics.
 
 - **Issue:** [#19 — `[N4-01]` Hoàn thiện chương dữ liệu/ML/thực nghiệm và slide kỹ thuật](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/19)
 - **Người thực hiện:** Nhân (`@NhanTr`)
@@ -34,22 +34,22 @@
 
 ## 2. Bảng Đối soát Số liệu Khóa Giữa Mã nguồn — Báo cáo — Slide — Demo
 
-Mọi con số trích dẫn trong báo cáo và slide đã được đối chiếu khớp 100% với tệp JSON gốc và màn hình Flutter Demo tại `docs/issue-27/`:
+Các số validation/benchmark/demo giữ nguồn lịch sử của Nhân/Duy. Bảng test và rà AI đã được Codex cập nhật từ nguồn mới sau xác nhận Khoa; test không phải số hiển thị trong video demo cũ tại `docs/issue-27/`.
 
 | Chỉ số / Hạng mục | Giá trị chuẩn bắt buộc thống nhất | Nguồn xác thực |
 | :--- | :--- | :--- |
 | Quy mô tập `synthetic` | `9` hồ sơ (`8` hồ sơ 300 ngày + `1` hồ sơ ngắn 14 ngày), `4,182` giao dịch hợp lệ (`116` chuyển khoản nội bộ đã tách) | `docs/eda_report.md` |
-| Mốc chia thời gian `60/20/20` | `train`: `01/01–29/06/2026` · `val`: `30/06–28/08/2026` · `test` *(đang khóa)*: `29/08–27/10/2026` | `artifacts/synthetic/split_manifest.json` |
+| Mốc chia thời gian `60/20/20` | `train`: `01/01–29/06/2026` · `val`: `30/06–28/08/2026` · `test` *(đã đánh giá một lần)*: `29/08–27/10/2026` | `artifacts/synthetic/split_manifest.json` |
 | Lịch sử tối thiểu & Tầm dự báo F3 | Tối thiểu **`28` ngày** lịch sử; dự báo tổng chi **`7` ngày tiếp theo** (VND); **không quy đổi 7 ngày thành tháng** | `configs/default.yaml`, `ML_INTEGRATION_CONTRACT.md` |
 | Kết quả F3 Validation (`n = 64`) | Baseline MAE `2,325,125` · LinearReg MAE `1,009,690` (`+56.57%`) · **RandomForest MAE `500,308 VND` (`+78.48%`, RMSE `1,024,847 VND`)** | `validation_metrics.json` |
 | Số dự báo Demo tài khoản `U001` | Ngày gốc `2026-08-21` → dự báo kỳ `22–28/08/2026`: **`709,187.02 VND`** (hiển thị làm tròn trên UI: **`709.187 VND`**) | `tests/test_api_ml.py`, `docs/issue-27/chuong-ui-kiem-thu.md` |
 | Kết quả F4 Validation (`n = 782`) | `IsolationForest` (`threshold = 0.076514`), cảnh báo **`40 / 782` (`5.12%`)** — điểm bất thường **không phải xác suất gian lận** | `validation_metrics.json` |
 | Kết quả F4 Chèn mô phỏng tách riêng (`n = 461`) | `48` bất thường chèn thật; báo `69` cảnh báo (`45` TP, `24` FP, `3` FN) → `Precision = 0.652`, `Recall = 0.938`, `F1 = 0.769` | `synthetic_anomaly_eval.json` |
-| Trạng thái Tập `Test` & Rà thủ công `#14` | Tập `test` **ĐANG KHÓA (`unlock_count = 0`)** chờ chốt `#17` ([PR #59](https://github.com/NhanTr/Intelligent-Personal-Finance/pull/59)); phiếu 60 mẫu `#14` đang chờ đối chiếu 2 lượt độc lập | `docs/model_card.md`, `qa/issue-14/README.md` |
+| Trạng thái Tập `Test` & Rà validation `#14` | `unlock_count=1`; RF MAE 317,216.29 VND, cải thiện 86.40%; hai lượt AI 58 hợp lý + 2 thiếu ngữ cảnh/lượt theo ngoại lệ Khoa chốt | [Audit/metrics](../integration-review-20261215/final-test/README.md), `qa/issue-14/README.md` |
 | Hiệu năng suy luận (`SLA <= 3.0s`) | Python ML (`25` lần, macOS arm64 Py3.12.11): `Mean = 71.00 ms`, **`P95 = 75.60 ms`**, `Max = 103.50 ms`; HTTP API (`20` lần/API): Forecast **`P95 = 78.63 ms`**, Anomaly **`P95 = 147.39 ms`** | `latency_benchmark.json`, `docs/issue-27/demo/latency.json` |
 
 ---
 
-## 3. Quy trình Cập nhật 1 Dòng Sau Khi Mở Khóa Tập `Test` tại `#17`
+## 3. Kết quả test đã đồng bộ
 
-Để tuân thủ tuyệt đối nguyên tắc **không mở khóa tập `test` chỉ để viết báo cáo**, mục kết quả tập `test` độc lập trong chương báo cáo hiện ghi đúng trạng thái khóa kiểm toán (`unlock_count = 0`). Ngay sau khi `@KhoaTryHard` phê duyệt khóa cấu hình tại `#17` và chạy lệnh 1-shot `--unlock-test`, chỉ cần chép bảng `test_metrics.json` vào khung chờ sẵn ở **Mục 4.3** của `chuong-du-lieu-ml-thuc-nghiem.md` mà không thay đổi bất kỳ lập luận, mô hình hay ngưỡng nào.
+Lần mở test duy nhất sau xác nhận Khoa có `unlock_count=1`. Mục 4.3 của chương báo cáo, model card và nội dung slide dùng cùng `test_metrics.json`. Các lần diễn tập đọc kết quả đã lưu; không chạy `--unlock-test` để tái tạo báo cáo. Audit/log/hash nằm trong [final-test/](../integration-review-20261215/final-test/README.md).

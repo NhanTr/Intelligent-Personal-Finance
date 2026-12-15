@@ -1,5 +1,5 @@
 {
-  "status": "pending_user_approval",
+  "status": "evaluated_once_pending_pr_review",
   "source_commit": "9cc467467664abe56e8e2523a32f69fcb090e70b",
   "dataset": "synthetic",
   "config_hash": "1968cd04cb6f343d",
@@ -44,8 +44,8 @@
       "hop_ly": 30
     }
   },
-  "test_evaluation_performed": false,
-  "unlock_count": 0,
+  "test_evaluation_performed": true,
+  "unlock_count": 1,
   "planned_command": "uv run --no-sync python scripts/evaluate.py --dataset synthetic --root .cache/ml-final-evaluation --unlock-test --reason \"Khoa approved final frozen v1.0.0 evaluation, AI review exception documented (#17)\"",
   "policy": "Freeze model, features, threshold, split and seed before test. No tuning/promoting/retraining from final test. Preserve all outputs even if result misses target.",
   "prior_automatic_candidate": "e6846c0f3190f86a9c7ee68aeca7bda36bd662cd",
@@ -62,5 +62,9 @@
     "tracked_notebook_output_count": 0,
     "colab_package_available_locally": false,
     "limitation": "Cannot inspect unshared machines/Colab sessions; Nhan prior audit is historical handoff, not proof of all external execution."
-  }
+  },
+  "executed_source_commit": "97b89ef73b8980fc8f13b8add876f20ac949a3d1",
+  "test_evaluation_audit_at": "2026-12-15T18:39:52.772519+07:00",
+  "authorization_record": "final-test/authorization.json",
+  "results": "final-test/test_metrics.json"
 }
