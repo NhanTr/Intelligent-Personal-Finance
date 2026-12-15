@@ -1,0 +1,44 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0 -- D:\University\nam4_ki1\PTHTTM\IPF-acceptance\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\University\nam4_ki1\PTHTTM\IPF-acceptance
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.8
+collecting ... collected 33 items
+
+qa/e2e/test_banking_runtime.py::test_pagination_failure_is_atomic_then_process_restart_catches_up PASSED [  3%]
+qa/e2e/test_banking_runtime.py::test_retry_after_cannot_be_bypassed_by_manual_sync_and_webhooks PASSED [  6%]
+qa/e2e/test_banking_runtime.py::test_reconciliation_preserves_rows_and_manual_category_on_resync PASSED [  9%]
+qa/e2e/test_banking_runtime.py::test_one_bank_internal_transfer_and_other_owner_cannot_access PASSED [ 12%]
+qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T02] PASSED [ 15%]
+qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T03] PASSED [ 18%]
+qa/e2e/test_flutter_regression.py::test_invalid_transaction_form[T04] PASSED [ 21%]
+qa/e2e/test_flutter_regression.py::test_T07_combined_filters PASSED      [ 24%]
+qa/e2e/test_flutter_regression.py::test_transaction_csv_removed PASSED   [ 27%]
+qa/e2e/test_flutter_regression.py::test_T13_T14_T42_account_isolation PASSED [ 30%]
+qa/e2e/test_flutter_regression.py::test_T15_requires_session PASSED      [ 33%]
+qa/e2e/test_flutter_regression.py::test_T17_T37_dashboard_zero_and_new_spending PASSED [ 36%]
+qa/e2e/test_flutter_regression.py::test_savings_boundaries[T18] PASSED   [ 39%]
+qa/e2e/test_flutter_regression.py::test_savings_boundaries[T19] PASSED   [ 42%]
+qa/e2e/test_flutter_regression.py::test_savings_boundaries[T20] PASSED   [ 45%]
+qa/e2e/test_flutter_regression.py::test_savings_boundaries[T38] PASSED   [ 48%]
+qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-zero] PASSED [ 51%]
+qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-negative] PASSED [ 54%]
+qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-T40-day-27] PASSED [ 57%]
+qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T40-day-28] PASSED [ 60%]
+qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-empty] PASSED [ 63%]
+qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[missing] PASSED [ 66%]
+qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[corrupt] PASSED [ 69%]
+qa/e2e/test_flutter_regression.py::test_T24_T25_T27_T41_alert_details_and_feedback PASSED [ 72%]
+qa/e2e/test_flutter_regression.py::test_T41_empty_alerts PASSED          [ 75%]
+qa/e2e/test_flutter_regression.py::test_T26_T30_reject_stale_and_offline_feedback PASSED [ 78%]
+qa/e2e/test_flutter_regression.py::test_T28_missing_seed_csv PASSED      [ 81%]
+qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[expired] PASSED [ 84%]
+qa/e2e/test_flutter_regression.py::test_session_expiry_returns_to_login[revoked] PASSED [ 87%]
+qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[1360-900] PASSED [ 90%]
+qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[390-844] PASSED [ 93%]
+qa/e2e/test_flutter_regression.py::test_cash_checkpoint_edit_delete_and_restart PASSED [ 96%]
+qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits PASSED [100%]
+
+- generated xml file: D:\University\nam4_ki1\PTHTTM\IPF-acceptance\.cache\review-auto\flutter-regression\junit.xml -
+======================= 33 passed in 390.08s (0:06:30) ========================

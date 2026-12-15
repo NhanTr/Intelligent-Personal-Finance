@@ -1,0 +1,16 @@
+00:00 +0: loading D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart
+00:00 +0: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Fixture giao dịch chỉ chấp nhận số nguyên VND dương trong giới hạn
+00:00 +1: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Thời điểm ghi giao dịch cần giờ, múi giờ và tối đa 6 số lẻ
+00:00 +2: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Chọn ngày giờ giữ giây và microsecond của giao dịch
+00:00 +3: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Ngày cuối năm 9999 hợp lệ khi chọn giờ theo UTC+7
+00:00 +4: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Trục tiền dùng đơn vị tiếng Việt ở màn hình hẹp
+00:00 +5: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Cảnh báo dịch mã danh mục và quy đổi đúng giờ Việt Nam
+00:00 +6: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Biểu đồ so sánh tuần từ thứ Hai đến ngày kết thúc đã chọn
+00:00 +7: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Biểu đồ so sánh tháng trước trọn tháng và tháng này tới ngày chọn
+00:00 +8: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: D2 tính đúng bộ mẫu 10, 8 và 7 tháng
+00:00 +9: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: D2 làm tròn chi lên đến đồng trước khi tính số tháng
+00:00 +10: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Mục tiêu đã đủ là 0 tháng, tiết kiệm không dương thì chưa đạt
+00:00 +11: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Dự báo và phản hồi cảnh báo dùng dữ liệu đúng phiên demo
+00:00 +12: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/finance_test.dart: Baseline dùng đúng tài khoản, khoảng bảy ngày và chỉ tính chi
+00:01 +13: D:/University/nam4_ki1/PTHTTM/IPF-acceptance/mobile/test/navigation_test.dart: Điều hướng trên màn hình hẹp sau khi đăng nhập demo
+00:06 +14: All tests passed!
