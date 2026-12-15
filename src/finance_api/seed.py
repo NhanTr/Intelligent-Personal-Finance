@@ -12,10 +12,12 @@ from pydantic import Field, model_validator
 
 from .db import Database
 from .models import SeedTransaction, StrictModel
-from .security import hash_password
+from .security import hash_password, verify_password
 
 
 DEMO_USERS = {"user_001", "user_002", "user_003"}
+QA_USERS = ("qa_a", "qa_b")
+QA_PASSWORD = "123456789123"
 COLUMNS = ["transaction_id", "user_id", "timestamp", "type", "amount_vnd", "category", "is_internal_transfer", "note"]
 
 
@@ -152,3 +154,32 @@ def seed_demo(db: Database, manifest_path: Path) -> int:
             conn.rollback()
             raise
     return len(rows)
+
+
+def seed_qa_accounts(db: Database) -> dict[str, list[str]]:
+    """Explicit local demo setup; preserve ledger data and unrelated users."""
+    db.validate()
+    result: dict[str, list[str]] = {"created": [], "reset": [], "unchanged": []}
+    created_at = datetime.now(timezone.utc).isoformat(timespec="microseconds")
+    with db.connect() as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("SELECT 1 FROM users WHERE demo_dataset_id IS NOT NULL LIMIT 1").fetchone():
+            raise ValueError("Use a separate database for personal QA accounts, not the sample dataset")
+        for user_id in QA_USERS:
+            existing = conn.execute("SELECT password_hash FROM users WHERE user_id=?", (user_id,)).fetchone()
+            if existing is None:
+                conn.execute("INSERT INTO users(user_id,password_hash,created_at) VALUES (?,?,?)",
+                             (user_id, hash_password(QA_PASSWORD), created_at))
+                result["created"].append(user_id)
+            else:
+                try:
+                    matches = verify_password(QA_PASSWORD, existing["password_hash"])
+                except (ValueError, TypeError):
+                    matches = False
+                if matches:
+                    result["unchanged"].append(user_id)
+                    continue
+                conn.execute("UPDATE users SET password_hash=? WHERE user_id=?", (hash_password(QA_PASSWORD), user_id))
+                conn.execute("DELETE FROM sessions WHERE user_id=?", (user_id,))
+                result["reset"].append(user_id)
+    return result
