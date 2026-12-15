@@ -1,8 +1,11 @@
 # Hồ sơ khóa cấu hình trước nghiệm thu ML cuối — 15/12/2026
 
-**Trạng thái: chờ Khoa xác nhận trước mở test.** Mã ứng viên được định danh trong
-[preflight.json](preflight.json): `e6846c0f3190f86a9c7ee68aeca7bda36bd662cd`.
-Các thay đổi tiếp theo về tài liệu không đổi hash của mã ML, config, model hoặc dữ liệu.
+**Trạng thái: chờ Khoa xác nhận trước mở test.** Mã ứng viên hiện hành trong
+[preflight.json](preflight.json): `9cc467467664abe56e8e2523a32f69fcb090e70b`,
+đã tích hợp develop `87320d2`. Bản E2E đầy đủ trước đó là `e6846c0`;
+bản hiện hành bổ sung xử lý trạng thái audit chưa hoàn chỉnh và tài liệu.
+Các hash evaluate/guard/renderer/config/model/dữ liệu được ghi riêng để kiểm tra
+trước thao tác mở test; không coi kết quả E2E cũ là kiểm chứng cùng SHA hiện tại.
 
 ## Cấu hình đề nghị giữ cố định
 

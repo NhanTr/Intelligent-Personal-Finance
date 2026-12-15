@@ -45,6 +45,14 @@ trong mã và kiểm thử thực thi. Đây không phải chứng nhận tuyệ
 
 ## Điều kiện còn lại
 
+Đã squash merge #55 → `49c14b3`, #56 → `ddcb3b3`, #59 → `1a5bd3a`,
+#58 → `70c3e3e`, #60 → `3b5ae42`, #61 → `4413afc`, #62 → `87320d2`.
+Mỗi PR được cập nhật với develop, review và đủ năm check xanh trước merge;
+giữ nhánh phiên bản. #54 đóng do được thay thế bởi #64. #57 giữ ngoài phạm vi.
+PR bổ sung #65 chưa merge: cần người khác review phần Khoa, CI commit cuối và
+xác nhận cụ thể trước mở test. Nhân/Duy đã được request review, chưa có approval
+tại thời điểm ghi biên bản.
+
 Khoa chốt ngoại lệ phương pháp AI và cấu hình/hash trước mở test một lần.
 Sau đó đồng bộ kết quả thực đo vào model card, chương/slide và signoff. #5 cần
 chủ repo đối chiếu approval và xử lý phát hành #57 riêng. Chỉ đóng #14/#17/#19/

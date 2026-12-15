@@ -1,6 +1,6 @@
 {
   "status": "pending_user_approval",
-  "source_commit": "e6846c0f3190f86a9c7ee68aeca7bda36bd662cd",
+  "source_commit": "9cc467467664abe56e8e2523a32f69fcb090e70b",
   "dataset": "synthetic",
   "config_hash": "1968cd04cb6f343d",
   "seed": 42,
@@ -47,5 +47,20 @@
   "test_evaluation_performed": false,
   "unlock_count": 0,
   "planned_command": "uv run --no-sync python scripts/evaluate.py --dataset synthetic --root .cache/ml-final-evaluation --unlock-test --reason \"Khoa approved final frozen v1.0.0 evaluation, AI review exception documented (#17)\"",
-  "policy": "Freeze model, features, threshold, split and seed before test. No tuning/promoting/retraining from final test. Preserve all outputs even if result misses target."
+  "policy": "Freeze model, features, threshold, split and seed before test. No tuning/promoting/retraining from final test. Preserve all outputs even if result misses target.",
+  "prior_automatic_candidate": "e6846c0f3190f86a9c7ee68aeca7bda36bd662cd",
+  "develop_commit": "87320d2f892d36557ee232a2bb306dcd7a89e970",
+  "source_files_sha256_lf": {
+    "scripts/evaluate.py": "63a891f2b03b850392db949b37db23413fa99478a8c672627b5ddc87cb0e3995",
+    "src/finance_ml/reporting/model_card.py": "75cc745d47db03f8ba43831c3db69973fa23e54ce95ff94ce1ad56948455910f",
+    "src/finance_ml/evaluation/test_guard.py": "f7ad38ac45e04659f5c51b88583d6b4c58c5b224a03675803e704daa7d66e401"
+  },
+  "additional_validation": "Nine reporting/guard tests passed for incomplete-audit state fix; full CI on PR #65 is required separately from earlier e6846c0 E2E.",
+  "audit_scan": {
+    "git_log_all_test_artifacts": "",
+    "local_final_test_artifacts": [],
+    "tracked_notebook_output_count": 0,
+    "colab_package_available_locally": false,
+    "limitation": "Cannot inspect unshared machines/Colab sessions; Nhan prior audit is historical handoff, not proof of all external execution."
+  }
 }
