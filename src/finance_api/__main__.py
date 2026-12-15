@@ -11,7 +11,7 @@ from .config import Settings
 from .db import Database, SCHEMA_VERSION
 from .models import ID_PATTERN
 from .security import hash_password
-from .seed import seed_demo
+from .seed import seed_demo, seed_qa_accounts
 
 
 def main() -> int:
@@ -25,6 +25,7 @@ def main() -> int:
     webhook.add_argument("--port", type=int, default=8001)
     seed = commands.add_parser("seed-demo", help="Seed only an empty initialized DB")
     seed.add_argument("--manifest", type=Path, required=True)
+    commands.add_parser("seed-qa-accounts", help="Create/reset qa_a and qa_b with fixed local demo credentials; preserve financial data")
     serve = commands.add_parser("serve", help="Serve 127.0.0.1:8000 with one worker and no proxy-header trust")
     serve.add_argument("--port", type=int, default=8000, metavar="PORT")
     serve.add_argument("--web-dir", type=Path, help="Serve a built Flutter web client at the same origin")
@@ -37,6 +38,11 @@ def main() -> int:
             print(f"DB schema ready (version {SCHEMA_VERSION}); existing records preserved.")
         elif args.command == "seed-demo":
             print(f"Seeded three demo accounts and {seed_demo(db, args.manifest)} transactions.")
+        elif args.command == "seed-qa-accounts":
+            result = seed_qa_accounts(db)
+            print(f"QA accounts ready in {db.path.resolve()}")
+            for action, users in result.items():
+                print(f"{action}: {', '.join(users) or '-'}")
         elif args.command == "create-user":
             db.validate()
             if len(args.user_id) > 128 or not re.fullmatch(ID_PATTERN, args.user_id):
