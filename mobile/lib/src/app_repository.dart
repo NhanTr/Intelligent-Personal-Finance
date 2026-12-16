@@ -121,6 +121,70 @@ class ApiRepository implements AppRepository {
   final http.Client _client;
   final Uri _base;
   String? _token;
+  String? _csrf;
+  bool _cookieSession = false;
+  int _generation = 0;
+  Map<String, dynamic> authConfig = const {};
+  Map<String, dynamic> profile = const {};
+  Map<String, dynamic> onboarding = const {};
+  Uri get googleLoginUrl => _uri('/auth/google/start');
+  bool get signedIn => userId != null;
+  String get displayName =>
+      (profile['display_name'] as String?)?.isNotEmpty == true
+      ? profile['display_name'] as String
+      : userId ?? '';
+
+  Future<void> initialize() async {
+    authConfig = _json(
+      await _request('GET', '/auth/config', authenticated: false),
+    );
+    if (kIsWeb) await restoreSession();
+  }
+
+  Future<bool> restoreSession() async {
+    try {
+      final data = _json(
+        await _request('GET', '/auth/session', authenticated: false),
+      );
+      _cookieSession = true;
+      _csrf = data['csrf_token'] as String?;
+      profile = (data['profile'] as Map<String, dynamic>?) ?? {};
+      await _acceptUser(data['user'] as Map<String, dynamic>);
+      return true;
+    } on RequestFailure catch (e) {
+      if (e.status != 401) rethrow;
+      _clear();
+      return false;
+    }
+  }
+
+  Future<void> refreshOnboarding() async {
+    if (!isDemo) onboarding = await bankingRequest('GET', '/onboarding');
+  }
+
+  Future<Uri> linkGoogle(String password) async {
+    final data = _json(
+      await _request('POST', '/auth/google/link', body: {'password': password}),
+    );
+    return Uri.parse(data['authorization_url'] as String);
+  }
+
+  Future<void> _acceptUser(Map<String, dynamic> user) async {
+    userId = user['user_id'] as String;
+    final demo = user['demo_context'] as Map<String, dynamic>?;
+    isDemo = demo != null;
+    final window = user['tracking_window'] as Map<String, dynamic>?;
+    _forecastOrigin = demo == null
+        ? (window == null ? null : parseDay(window['end_date'] as String))
+        : parseDay(demo['forecast_as_of_date'] as String);
+    final result = _json(await _request('GET', '/categories'));
+    _categories = Map.unmodifiable({
+      for (final row in (result['items'] as List).cast<Map<String, dynamic>>())
+        row['code'] as String: row['label'] as String,
+    });
+    await refreshOnboarding();
+  }
+
   DateTime? _forecastOrigin;
   Map<String, String> _categories = const {};
   String? userId;
@@ -155,10 +219,13 @@ class ApiRepository implements AppRepository {
     bool authenticated = true,
     bool notifyExpired = true,
   }) async {
+    final generation = _generation;
     final token = authenticated ? _token : null;
-    if (authenticated && token == null)
+    if (authenticated && token == null && !_cookieSession)
       throw const RequestFailure('Phiên đã kết thúc.', status: 401);
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    if (authenticated && _cookieSession && _csrf != null)
+      request.headers['X-CSRF-Token'] = _csrf!;
     final http.Response response;
     try {
       response = await _client
@@ -174,7 +241,7 @@ class ApiRepository implements AppRepository {
         'Không kết nối được máy chủ. Kiểm tra kết nối rồi thử lại.',
       );
     }
-    if (authenticated && _token != token) {
+    if (authenticated && (_token != token || generation != _generation)) {
       throw const RequestFailure('Phiên đã thay đổi.', status: 401);
     }
     final status = response.statusCode;
@@ -219,6 +286,11 @@ class ApiRepository implements AppRepository {
   }
 
   void _clear() {
+    _generation++;
+    _cookieSession = false;
+    _csrf = null;
+    profile = const {};
+    onboarding = const {};
     _token = null;
     userId = null;
     isDemo = true;
@@ -232,43 +304,31 @@ class ApiRepository implements AppRepository {
       signInPersonal('user_${account.id.substring(1)}', password);
 
   Future<void> signInPersonal(String id, String password) async {
+    _clear();
     final response = await _request(
       'POST',
-      '/auth/login',
+      kIsWeb ? '/auth/web/login' : '/auth/login',
       authenticated: false,
       body: {'user_id': id, 'password': password},
     );
     final data = _json(response);
-    final user = data['user'] as Map<String, dynamic>;
-    final demo = user['demo_context'] as Map<String, dynamic>?;
-    userId = user['user_id'] as String;
-    isDemo = demo != null;
-    _token = data['access_token'] as String;
-    final window = user['tracking_window'] as Map<String, dynamic>?;
-    _forecastOrigin = demo == null
-        ? (window == null ? null : parseDay(window['end_date'] as String))
-        : parseDay(demo['forecast_as_of_date'] as String);
-    try {
-      final result = _json(await _request('GET', '/categories'));
-      _categories = Map.unmodifiable({
-        for (final row
-            in (result['items'] as List).cast<Map<String, dynamic>>())
-          row['code'] as String: row['label'] as String,
-      });
-    } on Exception {
+    if (kIsWeb) {
+      await restoreSession();
+    } else {
+      _token = data['access_token'] as String;
       try {
+        await _acceptUser(data['user'] as Map<String, dynamic>);
+      } on Exception {
         await signOut();
-      } on RequestFailure {
-        // signOut clears local state even if the backend is unavailable.
+        rethrow;
       }
-      rethrow;
     }
   }
 
   @override
   Future<void> signOut() async {
     try {
-      if (_token != null)
+      if (_token != null || _cookieSession)
         await _request('POST', '/auth/logout', notifyExpired: false);
     } finally {
       _clear();

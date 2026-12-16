@@ -61,7 +61,44 @@ class LedgerScreenState extends State<LedgerScreen> {
     }
   }
 
-  Future<void> addEntry() => _edit();
+  Future<void> addEntry() async {
+    final repo = widget.repository;
+    if (repo is ApiRepository && !repo.isDemo) {
+      try {
+        final setup = await repo.bankingRequest('GET', '/onboarding');
+        final wallets = await repo.bankingRequest('GET', '/wallets');
+        if (!mounted) return;
+        if (setup['tracking_mode'] == 'bank' &&
+            !(wallets['items'] as List).cast<Map>().any(
+              (w) => w['kind'] == 'cash',
+            )) {
+          await showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Thiết lập ví tiền mặt'),
+              content: const Text(
+                'Bạn đang chỉ theo dõi ngân hàng. Mở Ví & NH, tạo ví tiền mặt và xác nhận số dư để nhập giao dịch này.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Đã hiểu'),
+                ),
+              ],
+            ),
+          );
+          return;
+        }
+      } on RequestFailure catch (error) {
+        if (mounted)
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(error.message)));
+        return;
+      }
+    }
+    await _edit();
+  }
 
   Future<void> _edit([Entry? existing]) async {
     if (_writing) return;

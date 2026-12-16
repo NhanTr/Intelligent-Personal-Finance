@@ -101,6 +101,8 @@ def main():
         else:
             os.environ['FINANCE_SEPAY_KEY'] = previous_key
         with serve(app) as base, serve(gateway) as gateway_base, sync_playwright() as playwright:
+            from dataclasses import replace
+            app.state.settings = replace(app.state.settings, app_origin=base)
             browser = playwright.chromium.launch()
             page = browser.new_page(viewport={'width': 1360, 'height': 1000}, locale='vi-VN')
             errors = []
@@ -147,13 +149,13 @@ def main():
                 return result.json() if status!=204 else None
             try:
                 page.goto(base)
-                page.get_by_role('switch',name='Tài khoản cá nhân',exact=True).click(force=True)
+                button('Dùng tài khoản hiện có')
                 fill('Tên đăng nhập','personal-demo')
                 fill('Mật khẩu','local-test-password')
-                login=response('POST','/auth/login',lambda:button('Vào không gian tài chính'))
+                login=response('POST','/auth/web/login',lambda:button('Vào không gian tài chính'))
                 expect(page.get_by_text(re.compile(r'^personal-demo(?:\s|$)')).first).to_be_attached()
                 expect(page.get_by_text(re.compile(r'^U001(?:\s|$)'))).to_have_count(0)
-                headers={'Authorization':'Bearer '+login['access_token']}
+                headers={'Authorization':'Bearer '+next(c['value'] for c in page.context.cookies() if c['name']=='somay_session')}
                 page.get_by_text('Ví & NH',exact=True).first.click(force=True)
                 response('POST','/wallets',lambda:button('Tạo ví tiền mặt'))
                 with httpx.Client(base_url=base,headers=headers) as http:
@@ -169,12 +171,13 @@ def main():
                     cid=connected['connection']['connection_id']
                     secret=connected['webhook_secret']
                     assert page.get_by_label('API token SePay',exact=True).input_value()==''
-                    page.get_by_role('checkbox',name='MBBank · MBBank 111',exact=True).click(force=True)
-                    page.get_by_role('checkbox',name='VCB · VCB 222',exact=True).click(force=True)
+                    page.get_by_role('checkbox',name=re.compile(r'^MBBank · MBBank 111')).click(force=True)
+                    page.get_by_role('checkbox',name=re.compile(r'^VCB · VCB 222')).click(force=True)
                     selected=response('POST','/integrations/sepay/accounts',lambda:button('Theo dõi tài khoản đã chọn'))
                     for a in selected['connection']['accounts']:
                         r=http.put(f"/wallets/{a['wallet_id']}/opening-balance",json={'amount_vnd':1000000,'as_of':opening})
                         assert r.status_code==200,r.text
+                    page.get_by_role('switch',name='Webhook nâng cao (không bắt buộc)',exact=True).click(force=True)
                     fill('Địa chỉ HTTPS tunnel','https://simulated.example.test')
                     response('POST','/integrations/sepay/webhook-url',lambda:button('Cập nhật địa chỉ webhook'))
                     at=(datetime.now(timezone.utc)-timedelta(minutes=1)).isoformat()

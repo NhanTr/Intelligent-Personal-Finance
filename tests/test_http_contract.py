@@ -67,9 +67,9 @@ def test_each_operation_declares_security_and_errors(contract):
             if method not in HTTP_METHODS:
                 continue
             ids.append(operation["operationId"])
-            is_public = path in {"/health", "/auth/login"} or path.startswith("/webhooks/")
+            is_public = path in {"/health", "/auth/login", "/auth/config", "/auth/web/login", "/auth/google/start", "/auth/google/callback"} or path.startswith("/webhooks/")
             assert operation.get("security", contract["security"]) == (
-                [] if is_public else [{"bearerAuth": []}]
+                [] if is_public else [{"bearerAuth": []}, {"cookieAuth": []}]
             )
             if not is_public:
                 assert "401" in operation["responses"]

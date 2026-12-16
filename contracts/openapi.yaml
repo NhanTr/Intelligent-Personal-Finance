@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.3.0
+  version: 0.4.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -9,6 +9,7 @@ servers:
   description: Local demo
 security:
 - bearerAuth: []
+- cookieAuth: []
 tags:
 - name: Health
 - name: Auth
@@ -32,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.3.0
+                contract_version: 0.4.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -112,6 +113,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /auth/logout:
     post:
       operationId: logout
@@ -125,6 +128,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /categories:
     get:
       operationId: listCategories
@@ -150,6 +155,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /transactions:
     get:
       operationId: listTransactions
@@ -182,6 +189,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: start_date
         in: query
@@ -285,6 +294,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -339,6 +350,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
     patch:
       operationId: updateTransaction
       summary: Update mutable fields; scoring-field changes atomically invalidate
@@ -369,6 +382,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -393,6 +408,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /stats:
     get:
       operationId: getStats
@@ -458,6 +475,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: start_date
         in: query
@@ -493,6 +512,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
     put:
       operationId: setBudget
       summary: Replace all five monthly savings assumptions
@@ -521,6 +542,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -602,6 +625,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: as_of_date
         in: query
@@ -713,6 +738,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: transaction_id
         in: query
@@ -771,6 +798,8 @@ paths:
           $ref: '#/components/responses/Error503'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -814,6 +843,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /wallets:
     get:
       summary: List Wallets
@@ -863,8 +894,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     post:
       summary: Create Wallet
       operationId: createCashWallet
@@ -919,14 +953,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /wallets/{wallet_id}/opening-balance:
     put:
       summary: Opening Balance
       operationId: setOpeningBalance
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: wallet_id
         in: path
@@ -985,12 +1023,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
   /wallets/{wallet_id}/checkpoints:
     get:
       summary: Checkpoints
       operationId: listBalanceCheckpoints
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: wallet_id
         in: path
@@ -1042,6 +1083,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
   /balances:
     get:
       summary: Balances
@@ -1091,8 +1134,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay:
     get:
       summary: Connection
@@ -1142,8 +1188,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     put:
       summary: Save Connection
       operationId: saveSepayConnection
@@ -1198,8 +1247,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     delete:
       summary: Disconnect
       operationId: disconnectSepay
@@ -1244,8 +1296,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/accounts:
     post:
       summary: Select Accounts
@@ -1301,8 +1356,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/sync:
     post:
       summary: Sync
@@ -1352,8 +1410,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/rotate-secret:
     post:
       summary: Rotate
@@ -1403,8 +1464,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/webhook-url:
     post:
       summary: Public Url
@@ -1460,8 +1524,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /webhooks/sepay/{connection_id}:
     post:
       summary: Receive
@@ -1540,8 +1607,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     post:
       summary: Create Rule
       operationId: createCategoryRule
@@ -1595,14 +1665,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /category-rules/{rule_id}:
     delete:
       summary: Delete Rule
       operationId: deleteCategoryRule
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: rule_id
         in: path
@@ -1651,6 +1725,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
   /transfers/suggestions:
     get:
       summary: Suggestions
@@ -1700,8 +1776,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /transfers:
     post:
       summary: Link
@@ -1757,14 +1836,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /transfers/{transfer_id}:
     delete:
       summary: Unlink
       operationId: unlinkTransfer
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: transfer_id
         in: path
@@ -1813,6 +1896,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
   /tracking-window:
     put:
       summary: Tracking
@@ -1867,14 +1952,268 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
+  /auth/config:
+    get:
+      summary: Config
+      operationId: getAuthConfig
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+  /auth/web/login:
+    post:
+      summary: Web Login
+      operationId: webLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security: []
+  /auth/session:
+    get:
+      summary: Session
+      operationId: getWebSession
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /auth/google/start:
+    get:
+      summary: Start
+      operationId: startGoogleLogin
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+  /auth/google/link:
+    post:
+      summary: Link
+      operationId: linkGoogleIdentity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordConfirmation'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /auth/google/callback:
+    get:
+      summary: Callback
+      operationId: completeGoogleLogin
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+  /onboarding:
+    get:
+      summary: Get
+      operationId: getOnboarding
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+    put:
+      summary: Put
+      operationId: saveOnboarding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingInput'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: opaque session token
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: somay_session
   schemas:
     TrackingWindow:
       type: object
@@ -2626,19 +2965,20 @@ components:
       - model_version
       - transaction_fingerprint
     Health:
-      type: object
       additionalProperties: false
       properties:
         status:
-          type: string
           const: ok
-        contract_version:
+          default: ok
+          title: Status
           type: string
-          const: 0.3.0
-          default: 0.3.0
-      required:
-      - status
-      - contract_version
+        contract_version:
+          const: 0.4.0
+          default: 0.4.0
+          title: Contract Version
+          type: string
+      title: Health
+      type: object
     ForecastResult:
       properties:
         status:
@@ -3076,29 +3416,60 @@ components:
       - complete
       title: Balances
     BankAccount:
+      additionalProperties: false
       properties:
-        id:
-          type: string
-          title: Id
-        name:
-          type: string
-          title: Name
-        bank_code:
-          type: string
-          title: Bank Code
-        account_number:
-          type: string
-          title: Account Number
-        selected:
+        needs_opening_balance:
+          default: false
+          title: Needs Opening Balance
           type: boolean
+        provider_metadata:
+          additionalProperties: true
+          title: Provider Metadata
+          type: object
+        last_attempt_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Last Attempt At
+        last_success_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Last Success At
+        last_transaction_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Last Transaction At
+        sync_error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Sync Error
+        id:
+          title: Id
+          type: string
+        name:
+          title: Name
+          type: string
+        bank_code:
+          title: Bank Code
+          type: string
+        account_number:
+          title: Account Number
+          type: string
+        selected:
           title: Selected
+          type: boolean
         wallet_id:
           anyOf:
           - type: string
           - type: 'null'
           title: Wallet Id
-      additionalProperties: false
-      type: object
       required:
       - id
       - name
@@ -3107,6 +3478,7 @@ components:
       - selected
       - wallet_id
       title: BankAccount
+      type: object
     ConnectionResult:
       properties:
         connection:
@@ -3129,16 +3501,20 @@ components:
       - transfer_id
       title: LinkedTransfer
     QueuedSync:
+      additionalProperties: false
       properties:
+        request_id:
+          default: 0
+          title: Request Id
+          type: integer
         queued:
-          type: boolean
           const: true
           title: Queued
-      additionalProperties: false
-      type: object
+          type: boolean
       required:
       - queued
       title: QueuedSync
+      type: object
     RotatedSecret:
       properties:
         webhook_secret:
@@ -3172,22 +3548,39 @@ components:
       - connection
       title: SavedConnection
     SepayConnection:
+      additionalProperties: false
       properties:
+        setup_status:
+          default: select_accounts
+          title: Setup Status
+          type: string
+        sync_status:
+          default: idle
+          title: Sync Status
+          type: string
+        requested:
+          default: 0
+          title: Requested
+          type: integer
+        completed:
+          default: 0
+          title: Completed
+          type: integer
         connection_id:
-          type: string
           title: Connection Id
-        status:
           type: string
+        status:
           enum:
           - active
           - disconnected
           title: Status
-        environment:
           type: string
+        environment:
           enum:
           - live
           - sandbox
           title: Environment
+          type: string
         webhook_verified_at:
           anyOf:
           - type: string
@@ -3211,10 +3604,8 @@ components:
         accounts:
           items:
             $ref: '#/components/schemas/BankAccount'
-          type: array
           title: Accounts
-      additionalProperties: false
-      type: object
+          type: array
       required:
       - connection_id
       - status
@@ -3225,6 +3616,7 @@ components:
       - webhook_url
       - accounts
       title: SepayConnection
+      type: object
     TransferSuggestion:
       properties:
         outgoing_id:
@@ -3352,6 +3744,36 @@ components:
       required:
       - items
       title: WalletList
+    OnboardingInput:
+      properties:
+        tracking_mode:
+          type: string
+          enum:
+          - cash
+          - bank
+          - both
+          title: Tracking Mode
+        dismissed:
+          type: boolean
+          title: Dismissed
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - tracking_mode
+      title: OnboardingInput
+    PasswordConfirmation:
+      properties:
+        password:
+          type: string
+          maxLength: 256
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - password
+      title: PasswordConfirmation
   responses:
     Error400:
       description: Bad request.
@@ -3495,6 +3917,12 @@ components:
                   code: NOT_AN_ALERT
                   message: Giao dịch hiện không phải cảnh báo.
                   details: []
+    Error403:
+      description: Cookie request origin or CSRF verification failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
   examples:
     transactionCreate:
       value:

@@ -39,7 +39,7 @@ def serve_flutter(web, db, logs, *, model_pointer=ROOT / "artifacts/models/activ
             [sys.executable, "-m", "finance_api", "--db-path", str(db), "serve",
              "--port", str(port), "--web-dir", str(web)],
             cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-            env={**os.environ, "FINANCE_MODEL_POINTER": str(model_pointer)},
+            env={**os.environ, "FINANCE_MODEL_POINTER": str(model_pointer), "FINANCE_APP_ORIGIN": base},
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
         process_record = logs.parent / "processes.jsonl"
@@ -98,7 +98,10 @@ def response(page, method, path, action, status):
         action()
     reply = captured.value
     assert reply.status == status, (method, path, reply.status)
-    return None if status == 204 else reply.json()
+    data = None if status == 204 else reply.json()
+    if path == '/auth/web/login' and status == 200:
+        data['access_token'] = next(c['value'] for c in page.context.cookies() if c['name']=='somay_session')
+    return data
 
 
 def fill(page, name, value):
@@ -191,10 +194,10 @@ def exercise(page, base, db, output, record):
     expect(page.get_by_role("button", name="Vào không gian tài chính")).to_be_attached(timeout=60000)
     screenshot(page, output, "flutter-login", record)
     fill(page, "Mật khẩu demo", "sai")
-    response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 401)
+    response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 401)
     text(page, "Thông tin đăng nhập không hợp lệ.")
     fill(page, "Mật khẩu demo", "demo")
-    signed_in = response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 200)
+    signed_in = response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 200)
     assert signed_in["user"]["user_id"] == "user_001"
     text(page, "Tổng quan tài chính")
 
@@ -298,7 +301,7 @@ def exercise(page, base, db, output, record):
         page.get_by_role("button", name=re.compile("^Tài khoản demo")).click(force=True)
         page.get_by_role("menuitem", name=re.compile("^U002")).click(force=True)
         fill(page, "Mật khẩu demo", "demo")
-        second = response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 200)
+        second = response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 200)
         assert second["user"]["user_id"] == "user_002"
         nav(page, "Tiết kiệm")
         text(page, "Chưa thể tính kịch bản")
@@ -375,7 +378,7 @@ def main():
                 assert narrow.goto(base, wait_until="domcontentloaded").ok
                 expect(narrow.get_by_role("button", name="Vào không gian tài chính")).to_be_attached(timeout=60000)
                 fill(narrow, "Mật khẩu demo", "demo")
-                response(narrow, "POST", "/auth/login", lambda: button(narrow, "Vào không gian tài chính"), 200)
+                response(narrow, "POST", "/auth/web/login", lambda: button(narrow, "Vào không gian tài chính"), 200)
                 text(narrow, "Tổng quan tài chính")
                 text(narrow, "7.250.000 ₫")
                 narrow.screenshot(path=output / "flutter-390.png")

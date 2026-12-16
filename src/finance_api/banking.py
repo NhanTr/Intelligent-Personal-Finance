@@ -35,13 +35,25 @@ class Banking:
             row = self._connection(conn, owner.user_id)
             if row is None:
                 return {"connection": None}
-            accounts = conn.execute("SELECT * FROM bank_accounts WHERE connection_id=? AND available=1 ORDER BY bank_code,account_number", (row["connection_id"],))
+            accounts = conn.execute("""SELECT a.*,w.opening_at FROM bank_accounts a
+                LEFT JOIN wallets w ON w.wallet_id=a.wallet_id WHERE a.connection_id=? AND a.available=1
+                ORDER BY a.bank_code,a.account_number""",(row["connection_id"],)).fetchall()
+            job=conn.execute("SELECT * FROM sync_jobs WHERE connection_id=?",(row["connection_id"],)).fetchone()
+            selected=[a for a in accounts if a["wallet_id"]]
+            eligible=[a for a in selected if a["opening_at"]]
+            setup="disconnected" if row["status"]!='active' else "select_accounts" if not selected else "opening_balance" if len(eligible)<len(selected) else "ready"
+            sync="disconnected" if row["status"] != "active" else "setup_required" if not eligible else "error" if row["last_error"] else "running" if job and job["running"] else "queued" if job and job["requested"]>job["completed"] else "succeeded" if row["last_sync_at"] else "idle"
             base = row["public_url"] or self.public_url
             return {"connection": {k: row[k] for k in ("connection_id", "status", "environment", "webhook_verified_at", "last_sync_at", "last_error")} | {
+                "setup_status":setup,"sync_status":sync,
+                "requested":job["requested"] if job else 0,"completed":job["completed"] if job else 0,
                 "webhook_url": f"{base.rstrip('/')}/webhooks/sepay/{row['connection_id']}" if base else None,
                 "accounts": [{"id": a["provider_id"], "name": a["name"], "bank_code": a["bank_code"],
                               "account_number": a["account_number"], "selected": a["wallet_id"] is not None,
-                              "wallet_id": a["wallet_id"]} for a in accounts]}}
+                              "wallet_id": a["wallet_id"],"needs_opening_balance":a["wallet_id"] is not None and a["opening_at"] is None,
+                              "provider_metadata":json.loads(a["metadata_json"]),
+                              "last_attempt_at":a["last_attempt_at"],"last_success_at":a["last_success_at"],
+                              "last_transaction_at":a["last_transaction_at"],"sync_error":a["sync_error"]} for a in accounts]}}
 
     def save(self, owner, token):
         if owner.user.demo_context is not None:
@@ -92,6 +104,10 @@ class Banking:
                     VALUES (?,?,?,?,?,?) ON CONFLICT(connection_id,provider_id) DO UPDATE SET
                     bank_code=excluded.bank_code,account_number=excluded.account_number,name=excluded.name,available=1""",
                     (cid, aid, self.client.environment, code, number, name))
+            for data in accounts:
+                metadata={k:data[k] for k in ("active","connection_type","last_transaction","va_only") if k in data}
+                conn.execute("UPDATE bank_accounts SET metadata_json=? WHERE connection_id=? AND provider_id=?",
+                             (json.dumps(metadata,ensure_ascii=False),cid,provider_uuid(data.get("id"))))
             conn.execute("UPDATE wallets SET active=1 WHERE wallet_id IN (SELECT wallet_id FROM bank_accounts WHERE connection_id=? AND available=1)", (cid,))
             conn.execute("UPDATE wallets SET active=0 WHERE wallet_id IN (SELECT wallet_id FROM bank_accounts WHERE connection_id=? AND available=0)", (cid,))
             self._enqueue(conn, cid)
@@ -135,8 +151,13 @@ class Banking:
             row = self._connection(conn, owner.user_id)
             if row is None or row["status"] != "active":
                 raise BankingError(409, "SEPAY_NOT_CONNECTED", "Kết nối SePay chưa hoạt động.")
+            eligible=conn.execute("""SELECT 1 FROM bank_accounts a JOIN wallets w ON a.wallet_id=w.wallet_id
+                WHERE a.connection_id=? AND a.available=1 AND w.active=1 AND w.opening_at IS NOT NULL""",(row["connection_id"],)).fetchone()
+            if not eligible:
+                raise BankingError(409,"SETUP_REQUIRED","Chọn ngân hàng và xác nhận số dư trước khi đồng bộ.")
             self._enqueue(conn, row["connection_id"])
-        return {"queued": True}
+            requested=conn.execute("SELECT requested FROM sync_jobs WHERE connection_id=?",(row["connection_id"],)).fetchone()[0]
+        return {"queued": True,"request_id":requested}
 
     def disconnect(self, owner):
         with self.lock, self.db.connect() as conn, conn:
@@ -207,6 +228,14 @@ class Banking:
                     WHERE a.connection_id=? AND a.available=1 AND w.active=1 AND w.opening_at IS NOT NULL""", (cid,)).fetchall()
             if not connection or not job:
                 return
+            if not accounts:
+                with self.db.connect() as conn,conn:
+                    conn.execute("UPDATE sync_jobs SET completed=?,running=0 WHERE connection_id=?",(job["requested"],cid))
+                return
+            with self.db.connect() as conn,conn:
+                conn.execute("UPDATE sync_jobs SET running=1 WHERE connection_id=?",(cid,))
+                for account in accounts:
+                    conn.execute("UPDATE bank_accounts SET last_attempt_at=? WHERE connection_id=? AND provider_id=?",(stamp(self.now()),cid,account["provider_id"]))
             token = self.secrets.decrypt(connection["token_cipher"])
             end = stamp(self.now())
             # All accounts complete before publishing writes/status, so no partial balances.
@@ -266,12 +295,18 @@ class Banking:
                         provider_content,provider_reference,provider_accumulated,classification_source,needs_review)
                         VALUES (?,?,'sepay',?,?,?,?,?,?,?)""", (connection["user_id"], tx.transaction_id, account["wallet_id"], pid,
                         content, reference if isinstance(reference, str) else None, accumulated if type(accumulated) is int else None, source, int(review)))
-                conn.execute("UPDATE sync_jobs SET completed=?,attempts=0,next_attempt=0 WHERE connection_id=?", (job["requested"], cid))
+                for account in accounts:
+                    latest=conn.execute("""SELECT MAX(t.timestamp) FROM transactions t JOIN transaction_details d
+                        USING(user_id,transaction_id) WHERE d.wallet_id=? AND d.source='sepay'""",(account["wallet_id"],)).fetchone()[0]
+                    conn.execute("UPDATE bank_accounts SET last_success_at=?,last_transaction_at=?,sync_error=NULL WHERE connection_id=? AND provider_id=?",(end,latest,cid,account["provider_id"]))
+                conn.execute("UPDATE sync_jobs SET completed=?,attempts=0,next_attempt=0,running=0 WHERE connection_id=?", (job["requested"], cid))
                 conn.execute("UPDATE sepay_connections SET last_sync_at=?,last_error=NULL WHERE connection_id=?", (end, cid))
 
     def tick(self, startup=False):
         now = self.now()
         with self.db.connect() as conn, conn:
+            if startup:
+                conn.execute("UPDATE sync_jobs SET running=0")
             active = conn.execute("SELECT * FROM sepay_connections WHERE status='active'").fetchall()
             for c in active:
                 if startup or not c["last_sync_at"] or datetime.fromisoformat(c["last_sync_at"]) < now - timedelta(seconds=60):
@@ -287,7 +322,8 @@ class Banking:
                 error = exc if isinstance(exc, BankingError) else BankingError(503, "SEPAY_SYNC_FAILED", "Đồng bộ chưa hoàn tất; hệ thống sẽ thử lại.")
                 delay = error.retry_after or min(300, 2 ** min(job["attempts"] + 1, 8))
                 with self.db.connect() as conn, conn:
-                    conn.execute("UPDATE sync_jobs SET attempts=attempts+1,next_attempt=? WHERE connection_id=?", (self.now().timestamp() + delay, job["connection_id"]))
+                    conn.execute("UPDATE sync_jobs SET attempts=attempts+1,next_attempt=?,running=0 WHERE connection_id=?", (self.now().timestamp() + delay, job["connection_id"]))
+                    conn.execute("UPDATE bank_accounts SET sync_error=? WHERE connection_id=? AND wallet_id IS NOT NULL",(error.message,job["connection_id"]))
                     conn.execute("UPDATE sepay_connections SET last_error=? WHERE connection_id=?", (error.message, job["connection_id"]))
 
     async def run(self, stop):
