@@ -119,7 +119,7 @@ def nav(page, destination):
         "Tiết kiệm": "Kế hoạch tiết kiệm",
     }[destination]
     if destination in ("Dự báo", "Cảnh báo", "Tiết kiệm"):
-        page.get_by_text("Phân tích", exact=True).first.click(force=True)
+        page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True).click(force=True)
     target = page.get_by_role("heading", name=heading, exact=True)
     (page.get_by_role('tab', name=destination, exact=True) if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm') else page.get_by_text(destination, exact=True).first).click(force=True)
     try:
@@ -439,6 +439,7 @@ def test_forecast_boundaries(make_page, base, demo_db, user, origin, days):
         expect(page.get_by_text("Tổng chi dự kiến trong 7 ngày", exact=True)).to_have_count(0)
     else:
         assert result["status"] == "ok" and result["predicted_total_vnd"] is not None
+        page.get_by_role("button", name="Nguồn kết quả", exact=True).click(force=True)
         text(page, "28 ngày lịch sử")
         text(page, "Tổng chi dự kiến trong 7 ngày")
 
@@ -582,7 +583,7 @@ def test_session_expiry_returns_to_login(make_page, base, demo_db, state):
         else:
             connection.execute('DELETE FROM sessions')
     # The application polls through its normal UI lifecycle and handles the 401.
-    expect(page.get_by_role('heading', name='Đăng nhập', exact=True)).to_be_attached(timeout=25000)
+    expect(page.get_by_role('heading', name='Chào mừng đến Sổ Mây', exact=True)).to_be_attached(timeout=25000)
     expect(page.get_by_role('button', name='Vào không gian tài chính', exact=True)).to_be_attached()
     with client(base, token) as api:
         assert api.get('/auth/me').status_code == 401
@@ -596,7 +597,7 @@ def test_all_screens_and_theme_reload(make_page, base, width, height):
                                ('Dự báo', 'Dự báo chi tiêu'), ('Cảnh báo', 'Cảnh báo bất thường'),
                                ('Tiết kiệm', 'Kế hoạch tiết kiệm'), ('Ví', 'Ví & ngân hàng')]:
         if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm'):
-            page.get_by_text('Phân tích', exact=True).first.click(force=True)
+            page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True).click(force=True)
         page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True).click(force=True)
         expect(page.get_by_role('heading', name=title, exact=True)).to_be_attached()
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
