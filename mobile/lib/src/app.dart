@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,13 +31,16 @@ class DemoApp extends StatefulWidget {
 class _DemoAppState extends State<DemoApp> {
   late Future<AppRepository> _data = _load();
   ApiRepository? _api;
-  DemoAccount? _account;
+  String? _account;
   bool _closing = false;
 
   Future<AppRepository> _load() async {
     if (widget.offlineDemo)
       return FixtureRepository(await DemoRepository.load(rootBundle));
-    return _api ??= ApiRepository(onExpired: _expired);
+    final repository = _api ??= ApiRepository(onExpired: _expired);
+    await repository.initialize();
+    if (repository.signedIn) _account = repository.userId;
+    return repository;
   }
 
   void _expired() {
@@ -113,7 +117,7 @@ class _Login extends StatefulWidget {
   });
   final Widget themeButton;
   final AppRepository repository;
-  final ValueChanged<DemoAccount> onLogin;
+  final ValueChanged<String> onLogin;
 
   @override
   State<_Login> createState() => _LoginState();
@@ -124,6 +128,21 @@ class _LoginState extends State<_Login> {
   final _password = TextEditingController();
   final _userId = TextEditingController();
   bool _personal = false;
+  bool _legacy = false;
+  @override
+  void initState() {
+    super.initState();
+    final repo = widget.repository;
+    _personal = repo is ApiRepository && repo.authConfig['mode'] == 'personal';
+    _legacy = !_personal;
+    final result = Uri.base.queryParameters['auth'];
+    if (result == 'failed')
+      _error =
+          'Đăng nhập Google chưa hoàn tất. Thử lại hoặc liên kết Google từ tài khoản cũ.';
+    if (result == 'cancelled')
+      _error = 'Đã hủy đăng nhập Google. Anh có thể thử lại.';
+  }
+
   DemoAccount _account = DemoAccount.u001;
   bool _showPassword = false;
   bool _submitting = false;
@@ -150,7 +169,10 @@ class _LoginState extends State<_Login> {
       } else {
         await repository.signIn(account, _password.text);
       }
-      if (mounted) widget.onLogin(account);
+      if (mounted)
+        widget.onLogin(
+          repository is ApiRepository ? repository.userId! : account.id,
+        );
     } on RequestFailure catch (error) {
       if (mounted) setState(() => _error = error.message);
     } finally {
@@ -186,99 +208,122 @@ class _LoginState extends State<_Login> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (!widget.repository.sample)
-                              SwitchListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: const Text('Tài khoản cá nhân'),
-                                value: _personal,
-                                onChanged: _submitting
-                                    ? null
-                                    : (value) =>
-                                          setState(() => _personal = value),
-                              ),
-                            if (_personal)
-                              TextFormField(
-                                controller: _userId,
-                                decoration: const InputDecoration(
-                                  labelText: 'Tên đăng nhập',
-                                ),
-                                validator: (value) =>
-                                    (value ?? '').trim().isEmpty
-                                    ? 'Nhập tên đăng nhập.'
+                            if (_personal &&
+                                widget.repository is ApiRepository) ...[
+                              FilledButton.icon(
+                                icon: const Icon(Icons.login),
+                                onPressed:
+                                    (widget.repository as ApiRepository)
+                                            .authConfig['google_enabled'] ==
+                                        true
+                                    ? () => launchUrl(
+                                        (widget.repository as ApiRepository)
+                                            .googleLoginUrl,
+                                        webOnlyWindowName: '_self',
+                                      )
                                     : null,
-                              )
-                            else
-                              DropdownButtonFormField<DemoAccount>(
-                                initialValue: _account,
-                                isExpanded: true,
-                                decoration: const InputDecoration(
-                                  labelText: 'Tài khoản demo',
-                                ),
-                                items: [
-                                  for (final account in DemoAccount.values)
-                                    DropdownMenuItem(
-                                      value: account,
-                                      child: Text(
-                                        '${account.id} · ${account.description}',
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                ],
-                                onChanged: (account) {
-                                  if (account != null) _account = account;
-                                },
+                                label: const Text('Đăng nhập với Google'),
                               ),
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: _password,
-                              obscureText: !_showPassword,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              textInputAction: TextInputAction.done,
-                              onFieldSubmitted: (_) => _enter(),
-                              decoration: InputDecoration(
-                                labelText: _personal
-                                    ? 'Mật khẩu'
-                                    : 'Mật khẩu demo',
-                                helperText: _personal
-                                    ? null
-                                    : 'Mật khẩu mẫu là demo',
-                                suffixIcon: IconButton(
-                                  onPressed: () => setState(
-                                    () => _showPassword = !_showPassword,
-                                  ),
-                                  tooltip: _showPassword
-                                      ? 'Ẩn mật khẩu'
-                                      : 'Hiện mật khẩu',
-                                  icon: Icon(
-                                    _showPassword
-                                        ? Icons.visibility_off_outlined
-                                        : Icons.visibility_outlined,
-                                  ),
-                                ),
-                              ),
-                              validator: (value) => (value ?? '').isEmpty
-                                  ? 'Nhập mật khẩu.'
-                                  : null,
-                            ),
-                            const SizedBox(height: 18),
-                            if (_error case final error?) ...[
+                              const SizedBox(height: 12),
                               Text(
-                                error,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
+                                (widget.repository as ApiRepository)
+                                            .authConfig['google_enabled'] ==
+                                        true
+                                    ? 'Lần đầu đăng nhập sẽ tạo không gian tài chính riêng của bạn.'
+                                    : 'Google Login chưa được cấu hình trên máy chủ.',
+                              ),
+                              TextButton(
+                                onPressed: () =>
+                                    setState(() => _legacy = !_legacy),
+                                child: const Text('Dùng tài khoản hiện có'),
+                              ),
+                            ],
+                            if (_legacy) ...[
+                              if (_personal)
+                                TextFormField(
+                                  controller: _userId,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Tên đăng nhập',
+                                  ),
+                                  validator: (value) =>
+                                      (value ?? '').trim().isEmpty
+                                      ? 'Nhập tên đăng nhập.'
+                                      : null,
+                                )
+                              else
+                                DropdownButtonFormField<DemoAccount>(
+                                  initialValue: _account,
+                                  isExpanded: true,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Tài khoản demo',
+                                  ),
+                                  items: [
+                                    for (final account in DemoAccount.values)
+                                      DropdownMenuItem(
+                                        value: account,
+                                        child: Text(
+                                          '${account.id} · ${account.description}',
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                  ],
+                                  onChanged: (account) {
+                                    if (account != null) _account = account;
+                                  },
+                                ),
+                              const SizedBox(height: 12),
+                              TextFormField(
+                                controller: _password,
+                                obscureText: !_showPassword,
+                                autocorrect: false,
+                                enableSuggestions: false,
+                                textInputAction: TextInputAction.done,
+                                onFieldSubmitted: (_) => _enter(),
+                                decoration: InputDecoration(
+                                  labelText: _personal
+                                      ? 'Mật khẩu'
+                                      : 'Mật khẩu demo',
+                                  helperText: _personal
+                                      ? null
+                                      : 'Mật khẩu mẫu là demo',
+                                  suffixIcon: IconButton(
+                                    onPressed: () => setState(
+                                      () => _showPassword = !_showPassword,
+                                    ),
+                                    tooltip: _showPassword
+                                        ? 'Ẩn mật khẩu'
+                                        : 'Hiện mật khẩu',
+                                    icon: Icon(
+                                      _showPassword
+                                          ? Icons.visibility_off_outlined
+                                          : Icons.visibility_outlined,
+                                    ),
+                                  ),
+                                ),
+                                validator: (value) => (value ?? '').isEmpty
+                                    ? 'Nhập mật khẩu.'
+                                    : null,
+                              ),
+                              const SizedBox(height: 18),
+                              if (_error case final error?) ...[
+                                Text(
+                                  error,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                              FilledButton(
+                                onPressed: _submitting ? null : _enter,
+                                child: Text(
+                                  _submitting
+                                      ? 'Đang đăng nhập…'
+                                      : 'Vào không gian tài chính',
                                 ),
                               ),
-                              const SizedBox(height: 8),
                             ],
-                            FilledButton(
-                              onPressed: _submitting ? null : _enter,
-                              child: Text(
-                                _submitting
-                                    ? 'Đang đăng nhập…'
-                                    : 'Vào không gian tài chính',
-                              ),
-                            ),
+                            if (!_legacy && _error != null) Text(_error!),
                             const SizedBox(height: 10),
                             Text(
                               widget.repository.sample
@@ -353,7 +398,7 @@ class _Workspace extends StatefulWidget {
     super.key,
   });
 
-  final DemoAccount account;
+  final String account;
   final AppRepository repository;
   final VoidCallback onLogout;
   final Widget themeButton;
@@ -375,6 +420,13 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final repo = widget.repository;
+    if (repo is ApiRepository &&
+        !repo.isDemo &&
+        repo.onboarding['complete'] != true &&
+        repo.onboarding['dismissed'] != true) {
+      _page = _Destination.banking;
+    }
     if (!widget.repository.sample) {
       _poll = Timer.periodic(const Duration(seconds: 15), (_) {
         if (WidgetsBinding.instance.lifecycleState ==
@@ -444,12 +496,15 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     final account = widget.account;
     final repository = widget.repository;
     final personal = repository is ApiRepository && !repository.isDemo;
-    final accountLabel = personal
-        ? repository.userId ?? account.id
-        : account.id;
+    final accountLabel = personal ? repository.displayName : account;
     final accountDescription = personal
         ? 'Tài khoản cá nhân'
-        : account.description;
+        : DemoAccount.values
+              .firstWhere(
+                (a) => a.id == account,
+                orElse: () => DemoAccount.u001,
+              )
+              .description;
     final palette = SomayColor.of(context);
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final body = FutureBuilder<List<Entry>>(
@@ -552,7 +607,31 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                 settings: widget.repository.sample ? _settings : null,
                 logout: widget.onLogout,
               ),
-            Expanded(key: const ValueKey('content'), child: body),
+            Expanded(
+              key: const ValueKey('content'),
+              child: Column(
+                children: [
+                  if (widget.repository is ApiRepository &&
+                      !(widget.repository as ApiRepository).isDemo &&
+                      (widget.repository as ApiRepository)
+                              .onboarding['complete'] !=
+                          true &&
+                      _page != _Destination.banking)
+                    MaterialBanner(
+                      content: const Text(
+                        'Hoàn tất thiết lập ví để theo dõi số dư.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => _select(_Destination.banking),
+                          child: const Text('Thiết lập ví'),
+                        ),
+                      ],
+                    ),
+                  Expanded(child: body),
+                ],
+              ),
+            ),
           ],
         ),
       ),

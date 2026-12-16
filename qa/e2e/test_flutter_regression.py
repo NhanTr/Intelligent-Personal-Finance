@@ -159,7 +159,10 @@ def response(page, method, path, action, status, *, raw=False):
     assert actual == status, (method, path, actual)
     if status == 204 or raw:
         return body
-    return json.loads(body)
+    data=json.loads(body)
+    if path=='/auth/web/login' and status==200:
+        data['access_token']=next(c['value'] for c in page.context.cookies() if c['name']=='somay_session')
+    return data
 
 
 def login(page, base, user="U001", *, navigate=True):
@@ -169,8 +172,10 @@ def login(page, base, user="U001", *, navigate=True):
     if user != "U001":
         select_menu(page, "^Tài khoản demo", user + ".*", regex=True)
     fill(page, "Mật khẩu demo", "demo")
-    session = response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 200)
+    session = response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 200)
     assert session["user"]["user_id"] == "user_" + user[1:]
+    if session["user"].get("demo_context") is None:
+        page.get_by_role("button", name="Tổng quan", exact=True).click(force=True)
     text(page, "Tổng quan tài chính")
     return session["access_token"]
 
@@ -594,7 +599,7 @@ def test_all_screens_and_theme_reload(make_page, base, width, height):
     expect(page.get_by_role('menuitemcheckbox', name='Tối', exact=True)).to_be_checked()
     page.keyboard.press('Escape')
     page.reload()
-    text(page, 'Đăng nhập')
+    text(page, 'Tổng quan tài chính')
     button(page, 'Giao diện')
     expect(page.get_by_role('menuitemcheckbox', name='Tối', exact=True)).to_be_checked()
     page.keyboard.press('Escape')
@@ -611,10 +616,10 @@ def test_cash_checkpoint_edit_delete_and_restart(make_page, web_dir, tmp_path, e
     with serve_flutter(web_dir, db.path, evidence / 'api.log') as base:
         page = make_page()
         page.goto(base)
-        page.get_by_role('switch', name='Tài khoản cá nhân', exact=True).click(force=True)
+        button(page, 'Dùng tài khoản hiện có')
         fill(page, 'Tên đăng nhập', 'cash-qa')
         fill(page, 'Mật khẩu', 'local-only-password')
-        session = response(page, 'POST', '/auth/login', lambda: button(page, 'Vào không gian tài chính'), 200)
+        session = response(page, 'POST', '/auth/web/login', lambda: button(page, 'Vào không gian tài chính'), 200)
         with client(base, session['access_token']) as api:
             cash = api.post('/wallets', json={'name':'Tiền mặt'}).json()
             assert api.get('/balances').json()['cash_vnd'] is None

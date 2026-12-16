@@ -107,6 +107,12 @@ class Balances(StrictModel):
 
 
 class BankAccount(StrictModel):
+    needs_opening_balance: bool = False
+    provider_metadata: dict = Field(default_factory=dict)
+    last_attempt_at: str | None = None
+    last_success_at: str | None = None
+    last_transaction_at: str | None = None
+    sync_error: str | None = None
     id: str
     name: str
     bank_code: str
@@ -116,6 +122,10 @@ class BankAccount(StrictModel):
 
 
 class SepayConnection(StrictModel):
+    setup_status: str = "select_accounts"
+    sync_status: str = "idle"
+    requested: int = 0
+    completed: int = 0
     connection_id: str
     status: Literal["active", "disconnected"]
     environment: Literal["live", "sandbox"]
@@ -140,6 +150,7 @@ class RotatedSecret(StrictModel):
 
 
 class QueuedSync(StrictModel):
+    request_id: int = 0
     queued: Literal[True]
 
 

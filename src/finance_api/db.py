@@ -6,7 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 # Presence is required even for nullable columns used by auth/seed/storage.
 REQUIRED_COLUMNS = {
     "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
@@ -153,6 +153,40 @@ MIGRATION_2 = (
 )
 
 
+MIGRATION_3 = (
+    """CREATE TABLE user_profiles (
+        user_id TEXT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+        display_name TEXT, email TEXT, password_enabled INTEGER NOT NULL DEFAULT 1,
+        tracking_mode TEXT CHECK(tracking_mode IN ('cash','bank','both')),
+        dismissed INTEGER NOT NULL DEFAULT 0)""",
+    """CREATE TABLE oauth_identities (
+        provider TEXT NOT NULL, subject TEXT NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        PRIMARY KEY(provider,subject), UNIQUE(provider,user_id))""",
+    """CREATE TABLE oauth_flows (
+        state_hash TEXT PRIMARY KEY, browser_hash TEXT NOT NULL, nonce TEXT NOT NULL,
+        verifier TEXT NOT NULL, expires_at TEXT NOT NULL,
+        user_id TEXT REFERENCES users(user_id), session_hash TEXT)""",
+    """CREATE TABLE web_sessions (
+        token_hash TEXT PRIMARY KEY REFERENCES sessions(token_hash) ON DELETE CASCADE,
+        csrf_token TEXT NOT NULL)""",
+    "ALTER TABLE bank_accounts ADD COLUMN metadata_json TEXT NOT NULL DEFAULT '{}'",
+    "ALTER TABLE bank_accounts ADD COLUMN last_attempt_at TEXT",
+    "ALTER TABLE bank_accounts ADD COLUMN last_success_at TEXT",
+    "ALTER TABLE bank_accounts ADD COLUMN last_transaction_at TEXT",
+    "ALTER TABLE bank_accounts ADD COLUMN sync_error TEXT",
+    "ALTER TABLE sync_jobs ADD COLUMN running INTEGER NOT NULL DEFAULT 0",
+)
+REQUIRED_COLUMNS.update({
+    "user_profiles": {"user_id", "password_enabled", "tracking_mode", "dismissed"},
+    "oauth_identities": {"provider", "subject", "user_id"},
+    "oauth_flows": {"state_hash", "browser_hash", "nonce", "verifier", "expires_at"},
+    "web_sessions": {"token_hash", "csrf_token"},
+})
+REQUIRED_COLUMNS["bank_accounts"].update({"metadata_json", "last_attempt_at", "last_success_at", "last_transaction_at", "sync_error"})
+REQUIRED_COLUMNS["sync_jobs"].add("running")
+
+
 class Database:
     def __init__(self, path: Path):
         self.path = Path(path)
@@ -178,11 +212,11 @@ class Database:
             if version == SCHEMA_VERSION:
                 self.validate()
                 return
-            if version == 1:
+            if 0 < version < SCHEMA_VERSION:
                 # SQLite backup includes committed WAL data; never overwrite an earlier backup.
                 from datetime import datetime, timezone
                 stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
-                backup_path = self.path.with_name(self.path.name + f'.v1-{stamp}.bak')
+                backup_path = self.path.with_name(self.path.name + f'.v{version}-{stamp}.bak')
                 with sqlite3.connect(backup_path) as backup:
                     conn.backup(backup)
             conn.execute("BEGIN IMMEDIATE")
@@ -194,6 +228,9 @@ class Database:
                     conn.execute(statement)
             if version < 2:
                 for statement in MIGRATION_2:
+                    conn.execute(statement)
+            if version < 3:
+                for statement in MIGRATION_3:
                     conn.execute(statement)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.commit()

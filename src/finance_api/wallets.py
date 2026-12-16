@@ -107,11 +107,11 @@ class OwnedWallets:
         banks = [w for w in items if w["kind"] == "bank"]
         def total(wallets):
             return sum(w["balance_vnd"] for w in wallets) if all(w["balance_vnd"] is not None for w in wallets) else None
-        complete = bool(cash) and all(w["balance_status"] == "calculated" for w in items)
+        complete = bool(items) and all(w["balance_status"] == "calculated" for w in items)
         cash_total = total(cash) if cash else None
         bank_total = total(banks)
         return {"items": items, "cash_vnd": cash_total, "bank_vnd": bank_total,
-                "total_vnd": total(items) if cash and all(w["balance_vnd"] is not None for w in items) else None,
+                "total_vnd": total(items) if items and all(w["balance_vnd"] is not None for w in items) else None,
                 "complete": complete}
 
     def opening(self, wallet_id, payload):
