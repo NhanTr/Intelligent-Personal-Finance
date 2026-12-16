@@ -10,9 +10,11 @@ import 'demo_repository.dart';
 import 'finance.dart';
 
 class RequestFailure implements Exception {
-  const RequestFailure(this.message, {this.status});
+  const RequestFailure(this.message, {this.status, this.code, this.retryAfter});
   final String message;
   final int? status;
+  final String? code;
+  final int? retryAfter;
 
   @override
   String toString() => message;
@@ -259,6 +261,14 @@ class ApiRepository implements AppRepository {
     throw RequestFailure(
       error?['message'] as String? ?? 'Máy chủ trả lỗi HTTP $status.',
       status: status,
+      code: error?['code'] as String?,
+      retryAfter: int.tryParse(
+        response.headers.entries
+                .where((entry) => entry.key.toLowerCase() == 'retry-after')
+                .map((entry) => entry.value)
+                .firstOrNull ??
+            '',
+      ),
     );
   }
 

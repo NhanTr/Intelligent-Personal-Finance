@@ -24,3 +24,7 @@ Thành phần GlassSurface dùng nền bán trong suốt với chữ navy, viề
 - Chuyển bốn mục và ba tab, kiểm tra bộ lọc, thêm/sửa/xóa tiền mặt và khóa giao dịch ngân hàng.
 - Kiểm tra 390/768/1360/1920px, sáng/tối, chữ phóng lớn, focus bàn phím và giảm hiệu ứng.
 - Google live và giao dịch MB live cần nghiệm thu riêng; provider mô phỏng không chứng minh ngân hàng thật đã đồng bộ.
+
+## Luồng ngân hàng có hướng dẫn
+
+Nút Liên kết ngân hàng / Quản lý kết nối mở wizard riêng gồm Chuẩn bị → Kết nối → Tài khoản → Số dư → Kiểm tra. Màn hình chính giữ trạng thái, lần kiểm tra và nút lấy giao dịch mới; cấu hình kỹ thuật nằm trong Quản lý nâng cao. Chi tiết: [GUIDED_BANK_LINK.md](GUIDED_BANK_LINK.md).

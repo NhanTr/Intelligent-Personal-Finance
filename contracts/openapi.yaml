@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.4.0
+  version: 0.5.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.4.0
+                contract_version: 0.5.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -1258,6 +1258,60 @@ paths:
       responses:
         '204':
           description: Successful Response
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: Bad Gateway
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /integrations/sepay/refresh-accounts:
+    post:
+      summary: Refresh connected accounts using the stored SePay token
+      operationId: refreshSepayAccounts
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionResult'
         '500':
           $ref: '#/components/responses/Error500'
         '401':
@@ -2975,8 +3029,8 @@ components:
           title: Status
           type: string
         contract_version:
-          const: 0.4.0
-          default: 0.4.0
+          const: 0.5.0
+          default: 0.5.0
           title: Contract Version
           type: string
       title: Health

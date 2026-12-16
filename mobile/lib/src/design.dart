@@ -147,7 +147,7 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         shape: shape,
-        minimumSize: const Size(0, 46),
+        minimumSize: const Size(48, 48),
         visualDensity: VisualDensity.standard,
         padding: const EdgeInsets.symmetric(horizontal: 14),
       ),
@@ -155,7 +155,7 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         shape: shape,
-        minimumSize: const Size(0, 46),
+        minimumSize: const Size(48, 48),
         visualDensity: VisualDensity.standard,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         backgroundColor: palette.surface,

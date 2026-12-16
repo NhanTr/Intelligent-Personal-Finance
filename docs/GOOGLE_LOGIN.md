@@ -56,4 +56,6 @@ Script giữ các biến FINANCE_GOOGLE_* và FINANCE_SEPAY_*, build Flutter, mi
 
 ## API và bảo mật
 
-Contract 0.4.0, schema DB v3. `/auth/login` giữ bearer cho client cũ; Web dùng `/auth/web/login` và `/auth/session`. Session 8 giờ, flow OAuth 10 phút, Authorization Code + PKCE S256, state một lần và nonce, xác minh JWT RS256. Không lưu Google access/refresh token. Cookie host-only, HttpOnly, SameSite=Lax, Secure khi HTTPS. CLI tắt access log để không ghi OAuth code/query vào log; reverse proxy triển khai thật cũng cần bỏ query callback khỏi access log.
+Contract 0.5.0, schema DB v3. `/auth/login` giữ bearer cho client cũ; Web dùng `/auth/web/login` và `/auth/session`. Session 8 giờ, flow OAuth 10 phút, Authorization Code + PKCE S256, state một lần và nonce, xác minh JWT RS256. Không lưu Google access/refresh token. Cookie host-only, HttpOnly, SameSite=Lax, Secure khi HTTPS. CLI tắt access log để không ghi OAuth code/query vào log; reverse proxy triển khai thật cũng cần bỏ query callback khỏi access log.
+
+Luồng liên kết ngân hàng mới và cách chạy bản sao MB live: [GUIDED_BANK_LINK.md](GUIDED_BANK_LINK.md).

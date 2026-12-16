@@ -169,14 +169,13 @@ def main():
                     fill('Số dư (VND)','500000')
                     fill('Mốc số dư (có múi giờ)',opening)
                     response('PUT',f"/wallets/{cash['wallet_id']}/opening-balance",lambda:button('Xác nhận'))
-                    button('Liên kết ngân hàng')
                     fill('API token SePay',DEMO_TOKEN)
                     connected=response('PUT','/integrations/sepay',lambda:button('Kiểm tra và lưu kết nối'))
                     cid=connected['connection']['connection_id']
                     secret=connected['webhook_secret']
                     assert page.get_by_label('API token SePay',exact=True).input_value()==''
-                    page.get_by_role('checkbox',name=re.compile(r'^MBBank · MBBank 111')).click(force=True)
-                    page.get_by_role('checkbox',name=re.compile(r'^VCB · VCB 222')).click(force=True)
+                    page.get_by_role('checkbox',name=re.compile(r'^PERSONAL DEMO · MBBank 111')).click(force=True)
+                    page.get_by_role('checkbox',name=re.compile(r'^PERSONAL DEMO · VCB 222')).click(force=True)
                     selected=response('POST','/integrations/sepay/accounts',lambda:button('Theo dõi tài khoản đã chọn'))
                     for a in selected['connection']['accounts']:
                         r=http.put(f"/wallets/{a['wallet_id']}/opening-balance",json={'amount_vnd':1000000,'as_of':opening})
@@ -239,6 +238,13 @@ def main():
                     theme('Sáng')
                     page.screenshot(path=args.output/'sepay-settings-390.png',full_page=True)
                     assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
+                    page.mouse.move(180, 300)
+                    page.mouse.wheel(0, -10000)
+                    page.wait_for_timeout(500)
+                    button('Ẩn quản lý nâng cao')
+                    page.mouse.wheel(0, 900)
+                    page.wait_for_timeout(500)
+                    page.get_by_role('button', name='Ngắt kết nối', exact=True).scroll_into_view_if_needed()
                     button('Ngắt kết nối')
                     confirmation = page.get_by_role('alertdialog')
                     expect(confirmation).to_be_visible()

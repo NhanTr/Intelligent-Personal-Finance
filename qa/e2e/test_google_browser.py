@@ -15,7 +15,7 @@ from scripts.ci.run_flutter_acceptance import ROOT
 
 
 @contextmanager
-def google_server(tmp_path, monkeypatch):
+def google_server(tmp_path, monkeypatch, bank_provider=None):
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
     base = f"http://127.0.0.1:{sock.getsockname()[1]}"
@@ -24,7 +24,7 @@ def google_server(tmp_path, monkeypatch):
     monkeypatch.setenv("FINANCE_GOOGLE_CLIENT_SECRET", "browser-test-secret")
     db = Database(tmp_path / "personal.sqlite3")
     db.initialize()
-    app = create_app(db.path, start_worker=False)
+    app = create_app(db.path, start_worker=bank_provider is not None, sepay_client=bank_provider)
     class Provider:
         subject = "browser-a"
         def authorize(self, state, nonce, verifier):
@@ -62,7 +62,7 @@ def test_google_browser_redirect_restore_and_isolation(browser, tmp_path, monkey
             page.goto(base)
             page.get_by_role("button", name="Đăng nhập với Google", exact=True).click(force=True)
             expect(page).to_have_url(base + "/?auth=ok")
-            expect(page.get_by_text("Bắt đầu với ví của bạn", exact=True)).to_be_visible(timeout=15000)
+            expect(page.get_by_text("Bắt đầu với Sổ Mây", exact=True)).to_be_visible(timeout=15000)
             session = context.request.get(base + "/auth/session").json()
             uid = session["user"]["user_id"]
             headers = {"Origin": base, "X-CSRF-Token": session["csrf_token"]}
@@ -90,7 +90,7 @@ def test_glass_onboarding_cash_skip_resume(browser, tmp_path, monkeypatch):
             page = context.new_page()
             page.goto(base)
             page.get_by_role('button',name='Đăng nhập với Google',exact=True).click(force=True)
-            expect(page.get_by_text('Bạn muốn theo dõi gì?',exact=True)).to_be_visible()
+            expect(page.get_by_text('Bắt đầu với Sổ Mây',exact=True)).to_be_visible()
             page.get_by_role('button',name='Thiết lập sau',exact=True).click(force=True)
             expect(page.get_by_text('Tổng quan tài chính',exact=True)).to_be_visible()
             data=context.request.get(base+'/onboarding').json()
@@ -98,9 +98,7 @@ def test_glass_onboarding_cash_skip_resume(browser, tmp_path, monkeypatch):
             page.reload()
             expect(page.get_by_text('Tổng quan tài chính',exact=True)).to_be_visible()
             page.get_by_role('button',name='Thiết lập ví',exact=True).click(force=True)
-            page.get_by_role('checkbox',name='Tiền mặt',exact=True).click(force=True)
-            expect(page.get_by_role('button',name='Tiếp tục',exact=True)).to_be_enabled()
-            page.get_by_role('button',name='Tiếp tục',exact=True).click(force=True)
+            page.get_by_role('button',name='Dùng ví tiền mặt',exact=True).click(force=True)
             page.get_by_role('button',name='Tạo ví tiền mặt',exact=True).click(force=True)
             expect(page.get_by_role('button',name='Tiếp tục',exact=True)).to_be_enabled()
             page.get_by_role('button',name='Tiếp tục',exact=True).click(force=True)

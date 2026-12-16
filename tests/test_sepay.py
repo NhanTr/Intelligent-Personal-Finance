@@ -25,6 +25,71 @@ TOKEN = 'test-only-provider-token'
 START = '2026-12-01T00:00:00+07:00'
 
 
+def test_refresh_accounts_preserves_wallets_secret_and_transactions(env, monkeypatch):
+    db, provider, clock, key, app, client, headers = env
+    cid, secret, wallets, _ = setup(env)
+    provider.rows = [tx()]
+    app.state.banking.tick()
+    original = provider.accounts(TOKEN)
+    extra = {'id': str(UUID(int=77)), 'bank_code': 'MB', 'account_number': '333', 'account_holder_name': 'NEW HOLDER', 'active': True}
+    monkeypatch.setattr(provider, 'accounts', lambda token: original + [extra])
+    result = client.post('/integrations/sepay/refresh-accounts', headers=headers)
+    assert result.status_code == 200
+    assert 'webhook_secret' not in result.json() and TOKEN not in result.text
+    accounts = result.json()['connection']['accounts']
+    assert {a['id']: a['wallet_id'] for a in accounts if a['selected']} == wallets
+    assert next(a for a in accounts if a['id'] == extra['id'])['name'] == 'NEW HOLDER'
+    assert client.get('/transactions', headers=headers).json()['total'] == 1
+    with db.connect() as c:
+        row = c.execute('SELECT * FROM sepay_connections WHERE connection_id=?', (cid,)).fetchone()
+        assert SecretStore(key).decrypt(row['secret_cipher']) == secret
+        assert SecretStore(key).decrypt(row['token_cipher']) == TOKEN
+    # A malformed response must not hide existing accounts or replace the saved token.
+    monkeypatch.setattr(provider, 'accounts', lambda token: [{'id': 'invalid'}])
+    assert client.post('/integrations/sepay/refresh-accounts', headers=headers).status_code == 502
+    assert client.get('/integrations/sepay', headers=headers).json()['connection']['accounts'] == accounts
+
+
+def test_refresh_requires_owner_session_csrf_and_active_connection(env):
+    db, provider, clock, key, app, client, headers = env
+    setup(env)
+    path = '/integrations/sepay/refresh-accounts'
+    assert client.post(path).status_code == 401
+    other = client.post('/auth/login', json={'user_id': 'bob', 'password': 'test-password'}).json()['access_token']
+    assert client.post(path, headers={'Authorization': 'Bearer ' + other}).status_code == 409
+    origin = app.state.settings.app_origin
+    assert client.post('/auth/web/login', json={'user_id': 'alice', 'password': 'test-password'}, headers={'Origin': origin}).status_code == 200
+    assert client.post(path, headers={'Origin': origin}).status_code == 403
+    csrf = client.get('/auth/session').json()['csrf_token']
+    cookie_headers = {'Origin': origin, 'X-CSRF-Token': csrf}
+    assert client.post(path, headers=cookie_headers).status_code == 200
+    assert client.delete('/integrations/sepay', headers=cookie_headers).status_code == 204
+    assert client.post(path, headers=cookie_headers).status_code == 409
+
+
+@pytest.mark.parametrize('metadata', [{'active': False}, {'active': 0}, {'va_only': True}])
+def test_inactive_or_va_only_accounts_cannot_start_full_tracking(env, monkeypatch, metadata):
+    db, provider, clock, key, app, client, headers = env
+    rows = provider.accounts(TOKEN)
+    rows[0].update(metadata)
+    monkeypatch.setattr(provider, 'accounts', lambda token: rows)
+    assert client.put('/integrations/sepay', headers=headers, json={'api_token': TOKEN}).status_code == 200
+    r = client.post('/integrations/sepay/accounts', headers=headers, json={'account_ids': [BID, AID]})
+    assert r.status_code == 409 and r.json()['error']['code'] == 'BANK_ACCOUNT_NOT_READY'
+    assert client.get('/wallets', headers=headers).json()['items'] == []
+
+
+def test_refresh_exposes_retry_after_without_destroying_connection(env, monkeypatch):
+    db, provider, clock, key, app, client, headers = env
+    setup(env)
+    def limited(token):
+        raise BankingError(503, 'SEPAY_RATE_LIMITED', 'Try later', retry_after=42)
+    monkeypatch.setattr(provider, 'accounts', limited)
+    r = client.post('/integrations/sepay/refresh-accounts', headers=headers)
+    assert r.status_code == 503 and r.headers['Retry-After'] == '42'
+    assert client.get('/integrations/sepay', headers=headers).json()['connection']['status'] == 'active'
+
+
 class Clock:
     value = datetime(2026, 12, 12, 12, tzinfo=timezone.utc)
 

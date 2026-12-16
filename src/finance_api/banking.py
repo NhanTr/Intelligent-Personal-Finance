@@ -25,7 +25,7 @@ class Banking:
     def __init__(self, db, client, key, now=None, public_url=None):
         self.db, self.client, self.secrets = db, client, SecretStore(key)
         self.now, self.public_url = now or instant, public_url
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
 
     def _connection(self, conn, user_id):
         return conn.execute("SELECT * FROM sepay_connections WHERE user_id=?", (user_id,)).fetchone()
@@ -56,6 +56,22 @@ class Banking:
                               "last_transaction_at":a["last_transaction_at"],"sync_error":a["sync_error"]} for a in accounts]}}
 
     def save(self, owner, token):
+        # Serialize provider validation with refresh, disconnect and synchronization.
+        with self.lock:
+            return self._save(owner, token)
+
+    def refresh_accounts(self, owner):
+        with self.lock:
+            with self.db.connect() as conn:
+                self._check_environment(conn)
+                row = self._connection(conn, owner.user_id)
+                if row is None or row['status'] != 'active':
+                    raise BankingError(409, 'SEPAY_NOT_CONNECTED', 'Kết nối SePay chưa hoạt động.')
+                token = self.secrets.decrypt(row['token_cipher'])
+            # Reuse atomic validation/upsert; existing wallets and webhook secret survive.
+            return self._save(owner, token)
+
+    def _save(self, owner, token):
         if owner.user.demo_context is not None:
             raise BankingError(409, "DEMO_ACCOUNT", "Dùng tài khoản cá nhân và database riêng để kết nối ngân hàng.")
         with self.db.connect() as conn:
@@ -69,7 +85,7 @@ class Banking:
             code = a.get("bank_code") or a.get("bank_brand_name")
             if not isinstance(number, str) or not 1 <= len(number) <= 100 or not isinstance(code, str) or len(code) > 100:
                 raise BankingError(502, "SEPAY_DATA_INVALID", "SePay trả tài khoản không hợp lệ.")
-            validated.append((identity, code, number, str(a.get("account_name") or a.get("label") or code)[:100]))
+            validated.append((identity, code, number, str(a.get("account_name") or a.get("account_holder_name") or a.get("label") or code)[:100]))
         if not validated:
             raise BankingError(409, "NO_BANK_ACCOUNTS", "Chưa có tài khoản ngân hàng trong SePay. Kết nối ngân hàng trên SePay trước.")
         new_secret = None
@@ -134,6 +150,12 @@ class Banking:
             accounts = list(conn.execute("SELECT * FROM bank_accounts WHERE connection_id=? AND available=1", (row["connection_id"],)))
             if not set(ids).issubset({a["provider_id"] for a in accounts}):
                 raise BankingError(422, "INVALID_BANK_ACCOUNT", "Tài khoản không thuộc kết nối này.")
+            for a in accounts:
+                if a['provider_id'] in ids and a['wallet_id'] is None:
+                    metadata = json.loads(a['metadata_json'])
+                    if metadata.get('active') in (False, 0) or metadata.get('va_only') in (True, 1):
+                        raise BankingError(409, 'BANK_ACCOUNT_NOT_READY',
+                            'Tài khoản này chưa hỗ trợ theo dõi đầy đủ thu–chi. Kiểm tra kết nối tài khoản chính trên SePay.')
             # v1 selection is additive: historical wallets are never silently discarded.
             for a in accounts:
                 if a["provider_id"] not in ids:

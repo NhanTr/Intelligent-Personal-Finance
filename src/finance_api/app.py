@@ -167,7 +167,8 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     @app.exception_handler(BankingError)
     async def banking_error_handler(request: Request, exc: BankingError):
         return JSONResponse(error_body(exc.code, exc.message), status_code=exc.status,
-                            headers={"Cache-Control": "no-store"})
+                            headers={"Cache-Control": "no-store", **(
+                                {"Retry-After": str(exc.retry_after)} if exc.retry_after else {})})
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):

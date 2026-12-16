@@ -62,6 +62,10 @@ def register_banking(app, current_user, bearer):
     def save_connection(payload: ConnectionInput, owner: Owner):
         return app.state.banking.save(owner, payload.api_token)
 
+    @router.post('/integrations/sepay/refresh-accounts', dependencies=dependencies, operation_id='refreshSepayAccounts', response_model=ConnectionResult)
+    def refresh_accounts(owner: Owner):
+        return app.state.banking.refresh_accounts(owner)
+
     @router.post("/integrations/sepay/accounts", dependencies=dependencies, operation_id="selectSepayAccounts", response_model=ConnectionResult)
     def select_accounts(payload: AccountSelection, owner: Owner):
         return app.state.banking.select(owner, payload.account_ids)
