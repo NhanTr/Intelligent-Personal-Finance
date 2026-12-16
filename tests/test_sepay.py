@@ -246,7 +246,7 @@ def test_migration_v1_backup_and_legacy_preservation(tmp_path):
     with db.connect() as conn:
         assert conn.execute('SELECT amount_vnd FROM transactions').fetchone()[0] == 100
         assert conn.execute('SELECT count(*) FROM wallets').fetchone()[0] == 0
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 2
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 3
     backup = next(tmp_path.glob('*.bak'))
     with sqlite3.connect(backup) as conn:
         assert conn.execute('PRAGMA user_version').fetchone()[0] == 1
@@ -355,3 +355,17 @@ def test_global_provider_limiter_honors_retry_after():
         assert error.value.retry_after>=59
     assert len(calls)==1
     adapter.close()
+
+
+def test_setup_does_not_claim_transaction_sync(env):
+    db,provider,clock,key,app,client,headers=env
+    client.put('/integrations/sepay',headers=headers,json={'api_token':TOKEN})
+    app.state.banking.tick()
+    c=client.get('/integrations/sepay',headers=headers).json()['connection']
+    assert c['last_sync_at'] is None and c['setup_status']=='select_accounts'
+    assert client.post('/integrations/sepay/sync',headers=headers).status_code==409
+    client.post('/integrations/sepay/accounts',headers=headers,json={'account_ids':[AID]})
+    app.state.banking.tick()
+    c=client.get('/integrations/sepay',headers=headers).json()['connection']
+    assert c['last_sync_at'] is None and c['setup_status']=='opening_balance'
+    assert c['accounts'][0]['needs_opening_balance']

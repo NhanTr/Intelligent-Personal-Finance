@@ -71,6 +71,9 @@ class OwnedTransactions:
         try:
             with self.db.connect() as conn, conn:
                 conn.execute("BEGIN IMMEDIATE")
+                profile = conn.execute("SELECT tracking_mode FROM user_profiles WHERE user_id=?", (self.owner.user_id,)).fetchone()
+                if profile and profile[0]=='bank' and not conn.execute("SELECT 1 FROM wallets WHERE user_id=? AND kind='cash'",(self.owner.user_id,)).fetchone():
+                    raise BankingError(409,"CASH_SETUP_REQUIRED","Vào Ví & ngân hàng để bật ví tiền mặt trước khi nhập giao dịch.")
                 wallet = payload.wallet_id or cash_wallet(conn, self.owner.user_id)
                 if conn.execute("SELECT 1 FROM wallets WHERE wallet_id=? AND user_id=? AND kind='cash'", (wallet, self.owner.user_id)).fetchone() is None:
                     raise BankingError(422, "INVALID_CASH_WALLET", "Giao dịch nhập tay phải thuộc ví tiền mặt của bạn.")

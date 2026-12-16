@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -84,6 +85,10 @@ class _BankingScreenState extends State<BankingScreen>
   List<Map<String, dynamic>> _suggestions = [];
   final _selected = <String>{};
   bool _busy = false;
+  bool _showToken = false;
+  bool _advanced = false;
+  String? _syncMessage;
+  Map<String, dynamic> _onboarding = {};
   bool _loading = false;
   String? _error;
   String? _secret;
@@ -126,9 +131,12 @@ class _BankingScreenState extends State<BankingScreen>
         repo.bankingRequest('GET', '/integrations/sepay'),
         repo.bankingRequest('GET', '/category-rules'),
         repo.bankingRequest('GET', '/transfers/suggestions'),
+        repo.bankingRequest('GET', '/onboarding'),
       ]);
       if (!mounted) return;
       setState(() {
+        _onboarding = responses[4];
+        repo.onboarding = responses[4];
         _balances = responses[0];
         _connection = responses[1]['connection'] as Map<String, dynamic>?;
         _rules = (responses[2]['items'] as List).cast<Map<String, dynamic>>();
@@ -165,6 +173,90 @@ class _BankingScreenState extends State<BankingScreen>
     }
   }
 
+  Future<void> _chooseMode(String mode, {bool dismiss = false}) async {
+    await _write((repo) async {
+      await repo.bankingRequest(
+        'PUT',
+        '/onboarding',
+        body: {'tracking_mode': mode, 'dismissed': dismiss},
+      );
+      await repo.refreshOnboarding();
+    });
+  }
+
+  Future<void> _linkGoogle() async {
+    final password = TextEditingController();
+    final confirmed = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Liên kết Google với tài khoản này'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Ví và lịch sử hiện tại được giữ nguyên. Xác nhận mật khẩu rồi chọn tài khoản Google.',
+            ),
+            TextField(
+              controller: password,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Mật khẩu hiện tại'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, password.text),
+            child: const Text('Tiếp tục với Google'),
+          ),
+        ],
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    password.dispose();
+    if (confirmed != null && mounted)
+      await _write((repo) async {
+        final url = await repo.linkGoogle(confirmed);
+        await launchUrl(url, webOnlyWindowName: '_self');
+      });
+  }
+
+  Future<void> _syncNow() async {
+    await _write((repo) async {
+      final queued = await repo.bankingRequest(
+        'POST',
+        '/integrations/sepay/sync',
+      );
+      final requested = queued['request_id'] as int;
+      if (mounted) setState(() => _syncMessage = 'Đang đồng bộ…');
+      for (var attempt = 0; attempt < 15; attempt++) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        if (!mounted) return;
+        final result = await repo.bankingRequest('GET', '/integrations/sepay');
+        final connection = result['connection'] as Map<String, dynamic>?;
+        if (connection?['last_error'] != null) {
+          setState(() => _syncMessage = connection!['last_error'] as String);
+          return;
+        }
+        if ((connection?['completed'] as int? ?? 0) >= requested) {
+          setState(
+            () => _syncMessage =
+                'Đã kiểm tra giao dịch từ SePay. Nếu chưa thấy khoản mới, kiểm tra giao dịch trên SePay trước.',
+          );
+          return;
+        }
+      }
+      if (mounted)
+        setState(
+          () => _syncMessage =
+              'Đang chờ đồng bộ. Bạn có thể tiếp tục sử dụng app.',
+        );
+    });
+  }
+
   Future<void> _opening(Map wallet) async {
     final amount = TextEditingController();
     final date = TextEditingController(
@@ -194,6 +286,33 @@ class _BankingScreenState extends State<BankingScreen>
                   validator: (v) => parseVnd(v ?? '') == null
                       ? 'Nhập số nguyên VND từ 0.'
                       : null,
+                ),
+                TextButton.icon(
+                  icon: const Icon(Icons.calendar_month),
+                  label: const Text('Chọn ngày và giờ (Việt Nam)'),
+                  onPressed: () async {
+                    final now = DateTime.now().toUtc().add(
+                      const Duration(hours: 7),
+                    );
+                    final day = await showDatePicker(
+                      context: context,
+                      initialDate: now,
+                      firstDate: DateTime(2000),
+                      lastDate: now,
+                    );
+                    if (day == null || !context.mounted) return;
+                    final time = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay(
+                        hour: now.hour,
+                        minute: now.minute,
+                      ),
+                    );
+                    if (time == null) return;
+                    String two(int n) => n.toString().padLeft(2, '0');
+                    date.text =
+                        '${day.year}-${two(day.month)}-${two(day.day)}T${two(time.hour)}:${two(time.minute)}:00+07:00';
+                  },
                 ),
                 TextFormField(
                   controller: date,
@@ -348,6 +467,73 @@ class _BankingScreenState extends State<BankingScreen>
           ),
         if (_busy) const LinearProgressIndicator(),
         if (_balances != null) BalancePanel(data: _balances!),
+        if (api?.isDemo == false)
+          Panel(
+            title: _onboarding['complete'] == true
+                ? 'Thiết lập theo dõi'
+                : 'Bắt đầu với ví của bạn',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Chọn nguồn tiền muốn theo dõi. Sau đó tạo ví và xác nhận số dư; ngân hàng được liên kết qua SePay của bạn.',
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final choice in [
+                      ('cash', 'Tiền mặt'),
+                      ('bank', 'Ngân hàng'),
+                      ('both', 'Cả hai'),
+                    ])
+                      ChoiceChip(
+                        label: Text(choice.$2),
+                        selected: _onboarding['tracking_mode'] == choice.$1,
+                        onSelected: _busy
+                            ? null
+                            : (_) => _chooseMode(choice.$1),
+                      ),
+                  ],
+                ),
+                if (_onboarding['complete'] != true)
+                  TextButton(
+                    onPressed: _busy
+                        ? null
+                        : () => _chooseMode(
+                            _onboarding['tracking_mode'] as String? ?? 'both',
+                            dismiss: true,
+                          ),
+                    child: Text(
+                      _onboarding['dismissed'] == true
+                          ? 'Đã lưu — có thể thiết lập tiếp tại đây'
+                          : 'Thiết lập sau',
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (api?.isDemo == false)
+          Panel(
+            title: 'Tài khoản',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(api!.displayName),
+                if (api!.profile['google_linked'] == true)
+                  const Text('Đã liên kết Google')
+                else
+                  TextButton.icon(
+                    onPressed:
+                        _busy || api!.authConfig['google_enabled'] != true
+                        ? null
+                        : _linkGoogle,
+                    icon: const Icon(Icons.link),
+                    label: const Text('Liên kết Google — giữ ví hiện tại'),
+                  ),
+              ],
+            ),
+          ),
         Panel(
           title: 'Các ví của bạn',
           child: Column(
@@ -415,19 +601,43 @@ class _BankingScreenState extends State<BankingScreen>
           ),
         ),
         Panel(
-          title: 'Kết nối SePay',
+          title: 'Liên kết ngân hàng qua SePay',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                '1. Kết nối ngân hàng tại SePay. 2. Tạo API token trong API Access và nhập tại đây. 3. Chọn tài khoản và xác nhận số dư. 4. Cấu hình webhook theo hướng dẫn dưới.',
+                '1. Chuẩn bị tài khoản SePay riêng. 2. Nhập token. 3. Chọn ngân hàng. 4. Xác nhận số dư. 5. Đồng bộ giao dịch. Webhook là tùy chọn nâng cao.',
+              ),
+              TextButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse(
+                    'https://developer.sepay.vn/vi/sepay-api/v2/tao-api-token',
+                  ),
+                  webOnlyWindowName: '_blank',
+                ),
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Hướng dẫn tạo token SePay'),
+              ),
+              TextButton(
+                onPressed: () => launchUrl(
+                  Uri.parse('https://my.sepay.vn'),
+                  webOnlyWindowName: '_blank',
+                ),
+                child: const Text('Mở SePay để liên kết MB'),
               ),
               TextField(
                 controller: _token,
-                obscureText: true,
+                obscureText: !_showToken,
                 autocorrect: false,
                 enableSuggestions: false,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
+                  suffixIcon: IconButton(
+                    onPressed: () => setState(() => _showToken = !_showToken),
+                    icon: Icon(
+                      _showToken ? Icons.visibility_off : Icons.visibility,
+                    ),
+                    tooltip: 'Hiện hoặc ẩn token',
+                  ),
                   labelText: 'API token SePay',
                   helperText: 'Token chỉ gửi tới máy chủ khi lưu.',
                 ),
@@ -457,7 +667,13 @@ class _BankingScreenState extends State<BankingScreen>
               if (connection != null) ...[
                 const SizedBox(height: 12),
                 Text(
-                  'API: ${connection['status']} · ${connection['environment']}',
+                  '${connection['setup_status'] == 'ready'
+                      ? 'Đã thiết lập'
+                      : connection['setup_status'] == 'opening_balance'
+                      ? 'Cần xác nhận số dư'
+                      : connection['setup_status'] == 'disconnected'
+                      ? 'Đã ngắt kết nối'
+                      : 'Chọn tài khoản để theo dõi'} · ${connection['environment']}',
                 ),
                 Text(
                   'Webhook: ${connection['webhook_verified_at'] ?? 'Chưa xác minh'}',
@@ -467,17 +683,32 @@ class _BankingScreenState extends State<BankingScreen>
                 ),
                 if (connection['last_error'] != null)
                   Text(connection['last_error'] as String),
+                if (_syncMessage != null) Text(_syncMessage!),
+                Text(
+                  'Đồng bộ: ${connection['sync_status'] == 'succeeded'
+                      ? 'Đã đọc giao dịch từ SePay'
+                      : connection['sync_status'] == 'running'
+                      ? 'Đang chạy'
+                      : connection['sync_status'] == 'queued'
+                      ? 'Đang chờ'
+                      : connection['sync_status'] == 'error'
+                      ? 'Cần kiểm tra lỗi'
+                      : 'Chưa sẵn sàng'}',
+                ),
+                const Text(
+                  'App kiểm tra SePay mỗi 60 giây khi máy chủ chạy. Lần đồng bộ thành công không chứng minh ngân hàng đã chuyển mọi giao dịch sang SePay.',
+                ),
                 for (final a in accounts)
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       '${a['name']} · ${a['bank_code']} ${a['account_number']}',
                     ),
-                    subtitle: a['selected'] == true
-                        ? const Text(
-                            'Đã theo dõi; lịch sử được giữ lại khi ngắt kết nối.',
-                          )
-                        : null,
+                    subtitle: Text(
+                      a['needs_opening_balance'] == true
+                          ? 'Cần xác nhận số dư ở phần Các ví của bạn.'
+                          : 'Giao dịch gần nhất: ${a['last_transaction_at'] ?? 'Chưa có'} · Trạng thái SePay: ${(a['provider_metadata'] as Map?)?['active'] ?? 'Chưa biết'}',
+                    ),
                     value: _selected.contains(a['id']),
                     onChanged: _busy || a['selected'] == true
                         ? null
@@ -500,68 +731,69 @@ class _BankingScreenState extends State<BankingScreen>
                   child: const Text('Theo dõi tài khoản đã chọn'),
                 ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: _url,
-                  decoration: const InputDecoration(
-                    labelText: 'Địa chỉ HTTPS tunnel',
-                    hintText: 'https://ten-tunnel.trycloudflare.com',
-                  ),
+                SwitchListTile(
+                  title: const Text('Webhook nâng cao (không bắt buộc)'),
+                  value: _advanced,
+                  onChanged: (value) => setState(() => _advanced = value),
                 ),
-                TextButton(
-                  onPressed: _busy
-                      ? null
-                      : () => _write((repo) async {
-                          await repo.bankingRequest(
-                            'POST',
-                            '/integrations/sepay/webhook-url',
-                            body: {'url': _url.text.trim()},
-                          );
-                        }),
-                  child: const Text('Cập nhật địa chỉ webhook'),
-                ),
-                if (connection['webhook_url'] != null)
-                  SelectableText(connection['webhook_url'] as String),
-                if (_secret != null) ...[
-                  const Text(
-                    'Khóa webhook mới — sao chép sang SePay trước khi rời trang:',
+                if (_advanced) ...[
+                  TextField(
+                    controller: _url,
+                    decoration: const InputDecoration(
+                      labelText: 'Địa chỉ HTTPS tunnel',
+                      hintText: 'https://ten-tunnel.trycloudflare.com',
+                    ),
                   ),
-                  SelectableText(_secret!),
                   TextButton(
-                    onPressed: () =>
-                        Clipboard.setData(ClipboardData(text: _secret!)),
-                    child: const Text('Sao chép khóa webhook'),
+                    onPressed: _busy
+                        ? null
+                        : () => _write((repo) async {
+                            await repo.bankingRequest(
+                              'POST',
+                              '/integrations/sepay/webhook-url',
+                              body: {'url': _url.text.trim()},
+                            );
+                          }),
+                    child: const Text('Cập nhật địa chỉ webhook'),
+                  ),
+                  if (connection['webhook_url'] != null)
+                    SelectableText(connection['webhook_url'] as String),
+                  if (_secret != null) ...[
+                    const Text(
+                      'Khóa webhook mới — sao chép sang SePay trước khi rời trang:',
+                    ),
+                    SelectableText(_secret!),
+                    TextButton(
+                      onPressed: () =>
+                          Clipboard.setData(ClipboardData(text: _secret!)),
+                      child: const Text('Sao chép khóa webhook'),
+                    ),
+                  ],
+                  const Text(
+                    'Trên SePay: chọn JSON, HMAC-SHA256; dùng địa chỉ và khóa ở đây. Chọn cả tiền vào/ra, bật gửi lại khi lỗi, không lọc mã thanh toán hoặc nội dung. Dùng kiểm tra webhook của SePay rồi xem trạng thái xác minh.',
                   ),
                 ],
-                const Text(
-                  'Trên SePay: chọn JSON, HMAC-SHA256; dùng địa chỉ và khóa ở đây. Chọn cả tiền vào/ra, bật gửi lại khi lỗi, không lọc mã thanh toán hoặc nội dung. Dùng kiểm tra webhook của SePay rồi xem trạng thái xác minh.',
-                ),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     OutlinedButton(
-                      onPressed: _busy
-                          ? null
-                          : () => _write((repo) async {
-                              await repo.bankingRequest(
-                                'POST',
-                                '/integrations/sepay/sync',
-                              );
-                            }),
+                      onPressed: _busy ? null : _syncNow,
                       child: const Text('Đồng bộ ngay'),
                     ),
-                    TextButton(
-                      onPressed: _busy
-                          ? null
-                          : () => _write((repo) async {
-                              final r = await repo.bankingRequest(
-                                'POST',
-                                '/integrations/sepay/rotate-secret',
-                              );
-                              _secret = r['webhook_secret'] as String;
-                            }),
-                      child: const Text('Tạo khóa webhook mới'),
-                    ),
+                    if (_advanced)
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _write((repo) async {
+                                final r = await repo.bankingRequest(
+                                  'POST',
+                                  '/integrations/sepay/rotate-secret',
+                                );
+                                _secret = r['webhook_secret'] as String;
+                              }),
+                        child: const Text('Tạo khóa webhook mới'),
+                      ),
                     TextButton(
                       onPressed: _busy
                           ? null
