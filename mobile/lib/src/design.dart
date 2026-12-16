@@ -1,10 +1,13 @@
+import 'dart:ui';
+
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 
 enum SomayColor {
   light(
     ink: Color(0xFF0C1830),
     muted: Color(0xFF3E4F6B),
-    canvas: Color(0xFFF7F8FA),
+    canvas: Color(0xFFF0F6FF),
     surface: Colors.white,
     input: Color(0xFFF9FAFB),
     line: Color(0xFFE4E7EC),
@@ -83,9 +86,9 @@ enum SomayColor {
 }
 
 abstract final class SomayRadius {
-  static const control = 8.0;
-  static const card = 12.0;
-  static const dialog = 16.0;
+  static const control = 12.0;
+  static const card = 20.0;
+  static const dialog = 24.0;
 }
 
 ThemeData somayTheme({Brightness brightness = Brightness.light}) {
@@ -123,7 +126,7 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
   final theme = ThemeData(
     fontFamily: 'Inter',
     colorScheme: colors,
-    scaffoldBackgroundColor: palette.canvas,
+    scaffoldBackgroundColor: Colors.transparent,
     dividerColor: palette.line,
     appBarTheme: AppBarThemeData(
       backgroundColor: palette.surface,
@@ -346,7 +349,7 @@ class ScreenContent extends StatelessWidget {
             child: Text(
               title,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontSize: wide ? 34 : 27,
+                fontSize: wide ? 28 : 24,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -.5,
               ),
@@ -390,7 +393,10 @@ class ScreenContent extends StatelessWidget {
                   ],
                 ],
                 const SizedBox(height: 16),
-                ...children,
+                for (final child in children) ...[
+                  child,
+                  const SizedBox(height: 16),
+                ],
               ],
             ),
           ),
@@ -406,6 +412,7 @@ class Panel extends StatelessWidget {
     this.title,
     this.icon,
     this.trailing,
+    this.blur = false,
     super.key,
   });
 
@@ -413,15 +420,12 @@ class Panel extends StatelessWidget {
   final String? title;
   final IconData? icon;
   final Widget? trailing;
+  final bool blur;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 14 : 18),
-    decoration: BoxDecoration(
-      color: SomayColor.of(context).surface,
-      border: Border.all(color: SomayColor.of(context).line),
-      borderRadius: BorderRadius.circular(SomayRadius.card),
-    ),
+  Widget build(BuildContext context) => GlassSurface(
+    blur: blur,
+    padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 18 : 24),
     child: title == null
         ? child
         : Column(
@@ -551,13 +555,108 @@ class RetryPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InformationPanel(
     title: 'Không tải được dữ liệu',
-    message: 'Nguồn dữ liệu demo đang không khả dụng. Bạn có thể thử tải lại.',
+    message: 'Chưa kết nối được dữ liệu. Kiểm tra kết nối rồi thử lại.',
     warning: true,
     icon: Icons.cloud_off_outlined,
     action: OutlinedButton.icon(
       onPressed: retry,
       icon: const Icon(Icons.refresh),
       label: const Text('Thử lại'),
+    ),
+  );
+}
+
+final reducedGlass = ValueNotifier<bool>(false);
+Future<void> setReducedGlass(bool value) async {
+  reducedGlass.value = value;
+  try {
+    await SharedPreferencesAsync().setBool('somay.reducedGlass', value);
+  } catch (_) {}
+}
+
+class GlassSurface extends StatelessWidget {
+  const GlassSurface({
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+    this.blur = false,
+    super.key,
+  });
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final bool blur;
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: reducedGlass,
+    builder: (context, reduced, _) {
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      final surface = Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: SomayColor.of(context).surface.withValues(
+            alpha: reduced
+                ? 1
+                : dark
+                ? .94
+                : .82,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: dark ? const Color(0xFF40516C) : Colors.white,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF23569A).withValues(alpha: .05),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Material(type: MaterialType.transparency, child: child),
+      );
+      if (!blur || reduced) return surface;
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: surface,
+        ),
+      );
+    },
+  );
+}
+
+class GlassBackground extends StatelessWidget {
+  const GlassBackground({required this.child, super.key});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark
+              ? const [Color(0xFF101B30), Color(0xFF142A3B), Color(0xFF101827)]
+              : const [Color(0xFFE4EEFF), Color(0xFFF5F8FF), Color(0xFFE1F4F2)],
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class DetailPanel extends StatelessWidget {
+  const DetailPanel({required this.title, required this.child, super.key});
+  final String title;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => GlassSurface(
+    padding: EdgeInsets.zero,
+    child: ExpansionTile(
+      title: Text(title),
+      childrenPadding: const EdgeInsets.all(20),
+      children: [child],
     ),
   );
 }

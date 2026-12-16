@@ -34,6 +34,7 @@
     "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[390-844]",
     "qa/e2e/test_flutter_regression.py::test_cash_checkpoint_edit_delete_and_restart",
     "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits",
-    "qa/e2e/test_google_browser.py::test_google_browser_redirect_restore_and_isolation"
+    "qa/e2e/test_google_browser.py::test_google_browser_redirect_restore_and_isolation",
+    "qa/e2e/test_google_browser.py::test_glass_onboarding_cash_skip_resume"
   ]
 }

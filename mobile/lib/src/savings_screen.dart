@@ -16,12 +16,15 @@ class SavingsScreen extends StatefulWidget {
 class _SavingsScreenState extends State<SavingsScreen> {
   static const _example = [12000000, 2000000, 8000000, 4000000, 3000000];
   static const _labels = [
-    'Mục tiêu', 'Đã tiết kiệm', 'Thu nhập mỗi tháng',
-    'Chi thiết yếu mỗi tháng', 'Chi tùy chọn mỗi tháng',
+    'Mục tiêu',
+    'Đã tiết kiệm',
+    'Thu nhập mỗi tháng',
+    'Chi thiết yếu mỗi tháng',
+    'Chi tùy chọn mỗi tháng',
   ];
-  late final _inputs = _example.map(
-    (amount) => TextEditingController(text: amount.toString()),
-  ).toList(growable: false);
+  late final _inputs = _example
+      .map((amount) => TextEditingController(text: amount.toString()))
+      .toList(growable: false);
 
   List<int>? _saved;
   bool _busy = true;
@@ -98,17 +101,27 @@ class _SavingsScreenState extends State<SavingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final amounts = _inputs.map((input) => parseVnd(input.text)).toList(growable: false);
+    final amounts = _inputs
+        .map((input) => parseVnd(input.text))
+        .toList(growable: false);
     final valid = amounts.every((amount) => amount != null);
-    final current = widget.repository.sample && valid ? amounts.cast<int>() : _saved;
+    final current = widget.repository.sample && valid
+        ? amounts.cast<int>()
+        : _saved;
     final scenarios = current == null
         ? const <SavingsScenario>[]
-        : savings(goal: current[0], saved: current[1], income: current[2],
-            essential: current[3], optional: current[4]);
+        : savings(
+            goal: current[0],
+            saved: current[1],
+            income: current[2],
+            essential: current[3],
+            optional: current[4],
+          );
 
     return ScreenContent(
       title: 'Kế hoạch tiết kiệm',
-      description: 'So sánh thời gian đạt mục tiêu khi thay đổi mức chi tùy chọn.',
+      description:
+          'So sánh thời gian đạt mục tiêu khi thay đổi mức chi tùy chọn.',
       children: [
         ResponsivePair(
           firstFlex: 2,
@@ -129,7 +142,10 @@ class _SavingsScreenState extends State<SavingsScreen> {
                         enabled: !_busy,
                         keyboardType: TextInputType.number,
                         onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(labelText: _labels[i], suffixText: 'VND'),
+                        decoration: InputDecoration(
+                          labelText: _labels[i],
+                          suffixText: 'VND',
+                        ),
                         validator: (value) => parseVnd(value ?? '') == null
                             ? 'Nhập số nguyên VND từ 0 trở lên.'
                             : null,
@@ -146,10 +162,17 @@ class _SavingsScreenState extends State<SavingsScreen> {
                   if (!widget.repository.sample) ...[
                     FilledButton(
                       onPressed: !_busy && valid && !_loadFailed
-                          ? () => _save(amounts.cast<int>()) : null,
-                      child: Text(_busy ? 'Đang xử lý…' : 'Lưu và so sánh kịch bản'),
+                          ? () => _save(amounts.cast<int>())
+                          : null,
+                      child: Text(
+                        _busy ? 'Đang xử lý…' : 'Lưu và so sánh kịch bản',
+                      ),
                     ),
-                    if (_loadFailed) TextButton(onPressed: _fetch, child: const Text('Tải lại')),
+                    if (_loadFailed)
+                      TextButton(
+                        onPressed: _fetch,
+                        child: const Text('Tải lại'),
+                      ),
                     if (_message case final message?) Text(message),
                   ],
                 ],
@@ -160,7 +183,8 @@ class _SavingsScreenState extends State<SavingsScreen> {
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (!widget.repository.sample && !listEquals(_saved, amounts))
+                    if (!widget.repository.sample &&
+                        !listEquals(_saved, amounts))
                       const Text('Đang hiển thị kết quả của giả định đã lưu.'),
                     _Comparison(scenarios: scenarios),
                   ],
@@ -172,18 +196,26 @@ class _SavingsScreenState extends State<SavingsScreen> {
                 ),
         ),
         const SizedBox(height: 16),
-        const Panel(
+        const DetailPanel(
           title: 'Cách tính',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('1. Làm tròn lên chi tùy chọn sau giảm đến đồng nguyên. Ví dụ 2.700.000,9 ₫ thành 2.700.001 ₫.'),
+              Text(
+                '1. Làm tròn lên chi tùy chọn sau giảm đến đồng nguyên. Ví dụ 2.700.000,9 ₫ thành 2.700.001 ₫.',
+              ),
               SizedBox(height: 8),
-              Text('2. Tiết kiệm mỗi tháng = thu nhập − chi thiết yếu − chi tùy chọn đã làm tròn.'),
+              Text(
+                '2. Tiết kiệm mỗi tháng = thu nhập − chi thiết yếu − chi tùy chọn đã làm tròn.',
+              ),
               SizedBox(height: 8),
-              Text('3. Số tháng = số tiền còn thiếu chia cho tiết kiệm mỗi tháng, làm tròn lên.'),
+              Text(
+                '3. Số tháng = số tiền còn thiếu chia cho tiết kiệm mỗi tháng, làm tròn lên.',
+              ),
               SizedBox(height: 8),
-              Text('Đã đủ mục tiêu thì cần 0 tháng. Nếu còn thiếu và mức tiết kiệm bằng 0 hoặc âm, mục tiêu chưa thể đạt với giả định này. Kết quả chưa tính lãi suất.'),
+              Text(
+                'Đã đủ mục tiêu thì cần 0 tháng. Nếu còn thiếu và mức tiết kiệm bằng 0 hoặc âm, mục tiêu chưa thể đạt với giả định này. Kết quả chưa tính lãi suất.',
+              ),
             ],
           ),
         ),
@@ -199,9 +231,10 @@ class _Comparison extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final baseline = scenarios.first.months;
-    final max = scenarios.map((row) => row.months).whereType<BigInt>().fold(
-      BigInt.zero, (max, value) => value > max ? value : max,
-    );
+    final max = scenarios
+        .map((row) => row.months)
+        .whereType<BigInt>()
+        .fold(BigInt.zero, (max, value) => value > max ? value : max);
     return Panel(
       title: 'So sánh kịch bản',
       icon: Icons.savings_outlined,
@@ -219,7 +252,11 @@ class _Comparison extends StatelessWidget {
 }
 
 class _ScenarioResult extends StatelessWidget {
-  const _ScenarioResult({required this.scenario, required this.baseline, required this.max});
+  const _ScenarioResult({
+    required this.scenario,
+    required this.baseline,
+    required this.max,
+  });
   final SavingsScenario scenario;
   final BigInt? baseline;
   final BigInt max;
@@ -227,7 +264,9 @@ class _ScenarioResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final months = scenario.months;
-    final saved = months == null || baseline == null ? null : baseline! - months;
+    final saved = months == null || baseline == null
+        ? null
+        : baseline! - months;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -237,7 +276,10 @@ class _ScenarioResult extends StatelessWidget {
           spacing: 14,
           runSpacing: 2,
           children: [
-            Text(scenario.label, style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(
+              scenario.label,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
             Text(
               months == null ? 'Chưa thể đạt' : '${digitsVnd(months)} tháng',
               style: numberStyle(

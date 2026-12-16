@@ -83,6 +83,10 @@ def button(page, name):
 
 
 def nav(page, label):
+    if label in ('Dự báo', 'Cảnh báo', 'Tiết kiệm'):
+        page.get_by_text('Phân tích', exact=True).first.click(force=True)
+        page.get_by_role('tab', name=label, exact=True).click(force=True)
+        return
     page.get_by_text(label, exact=True).first.click(force=True)
 
 
@@ -296,7 +300,7 @@ def exercise(page, base, db, output, record):
                                   urlsplit(r.url).path == "/auth/logout") as logout:
             nav(page, "Đổi tài khoản")
         assert logout.value.status == 204
-        text(page, "Đăng nhập")
+        text(page, "Chào mừng đến Sổ Mây")
         assert sql(db, "SELECT COUNT(*) FROM sessions") == [(0,)]
         page.get_by_role("button", name=re.compile("^Tài khoản demo")).click(force=True)
         page.get_by_role("menuitem", name=re.compile("^U002")).click(force=True)

@@ -1,0 +1,26 @@
+# Sổ Mây — kính sáng
+
+Giao diện Flutter dùng nền trắng–xanh, bề mặt kính, Inter và bốn mục Tổng quan / Thu chi / Ví / Phân tích. Dự báo, Cảnh báo và Tiết kiệm là các tab trong Phân tích. Cài đặt và hướng dẫn bắt đầu nằm ở sidebar desktop hoặc menu tài khoản mobile. Giữ lựa chọn theme cũ; người dùng chưa chọn dùng sáng.
+
+## Người mới
+
+Chọn cách theo dõi → chuẩn bị ví/token SePay → chọn tài khoản ngân hàng nếu cần → số dư ban đầu → kiểm tra đồng bộ và hoàn tất. Tiền mặt bỏ qua bước chọn ngân hàng. Các thao tác đã lưu không bị mất khi tải lại trang; tiến độ được suy ra từ ví và kết nối của user. Thiết lập sau không tự chọn loại ví. Tài khoản có ví từ trước không bị ép vào wizard nếu chưa chọn chế độ.
+
+Trang Ví tập trung vào số dư và ví; bấm Liên kết ngân hàng mở cấu hình SePay, Quản lý nâng cao mở quy tắc/chuyển nội bộ/lịch sử. API token vẫn thuộc tài khoản SePay của từng user, không phải Bank Hub. Đồng bộ hoàn tất dựa trên server, không dựa trên việc bấm nút.
+
+## API
+
+GET /onboarding bổ sung has_wallets và steps gồm id/complete cho choose_mode, setup_wallets, opening_balance, first_sync. PUT /onboarding chấp nhận tracking_mode null hoặc bỏ qua để lưu dismissed trước khi chọn. Không migration DB. Giữ xác thực owner và CSRF.
+
+## Thiết kế và khả năng tiếp cận
+
+Thành phần GlassSurface dùng nền bán trong suốt với chữ navy, viền và bóng nhẹ; blur chỉ dành cho thẻ nổi bật. Không blur theo từng dòng danh sách. Cài đặt Giảm hiệu ứng lưu trên thiết bị. Nút và ô nhập giữ kích thước dễ thao tác, trạng thái lỗi dùng văn bản. Mốc số dư hiển thị theo giờ Việt Nam, phần ISO nằm trong Thời điểm nâng cao. Dialog nhập số dư không đóng khi bấm ngoài.
+
+## Kiểm tra thủ công
+
+- Đăng nhập Google khi có cấu hình; hoặc dùng tài khoản thử qa_a / 123456789123 trên database thử.
+- Bỏ qua khi chưa chọn; reload; Thiết lập ví; tiền mặt → tạo ví → nhập số dư → hoàn tất.
+- Ngân hàng/cả hai: thử token sai, chọn tài khoản, số dư, đồng bộ lỗi/thành công; không báo hoàn tất khi chưa sync.
+- Chuyển bốn mục và ba tab, kiểm tra bộ lọc, thêm/sửa/xóa tiền mặt và khóa giao dịch ngân hàng.
+- Kiểm tra 390/768/1360/1920px, sáng/tối, chữ phóng lớn, focus bàn phím và giảm hiệu ứng.
+- Google live và giao dịch MB live cần nghiệm thu riêng; provider mô phỏng không chứng minh ngân hàng thật đã đồng bộ.

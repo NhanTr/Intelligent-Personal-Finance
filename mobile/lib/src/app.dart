@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:flutter/material.dart';
@@ -200,7 +201,7 @@ class _LoginState extends State<_Login> {
                   child: ResponsivePair(
                     first: const _Welcome(),
                     second: Panel(
-                      title: 'Đăng nhập',
+                      title: 'Chào mừng đến Sổ Mây',
                       icon: Icons.lock_outline,
                       trailing: widget.themeButton,
                       child: Form(
@@ -379,10 +380,8 @@ class _Welcome extends StatelessWidget {
 enum _Destination {
   dashboard('Tổng quan', Icons.dashboard_outlined),
   ledger('Thu chi', Icons.receipt_long_outlined),
-  forecast('Dự báo', Icons.bar_chart_outlined),
-  alerts('Cảnh báo', Icons.notifications_none_outlined),
-  savings('Tiết kiệm', Icons.savings_outlined),
-  banking('Ví & NH', Icons.account_balance_wallet_outlined);
+  banking('Ví', Icons.account_balance_wallet_outlined),
+  analysis('Phân tích', Icons.insights_outlined);
 
   const _Destination(this.label, this.icon);
   final String label;
@@ -411,6 +410,8 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
   final _ledger = GlobalKey<LedgerScreenState>();
   _Destination _page = _Destination.dashboard;
   bool _offline = false;
+  bool _setup = false;
+  bool _accountSettings = false;
   late Future<List<Entry>> _entries = widget.repository.entries();
 
   Timer? _poll;
@@ -424,8 +425,10 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     if (repo is ApiRepository &&
         !repo.isDemo &&
         repo.onboarding['complete'] != true &&
-        repo.onboarding['dismissed'] != true) {
-      _page = _Destination.banking;
+        repo.onboarding['dismissed'] != true &&
+        (repo.onboarding['has_wallets'] != true ||
+            repo.onboarding['tracking_mode'] != null)) {
+      _setup = true;
     }
     if (!widget.repository.sample) {
       _poll = Timer.periodic(const Duration(seconds: 15), (_) {
@@ -456,6 +459,8 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     _refreshing = true;
     try {
       final entries = await widget.repository.entries();
+      if (widget.repository is ApiRepository)
+        await (widget.repository as ApiRepository).refreshOnboarding();
       if (mounted) setState(() => _entries = Future.value(entries));
     } on RequestFailure {
       // Preserve visible data during a transient polling failure.
@@ -466,7 +471,11 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
 
   void _select(_Destination page) {
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _page = page);
+    setState(() {
+      _page = page;
+      _setup = false;
+      _accountSettings = false;
+    });
   }
 
   void _newEntry() {
@@ -520,7 +529,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
         final entries = snapshot.data;
         if (entries == null)
           return const Center(child: CircularProgressIndicator());
-        if (_offline && _page != _Destination.savings) {
+        if (_offline && _page != _Destination.analysis) {
           return ScreenContent(
             title: _page.label,
             description: 'Đang giả lập lỗi kết nối trong phiên demo.',
@@ -529,6 +538,18 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
             ],
           );
         }
+        if (_setup || _accountSettings)
+          return BankingScreen(
+            key: ValueKey(_setup),
+            repository: widget.repository,
+            onChange: _refresh,
+            setup: _setup,
+            settingsOnly: _accountSettings,
+            onDone: () {
+              _select(_Destination.dashboard);
+              _refresh();
+            },
+          );
         return IndexedStack(
           index: _page.index,
           children: [
@@ -544,10 +565,45 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
               entries: entries,
               onChange: _refresh,
             ),
-            ForecastScreen(repository: widget.repository, entries: entries),
-            AlertsScreen(repository: widget.repository, entries: entries),
-            SavingsScreen(repository: widget.repository),
             BankingScreen(repository: widget.repository, onChange: _refresh),
+            DefaultTabController(
+              length: 3,
+              child: Column(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: TabBar(
+                      tabs: [
+                        Tab(text: 'Dự báo'),
+                        Tab(text: 'Cảnh báo'),
+                        Tab(text: 'Tiết kiệm'),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Builder(
+                      builder: (context) => AnimatedBuilder(
+                        animation: DefaultTabController.of(context),
+                        builder: (context, _) => IndexedStack(
+                          index: DefaultTabController.of(context).index,
+                          children: [
+                            ForecastScreen(
+                              repository: widget.repository,
+                              entries: entries,
+                            ),
+                            AlertsScreen(
+                              repository: widget.repository,
+                              entries: entries,
+                            ),
+                            SavingsScreen(repository: widget.repository),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         );
       },
@@ -573,11 +629,31 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                   onSelected: (value) {
                     if (value == 'demo') {
                       _settings();
+                    } else if (value == 'settings') {
+                      setState(() {
+                        _accountSettings = true;
+                        _setup = false;
+                      });
+                    } else if (value == 'guide') {
+                      setState(() {
+                        _setup = true;
+                        _accountSettings = false;
+                      });
                     } else {
                       widget.onLogout();
                     }
                   },
                   itemBuilder: (context) => [
+                    if (personal)
+                      const PopupMenuItem(
+                        value: 'settings',
+                        child: Text('Tài khoản & cài đặt'),
+                      ),
+                    if (personal)
+                      const PopupMenuItem(
+                        value: 'guide',
+                        child: Text('Hướng dẫn bắt đầu'),
+                      ),
                     if (widget.repository.sample)
                       const PopupMenuItem(
                         value: 'demo',
@@ -604,7 +680,18 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                 accountDescription: accountDescription,
                 page: _page,
                 select: _select,
-                settings: widget.repository.sample ? _settings : null,
+                settings: widget.repository.sample
+                    ? _settings
+                    : () => setState(() {
+                        _accountSettings = true;
+                        _setup = false;
+                      }),
+                guide: personal
+                    ? () => setState(() {
+                        _setup = true;
+                        _accountSettings = false;
+                      })
+                    : null,
                 logout: widget.onLogout,
               ),
             Expanded(
@@ -616,14 +703,41 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                       (widget.repository as ApiRepository)
                               .onboarding['complete'] !=
                           true &&
-                      _page != _Destination.banking)
+                      _page == _Destination.dashboard &&
+                      !_setup &&
+                      !_accountSettings)
                     MaterialBanner(
-                      content: const Text(
-                        'Hoàn tất thiết lập ví để theo dõi số dư.',
+                      content: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Bắt đầu với Sổ Mây',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 12,
+                            runSpacing: 6,
+                            children: [
+                              for (final step
+                                  in ((widget.repository as ApiRepository)
+                                                  .onboarding['steps']
+                                              as List? ??
+                                          [])
+                                      .cast<Map>())
+                                Text(
+                                  '${step['complete'] == true ? '✓' : '○'} ${{'choose_mode': 'Chọn cách theo dõi', 'setup_wallets': 'Tạo ví', 'opening_balance': 'Số dư ban đầu', 'first_sync': 'Kiểm tra đồng bộ'}[step['id']]}',
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
                       actions: [
                         TextButton(
-                          onPressed: () => _select(_Destination.banking),
+                          onPressed: () => setState(() {
+                            _setup = true;
+                            _accountSettings = false;
+                          }),
                           child: const Text('Thiết lập ví'),
                         ),
                       ],
@@ -669,6 +783,7 @@ class _Sidebar extends StatelessWidget {
     required this.page,
     required this.select,
     required this.settings,
+    this.guide,
     required this.logout,
     required this.themeButton,
     super.key,
@@ -679,6 +794,7 @@ class _Sidebar extends StatelessWidget {
   final _Destination page;
   final ValueChanged<_Destination> select;
   final VoidCallback? settings;
+  final VoidCallback? guide;
   final VoidCallback logout;
   final Widget themeButton;
 
@@ -686,10 +802,12 @@ class _Sidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = SomayColor.of(context);
     return Container(
-      width: 218,
+      width: 232,
+      margin: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border(right: BorderSide(color: palette.line)),
+        color: palette.surface.withValues(alpha: .72),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: palette.line),
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(14, 22, 14, 14),
@@ -750,9 +868,20 @@ class _Sidebar extends StatelessWidget {
           if (settings != null)
             ListTile(
               horizontalTitleGap: 12,
-              title: const Text('Kiểm thử demo'),
-              leading: const Icon(Icons.science_outlined, size: 21),
+              title: Text(guide == null ? 'Kiểm thử demo' : 'Cài đặt'),
+              leading: Icon(
+                guide == null
+                    ? Icons.science_outlined
+                    : Icons.settings_outlined,
+                size: 21,
+              ),
               onTap: settings,
+            ),
+          if (guide != null)
+            ListTile(
+              leading: const Icon(Icons.help_outline),
+              title: const Text('Hướng dẫn bắt đầu'),
+              onTap: guide,
             ),
           ListTile(
             horizontalTitleGap: 12,

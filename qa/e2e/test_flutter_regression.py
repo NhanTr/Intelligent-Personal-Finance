@@ -105,6 +105,8 @@ def make_page(browser, evidence):
 
 
 def fill(page, name, value):
+    if name == 'Mốc số dư (có múi giờ)' and page.get_by_label(name, exact=True).count() == 0:
+        page.get_by_text('Thời điểm nâng cao', exact=True).click(force=True)
     if name == 'Thời điểm (ISO-8601)' and page.get_by_label(name, exact=True).count() == 0:
         button(page, 'Thời điểm nâng cao')
     stable_fill(page, name, value)
@@ -116,12 +118,14 @@ def nav(page, destination):
         "Dự báo": "Dự báo chi tiêu", "Cảnh báo": "Cảnh báo bất thường",
         "Tiết kiệm": "Kế hoạch tiết kiệm",
     }[destination]
+    if destination in ("Dự báo", "Cảnh báo", "Tiết kiệm"):
+        page.get_by_text("Phân tích", exact=True).first.click(force=True)
     target = page.get_by_role("heading", name=heading, exact=True)
-    page.get_by_text(destination, exact=True).first.click(force=True)
+    (page.get_by_role('tab', name=destination, exact=True) if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm') else page.get_by_text(destination, exact=True).first).click(force=True)
     try:
         expect(target).to_be_attached(timeout=3000)
     except AssertionError:
-        page.get_by_text(destination, exact=True).first.click(force=True)
+        page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True).click(force=True)
         expect(target).to_be_attached(timeout=12000)
 
 
@@ -449,6 +453,7 @@ def test_T23_T40_model_fallback(make_page, web_dir, demo_db, evidence, tmp_path,
         _, result = login_with_response(page, base, "/forecast")
         nav(page, "Dự báo")
         assert result["status"] == "fallback_baseline" and result["predicted_total_vnd"] == 679000
+        page.get_by_text("Nguồn kết quả", exact=True).click(force=True)
         text(page, "Dự báo cơ sở")
         text(page, "679.000 ₫")
         nav(page, "Cảnh báo")
@@ -589,8 +594,10 @@ def test_all_screens_and_theme_reload(make_page, base, width, height):
     login(page, base)
     for destination, title in [('Tổng quan', 'Tổng quan tài chính'), ('Thu chi', 'Thu chi'),
                                ('Dự báo', 'Dự báo chi tiêu'), ('Cảnh báo', 'Cảnh báo bất thường'),
-                               ('Tiết kiệm', 'Kế hoạch tiết kiệm'), ('Ví & NH', 'Ví & ngân hàng')]:
-        page.get_by_role('tab' if width < 900 else 'button', name=destination, exact=True).click(force=True)
+                               ('Tiết kiệm', 'Kế hoạch tiết kiệm'), ('Ví', 'Ví & ngân hàng')]:
+        if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm'):
+            page.get_by_text('Phân tích', exact=True).first.click(force=True)
+        page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True).click(force=True)
         expect(page.get_by_role('heading', name=title, exact=True)).to_be_attached()
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     button(page, 'Giao diện')

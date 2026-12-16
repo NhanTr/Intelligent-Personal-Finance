@@ -128,6 +128,8 @@ def main():
                 page.keyboard.insert_text('1')
                 expect(field).to_have_value(before)
             def fill(name,value):
+                if name == 'Mốc số dư (có múi giờ)' and page.get_by_label(name,exact=True).count() == 0:
+                    page.get_by_text('Thời điểm nâng cao',exact=True).click(force=True)
                 field=page.get_by_label(name,exact=True)
                 for attempt in range(3):
                     field.click(force=True)
@@ -156,7 +158,8 @@ def main():
                 expect(page.get_by_text(re.compile(r'^personal-demo(?:\s|$)')).first).to_be_attached()
                 expect(page.get_by_text(re.compile(r'^U001(?:\s|$)'))).to_have_count(0)
                 headers={'Authorization':'Bearer '+next(c['value'] for c in page.context.cookies() if c['name']=='somay_session')}
-                page.get_by_text('Ví & NH',exact=True).first.click(force=True)
+                page.get_by_text('Ví',exact=True).first.click(force=True)
+                button('Quản lý nâng cao')
                 response('POST','/wallets',lambda:button('Tạo ví tiền mặt'))
                 with httpx.Client(base_url=base,headers=headers) as http:
                     cash=http.get('/wallets').json()['items'][0]
@@ -166,6 +169,7 @@ def main():
                     fill('Số dư (VND)','500000')
                     fill('Mốc số dư (có múi giờ)',opening)
                     response('PUT',f"/wallets/{cash['wallet_id']}/opening-balance",lambda:button('Xác nhận'))
+                    button('Liên kết ngân hàng')
                     fill('API token SePay',DEMO_TOKEN)
                     connected=response('PUT','/integrations/sepay',lambda:button('Kiểm tra và lưu kết nối'))
                     cid=connected['connection']['connection_id']
@@ -229,7 +233,7 @@ def main():
                     assert http.delete('/transactions/'+transaction).status_code==409
                     assert '/transactions/import' not in http.get('/openapi.json').json()['paths']
                     page.set_viewport_size({'width':390,'height':844})
-                    page.get_by_role('tab',name='Ví & NH',exact=True).click(force=True)
+                    page.get_by_role('tab',name='Ví',exact=True).click(force=True)
                     expect(page.get_by_role('button',name='Tùy chọn tài khoản personal-demo',exact=True)).to_be_attached()
                     expect(page.get_by_role('button',name=re.compile(r'^Tùy chọn tài khoản U001'))).to_have_count(0)
                     theme('Sáng')

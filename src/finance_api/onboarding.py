@@ -5,7 +5,7 @@ from .models import StrictModel, ErrorResponse
 from .wallets import OwnedWallets
 
 class OnboardingInput(StrictModel):
-    tracking_mode: Literal["cash", "bank", "both"]
+    tracking_mode: Literal["cash", "bank", "both"] | None = None
     dismissed: bool = False
 
 def register_onboarding(app, current_user, bearer):
@@ -26,7 +26,12 @@ def register_onboarding(app, current_user, bearer):
             elif any(not a["last_success_at"] or a["sync_error"] for a in accounts):
                 complete, next_step = False, "first_sync"
         return {"tracking_mode":mode,"dismissed":bool(row[1]) if row else False,
-                "complete":complete,"next_step":next_step}
+                "complete":complete,"next_step":next_step,
+                "has_wallets":bool(wallets),
+                "steps":[{"id":"choose_mode","complete":bool(mode)},
+                         {"id":"setup_wallets","complete":bool(mode and needed.issubset(kinds))},
+                         {"id":"opening_balance","complete":bool(wallets) and all(w["opening_at"] for w in wallets)},
+                         {"id":"first_sync","complete":complete if mode in ("bank","both") else True}]}
 
     @app.get("/onboarding",operation_id="getOnboarding",dependencies=[Depends(bearer)],responses={401:{"model":ErrorResponse}})
     def get(owner=Depends(current_user)):

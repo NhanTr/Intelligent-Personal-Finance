@@ -2148,7 +2148,8 @@ paths:
           description: Successful Response
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/OnboardingStatus'
         '500':
           description: Internal Server Error
           content:
@@ -2180,7 +2181,8 @@ paths:
           description: Successful Response
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/OnboardingStatus'
         '500':
           description: Internal Server Error
           content:
@@ -3747,20 +3749,20 @@ components:
     OnboardingInput:
       properties:
         tracking_mode:
-          type: string
-          enum:
-          - cash
-          - bank
-          - both
-          title: Tracking Mode
+          anyOf:
+          - type: string
+            enum:
+            - cash
+            - bank
+            - both
+          - type: 'null'
+          default: null
         dismissed:
           type: boolean
           title: Dismissed
           default: false
       additionalProperties: false
       type: object
-      required:
-      - tracking_mode
       title: OnboardingInput
     PasswordConfirmation:
       properties:
@@ -3774,6 +3776,44 @@ components:
       required:
       - password
       title: PasswordConfirmation
+    OnboardingStatus:
+      type: object
+      required:
+      - tracking_mode
+      - dismissed
+      - complete
+      - next_step
+      - has_wallets
+      - steps
+      properties:
+        tracking_mode:
+          anyOf:
+          - type: string
+            enum:
+            - cash
+            - bank
+            - both
+          - type: 'null'
+        dismissed:
+          type: boolean
+        complete:
+          type: boolean
+        next_step:
+          type: string
+        has_wallets:
+          type: boolean
+        steps:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - complete
+            properties:
+              id:
+                type: string
+              complete:
+                type: boolean
   responses:
     Error400:
       description: Bad request.

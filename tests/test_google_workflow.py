@@ -206,3 +206,15 @@ def test_google_link_rejects_changed_browser_session(google):
     assert r.headers["location"].endswith("auth=failed")
     with db.connect() as conn:
         assert conn.execute("SELECT COUNT(*) FROM oauth_identities").fetchone()[0] == 0
+
+
+def test_skip_before_choosing_mode_does_not_choose_for_user(env):
+    _, c = env
+    token = c.post('/auth/login', json={'user_id':'alice','password':'test-password'}).json()['access_token']
+    headers = {'Authorization':'Bearer '+token}
+    r = c.put('/onboarding', json={'dismissed':True}, headers=headers)
+    assert r.status_code == 200
+    assert r.json()['tracking_mode'] is None
+    assert r.json()['dismissed'] and not r.json()['complete']
+    assert not r.json()['has_wallets']
+    assert r.json()['steps'][0] == {'id':'choose_mode','complete':False}
