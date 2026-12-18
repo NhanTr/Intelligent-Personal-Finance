@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_repository.dart';
 import 'design.dart';
 import 'finance.dart';
+import 'ledger_browser.dart';
 
 class LedgerScreen extends StatefulWidget {
   const LedgerScreen({
@@ -205,6 +206,18 @@ class LedgerScreenState extends State<LedgerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final repo = widget.repository;
+    if (repo is ApiRepository) {
+      return LedgerBrowser(
+        repository: repo,
+        entries: widget.entries,
+        onChange: widget.onChange,
+        add: addEntry,
+        edit: _edit,
+        remove: _remove,
+        unlink: _unlink,
+      );
+    }
     final categories =
         widget.entries.map((entry) => entry.category).toSet().toList()..sort();
     final category = categories.contains(_category) ? _category : null;
@@ -610,6 +623,16 @@ class _EntryEditorState extends State<_EntryEditor> {
         providerContent: widget.original?.providerContent,
         needsReview: widget.original?.needsReview ?? false,
         transferId: widget.original?.transferId,
+        customCategoryId:
+            _category == widget.original?.categoryCode &&
+                _kind == widget.original?.kind
+            ? widget.original?.customCategoryId
+            : null,
+        customCategoryName:
+            _category == widget.original?.categoryCode &&
+                _kind == widget.original?.kind
+            ? widget.original?.customCategoryName
+            : null,
       ),
     );
   }

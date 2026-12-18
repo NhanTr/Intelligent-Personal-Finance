@@ -311,7 +311,7 @@ def test_migration_v1_backup_and_legacy_preservation(tmp_path):
     with db.connect() as conn:
         assert conn.execute('SELECT amount_vnd FROM transactions').fetchone()[0] == 100
         assert conn.execute('SELECT count(*) FROM wallets').fetchone()[0] == 0
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 3
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 4
     backup = next(tmp_path.glob('*.bak'))
     with sqlite3.connect(backup) as conn:
         assert conn.execute('PRAGMA user_version').fetchone()[0] == 1

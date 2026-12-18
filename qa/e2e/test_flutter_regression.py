@@ -224,6 +224,7 @@ def user_count(db, user="user_001"):
 
 
 def create_manual(page, *, amount=100, note='E2E tiền mặt'):
+    button(page, 'Bỏ lọc')
     button(page, 'Thêm giao dịch')
     fill(page, 'Thời điểm (ISO-8601)', STAMP)
     select_menu(page, '^Danh mục', 'Ăn uống', last=True)
@@ -233,7 +234,11 @@ def create_manual(page, *, amount=100, note='E2E tiền mặt'):
 
 
 def choose_period(page, button_name, start, end):
-    button(page, button_name)
+    if button_name == 'Khoảng ngày':
+        page.get_by_role('button', name=re.compile('^Chọn thời gian')).click(force=True)
+        page.get_by_role('menuitem', name='Khoảng ngày', exact=True).click(force=True)
+    else:
+        button(page, button_name)
     button(page, "Chuyển sang chế độ nhập")
     dialog = page.get_by_role("dialog")
     for name, value in (("Ngày bắt đầu", start), ("Ngày kết thúc", end)):
@@ -286,11 +291,13 @@ def test_T07_combined_filters(make_page, base):
     login(page, base)
     nav(page, "Thu chi")
     choose_period(page, "Khoảng ngày", "14/11/2026", "14/11/2026")
-    select_menu(page, "^Loại giao dịch", "Chi")
-    select_menu(page, "^Danh mục", "Ăn uống")
-    text(page, "qa28-match")
+    page.get_by_role('checkbox', name='Chi', exact=True).click(force=True)
+    button(page, 'Bộ lọc')
+    page.get_by_role('checkbox', name='Ăn uống', exact=True).click(force=True)
+    button(page, 'Áp dụng')
+    expect(page.get_by_role("button",name=re.compile("^qa28-match "))).to_be_attached()
     for note in ("qa28-other-date", "qa28-other-kind", "qa28-other-category"):
-        expect(page.get_by_text(note, exact=True)).to_have_count(0)
+        expect(page.get_by_role("button", name=re.compile("^"+re.escape(note)+" "))).to_have_count(0)
 
 
 def test_transaction_csv_removed(make_page, base, demo_db):

@@ -311,12 +311,16 @@ class Banking:
                         if any(existing[k] != getattr(tx, k) for k in ("timestamp", "type", "amount_vnd")):
                             raise BankingError(409, "SEPAY_TRANSACTION_CHANGED", "Giao dịch gốc SePay đã thay đổi; cần đối soát trước khi cập nhật.")
                         continue
-                    category, source, review = classify(conn, connection["user_id"], content, tx.type)
+                    from .wallets import classify_with_custom
+                    category, source, review, custom_id = classify_with_custom(conn, connection["user_id"], content, tx.type)
                     conn.execute("INSERT INTO transactions VALUES (?,?,?,?,?,?,?,?)", (connection["user_id"], tx.transaction_id, tx.timestamp, tx.type, tx.amount_vnd, category, int(category == "transfer"), None))
                     conn.execute("""INSERT INTO transaction_details(user_id,transaction_id,source,wallet_id,provider_transaction_id,
                         provider_content,provider_reference,provider_accumulated,classification_source,needs_review)
                         VALUES (?,?,'sepay',?,?,?,?,?,?,?)""", (connection["user_id"], tx.transaction_id, account["wallet_id"], pid,
                         content, reference if isinstance(reference, str) else None, accumulated if type(accumulated) is int else None, source, int(review)))
+                    if custom_id:
+                        conn.execute('INSERT INTO transaction_categories VALUES (?,?,?)',
+                                     (connection['user_id'], tx.transaction_id, custom_id))
                 for account in accounts:
                     latest=conn.execute("""SELECT MAX(t.timestamp) FROM transactions t JOIN transaction_details d
                         USING(user_id,transaction_id) WHERE d.wallet_id=? AND d.source='sepay'""",(account["wallet_id"],)).fetchone()[0]

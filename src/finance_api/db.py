@@ -6,7 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 # Presence is required even for nullable columns used by auth/seed/storage.
 REQUIRED_COLUMNS = {
     "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
@@ -187,6 +187,30 @@ REQUIRED_COLUMNS["bank_accounts"].update({"metadata_json", "last_attempt_at", "l
 REQUIRED_COLUMNS["sync_jobs"].add("running")
 
 
+MIGRATION_4 = (
+    """CREATE TABLE custom_categories (
+        user_id TEXT NOT NULL REFERENCES users(user_id), category_id TEXT NOT NULL,
+        name TEXT NOT NULL, normalized_name TEXT NOT NULL, category TEXT NOT NULL,
+        type TEXT NOT NULL CHECK(type IN ('income','expense')), icon TEXT NOT NULL, color TEXT NOT NULL,
+        archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0,1)),
+        PRIMARY KEY(user_id,category_id), UNIQUE(user_id,type,normalized_name))""",
+    """CREATE TABLE transaction_categories (
+        user_id TEXT NOT NULL, transaction_id TEXT NOT NULL, custom_category_id TEXT NOT NULL,
+        PRIMARY KEY(user_id,transaction_id),
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE,
+        FOREIGN KEY(user_id,custom_category_id) REFERENCES custom_categories(user_id,category_id))""",
+    "ALTER TABLE category_rules ADD COLUMN custom_category_id TEXT",
+    *(f"""CREATE TRIGGER revision_{table}_{event.lower()} AFTER {event} ON {table}
+        BEGIN INSERT INTO ledger_revisions(user_id,revision) VALUES ({ref}.user_id,1)
+        ON CONFLICT(user_id) DO UPDATE SET revision=revision+1; END"""
+      for table in ('custom_categories','transaction_categories')
+      for event, ref in (('INSERT','NEW'),('UPDATE','NEW'),('DELETE','OLD'))),
+)
+REQUIRED_COLUMNS['custom_categories'] = {'user_id','category_id','name','category','type','archived'}
+REQUIRED_COLUMNS['transaction_categories'] = {'user_id','transaction_id','custom_category_id'}
+REQUIRED_COLUMNS['category_rules'].add('custom_category_id')
+
+
 class Database:
     def __init__(self, path: Path):
         self.path = Path(path)
@@ -196,6 +220,8 @@ class Database:
         # mode=rw prevents an accidental empty DB when init-db has not been run.
         conn = sqlite3.connect(self.path.resolve().as_uri() + "?mode=rw", uri=True, timeout=5)
         conn.row_factory = sqlite3.Row
+        from .wallets import normalize
+        conn.create_function("normalize_text", 1, lambda v: normalize(v or ""), deterministic=True)
         conn.execute("PRAGMA foreign_keys = ON")
         try:
             yield conn
@@ -231,6 +257,9 @@ class Database:
                     conn.execute(statement)
             if version < 3:
                 for statement in MIGRATION_3:
+                    conn.execute(statement)
+            if version < 4:
+                for statement in MIGRATION_4:
                     conn.execute(statement)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.commit()

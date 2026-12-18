@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.5.0
+  version: 0.6.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.5.0
+                contract_version: 0.6.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -195,71 +195,198 @@ paths:
       - name: start_date
         in: query
         required: false
-        description: Inclusive Vietnam date.
         schema:
-          type: string
-          format: date
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Start Date
       - name: end_date
         in: query
         required: false
-        description: Inclusive Vietnam date; cannot precede start_date.
         schema:
-          type: string
-          format: date
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: End Date
       - name: type
         in: query
         required: false
-        description: Income or expense.
         schema:
-          type: string
-          enum:
-          - income
-          - expense
+          anyOf:
+          - enum:
+            - income
+            - expense
+            type: string
+          - type: 'null'
+          title: Type
       - name: category
         in: query
         required: false
-        description: Canonical category code.
         schema:
-          type: string
-          enum:
-          - food
-          - transport
-          - housing
-          - utilities
-          - shopping
-          - entertainment
-          - health
-          - education
-          - salary
-          - bonus
-          - transfer
-          - other
+          anyOf:
+          - enum:
+            - food
+            - transport
+            - housing
+            - utilities
+            - shopping
+            - entertainment
+            - health
+            - education
+            - salary
+            - bonus
+            - transfer
+            - other
+            type: string
+          - type: 'null'
+          title: Category
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Q
+      - name: wallet_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Wallet Id
+      - name: source
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - cash
+            - sepay
+            - legacy
+            type: string
+          - type: 'null'
+          title: Source
+      - name: kind
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - income
+            - expense
+            - transfer
+            type: string
+          - type: 'null'
+          title: Kind
+      - name: category_codes
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            enum:
+            - food
+            - transport
+            - housing
+            - utilities
+            - shopping
+            - entertainment
+            - health
+            - education
+            - salary
+            - bonus
+            - transfer
+            - other
+            type: string
+          maxItems: 30
+          title: Category Codes
+      - name: custom_category_ids
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          maxItems: 100
+          title: Custom Category Ids
+      - name: review_state
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - needs_review
+            - automatic
+            - manual
+            type: string
+          - type: 'null'
+          title: Review State
+      - name: min_amount
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 9007199254740991
+            minimum: 0
+          - type: 'null'
+          title: Min Amount
+      - name: max_amount
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 9007199254740991
+            minimum: 0
+          - type: 'null'
+          title: Max Amount
       - name: limit
         in: query
         required: false
-        description: Page size.
         schema:
           type: integer
-          minimum: 1
           maximum: 100
+          minimum: 1
           default: 50
+          title: Limit
       - name: offset
         in: query
         required: false
-        description: Rows to skip.
         schema:
           type: integer
           minimum: 0
           default: 0
+          title: Offset
       - name: cursor
         in: query
+        required: false
         schema:
-          type: string
+          anyOf:
+          - type: string
+            maxLength: 1000
+          - type: 'null'
+          title: Cursor
       - name: revision
         in: query
+        required: false
         schema:
-          type: string
-          pattern: ^[0-9]+$
+          anyOf:
+          - type: string
+            pattern: ^[0-9]+$
+          - type: 'null'
+          title: Revision
     post:
       operationId: createTransaction
       summary: Create a transaction owned by the session user
@@ -1781,6 +1908,79 @@ paths:
           description: Service Unavailable
         '403':
           $ref: '#/components/responses/Error403'
+    patch:
+      summary: Update Rule
+      operationId: updateCategoryRule
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rule Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRuleInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad Gateway
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /transfers/suggestions:
     get:
       summary: Suggestions
@@ -2260,6 +2460,177 @@ paths:
       security:
       - bearerAuth: []
       - cookieAuth: []
+  /custom-categories:
+    get:
+      tags:
+      - Categories
+      summary: Listing
+      operationId: listCustomCategories
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+    post:
+      tags:
+      - Categories
+      summary: Create
+      operationId: createCustomCategory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomCategoryInput'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /custom-categories/{category_id}:
+    patch:
+      tags:
+      - Categories
+      summary: Update
+      operationId: updateCustomCategory
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: category_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Category Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomCategoryPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     bearerAuth:
@@ -2405,6 +2776,14 @@ components:
           - type: 'null'
           default: null
           title: Wallet Id
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
       required:
       - transaction_id
       - timestamp
@@ -2537,6 +2916,29 @@ components:
           - type: 'null'
           default: null
           title: Transfer Id
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
+        custom_category_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Name
+        custom_category_icon:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Icon
+        custom_category_color:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Color
       required:
       - transaction_id
       - timestamp
@@ -2609,6 +3011,14 @@ components:
           - 'null'
           maxLength: 2000
           default: null
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
       required: []
       minProperties: 1
       description: Validate the complete transaction after applying this patch, including
@@ -2645,6 +3055,8 @@ components:
           - type: 'null'
           default: null
           title: Next Cursor
+        summary:
+          $ref: '#/components/schemas/TransactionTotals'
       required:
       - items
       - total
@@ -3029,8 +3441,8 @@ components:
           title: Status
           type: string
         contract_version:
-          const: 0.5.0
-          default: 0.5.0
+          const: 0.6.0
+          default: 0.6.0
           title: Contract Version
           type: string
       title: Health
@@ -3280,6 +3692,14 @@ components:
             - expense
           - type: 'null'
           title: Type
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
       additionalProperties: false
       type: object
       required:
@@ -3868,6 +4288,132 @@ components:
                 type: string
               complete:
                 type: boolean
+    CustomCategoryInput:
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Name
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        type:
+          type: string
+          enum:
+          - income
+          - expense
+          title: Type
+        icon:
+          type: string
+          enum:
+          - category
+          - coffee
+          - food
+          - shopping
+          - transport
+          - home
+          - health
+          - school
+          - gift
+          - work
+          - pets
+          - travel
+          title: Icon
+          default: category
+        color:
+          type: string
+          enum:
+          - blue
+          - teal
+          - rose
+          - amber
+          - violet
+          title: Color
+          default: blue
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      - category
+      - type
+      title: CustomCategoryInput
+    CustomCategoryPatch:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 60
+            minLength: 1
+          - type: 'null'
+          title: Name
+        icon:
+          anyOf:
+          - type: string
+            enum:
+            - category
+            - coffee
+            - food
+            - shopping
+            - transport
+            - home
+            - health
+            - school
+            - gift
+            - work
+            - pets
+            - travel
+          - type: 'null'
+          title: Icon
+        color:
+          anyOf:
+          - type: string
+            enum:
+            - blue
+            - teal
+            - rose
+            - amber
+            - violet
+          - type: 'null'
+          title: Color
+        archived:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Archived
+      additionalProperties: false
+      type: object
+      title: CustomCategoryPatch
+    TransactionTotals:
+      properties:
+        income_vnd:
+          type: string
+          title: Income Vnd
+          default: '0'
+        expense_vnd:
+          type: string
+          title: Expense Vnd
+          default: '0'
+        net_vnd:
+          type: string
+          title: Net Vnd
+          default: '0'
+      additionalProperties: false
+      type: object
+      title: TransactionTotals
   responses:
     Error400:
       description: Bad request.

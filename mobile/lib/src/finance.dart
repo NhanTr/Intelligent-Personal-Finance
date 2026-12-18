@@ -25,6 +25,11 @@ class Entry {
     this.providerContent,
     this.needsReview = false,
     this.transferId,
+    this.customCategoryId,
+    this.customCategoryName,
+    this.customCategoryIcon,
+    this.customCategoryColor,
+    this.classificationSource = 'manual',
   });
 
   final String id;
@@ -41,6 +46,12 @@ class Entry {
   final String? providerContent;
   final bool needsReview;
   final String? transferId;
+  final String? customCategoryId;
+  final String? customCategoryName;
+  final String? customCategoryIcon;
+  final String? customCategoryColor;
+  final String classificationSource;
+  String get displayCategory => customCategoryName ?? category;
   bool get bank => source == 'sepay';
 
   /// Reads bundled D1 fixture rows.

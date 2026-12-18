@@ -103,19 +103,41 @@ def register_banking(app, current_user, bearer):
         with app.state.db.connect() as conn:
             return {"items": [dict(r) for r in conn.execute("SELECT * FROM category_rules WHERE user_id=? ORDER BY keyword", (owner.user_id,))]}
 
-    @router.post("/category-rules", dependencies=dependencies, operation_id="createCategoryRule", status_code=201)
-    def create_rule(payload: CategoryRuleInput, owner: Owner):
+    def save_rule(payload, owner, rule_id=None):
         from uuid import uuid4
+        from .categories import resolve_custom, compatible
+        import sqlite3
         keyword = normalize(payload.keyword)
         if len(keyword) < 2:
-            raise BankingError(422, "INVALID_RULE", "Từ khóa cần ít nhất hai ký tự.")
+            raise BankingError(422, 'INVALID_RULE', 'Từ khóa cần ít nhất hai ký tự.')
         with app.state.db.connect() as conn, conn:
-            existing = conn.execute("SELECT * FROM category_rules WHERE user_id=? AND keyword=? AND type IS ?", (owner.user_id, keyword, payload.type)).fetchone()
-            if existing:
-                raise BankingError(409, "DUPLICATE_RULE", "Quy tắc đã tồn tại. Xóa quy tắc cũ trước khi thay thế.")
-            rid = uuid4().hex
-            conn.execute("INSERT INTO category_rules VALUES (?,?,?,?,?)", (rid, owner.user_id, keyword, payload.category, payload.type))
-        return {"rule_id": rid, "keyword": keyword, "category": payload.category, "type": payload.type}
+            conn.execute('BEGIN IMMEDIATE')
+            if rule_id and not conn.execute('SELECT 1 FROM category_rules WHERE user_id=? AND rule_id=?', (owner.user_id,rule_id)).fetchone():
+                raise BankingError(404, 'NOT_FOUND', 'Không tìm thấy quy tắc.')
+            if payload.custom_category_id:
+                if payload.type is None or resolve_custom(conn, owner.user_id, payload.custom_category_id, payload.type) != payload.category:
+                    raise BankingError(422, 'INVALID_RULE', 'Chọn đúng chiều Thu/Chi và nhóm của danh mục.')
+            if payload.category == 'transfer' or (payload.type and not compatible(payload.category, payload.type)):
+                raise BankingError(422, 'INVALID_RULE', 'Quy tắc cần danh mục phù hợp với chiều Thu/Chi.')
+            existing = conn.execute('SELECT rule_id FROM category_rules WHERE user_id=? AND keyword=? AND type IS ?', (owner.user_id,keyword,payload.type)).fetchone()
+            if existing and existing['rule_id'] != rule_id:
+                raise BankingError(409, 'DUPLICATE_RULE', 'Quy tắc đã tồn tại. Mở quy tắc để chỉnh sửa.')
+            rid = rule_id or uuid4().hex
+            if rule_id:
+                conn.execute('UPDATE category_rules SET keyword=?,category=?,type=?,custom_category_id=? WHERE rule_id=? AND user_id=?',
+                    (keyword,payload.category,payload.type,payload.custom_category_id,rid,owner.user_id))
+            else:
+                conn.execute('INSERT INTO category_rules(rule_id,user_id,keyword,category,type,custom_category_id) VALUES (?,?,?,?,?,?)',
+                    (rid,owner.user_id,keyword,payload.category,payload.type,payload.custom_category_id))
+        return {'rule_id':rid, 'keyword':keyword, 'category':payload.category, 'type':payload.type, 'custom_category_id':payload.custom_category_id}
+
+    @router.post('/category-rules', dependencies=dependencies, operation_id='createCategoryRule', status_code=201)
+    def create_rule(payload: CategoryRuleInput, owner: Owner):
+        return save_rule(payload, owner)
+
+    @router.patch('/category-rules/{rule_id}', dependencies=dependencies, operation_id='updateCategoryRule')
+    def update_rule(rule_id: str, payload: CategoryRuleInput, owner: Owner):
+        return save_rule(payload, owner, rule_id)
 
     @router.delete("/category-rules/{rule_id}", dependencies=dependencies, operation_id="deleteCategoryRule", status_code=204)
     def delete_rule(rule_id: str, owner: Owner):

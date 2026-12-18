@@ -1,3 +1,4 @@
+import 'category_manager.dart';
 import 'dart:async';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -95,12 +96,8 @@ class _BankingScreenState extends State<BankingScreen>
       : null;
   final _token = TextEditingController();
   final _url = TextEditingController();
-  final _keyword = TextEditingController();
-  String _category = 'other';
-  String? _ruleType;
   Map<String, dynamic>? _balances;
   Map<String, dynamic>? _connection;
-  List<Map<String, dynamic>> _rules = [];
   List<Map<String, dynamic>> _suggestions = [];
   final _selected = <String>{};
   bool _busy = false;
@@ -139,7 +136,7 @@ class _BankingScreenState extends State<BankingScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    for (final controller in [_token, _url, _keyword]) {
+    for (final controller in [_token, _url]) {
       controller.dispose();
     }
     super.dispose();
@@ -154,21 +151,17 @@ class _BankingScreenState extends State<BankingScreen>
         repo.bankingRequest('GET', '/balances'),
         repo.bankingRequest('GET', '/integrations/sepay'),
         _manageAdvanced
-            ? repo.bankingRequest('GET', '/category-rules')
-            : Future.value(<String, dynamic>{'items': []}),
-        _manageAdvanced
             ? repo.bankingRequest('GET', '/transfers/suggestions')
             : Future.value(<String, dynamic>{'items': []}),
         repo.bankingRequest('GET', '/onboarding'),
       ]);
       if (!mounted) return;
       setState(() {
-        _onboarding = responses[4];
-        repo.onboarding = responses[4];
+        _onboarding = responses[3];
+        repo.onboarding = responses[3];
         _balances = responses[0];
         _connection = responses[1]['connection'] as Map<String, dynamic>?;
-        _rules = (responses[2]['items'] as List).cast<Map<String, dynamic>>();
-        _suggestions = (responses[3]['items'] as List)
+        _suggestions = (responses[2]['items'] as List)
             .cast<Map<String, dynamic>>();
         // A refresh must not overwrite account selections being edited.
         for (final a in (_connection?['accounts'] as List? ?? []).cast<Map>()) {
@@ -1044,81 +1037,20 @@ class _BankingScreenState extends State<BankingScreen>
         key: const ValueKey(WalletSection.rules),
         title: 'Quy tắc phân loại',
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Quy tắc chỉ áp dụng cho giao dịch nhận mới. Sửa danh mục trên một giao dịch không tự tạo quy tắc.',
+              'Quản lý danh mục và quy tắc trong Thu chi. Quy tắc chỉ áp dụng cho giao dịch nhận mới.',
             ),
-            TextField(
-              controller: _keyword,
-              decoration: const InputDecoration(
-                labelText: 'Nội dung có từ khóa',
-              ),
-            ),
-            DropdownButtonFormField<String>(
-              initialValue: _category,
-              decoration: const InputDecoration(labelText: 'Danh mục'),
-              items: [
-                for (final e in widget.repository.categories.entries)
-                  DropdownMenuItem(value: e.key, child: Text(e.value)),
-              ],
-              onChanged: (v) {
-                if (v != null) _category = v;
+            TextButton.icon(
+              icon: const Icon(Icons.category_outlined),
+              label: const Text('Mở Danh mục & quy tắc'),
+              onPressed: () async {
+                final repo = widget.repository;
+                if (repo is ApiRepository)
+                  await openCategoryManagement(context, repo);
               },
             ),
-            DropdownButtonFormField<String>(
-              initialValue: 'both',
-              decoration: const InputDecoration(labelText: 'Chiều giao dịch'),
-              items: const [
-                DropdownMenuItem(value: 'both', child: Text('Cả hai')),
-                DropdownMenuItem(value: 'income', child: Text('Tiền vào')),
-                DropdownMenuItem(value: 'expense', child: Text('Tiền ra')),
-              ],
-              onChanged: (v) => _ruleType = v == 'both' ? null : v,
-            ),
-            TextButton(
-              onPressed: _busy
-                  ? null
-                  : () => _write((repo) async {
-                      await repo.bankingRequest(
-                        'POST',
-                        '/category-rules',
-                        body: {
-                          'keyword': _keyword.text.trim(),
-                          'category': _category,
-                          'type': _ruleType,
-                        },
-                      );
-                      _keyword.clear();
-                    }),
-              child: const Text('Thêm quy tắc'),
-            ),
-            for (final r in _rules)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  '${r['keyword']} → ${widget.repository.categories[r['category']] ?? r['category']}',
-                ),
-                subtitle: Text(
-                  r['type'] == 'income'
-                      ? 'Tiền vào'
-                      : r['type'] == 'expense'
-                      ? 'Tiền ra'
-                      : 'Cả hai',
-                ),
-                trailing: IconButton(
-                  tooltip: 'Xóa quy tắc',
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: _busy
-                      ? null
-                      : () => _write((repo) async {
-                          await repo.bankingRequest(
-                            'DELETE',
-                            '/category-rules/${r['rule_id']}',
-                          );
-                        }),
-                ),
-              ),
           ],
         ),
       ),

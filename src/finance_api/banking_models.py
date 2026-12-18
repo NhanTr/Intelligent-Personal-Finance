@@ -44,6 +44,7 @@ class PublicUrl(StrictModel):
 
 
 class CategoryRuleInput(StrictModel):
+    custom_category_id: TransactionId | None = None
     keyword: str = Field(min_length=2, max_length=200)
     category: CategoryCode
     type: Literal["income", "expense"] | None = None

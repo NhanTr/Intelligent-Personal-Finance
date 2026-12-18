@@ -376,4 +376,6 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
     register_banking(app, current_user, bearer)
+    from .categories import register_categories
+    register_categories(app, current_user, bearer)
     return app

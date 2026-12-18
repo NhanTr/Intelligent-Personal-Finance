@@ -213,7 +213,7 @@ class ApiRepository implements AppRepository {
   @override
   Map<String, String> get categories => _categories;
 
-  Uri _uri(String path, [Map<String, String>? query]) =>
+  Uri _uri(String path, [Map<String, dynamic>? query]) =>
       _base.resolve(path).replace(queryParameters: query);
 
   Future<http.Response> _send(
@@ -278,7 +278,7 @@ class ApiRepository implements AppRepository {
   Future<http.Response> _request(
     String method,
     String path, {
-    Map<String, String>? query,
+    Map<String, dynamic>? query,
     Map<String, Object?>? body,
     bool authenticated = true,
     bool notifyExpired = true,
@@ -378,6 +378,27 @@ class ApiRepository implements AppRepository {
     throw const RequestFailure('Danh sách đang thay đổi. Hãy tải lại.');
   }
 
+  Future<Map<String, dynamic>> ledgerPage(Map<String, dynamic> query) async =>
+      _json(await _request('GET', '/transactions', query: query));
+
+  Entry decodeEntry(Map<String, dynamic> row) => _entry(row);
+
+  Future<void> classifyEntry(
+    String id,
+    String category,
+    String? customId,
+  ) async {
+    await _request(
+      'PATCH',
+      '/transactions/${Uri.encodeComponent(id)}',
+      body: {
+        'category': category,
+        'custom_category_id': customId,
+        'is_internal_transfer': category == 'transfer',
+      },
+    );
+  }
+
   Entry _entry(Map<String, dynamic> row) {
     final code = row['category'] as String;
     final time = row['timestamp'] as String;
@@ -404,6 +425,11 @@ class ApiRepository implements AppRepository {
       providerContent: row['provider_content'] as String?,
       needsReview: row['needs_review'] == true,
       transferId: row['transfer_id'] as String?,
+      customCategoryId: row['custom_category_id'] as String?,
+      customCategoryName: row['custom_category_name'] as String?,
+      customCategoryIcon: row['custom_category_icon'] as String?,
+      customCategoryColor: row['custom_category_color'] as String?,
+      classificationSource: row['classification_source'] as String? ?? 'manual',
     );
   }
 
@@ -427,9 +453,23 @@ class ApiRepository implements AppRepository {
             : entry.kind.name,
       if (!entry.bank) 'amount_vnd': entry.amount,
       if (entry.transferId == null) 'category': entry.categoryCode,
+      if (entry.transferId == null)
+        'custom_category_id': entry.customCategoryId,
       if (entry.transferId == null) 'is_internal_transfer': transfer,
       'note': entry.note.isEmpty ? null : entry.note,
     };
+    if (editing && entry.transferId == null) {
+      final current = _json(
+        await _request('GET', '/transactions/${Uri.encodeComponent(entry.id)}'),
+      );
+      if (current['category'] == entry.categoryCode &&
+          current['custom_category_id'] == entry.customCategoryId &&
+          current['is_internal_transfer'] == transfer) {
+        body.remove('category');
+        body.remove('custom_category_id');
+        body.remove('is_internal_transfer');
+      }
+    }
     await _request(
       editing ? 'PATCH' : 'POST',
       editing
