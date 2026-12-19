@@ -289,7 +289,10 @@ def run_live(directory, web, report, *, interactive=True):
     api_port, gateway_port = available_port(), available_port()
     api_base, gateway_base = f"http://127.0.0.1:{api_port}", f"http://127.0.0.1:{gateway_port}"
     env = clean_environment()
-    env.update(FINANCE_SEPAY_KEY=live.key.decode(), FINANCE_SEPAY_ENV="live", FINANCE_APP_ORIGIN=api_base)
+    # This live acceptance scenario asserts the deterministic keyword fallback.
+    # SVM decisions and review are covered by test_svm_classification separately.
+    env.update(FINANCE_SEPAY_KEY=live.key.decode(), FINANCE_SEPAY_ENV="live", FINANCE_APP_ORIGIN=api_base,
+               FINANCE_CLASSIFIER_ENABLED="0")
     ledger_path = private / "processes.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.exists() else []
     server = LocalProcess([sys.executable, "-m", "finance_api", "--db-path", str(live.db_path),

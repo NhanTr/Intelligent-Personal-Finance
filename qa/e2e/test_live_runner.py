@@ -48,6 +48,7 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
                 self.log.write_text(public)
                 return
             db = Path(self.argv[self.argv.index("--db-path") + 1])
+            monkeypatch.setenv("FINANCE_CLASSIFIER_ENABLED", self.env["FINANCE_CLASSIFIER_ENABLED"])
             if "serve-webhooks" in self.argv:
                 monkeypatch.setenv("FINANCE_SEPAY_KEY", self.env["FINANCE_SEPAY_KEY"])
                 app = create_gateway(db)
