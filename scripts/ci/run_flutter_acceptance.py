@@ -206,6 +206,8 @@ def exercise(page, base, db, output, record):
     text(page, "Tổng quan tài chính")
 
     nav(page, "Thu chi")
+    # Fixed-date acceptance transactions must remain visible in every calendar month.
+    button(page, "Bỏ lọc")
     button(page, "Thêm giao dịch")
     timestamp_field = "Thời điểm (ISO-8601)"
     expect(page.get_by_label(timestamp_field, exact=True)).to_have_count(0)
@@ -232,7 +234,8 @@ def exercise(page, base, db, output, record):
     entry = response(page, "POST", "/transactions", lambda: button(page, "Lưu"), 201)
     entry_id = entry["transaction_id"]
     assert entry["timestamp"] == "2026-11-14T12:34:56.123456+07:00"
-    text(page, "QA Flutter")
+    fill(page, "Tìm giao dịch", "QA Flutter")
+    expect(page.get_by_text(re.compile(r"^QA Flutter(?:\s|$)")).first).to_be_attached()
     page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first.click(force=True)
     page.get_by_role("menuitem", name="Sửa", exact=True).click(force=True)
     text(page, "Sửa giao dịch")
@@ -244,17 +247,25 @@ def exercise(page, base, db, output, record):
     dialog.get_by_role("button", name="OK", exact=True).click(force=True)
     expect(dialog).to_be_hidden()
     updated = response(page, "PATCH", f"/transactions/{entry_id}", lambda: button(page, "Lưu"), 200)
+    text(page, "Đã cập nhật giao dịch.")
     assert updated["timestamp"] == entry["timestamp"]
     stored = sql(db, "SELECT timestamp, note FROM transactions WHERE transaction_id=?", (entry_id,))
     assert stored == [(entry["timestamp"], "QA Flutter đã sửa")]
-    text(page, "QA Flutter đã sửa")
+    # Reopen the persisted record after refresh before the independent delete check.
+    page.reload()
+    text(page, "Tổng quan tài chính")
+    nav(page, "Thu chi")
+    button(page, "Bỏ lọc")
+    fill(page, "Tìm giao dịch", "QA Flutter")
+    expect(page.get_by_text(re.compile(r"^QA Flutter đã sửa(?:\s|$)")).first).to_be_attached()
     page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first.click(force=True)
-    page.get_by_role("menuitem", name="Xóa", exact=True).click(force=True)
+    page.get_by_role("menuitem", name="Xóa", exact=True).click()
     response(page, "DELETE", f"/transactions/{entry_id}", lambda: button(page, "Xóa"), 204)
     assert sql(db, "SELECT note FROM transactions WHERE transaction_id=?", (entry_id,)) == []
 
     expect(page.get_by_role("button", name="Nhập CSV", exact=True)).to_have_count(0)
     expect(page.locator('input[type="file"]')).to_have_count(0)
+    fill(page, "Tìm giao dịch", "")
     created_fixtures = create_statistics_fixtures(base, signed_in["access_token"])
     assert created_fixtures == 7
     assert sql(db, "SELECT amount_vnd FROM transactions WHERE user_id='user_001' AND transaction_id='GD001'") == [(8000000,)]

@@ -33,8 +33,11 @@
     "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[1360-900]",
     "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[390-844]",
     "qa/e2e/test_flutter_regression.py::test_cash_checkpoint_edit_delete_and_restart",
-    "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits",
     "qa/e2e/test_google_browser.py::test_google_browser_redirect_restore_and_isolation",
-    "qa/e2e/test_google_browser.py::test_glass_onboarding_cash_skip_resume"
+    "qa/e2e/test_google_browser.py::test_glass_onboarding_cash_skip_resume",
+    "qa/e2e/test_guided_bank_flow.py::test_guided_bank_setup_resume_refresh_sync_and_responsive",
+    "qa/e2e/test_ledger_categories.py::test_search_filter_classify_custom_category_and_rules",
+    "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits",
+    "qa/e2e/test_svm_classification.py::test_svm_preview_save_and_review"
   ]
 }

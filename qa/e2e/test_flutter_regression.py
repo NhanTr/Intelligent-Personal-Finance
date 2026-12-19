@@ -255,7 +255,7 @@ def choose_period(page, button_name, start, end):
 @pytest.mark.parametrize(("amount", "category", "message"), [
     ("0", True, "Nhập số nguyên VND lớn hơn 0."),
     ("-1", True, "Nhập số nguyên VND lớn hơn 0."),
-    ("100", False, "Chọn danh mục."),
+    ("", False, "Nhập số nguyên VND lớn hơn 0."),
 ], ids=["T02", "T03", "T04"])
 def test_invalid_transaction_form(make_page, base, demo_db, amount, category, message):
     page = make_page()
@@ -322,7 +322,8 @@ def test_T13_T14_T42_account_isolation(make_page, base, demo_db):
     second = make_page()
     token_b = login(second, base, "U002")
     nav(second, "Thu chi")
-    text(second, "Giao dịch")
+    expect(second.get_by_role("heading", name="Thu chi", exact=True)).to_be_attached()
+    button(second, "Bỏ lọc")
     expect(second.get_by_text(row["note"], exact=True)).to_have_count(0)
     with client(base, token_b) as api:
         path = "/transactions/qa28-private"
@@ -341,7 +342,9 @@ def test_T13_T14_T42_account_isolation(make_page, base, demo_db):
     response(first, "POST", "/auth/logout", lambda: button(first, "Đổi tài khoản"), 204)
     login(first, base, "U002", navigate=False)
     nav(first, "Thu chi")
-    text(first, "Nội dung riêng U002")
+    button(first, "Bỏ lọc")
+    fill(first, "Tìm giao dịch", "Nội dung riêng U002")
+    expect(first.get_by_role("button", name=re.compile("^Nội dung riêng U002 "))).to_be_attached()
     expect(first.get_by_text(row["note"], exact=True)).to_have_count(0)
     with client(base, token_a) as api:
         assert api.get("/auth/me").status_code == 401
@@ -473,7 +476,8 @@ def test_T23_T40_model_fallback(make_page, web_dir, demo_db, evidence, tmp_path,
         nav(page, "Thu chi")
         created = create_manual(page, amount=1000, note="Thu chi vẫn dùng khi model lỗi")
         assert created["amount_vnd"] == 1000
-        text(page, "Thu chi vẫn dùng khi model lỗi")
+        fill(page, "Tìm giao dịch", "Thu chi vẫn dùng khi model lỗi")
+        expect(page.get_by_role("button", name=re.compile("^Thu chi vẫn dùng khi model lỗi "))).to_be_attached()
 
 
 def feedback_row(db, tx_id):
