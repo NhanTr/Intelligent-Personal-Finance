@@ -48,6 +48,7 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
                 self.log.write_text(public)
                 return
             db = Path(self.argv[self.argv.index("--db-path") + 1])
+            monkeypatch.setenv("FINANCE_CLASSIFIER_ENABLED", self.env["FINANCE_CLASSIFIER_ENABLED"])
             if "serve-webhooks" in self.argv:
                 monkeypatch.setenv("FINANCE_SEPAY_KEY", self.env["FINANCE_SEPAY_KEY"])
                 app = create_gateway(db)
@@ -57,6 +58,9 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
                 app.mount("/", StaticFiles(directory=web, html=True))
             port = int(self.argv[self.argv.index("--port") + 1])
             self.base = f"http://127.0.0.1:{port}"
+            if hasattr(app.state, "settings"):
+                from dataclasses import replace
+                app.state.settings=replace(app.state.settings,app_origin=self.base)
             self.sock = socket.socket()
             self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             self.sock.bind(("127.0.0.1", port))
@@ -110,10 +114,10 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
                         client.put("/wallets/"+wallet["wallet_id"]+"/opening-balance", json={"amount_vnd": 1000000,
                             "as_of": (datetime.now(timezone.utc)-timedelta(days=1)).isoformat()}).raise_for_status()
                 client.post("/integrations/sepay/webhook-url", json={"url": public}).raise_for_status()
-            page.get_by_role("switch", name="Tài khoản cá nhân", exact=True).click(force=True)
+            page.get_by_role("button", name="Dùng tài khoản hiện có", exact=True).click(force=True)
             fill(page, "Tên đăng nhập", "e2e-live")
             fill(page, "Mật khẩu", PASSWORD)
-            with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/auth/login")) as login:
+            with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/auth/web/login")) as login:
                 page.get_by_role("button", name="Vào không gian tài chính", exact=True).click(force=True)
             assert login.value.status == 200
             expect(page.get_by_text(re.compile(r"^e2e-live(?:\s|$)")).first).to_be_attached(timeout=20000)

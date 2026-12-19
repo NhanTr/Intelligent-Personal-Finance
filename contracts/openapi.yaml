@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.3.0
+  version: 0.7.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -9,6 +9,7 @@ servers:
   description: Local demo
 security:
 - bearerAuth: []
+- cookieAuth: []
 tags:
 - name: Health
 - name: Auth
@@ -32,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.3.0
+                contract_version: 0.7.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -112,6 +113,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /auth/logout:
     post:
       operationId: logout
@@ -125,6 +128,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /categories:
     get:
       operationId: listCategories
@@ -150,6 +155,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /transactions:
     get:
       operationId: listTransactions
@@ -182,75 +189,204 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: start_date
         in: query
         required: false
-        description: Inclusive Vietnam date.
         schema:
-          type: string
-          format: date
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Start Date
       - name: end_date
         in: query
         required: false
-        description: Inclusive Vietnam date; cannot precede start_date.
         schema:
-          type: string
-          format: date
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: End Date
       - name: type
         in: query
         required: false
-        description: Income or expense.
         schema:
-          type: string
-          enum:
-          - income
-          - expense
+          anyOf:
+          - enum:
+            - income
+            - expense
+            type: string
+          - type: 'null'
+          title: Type
       - name: category
         in: query
         required: false
-        description: Canonical category code.
         schema:
-          type: string
-          enum:
-          - food
-          - transport
-          - housing
-          - utilities
-          - shopping
-          - entertainment
-          - health
-          - education
-          - salary
-          - bonus
-          - transfer
-          - other
+          anyOf:
+          - enum:
+            - food
+            - transport
+            - housing
+            - utilities
+            - shopping
+            - entertainment
+            - health
+            - education
+            - salary
+            - bonus
+            - transfer
+            - other
+            type: string
+          - type: 'null'
+          title: Category
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Q
+      - name: wallet_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Wallet Id
+      - name: source
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - cash
+            - sepay
+            - legacy
+            type: string
+          - type: 'null'
+          title: Source
+      - name: kind
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - income
+            - expense
+            - transfer
+            type: string
+          - type: 'null'
+          title: Kind
+      - name: category_codes
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            enum:
+            - food
+            - transport
+            - housing
+            - utilities
+            - shopping
+            - entertainment
+            - health
+            - education
+            - salary
+            - bonus
+            - transfer
+            - other
+            type: string
+          maxItems: 30
+          title: Category Codes
+      - name: custom_category_ids
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          maxItems: 100
+          title: Custom Category Ids
+      - name: review_state
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - needs_review
+            - automatic
+            - manual
+            type: string
+          - type: 'null'
+          title: Review State
+      - name: min_amount
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 9007199254740991
+            minimum: 0
+          - type: 'null'
+          title: Min Amount
+      - name: max_amount
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 9007199254740991
+            minimum: 0
+          - type: 'null'
+          title: Max Amount
       - name: limit
         in: query
         required: false
-        description: Page size.
         schema:
           type: integer
-          minimum: 1
           maximum: 100
+          minimum: 1
           default: 50
+          title: Limit
       - name: offset
         in: query
         required: false
-        description: Rows to skip.
         schema:
           type: integer
           minimum: 0
           default: 0
+          title: Offset
       - name: cursor
         in: query
+        required: false
         schema:
-          type: string
+          anyOf:
+          - type: string
+            maxLength: 1000
+          - type: 'null'
+          title: Cursor
       - name: revision
         in: query
+        required: false
         schema:
-          type: string
-          pattern: ^[0-9]+$
+          anyOf:
+          - type: string
+            pattern: ^[0-9]+$
+          - type: 'null'
+          title: Revision
     post:
       operationId: createTransaction
       summary: Create a transaction owned by the session user
@@ -285,6 +421,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -339,6 +477,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
     patch:
       operationId: updateTransaction
       summary: Update mutable fields; scoring-field changes atomically invalidate
@@ -369,6 +509,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -393,6 +535,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /stats:
     get:
       operationId: getStats
@@ -458,6 +602,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: start_date
         in: query
@@ -493,6 +639,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
     put:
       operationId: setBudget
       summary: Replace all five monthly savings assumptions
@@ -521,6 +669,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -602,6 +752,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: as_of_date
         in: query
@@ -713,6 +865,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: transaction_id
         in: query
@@ -771,6 +925,8 @@ paths:
           $ref: '#/components/responses/Error503'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -814,6 +970,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /wallets:
     get:
       summary: List Wallets
@@ -863,8 +1021,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     post:
       summary: Create Wallet
       operationId: createCashWallet
@@ -919,14 +1080,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /wallets/{wallet_id}/opening-balance:
     put:
       summary: Opening Balance
       operationId: setOpeningBalance
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: wallet_id
         in: path
@@ -985,12 +1150,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
   /wallets/{wallet_id}/checkpoints:
     get:
       summary: Checkpoints
       operationId: listBalanceCheckpoints
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: wallet_id
         in: path
@@ -1042,6 +1210,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
   /balances:
     get:
       summary: Balances
@@ -1091,8 +1261,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay:
     get:
       summary: Connection
@@ -1142,8 +1315,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     put:
       summary: Save Connection
       operationId: saveSepayConnection
@@ -1198,8 +1374,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     delete:
       summary: Disconnect
       operationId: disconnectSepay
@@ -1244,8 +1423,65 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
+  /integrations/sepay/refresh-accounts:
+    post:
+      summary: Refresh connected accounts using the stored SePay token
+      operationId: refreshSepayAccounts
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionResult'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: Bad Gateway
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/accounts:
     post:
       summary: Select Accounts
@@ -1301,8 +1537,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/sync:
     post:
       summary: Sync
@@ -1352,8 +1591,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/rotate-secret:
     post:
       summary: Rotate
@@ -1403,8 +1645,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/webhook-url:
     post:
       summary: Public Url
@@ -1460,8 +1705,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /webhooks/sepay/{connection_id}:
     post:
       summary: Receive
@@ -1540,8 +1788,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     post:
       summary: Create Rule
       operationId: createCategoryRule
@@ -1595,14 +1846,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /category-rules/{rule_id}:
     delete:
       summary: Delete Rule
       operationId: deleteCategoryRule
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: rule_id
         in: path
@@ -1651,6 +1906,81 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
+    patch:
+      summary: Update Rule
+      operationId: updateCategoryRule
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rule Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRuleInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad Gateway
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /transfers/suggestions:
     get:
       summary: Suggestions
@@ -1700,8 +2030,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /transfers:
     post:
       summary: Link
@@ -1757,14 +2090,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /transfers/{transfer_id}:
     delete:
       summary: Unlink
       operationId: unlinkTransfer
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: transfer_id
         in: path
@@ -1813,6 +2150,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
   /tracking-window:
     put:
       summary: Tracking
@@ -1867,14 +2206,589 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
+  /auth/config:
+    get:
+      summary: Config
+      operationId: getAuthConfig
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+  /auth/web/login:
+    post:
+      summary: Web Login
+      operationId: webLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security: []
+  /auth/session:
+    get:
+      summary: Session
+      operationId: getWebSession
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /auth/google/start:
+    get:
+      summary: Start
+      operationId: startGoogleLogin
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+  /auth/google/link:
+    post:
+      summary: Link
+      operationId: linkGoogleIdentity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordConfirmation'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /auth/google/callback:
+    get:
+      summary: Callback
+      operationId: completeGoogleLogin
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+  /onboarding:
+    get:
+      summary: Get
+      operationId: getOnboarding
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingStatus'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+    put:
+      summary: Put
+      operationId: saveOnboarding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingInput'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingStatus'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /custom-categories:
+    get:
+      tags:
+      - Categories
+      summary: Listing
+      operationId: listCustomCategories
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+    post:
+      tags:
+      - Categories
+      summary: Create
+      operationId: createCustomCategory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomCategoryInput'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /custom-categories/{category_id}:
+    patch:
+      tags:
+      - Categories
+      summary: Update
+      operationId: updateCustomCategory
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: category_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Category Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomCategoryPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /classification/preview:
+    post:
+      tags:
+      - Classification
+      summary: Preview
+      operationId: preview_classification_preview_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassificationPreview'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassificationResult'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /transactions/{transaction_id}/classification:
+    get:
+      tags:
+      - Classification
+      summary: Transaction Prediction
+      operationId: transaction_prediction_transactions__transaction_id__classification_get
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: transaction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassificationResult'
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal Server Error
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Transaction unavailable or changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Transaction unavailable or changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /classification/feedback/export:
+    get:
+      tags:
+      - Classification
+      summary: Export
+      operationId: export_classification_feedback_export_get
+      responses:
+        '200':
+          description: Explicitly confirmed labels
+          content:
+            text/csv:
+              schema:
+                type: string
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: opaque session token
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: somay_session
   schemas:
     TrackingWindow:
       type: object
@@ -1976,21 +2890,23 @@ components:
           title: Amount Vnd
           type: integer
         category:
-          enum:
-          - food
-          - transport
-          - housing
-          - utilities
-          - shopping
-          - entertainment
-          - health
-          - education
-          - salary
-          - bonus
-          - transfer
-          - other
+          anyOf:
+          - type: string
+            enum:
+            - food
+            - transport
+            - housing
+            - utilities
+            - shopping
+            - entertainment
+            - health
+            - education
+            - salary
+            - bonus
+            - transfer
+            - other
+          - type: 'null'
           title: Category
-          type: string
         is_internal_transfer:
           title: Is Internal Transfer
           type: boolean
@@ -2010,12 +2926,26 @@ components:
           - type: 'null'
           default: null
           title: Wallet Id
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
+        classification_mode:
+          type: string
+          enum:
+          - manual
+          - auto
+          title: Classification Mode
+          default: manual
       required:
       - transaction_id
       - timestamp
       - type
       - amount_vnd
-      - category
       - is_internal_transfer
       allOf:
       - if:
@@ -2038,6 +2968,40 @@ components:
           properties:
             is_internal_transfer:
               const: true
+      - if:
+          properties:
+            classification_mode:
+              const: auto
+          required:
+          - classification_mode
+        then:
+          properties:
+            category:
+              type: 'null'
+            is_internal_transfer:
+              const: false
+            custom_category_id:
+              type: 'null'
+        else:
+          required:
+          - category
+          properties:
+            category: &id001
+              type: string
+              enum:
+              - food
+              - transport
+              - housing
+              - utilities
+              - shopping
+              - entertainment
+              - health
+              - education
+              - salary
+              - bonus
+              - transfer
+              - other
+              title: Category
     Transaction:
       type: object
       additionalProperties: false
@@ -2064,22 +3028,7 @@ components:
           minimum: 1
           title: Amount Vnd
           type: integer
-        category:
-          enum:
-          - food
-          - transport
-          - housing
-          - utilities
-          - shopping
-          - entertainment
-          - health
-          - education
-          - salary
-          - bonus
-          - transfer
-          - other
-          title: Category
-          type: string
+        category: *id001
         is_internal_transfer:
           title: Is Internal Transfer
           type: boolean
@@ -2125,13 +3074,14 @@ components:
           default: null
           title: Provider Content
         classification_source:
-          default: manual
+          type: string
           enum:
           - manual
           - rule
           - default
+          - svm
           title: Classification Source
-          type: string
+          default: manual
         needs_review:
           default: false
           title: Needs Review
@@ -2142,6 +3092,34 @@ components:
           - type: 'null'
           default: null
           title: Transfer Id
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
+        custom_category_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Name
+        custom_category_icon:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Icon
+        custom_category_color:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Color
+        classification_model_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Classification Model Version
       required:
       - transaction_id
       - timestamp
@@ -2206,6 +3184,7 @@ components:
           - bonus
           - transfer
           - other
+          title: Category
         is_internal_transfer:
           type: boolean
         note:
@@ -2214,10 +3193,40 @@ components:
           - 'null'
           maxLength: 2000
           default: null
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
+        classification_fingerprint:
+          anyOf:
+          - type: string
+            pattern: ^[0-9a-f]{64}$
+          - type: 'null'
+          title: Classification Fingerprint
       required: []
       minProperties: 1
       description: Validate the complete transaction after applying this patch, including
         the transfer invariant.
+      allOf:
+      - anyOf:
+        - required:
+          - timestamp
+        - required:
+          - type
+        - required:
+          - amount_vnd
+        - required:
+          - category
+        - required:
+          - is_internal_transfer
+        - required:
+          - note
+        - required:
+          - custom_category_id
     TransactionPage:
       type: object
       additionalProperties: false
@@ -2250,6 +3259,8 @@ components:
           - type: 'null'
           default: null
           title: Next Cursor
+        summary:
+          $ref: '#/components/schemas/TransactionTotals'
       required:
       - items
       - total
@@ -2626,19 +3637,21 @@ components:
       - model_version
       - transaction_fingerprint
     Health:
-      type: object
       additionalProperties: false
       properties:
         status:
-          type: string
           const: ok
+          default: ok
+          title: Status
+          type: string
         contract_version:
           type: string
-          const: 0.3.0
-          default: 0.3.0
-      required:
-      - status
-      - contract_version
+          const: 0.7.0
+          title: Contract Version
+          default: 0.7.0
+      title: Health
+      type: object
+      required: []
     ForecastResult:
       properties:
         status:
@@ -2884,6 +3897,14 @@ components:
             - expense
           - type: 'null'
           title: Type
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
       additionalProperties: false
       type: object
       required:
@@ -3076,29 +4097,60 @@ components:
       - complete
       title: Balances
     BankAccount:
+      additionalProperties: false
       properties:
-        id:
-          type: string
-          title: Id
-        name:
-          type: string
-          title: Name
-        bank_code:
-          type: string
-          title: Bank Code
-        account_number:
-          type: string
-          title: Account Number
-        selected:
+        needs_opening_balance:
+          default: false
+          title: Needs Opening Balance
           type: boolean
+        provider_metadata:
+          additionalProperties: true
+          title: Provider Metadata
+          type: object
+        last_attempt_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Last Attempt At
+        last_success_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Last Success At
+        last_transaction_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Last Transaction At
+        sync_error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Sync Error
+        id:
+          title: Id
+          type: string
+        name:
+          title: Name
+          type: string
+        bank_code:
+          title: Bank Code
+          type: string
+        account_number:
+          title: Account Number
+          type: string
+        selected:
           title: Selected
+          type: boolean
         wallet_id:
           anyOf:
           - type: string
           - type: 'null'
           title: Wallet Id
-      additionalProperties: false
-      type: object
       required:
       - id
       - name
@@ -3107,6 +4159,7 @@ components:
       - selected
       - wallet_id
       title: BankAccount
+      type: object
     ConnectionResult:
       properties:
         connection:
@@ -3129,16 +4182,20 @@ components:
       - transfer_id
       title: LinkedTransfer
     QueuedSync:
+      additionalProperties: false
       properties:
+        request_id:
+          default: 0
+          title: Request Id
+          type: integer
         queued:
-          type: boolean
           const: true
           title: Queued
-      additionalProperties: false
-      type: object
+          type: boolean
       required:
       - queued
       title: QueuedSync
+      type: object
     RotatedSecret:
       properties:
         webhook_secret:
@@ -3172,22 +4229,39 @@ components:
       - connection
       title: SavedConnection
     SepayConnection:
+      additionalProperties: false
       properties:
+        setup_status:
+          default: select_accounts
+          title: Setup Status
+          type: string
+        sync_status:
+          default: idle
+          title: Sync Status
+          type: string
+        requested:
+          default: 0
+          title: Requested
+          type: integer
+        completed:
+          default: 0
+          title: Completed
+          type: integer
         connection_id:
-          type: string
           title: Connection Id
-        status:
           type: string
+        status:
           enum:
           - active
           - disconnected
           title: Status
-        environment:
           type: string
+        environment:
           enum:
           - live
           - sandbox
           title: Environment
+          type: string
         webhook_verified_at:
           anyOf:
           - type: string
@@ -3211,10 +4285,8 @@ components:
         accounts:
           items:
             $ref: '#/components/schemas/BankAccount'
-          type: array
           title: Accounts
-      additionalProperties: false
-      type: object
+          type: array
       required:
       - connection_id
       - status
@@ -3225,6 +4297,7 @@ components:
       - webhook_url
       - accounts
       title: SepayConnection
+      type: object
     TransferSuggestion:
       properties:
         outgoing_id:
@@ -3352,6 +4425,310 @@ components:
       required:
       - items
       title: WalletList
+    OnboardingInput:
+      properties:
+        tracking_mode:
+          anyOf:
+          - type: string
+            enum:
+            - cash
+            - bank
+            - both
+          - type: 'null'
+          default: null
+        dismissed:
+          type: boolean
+          title: Dismissed
+          default: false
+      additionalProperties: false
+      type: object
+      title: OnboardingInput
+    PasswordConfirmation:
+      properties:
+        password:
+          type: string
+          maxLength: 256
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - password
+      title: PasswordConfirmation
+    OnboardingStatus:
+      type: object
+      required:
+      - tracking_mode
+      - dismissed
+      - complete
+      - next_step
+      - has_wallets
+      - steps
+      properties:
+        tracking_mode:
+          anyOf:
+          - type: string
+            enum:
+            - cash
+            - bank
+            - both
+          - type: 'null'
+        dismissed:
+          type: boolean
+        complete:
+          type: boolean
+        next_step:
+          type: string
+        has_wallets:
+          type: boolean
+        steps:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - complete
+            properties:
+              id:
+                type: string
+              complete:
+                type: boolean
+    CustomCategoryInput:
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Name
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        type:
+          type: string
+          enum:
+          - income
+          - expense
+          title: Type
+        icon:
+          type: string
+          enum:
+          - category
+          - coffee
+          - food
+          - shopping
+          - transport
+          - home
+          - health
+          - school
+          - gift
+          - work
+          - pets
+          - travel
+          title: Icon
+          default: category
+        color:
+          type: string
+          enum:
+          - blue
+          - teal
+          - rose
+          - amber
+          - violet
+          title: Color
+          default: blue
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      - category
+      - type
+      title: CustomCategoryInput
+    CustomCategoryPatch:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 60
+            minLength: 1
+          - type: 'null'
+          title: Name
+        icon:
+          anyOf:
+          - type: string
+            enum:
+            - category
+            - coffee
+            - food
+            - shopping
+            - transport
+            - home
+            - health
+            - school
+            - gift
+            - work
+            - pets
+            - travel
+          - type: 'null'
+          title: Icon
+        color:
+          anyOf:
+          - type: string
+            enum:
+            - blue
+            - teal
+            - rose
+            - amber
+            - violet
+          - type: 'null'
+          title: Color
+        archived:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Archived
+      additionalProperties: false
+      type: object
+      title: CustomCategoryPatch
+    TransactionTotals:
+      properties:
+        income_vnd:
+          type: string
+          title: Income Vnd
+          default: '0'
+        expense_vnd:
+          type: string
+          title: Expense Vnd
+          default: '0'
+        net_vnd:
+          type: string
+          title: Net Vnd
+          default: '0'
+      additionalProperties: false
+      type: object
+      title: TransactionTotals
+    Candidate:
+      properties:
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        score:
+          type: number
+          title: Score
+      additionalProperties: false
+      type: object
+      required:
+      - category
+      - score
+      title: Candidate
+    ClassificationPreview:
+      properties:
+        type:
+          type: string
+          enum:
+          - income
+          - expense
+          title: Type
+        content:
+          type: string
+          maxLength: 2000
+          title: Content
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      - content
+      title: ClassificationPreview
+    ClassificationResult:
+      properties:
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        source:
+          type: string
+          enum:
+          - rule
+          - svm
+          - default
+          title: Source
+        needs_review:
+          type: boolean
+          title: Needs Review
+        model_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model Version
+        dataset_kind:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Dataset Kind
+        reason:
+          type: string
+          title: Reason
+        custom_category_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Id
+        candidates:
+          items:
+            $ref: '#/components/schemas/Candidate'
+          type: array
+          maxItems: 3
+          title: Candidates
+        fingerprint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Fingerprint
+      additionalProperties: false
+      type: object
+      required:
+      - category
+      - source
+      - needs_review
+      - reason
+      title: ClassificationResult
   responses:
     Error400:
       description: Bad request.
@@ -3495,6 +4872,12 @@ components:
                   code: NOT_AN_ALERT
                   message: Giao dịch hiện không phải cảnh báo.
                   details: []
+    Error403:
+      description: Cookie request origin or CSRF verification failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
   examples:
     transactionCreate:
       value:

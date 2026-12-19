@@ -109,6 +109,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       children: [
+        if (widget.entries.isNotEmpty)
+          Panel(
+            title: 'Giao dịch gần đây',
+            trailing: TextButton(
+              onPressed: widget.openLedger,
+              child: const Text('Xem tất cả'),
+            ),
+            child: Column(
+              children: [
+                for (final entry
+                    in (widget.entries.toList()
+                          ..sort((a, b) => b.day.compareTo(a.day)))
+                        .take(3))
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      entry.kind == EntryKind.expense
+                          ? Icons.arrow_upward
+                          : Icons.arrow_downward,
+                    ),
+                    title: Text(
+                      widget.repository.categories[entry.category] ??
+                          entry.category,
+                    ),
+                    subtitle: Text(dateLabel(entry.day)),
+                    trailing: Text(money(entry.amount)),
+                  ),
+              ],
+            ),
+          ),
         if (_balances != null)
           FutureBuilder<Map<String, dynamic>>(
             future: _balances,

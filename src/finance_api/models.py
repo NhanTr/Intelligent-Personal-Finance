@@ -1,4 +1,4 @@
-"""HTTP auth/transaction models matching contract 0.3.0."""
+"""HTTP auth/transaction models matching contract 0.7.0."""
 
 from datetime import date, datetime
 import re
@@ -66,7 +66,7 @@ class LoginResult(StrictModel):
 
 class Health(StrictModel):
     status: Literal["ok"] = "ok"
-    contract_version: Literal["0.3.0"] = "0.3.0"
+    contract_version: Literal["0.7.0"] = "0.7.0"
 
 
 class FieldError(StrictModel):
@@ -91,10 +91,12 @@ class TransactionCreate(StrictModel):
     timestamp: Timestamp
     type: TransactionType
     amount_vnd: MoneyVND
-    category: CategoryCode
+    category: CategoryCode | None = None
+    classification_mode: Literal["manual", "auto"] = Field(default="manual", exclude=True)
     is_internal_transfer: bool
     note: str | None = Field(default=None, max_length=2000)
     wallet_id: TransactionId | None = None
+    custom_category_id: TransactionId | None = None
 
     @field_validator("timestamp")
     @classmethod
@@ -103,20 +105,31 @@ class TransactionCreate(StrictModel):
 
     @model_validator(mode="after")
     def canonical_category(self) -> "TransactionCreate":
+        if self.classification_mode == 'auto':
+            if self.category is not None or self.is_internal_transfer or self.custom_category_id is not None:
+                raise ValueError('Auto categorization cannot specify a category or transfer')
+            return self
+        if self.category is None:
+            raise ValueError('Manual categorization requires category')
         if self.is_internal_transfer != (self.category == "transfer"):
             raise ValueError("Transfer category and flag disagree")
         return self
 
 
 class Transaction(TransactionCreate):
+    category: CategoryCode
+    classification_model_version: str | None = None
     user_id: TransactionId
     note: str | None = Field(max_length=2000)
     source: Literal["cash", "sepay", "legacy"] = "legacy"
     provider_transaction_id: str | None = None
     provider_content: str | None = None
-    classification_source: Literal["manual", "rule", "default"] = "manual"
+    classification_source: Literal["manual", "rule", "default", "svm"] = "manual"
     needs_review: bool = False
     transfer_id: str | None = None
+    custom_category_name: str | None = None
+    custom_category_icon: str | None = None
+    custom_category_color: str | None = None
 
 
 class SeedTransaction(TransactionCreate):
@@ -126,6 +139,8 @@ class SeedTransaction(TransactionCreate):
 
 
 class TransactionPatch(StrictModel):
+    classification_fingerprint: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude=True)
+    custom_category_id: TransactionId | None = None
     model_config = ConfigDict(extra="forbid", strict=True, json_schema_extra={"minProperties": 1})
 
     timestamp: Timestamp | SkipJsonSchema[None] = None
@@ -153,7 +168,7 @@ class TransactionPatch(StrictModel):
 
     @model_validator(mode="after")
     def nonempty(self) -> "TransactionPatch":
-        if not self.model_fields_set:
+        if not (self.model_fields_set - {'classification_fingerprint'}):
             raise ValueError("At least one mutable field is required")
         return self
 
@@ -166,6 +181,15 @@ class TransactionFilters(BaseModel):
     end_date: date | None = None
     type: TransactionType | None = None
     category: CategoryCode | None = None
+    q: str | None = Field(default=None, max_length=200)
+    wallet_id: TransactionId | None = None
+    source: Literal['cash','sepay','legacy'] | None = None
+    kind: Literal['income','expense','transfer'] | None = None
+    category_codes: list[CategoryCode] = Field(default_factory=list, max_length=30)
+    custom_category_ids: list[TransactionId] = Field(default_factory=list, max_length=100)
+    review_state: Literal['needs_review','automatic','manual'] | None = None
+    min_amount: int | None = Field(default=None, ge=0, le=9_007_199_254_740_991)
+    max_amount: int | None = Field(default=None, ge=0, le=9_007_199_254_740_991)
     limit: int = Field(default=50, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
     cursor: str | None = Field(default=None, max_length=1000)
@@ -182,7 +206,17 @@ class TransactionFilters(BaseModel):
     def ordered_dates(self) -> "TransactionFilters":
         if self.start_date is not None and self.end_date is not None and self.start_date > self.end_date:
             raise ValueError("end_date cannot precede start_date")
+        if self.min_amount is not None and self.max_amount is not None and self.min_amount > self.max_amount:
+            raise ValueError('Invalid amount range')
+        if self.kind in ('income','expense') and self.type is not None and self.type != self.kind:
+            raise ValueError('Conflicting kind and type')
         return self
+
+
+class TransactionTotals(StrictModel):
+    income_vnd: str = '0'
+    expense_vnd: str = '0'
+    net_vnd: str = '0'
 
 
 class TransactionPage(StrictModel):
@@ -192,6 +226,7 @@ class TransactionPage(StrictModel):
     offset: int = Field(ge=0)
     revision: str = "0"
     next_cursor: str | None = None
+    summary: TransactionTotals = Field(default_factory=TransactionTotals)
 
 
 class Category(StrictModel):

@@ -14,10 +14,12 @@ Future<void> main() async {
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
 
   final preferences = SharedPreferencesAsync();
-  var initialMode = ThemeMode.system;
+  var initialMode = ThemeMode.light;
   try {
+    reducedGlass.value =
+        await preferences.getBool('somay.reducedGlass') ?? false;
     final saved = await preferences.getString(_themeModeKey);
-    initialMode = ThemeMode.values.asNameMap()[saved] ?? ThemeMode.system;
+    initialMode = ThemeMode.values.asNameMap()[saved] ?? ThemeMode.light;
   } catch (error) {
     debugPrint('Could not load the theme preference: $error');
   }
@@ -39,7 +41,7 @@ Future<void> main() async {
 class SomayApp extends StatefulWidget {
   const SomayApp({
     this.offlineDemo = false,
-    this.initialThemeMode = ThemeMode.system,
+    this.initialThemeMode = ThemeMode.light,
     this.onThemeModeChanged,
     super.key,
   });
@@ -66,6 +68,7 @@ class _SomayAppState extends State<SomayApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Sổ Mây',
+    builder: (context, child) => GlassBackground(child: child!),
     debugShowCheckedModeBanner: false,
     locale: const Locale('vi', 'VN'),
     supportedLocales: const [Locale('vi', 'VN')],

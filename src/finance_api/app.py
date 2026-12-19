@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 import asyncio
 from datetime import datetime, timedelta, timezone
 import logging
+import os
 from pathlib import Path
 import re
 import secrets
@@ -84,7 +85,11 @@ CATEGORY_LABELS = {
 
 
 def current_user(request: Request) -> CurrentUser:
+    from .web_auth import COOKIE, browser_session
     authorization = request.headers.get("Authorization", "")
+    cookie_auth = "Authorization" not in request.headers
+    if cookie_auth:
+        authorization = "Bearer " + request.cookies.get(COOKIE, "")
     match = re.fullmatch(r"Bearer ([A-Za-z0-9_-]{32,256})", authorization, flags=re.IGNORECASE)
     if not match:
         raise unauthenticated()
@@ -94,6 +99,8 @@ def current_user(request: Request) -> CurrentUser:
                             WHERE s.token_hash=?""", (digest,)).fetchone()
     if row is None or datetime.fromisoformat(row["expires_at"]) <= request.app.state.clock.now():
         raise unauthenticated()
+    if cookie_auth:
+        browser_session(request, digest)
     return CurrentUser(public_user(row), digest)
 
 
@@ -107,6 +114,9 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         db.validate()
+        from finance_ml.models.categorization import load_categorizer, DEFAULT_POINTER
+        if os.environ.get('FINANCE_CLASSIFIER_ENABLED', '1') != '0':
+            db.classifier = await run_in_threadpool(load_categorizer, os.environ.get('FINANCE_CLASSIFIER_POINTER', str(DEFAULT_POINTER)))
         # Prepared once, never generated in the unknown-ID login path.
         app.state.dummy_password_hash = hash_password(secrets.token_urlsafe(32))
         app.state.ml_bundle = await run_in_threadpool(load_bundle, pointer)
@@ -123,12 +133,31 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
 
     app = FastAPI(title="Intelligent Personal Finance — implemented API", version=CONTRACT_VERSION,
                   lifespan=lifespan, responses={500: {"model": ErrorResponse}})
+    original_openapi = app.openapi
+    def session_openapi():
+        schema = original_openapi()
+        schema.setdefault("components", {}).setdefault("securitySchemes", {})["cookieAuth"] = {
+            "type": "apiKey", "in": "cookie", "name": "somay_session"}
+        for item in schema["paths"].values():
+            for operation in item.values():
+                if isinstance(operation, dict) and operation.get("security"):
+                    operation["security"] = [{"HTTPBearer": []}, {"cookieAuth": []}]
+        return schema
+    app.openapi = session_openapi
+    app.state.settings = settings
     app.state.db = db
     app.state.clock = clock or SystemClock()
     app.state.banking = Banking(db, sepay_client or SePayClient(settings.sepay_environment),
                                 sepay_key or settings.sepay_key, app.state.clock.now,
                                 settings.sepay_public_url)
     app.state.login_limiter = LoginLimiter(app.state.clock.monotonic)
+
+    @app.middleware("http")
+    async def private_auth_responses(request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/auth/") or request.url.path == "/onboarding":
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.exception_handler(ApiError)
     async def api_error_handler(request: Request, exc: ApiError):
@@ -142,7 +171,8 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     @app.exception_handler(BankingError)
     async def banking_error_handler(request: Request, exc: BankingError):
         return JSONResponse(error_body(exc.code, exc.message), status_code=exc.status,
-                            headers={"Cache-Control": "no-store"})
+                            headers={"Cache-Control": "no-store", **(
+                                {"Retry-After": str(exc.retry_after)} if exc.retry_after else {})})
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):
@@ -177,7 +207,9 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
             row = conn.execute("SELECT * FROM users WHERE user_id=?", (payload.user_id,)).fetchone()
         encoded = row["password_hash"] if row else app.state.dummy_password_hash
         valid = verify_password(payload.password, encoded)
-        if row is None or not valid:
+        with db.connect() as conn:
+            profile = conn.execute("SELECT password_enabled FROM user_profiles WHERE user_id=?", (payload.user_id,)).fetchone()
+        if row is None or not valid or (profile and not profile[0]):
             raise ApiError(401, "INVALID_CREDENTIALS", "Thông tin đăng nhập không hợp lệ.")
         token = secrets.token_urlsafe(32)
         expires_at = app.state.clock.now() + timedelta(hours=8)
@@ -203,7 +235,14 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     def logout(owner: Annotated[CurrentUser, Depends(current_user)]) -> Response:
         with db.connect() as conn, conn:
             conn.execute("DELETE FROM sessions WHERE token_hash=? AND user_id=?", (owner.session_hash, owner.user_id))
-        return Response(status_code=204)
+        response = Response(status_code=204)
+        response.delete_cookie("somay_session", path="/")
+        return response
+
+    from .web_auth import register_web_auth
+    register_web_auth(app, current_user, bearer, login)
+    from .onboarding import register_onboarding
+    register_onboarding(app, current_user, bearer)
 
     auth_errors = {401: {"model": ErrorResponse, "headers": {"WWW-Authenticate": {"schema": {"type": "string"}}}}}
     input_errors = {**auth_errors, 422: {"model": ErrorResponse}}
@@ -341,4 +380,8 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
     register_banking(app, current_user, bearer)
+    from .categories import register_categories
+    register_categories(app, current_user, bearer)
+    from .classification import register_classification
+    register_classification(app, current_user, bearer)
     return app
