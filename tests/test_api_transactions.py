@@ -118,7 +118,7 @@ def test_http_crud_round_trip_and_restart(client, headers, db, clock):
     expected = {**BASE, "timestamp": "2026-08-21T10:00:00.000000+07:00",
                 "note": None, "user_id": "user_001", "wallet_id": response.json()["wallet_id"],
                 "source": "cash", "provider_transaction_id": None, "provider_content": None,
-                "classification_source": "manual", "needs_review": False, "transfer_id": None,
+                "classification_source": "manual", "classification_model_version": None, "needs_review": False, "transfer_id": None,
                 "custom_category_id": None, "custom_category_name": None,
                 "custom_category_icon": None, "custom_category_color": None}
     assert response.json() == expected

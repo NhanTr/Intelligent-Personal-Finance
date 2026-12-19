@@ -175,7 +175,7 @@ def test_v2_migration_preserves_rows_and_backups(tmp_path):
     db=Database(path);db.initialize();db.initialize();db.validate()
     with db.connect() as c:
         assert c.execute('SELECT password_hash FROM users').fetchone()[0]=='keep'
-        assert c.execute('PRAGMA user_version').fetchone()[0]==4
+        assert c.execute('PRAGMA user_version').fetchone()[0]==5
     assert len(list(tmp_path.glob('old.sqlite3.v2-*.bak')))==1
 
 

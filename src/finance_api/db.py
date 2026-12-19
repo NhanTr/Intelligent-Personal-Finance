@@ -6,7 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 # Presence is required even for nullable columns used by auth/seed/storage.
 REQUIRED_COLUMNS = {
     "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
@@ -211,9 +211,25 @@ REQUIRED_COLUMNS['transaction_categories'] = {'user_id','transaction_id','custom
 REQUIRED_COLUMNS['category_rules'].add('custom_category_id')
 
 
+MIGRATION_5 = (
+    """CREATE TABLE classification_predictions (
+        user_id TEXT NOT NULL, transaction_id TEXT NOT NULL, input_text TEXT NOT NULL,
+        type TEXT NOT NULL, result_json TEXT NOT NULL, PRIMARY KEY(user_id,transaction_id),
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE)""",
+    """CREATE TABLE classification_feedback (
+        user_id TEXT NOT NULL, transaction_id TEXT NOT NULL, content TEXT NOT NULL,
+        type TEXT NOT NULL, category TEXT NOT NULL, model_version TEXT, confirmed_at TEXT NOT NULL,
+        PRIMARY KEY(user_id,transaction_id),
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE)""",
+)
+REQUIRED_COLUMNS['classification_predictions'] = {'user_id','transaction_id','input_text','type','result_json'}
+REQUIRED_COLUMNS['classification_feedback'] = {'user_id','transaction_id','content','type','category','model_version','confirmed_at'}
+
+
 class Database:
     def __init__(self, path: Path):
         self.path = Path(path)
+        self.classifier = None
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -260,6 +276,9 @@ class Database:
                     conn.execute(statement)
             if version < 4:
                 for statement in MIGRATION_4:
+                    conn.execute(statement)
+            if version < 5:
+                for statement in MIGRATION_5:
                     conn.execute(statement)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.commit()

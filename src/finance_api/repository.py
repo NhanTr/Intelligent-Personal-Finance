@@ -48,12 +48,14 @@ def transaction_record(row: sqlite3.Row) -> dict:
 
 
 TX_SELECT = """SELECT t.*,d.wallet_id,COALESCE(d.source,'legacy') AS source,
+    json_extract(cp.result_json,'$.model_version') AS classification_model_version,
     d.provider_transaction_id,d.provider_content,COALESCE(d.classification_source,'manual') AS classification_source,
     COALESCE(d.needs_review,0) AS needs_review,d.transfer_id,
     tc.custom_category_id,cc.name AS custom_category_name,cc.icon AS custom_category_icon,
     cc.color AS custom_category_color FROM transactions t
     LEFT JOIN transaction_details d USING(user_id,transaction_id)
     LEFT JOIN transaction_categories tc ON tc.user_id=t.user_id AND tc.transaction_id=t.transaction_id
+    LEFT JOIN classification_predictions cp ON cp.user_id=t.user_id AND cp.transaction_id=t.transaction_id
     LEFT JOIN custom_categories cc ON cc.user_id=t.user_id AND cc.category_id=tc.custom_category_id"""
 
 
@@ -71,11 +73,19 @@ class OwnedTransactions:
             return transaction_record(row) if row else None
 
     def create(self, payload: TransactionCreate) -> dict:
+        from .classification import predict, decide, save_prediction, save_confirmation
+        automatic = payload.classification_mode == 'auto'
+        content = payload.note or ''
+        model_result = predict(self.db, content, payload.type) if automatic else None
+        result = None
         if payload.transaction_id.startswith("sepay-"):
             raise BankingError(422, "RESERVED_TRANSACTION_ID", "Tiền tố sepay- dành cho giao dịch ngân hàng.")
         try:
             with self.db.connect() as conn, conn:
                 conn.execute("BEGIN IMMEDIATE")
+                if automatic:
+                    result = decide(conn,self.owner.user_id,content,payload.type,model_result)
+                    payload = payload.model_copy(update={'category':result['category'], 'custom_category_id':result['custom_category_id'], 'classification_mode':'manual'})
                 profile = conn.execute("SELECT tracking_mode FROM user_profiles WHERE user_id=?", (self.owner.user_id,)).fetchone()
                 if profile and profile[0]=='bank' and not conn.execute("SELECT 1 FROM wallets WHERE user_id=? AND kind='cash'",(self.owner.user_id,)).fetchone():
                     raise BankingError(409,"CASH_SETUP_REQUIRED","Vào Ví & ngân hàng để bật ví tiền mặt trước khi nhập giao dịch.")
@@ -97,6 +107,12 @@ class OwnedTransactions:
                 if payload.custom_category_id:
                     conn.execute('INSERT INTO transaction_categories VALUES (?,?,?)',
                                  (self.owner.user_id, payload.transaction_id, payload.custom_category_id))
+                if result:
+                    conn.execute("UPDATE transaction_details SET classification_source=?,needs_review=? WHERE user_id=? AND transaction_id=?",
+                                 (result['source'],int(result['needs_review']),self.owner.user_id,payload.transaction_id))
+                    save_prediction(conn,self.owner.user_id,payload.transaction_id,content,payload.type,result)
+                else:
+                    save_confirmation(conn,self.owner.user_id,payload.transaction_id,payload.model_dump() | {'source':'cash'})
         except sqlite3.IntegrityError as exc:
             if exc.sqlite_errorcode in (sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY, sqlite3.SQLITE_CONSTRAINT_UNIQUE):
                 raise DuplicateTransaction() from exc
@@ -137,7 +153,7 @@ class OwnedTransactions:
             where.append('('+' OR '.join(category_conditions)+')')
         if filters.review_state:
             where.append({'needs_review':'COALESCE(d.needs_review,0)=1',
-                'automatic':"COALESCE(d.needs_review,0)=0 AND d.classification_source='rule'",
+                'automatic':"COALESCE(d.needs_review,0)=0 AND d.classification_source IN ('rule','svm')",
                 'manual':"COALESCE(d.needs_review,0)=0 AND COALESCE(d.classification_source,'manual')='manual'"}[filters.review_state])
         for value, operator in ((filters.min_amount,'>='),(filters.max_amount,'<=')):
             if value is not None:
@@ -189,6 +205,9 @@ class OwnedTransactions:
                                (self.owner.user_id, transaction_id)).fetchone()
             if row is None:
                 return None
+            from .classification import fingerprint, save_confirmation
+            if payload.classification_fingerprint and fingerprint(transaction_record(row)) != payload.classification_fingerprint:
+                raise BankingError(409,'STALE_CLASSIFICATION','Giao dịch đã thay đổi. Vui lòng xem lại gợi ý.')
             original = Transaction.model_validate(transaction_record(row))
             if original.source == "sepay" and payload.model_fields_set.intersection({"timestamp", "type", "amount_vnd"}):
                 raise BankingError(409, "BANK_TRANSACTION_IMMUTABLE", "Số tiền, thời gian và chiều giao dịch ngân hàng không được sửa.")
@@ -220,6 +239,9 @@ class OwnedTransactions:
             if payload.model_fields_set.intersection({"category", "is_internal_transfer", "custom_category_id"}):
                 conn.execute("UPDATE transaction_details SET classification_source='manual',needs_review=0 WHERE user_id=? AND transaction_id=?", (self.owner.user_id, transaction_id))
                 updated.classification_source, updated.needs_review = "manual", False
+                save_confirmation(conn,self.owner.user_id,transaction_id,updated.model_dump())
+            elif payload.model_fields_set.intersection({'note','type'}):
+                conn.execute('DELETE FROM classification_feedback WHERE user_id=? AND transaction_id=?',(self.owner.user_id,transaction_id))
             audit(conn, self.owner.user_id, transaction_id, original.model_dump(), updated.model_dump())
             scoring_fields = ("timestamp", "type", "amount_vnd", "category", "is_internal_transfer")
             if any(getattr(original, field) != getattr(updated, field) for field in scoring_fields):

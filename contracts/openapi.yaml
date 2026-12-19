@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.6.0
+  version: 0.7.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.6.0
+                contract_version: 0.7.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -2631,6 +2631,154 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /classification/preview:
+    post:
+      tags:
+      - Classification
+      summary: Preview
+      operationId: preview_classification_preview_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassificationPreview'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassificationResult'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /transactions/{transaction_id}/classification:
+    get:
+      tags:
+      - Classification
+      summary: Transaction Prediction
+      operationId: transaction_prediction_transactions__transaction_id__classification_get
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: transaction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassificationResult'
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal Server Error
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Transaction unavailable or changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Transaction unavailable or changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /classification/feedback/export:
+    get:
+      tags:
+      - Classification
+      summary: Export
+      operationId: export_classification_feedback_export_get
+      responses:
+        '200':
+          description: Explicitly confirmed labels
+          content:
+            text/csv:
+              schema:
+                type: string
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
 components:
   securitySchemes:
     bearerAuth:
@@ -2742,21 +2890,23 @@ components:
           title: Amount Vnd
           type: integer
         category:
-          enum:
-          - food
-          - transport
-          - housing
-          - utilities
-          - shopping
-          - entertainment
-          - health
-          - education
-          - salary
-          - bonus
-          - transfer
-          - other
+          anyOf:
+          - type: string
+            enum:
+            - food
+            - transport
+            - housing
+            - utilities
+            - shopping
+            - entertainment
+            - health
+            - education
+            - salary
+            - bonus
+            - transfer
+            - other
+          - type: 'null'
           title: Category
-          type: string
         is_internal_transfer:
           title: Is Internal Transfer
           type: boolean
@@ -2784,12 +2934,18 @@ components:
             pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
           - type: 'null'
           title: Custom Category Id
+        classification_mode:
+          type: string
+          enum:
+          - manual
+          - auto
+          title: Classification Mode
+          default: manual
       required:
       - transaction_id
       - timestamp
       - type
       - amount_vnd
-      - category
       - is_internal_transfer
       allOf:
       - if:
@@ -2812,6 +2968,40 @@ components:
           properties:
             is_internal_transfer:
               const: true
+      - if:
+          properties:
+            classification_mode:
+              const: auto
+          required:
+          - classification_mode
+        then:
+          properties:
+            category:
+              type: 'null'
+            is_internal_transfer:
+              const: false
+            custom_category_id:
+              type: 'null'
+        else:
+          required:
+          - category
+          properties:
+            category: &id001
+              type: string
+              enum:
+              - food
+              - transport
+              - housing
+              - utilities
+              - shopping
+              - entertainment
+              - health
+              - education
+              - salary
+              - bonus
+              - transfer
+              - other
+              title: Category
     Transaction:
       type: object
       additionalProperties: false
@@ -2838,22 +3028,7 @@ components:
           minimum: 1
           title: Amount Vnd
           type: integer
-        category:
-          enum:
-          - food
-          - transport
-          - housing
-          - utilities
-          - shopping
-          - entertainment
-          - health
-          - education
-          - salary
-          - bonus
-          - transfer
-          - other
-          title: Category
-          type: string
+        category: *id001
         is_internal_transfer:
           title: Is Internal Transfer
           type: boolean
@@ -2899,13 +3074,14 @@ components:
           default: null
           title: Provider Content
         classification_source:
-          default: manual
+          type: string
           enum:
           - manual
           - rule
           - default
+          - svm
           title: Classification Source
-          type: string
+          default: manual
         needs_review:
           default: false
           title: Needs Review
@@ -2939,6 +3115,11 @@ components:
           - type: string
           - type: 'null'
           title: Custom Category Color
+        classification_model_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Classification Model Version
       required:
       - transaction_id
       - timestamp
@@ -3003,6 +3184,7 @@ components:
           - bonus
           - transfer
           - other
+          title: Category
         is_internal_transfer:
           type: boolean
         note:
@@ -3019,10 +3201,32 @@ components:
             pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
           - type: 'null'
           title: Custom Category Id
+        classification_fingerprint:
+          anyOf:
+          - type: string
+            pattern: ^[0-9a-f]{64}$
+          - type: 'null'
+          title: Classification Fingerprint
       required: []
       minProperties: 1
       description: Validate the complete transaction after applying this patch, including
         the transfer invariant.
+      allOf:
+      - anyOf:
+        - required:
+          - timestamp
+        - required:
+          - type
+        - required:
+          - amount_vnd
+        - required:
+          - category
+        - required:
+          - is_internal_transfer
+        - required:
+          - note
+        - required:
+          - custom_category_id
     TransactionPage:
       type: object
       additionalProperties: false
@@ -3441,12 +3645,13 @@ components:
           title: Status
           type: string
         contract_version:
-          const: 0.6.0
-          default: 0.6.0
-          title: Contract Version
           type: string
+          const: 0.7.0
+          title: Contract Version
+          default: 0.7.0
       title: Health
       type: object
+      required: []
     ForecastResult:
       properties:
         status:
@@ -4414,6 +4619,116 @@ components:
       additionalProperties: false
       type: object
       title: TransactionTotals
+    Candidate:
+      properties:
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        score:
+          type: number
+          title: Score
+      additionalProperties: false
+      type: object
+      required:
+      - category
+      - score
+      title: Candidate
+    ClassificationPreview:
+      properties:
+        type:
+          type: string
+          enum:
+          - income
+          - expense
+          title: Type
+        content:
+          type: string
+          maxLength: 2000
+          title: Content
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      - content
+      title: ClassificationPreview
+    ClassificationResult:
+      properties:
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        source:
+          type: string
+          enum:
+          - rule
+          - svm
+          - default
+          title: Source
+        needs_review:
+          type: boolean
+          title: Needs Review
+        model_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model Version
+        dataset_kind:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Dataset Kind
+        reason:
+          type: string
+          title: Reason
+        custom_category_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Id
+        candidates:
+          items:
+            $ref: '#/components/schemas/Candidate'
+          type: array
+          maxItems: 3
+          title: Candidates
+        fingerprint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Fingerprint
+      additionalProperties: false
+      type: object
+      required:
+      - category
+      - source
+      - needs_review
+      - reason
+      title: ClassificationResult
   responses:
     Error400:
       description: Bad request.

@@ -386,13 +386,15 @@ class ApiRepository implements AppRepository {
   Future<void> classifyEntry(
     String id,
     String category,
-    String? customId,
-  ) async {
+    String? customId, {
+    String? fingerprint,
+  }) async {
     await _request(
       'PATCH',
       '/transactions/${Uri.encodeComponent(id)}',
       body: {
         'category': category,
+        if (fingerprint != null) 'classification_fingerprint': fingerprint,
         'custom_category_id': customId,
         'is_internal_transfer': category == 'transfer',
       },
@@ -469,6 +471,11 @@ class ApiRepository implements AppRepository {
         body.remove('custom_category_id');
         body.remove('is_internal_transfer');
       }
+    }
+    if (!editing && entry.classificationMode == 'auto') {
+      body.remove('category');
+      body.remove('custom_category_id');
+      body['classification_mode'] = 'auto';
     }
     await _request(
       editing ? 'PATCH' : 'POST',

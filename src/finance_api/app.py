@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 import asyncio
 from datetime import datetime, timedelta, timezone
 import logging
+import os
 from pathlib import Path
 import re
 import secrets
@@ -113,6 +114,9 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         db.validate()
+        from finance_ml.models.categorization import load_categorizer, DEFAULT_POINTER
+        if os.environ.get('FINANCE_CLASSIFIER_ENABLED', '1') != '0':
+            db.classifier = await run_in_threadpool(load_categorizer, os.environ.get('FINANCE_CLASSIFIER_POINTER', str(DEFAULT_POINTER)))
         # Prepared once, never generated in the unknown-ID login path.
         app.state.dummy_password_hash = hash_password(secrets.token_urlsafe(32))
         app.state.ml_bundle = await run_in_threadpool(load_bundle, pointer)
@@ -378,4 +382,6 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     register_banking(app, current_user, bearer)
     from .categories import register_categories
     register_categories(app, current_user, bearer)
+    from .classification import register_classification
+    register_classification(app, current_user, bearer)
     return app

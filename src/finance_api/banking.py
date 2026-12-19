@@ -296,6 +296,17 @@ class Banking:
                             prior = conn.execute("SELECT 1 FROM transaction_details WHERE wallet_id=? AND provider_transaction_id=?", (account["wallet_id"], pid)).fetchone()
                         if prior:
                             raise BankingError(409, "SEPAY_TRANSACTION_CHANGED", "Giao dịch gốc SePay đã đổi mốc thời gian; cần đối soát.")
+            # Batch the text inference before taking the SQLite write lock.
+            from .classification import decide, save_prediction
+            model_results = {}
+            if self.db.classifier:
+                for kind in ('income','expense'):
+                    batch = [(i, item[3]) for i,item in enumerate(records) if item[2].type == kind]
+                    try:
+                        predicted = self.db.classifier.predict_many([text for _,text in batch],kind)
+                        model_results.update({i:r for (i,_),r in zip(batch,predicted)})
+                    except Exception:
+                        pass  # Existing keyword rules remain available.
             with self.db.connect() as conn, conn:
                 conn.execute("BEGIN IMMEDIATE")
                 for account in accounts:
@@ -304,20 +315,21 @@ class Banking:
                         (account["wallet_id"], end))
                     if any(r[0] not in observed[account["wallet_id"]] for r in stored):
                         raise BankingError(409, "SEPAY_RECONCILIATION_REQUIRED", "Thiếu giao dịch đã đồng bộ trong kết quả SePay. Giữ dữ liệu cũ và cần đối soát.")
-                for account, pid, tx, content, reference, accumulated in records:
+                for record_index, (account, pid, tx, content, reference, accumulated) in enumerate(records):
                     existing = conn.execute("""SELECT t.* FROM transactions t JOIN transaction_details d USING(user_id,transaction_id)
                         WHERE d.wallet_id=? AND d.provider_transaction_id=?""", (account["wallet_id"], pid)).fetchone()
                     if existing:
                         if any(existing[k] != getattr(tx, k) for k in ("timestamp", "type", "amount_vnd")):
                             raise BankingError(409, "SEPAY_TRANSACTION_CHANGED", "Giao dịch gốc SePay đã thay đổi; cần đối soát trước khi cập nhật.")
                         continue
-                    from .wallets import classify_with_custom
-                    category, source, review, custom_id = classify_with_custom(conn, connection["user_id"], content, tx.type)
+                    decision = decide(conn,connection['user_id'],content,tx.type,model_results.get(record_index))
+                    category, source, review, custom_id = (decision[k] for k in ('category','source','needs_review','custom_category_id'))
                     conn.execute("INSERT INTO transactions VALUES (?,?,?,?,?,?,?,?)", (connection["user_id"], tx.transaction_id, tx.timestamp, tx.type, tx.amount_vnd, category, int(category == "transfer"), None))
                     conn.execute("""INSERT INTO transaction_details(user_id,transaction_id,source,wallet_id,provider_transaction_id,
                         provider_content,provider_reference,provider_accumulated,classification_source,needs_review)
                         VALUES (?,?,'sepay',?,?,?,?,?,?,?)""", (connection["user_id"], tx.transaction_id, account["wallet_id"], pid,
                         content, reference if isinstance(reference, str) else None, accumulated if type(accumulated) is int else None, source, int(review)))
+                    save_prediction(conn,connection['user_id'],tx.transaction_id,content,tx.type,decision)
                     if custom_id:
                         conn.execute('INSERT INTO transaction_categories VALUES (?,?,?)',
                                      (connection['user_id'], tx.transaction_id, custom_id))

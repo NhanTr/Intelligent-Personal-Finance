@@ -1,4 +1,4 @@
-"""HTTP auth/transaction models matching contract 0.6.0."""
+"""HTTP auth/transaction models matching contract 0.7.0."""
 
 from datetime import date, datetime
 import re
@@ -66,7 +66,7 @@ class LoginResult(StrictModel):
 
 class Health(StrictModel):
     status: Literal["ok"] = "ok"
-    contract_version: Literal["0.6.0"] = "0.6.0"
+    contract_version: Literal["0.7.0"] = "0.7.0"
 
 
 class FieldError(StrictModel):
@@ -91,7 +91,8 @@ class TransactionCreate(StrictModel):
     timestamp: Timestamp
     type: TransactionType
     amount_vnd: MoneyVND
-    category: CategoryCode
+    category: CategoryCode | None = None
+    classification_mode: Literal["manual", "auto"] = Field(default="manual", exclude=True)
     is_internal_transfer: bool
     note: str | None = Field(default=None, max_length=2000)
     wallet_id: TransactionId | None = None
@@ -104,18 +105,26 @@ class TransactionCreate(StrictModel):
 
     @model_validator(mode="after")
     def canonical_category(self) -> "TransactionCreate":
+        if self.classification_mode == 'auto':
+            if self.category is not None or self.is_internal_transfer or self.custom_category_id is not None:
+                raise ValueError('Auto categorization cannot specify a category or transfer')
+            return self
+        if self.category is None:
+            raise ValueError('Manual categorization requires category')
         if self.is_internal_transfer != (self.category == "transfer"):
             raise ValueError("Transfer category and flag disagree")
         return self
 
 
 class Transaction(TransactionCreate):
+    category: CategoryCode
+    classification_model_version: str | None = None
     user_id: TransactionId
     note: str | None = Field(max_length=2000)
     source: Literal["cash", "sepay", "legacy"] = "legacy"
     provider_transaction_id: str | None = None
     provider_content: str | None = None
-    classification_source: Literal["manual", "rule", "default"] = "manual"
+    classification_source: Literal["manual", "rule", "default", "svm"] = "manual"
     needs_review: bool = False
     transfer_id: str | None = None
     custom_category_name: str | None = None
@@ -130,6 +139,7 @@ class SeedTransaction(TransactionCreate):
 
 
 class TransactionPatch(StrictModel):
+    classification_fingerprint: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude=True)
     custom_category_id: TransactionId | None = None
     model_config = ConfigDict(extra="forbid", strict=True, json_schema_extra={"minProperties": 1})
 
@@ -158,7 +168,7 @@ class TransactionPatch(StrictModel):
 
     @model_validator(mode="after")
     def nonempty(self) -> "TransactionPatch":
-        if not self.model_fields_set:
+        if not (self.model_fields_set - {'classification_fingerprint'}):
             raise ValueError("At least one mutable field is required")
         return self
 

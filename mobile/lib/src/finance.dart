@@ -30,6 +30,7 @@ class Entry {
     this.customCategoryIcon,
     this.customCategoryColor,
     this.classificationSource = 'manual',
+    this.classificationMode = 'manual',
   });
 
   final String id;
@@ -51,6 +52,7 @@ class Entry {
   final String? customCategoryIcon;
   final String? customCategoryColor;
   final String classificationSource;
+  final String classificationMode;
   String get displayCategory => customCategoryName ?? category;
   bool get bank => source == 'sepay';
 

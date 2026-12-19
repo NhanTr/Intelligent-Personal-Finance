@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
+import 'classification_suggestions.dart';
 
 const categoryIcons = <String, IconData>{
   'category': Icons.category_outlined,
@@ -65,16 +66,30 @@ Future<List<Map<String, dynamic>>> loadCustomCategories(
 Future<Map<String, dynamic>?> chooseLedgerCategory(
   BuildContext context,
   ApiRepository repo,
-  String kind,
-) => showLedgerSheet<Map<String, dynamic>>(
+  String kind, {
+  String? transactionId,
+  String content = '',
+}) => showLedgerSheet<Map<String, dynamic>>(
   context,
-  _CategoryPicker(repo: repo, kind: kind),
+  _CategoryPicker(
+    repo: repo,
+    kind: kind,
+    transactionId: transactionId,
+    content: content,
+  ),
 );
 
 class _CategoryPicker extends StatefulWidget {
-  const _CategoryPicker({required this.repo, required this.kind});
+  const _CategoryPicker({
+    required this.repo,
+    required this.kind,
+    this.transactionId,
+    this.content = '',
+  });
   final ApiRepository repo;
   final String kind;
+  final String? transactionId;
+  final String content;
   @override
   State<_CategoryPicker> createState() => _CategoryPickerState();
 }
@@ -88,6 +103,17 @@ class _CategoryPickerState extends State<_CategoryPicker> {
   Widget build(BuildContext context) => Column(
     children: [
       _SheetHeader('Chọn danh mục'),
+      if (widget.transactionId != null && widget.content.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: ClassificationSuggestions(
+            repository: widget.repo,
+            kind: widget.kind,
+            content: widget.content,
+            transactionId: widget.transactionId,
+            onSelected: (selection) => Navigator.pop(context, selection),
+          ),
+        ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: TextField(

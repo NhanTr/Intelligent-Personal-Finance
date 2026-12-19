@@ -80,7 +80,7 @@ def assert_schema(response, schema):
 
 def test_health_and_only_implemented_operations(client):
     response = client.get("/health")
-    assert response.json() == {"status": "ok", "contract_version": "0.6.0"}
+    assert response.json() == {"status": "ok", "contract_version": "0.7.0"}
     assert_schema(response, "Health")
     spec = client.get("/openapi.json").json()
     assert set(spec["paths"]) == set(CONTRACT["paths"])

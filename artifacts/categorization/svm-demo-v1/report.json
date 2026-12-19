@@ -1,0 +1,559 @@
+{
+  "version": "svm-demo-v1",
+  "dataset_kind": "authored_demo",
+  "feedback_rows": 0,
+  "limitations": "Authored synthetic text, six correlated variants per semantic seed. No independently human-labelled bank holdout. Scores are not probabilities.",
+  "selection": {
+    "expense": {
+      "C": 10.0,
+      "macro_f1": 0.829157791062553,
+      "thresholds": {
+        "health": {
+          "margin": 0.06384675606941725,
+          "gap": 0.4211523381361238,
+          "validation_support": 24,
+          "validation_precision": 1.0
+        },
+        "shopping": {
+          "margin": -0.47345149397362035,
+          "gap": 0.14507694751283678,
+          "validation_support": 25,
+          "validation_precision": 0.96
+        }
+      }
+    },
+    "income": {
+      "C": 0.1,
+      "macro_f1": 0.8333333333333334,
+      "thresholds": {
+        "bonus": {
+          "margin": 0.2608294383599157,
+          "gap": 0.8484128784499549,
+          "validation_support": 24,
+          "validation_precision": 1.0
+        }
+      }
+    }
+  },
+  "validation": {
+    "expense": {
+      "rows": 216,
+      "semantic_groups": 36,
+      "macro_f1": 0.829157791062553,
+      "rules_macro_f1": 0.33042328042328045,
+      "top3_accuracy": 0.9212962962962963,
+      "automatic_count": 49,
+      "automatic_coverage": 0.22685185185185186,
+      "automatic_precision": 0.9795918367346939,
+      "review_rate": 0.7731481481481481,
+      "classification_report": {
+        "food": {
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1-score": 0.6666666666666666,
+          "support": 24.0
+        },
+        "transport": {
+          "precision": 1.0,
+          "recall": 0.4583333333333333,
+          "f1-score": 0.6285714285714286,
+          "support": 24.0
+        },
+        "housing": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1-score": 0.8571428571428571,
+          "support": 24.0
+        },
+        "utilities": {
+          "precision": 0.5714285714285714,
+          "recall": 1.0,
+          "f1-score": 0.7272727272727273,
+          "support": 24.0
+        },
+        "shopping": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1-score": 0.8888888888888888,
+          "support": 24.0
+        },
+        "entertainment": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1-score": 0.8571428571428571,
+          "support": 24.0
+        },
+        "health": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "education": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1-score": 0.8571428571428571,
+          "support": 24.0
+        },
+        "other": {
+          "precision": 0.96,
+          "recall": 1.0,
+          "f1-score": 0.9795918367346939,
+          "support": 24.0
+        },
+        "accuracy": 0.8287037037037037,
+        "macro avg": {
+          "precision": 0.8812698412698413,
+          "recall": 0.8287037037037037,
+          "f1-score": 0.829157791062553,
+          "support": 216.0
+        },
+        "weighted avg": {
+          "precision": 0.8812698412698412,
+          "recall": 0.8287037037037037,
+          "f1-score": 0.8291577910625528,
+          "support": 216.0
+        }
+      },
+      "labels": [
+        "food",
+        "transport",
+        "housing",
+        "utilities",
+        "shopping",
+        "entertainment",
+        "health",
+        "education",
+        "other"
+      ],
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          11,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          6,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          24,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          24,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          24,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          24
+        ]
+      ]
+    },
+    "income": {
+      "rows": 72,
+      "semantic_groups": 12,
+      "macro_f1": 0.8333333333333334,
+      "rules_macro_f1": 0.41269841269841273,
+      "top3_accuracy": 1.0,
+      "automatic_count": 24,
+      "automatic_coverage": 0.3333333333333333,
+      "automatic_precision": 1.0,
+      "review_rate": 0.6666666666666667,
+      "classification_report": {
+        "salary": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1-score": 0.75,
+          "support": 24.0
+        },
+        "bonus": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "other": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1-score": 0.75,
+          "support": 24.0
+        },
+        "accuracy": 0.8333333333333334,
+        "macro avg": {
+          "precision": 0.8333333333333334,
+          "recall": 0.8333333333333334,
+          "f1-score": 0.8333333333333334,
+          "support": 72.0
+        },
+        "weighted avg": {
+          "precision": 0.8333333333333334,
+          "recall": 0.8333333333333334,
+          "f1-score": 0.8333333333333334,
+          "support": 72.0
+        }
+      },
+      "labels": [
+        "salary",
+        "bonus",
+        "other"
+      ],
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          6
+        ],
+        [
+          0,
+          24,
+          0
+        ],
+        [
+          6,
+          0,
+          18
+        ]
+      ]
+    }
+  },
+  "test": {
+    "expense": {
+      "rows": 216,
+      "semantic_groups": 36,
+      "macro_f1": 0.6942590503944712,
+      "rules_macro_f1": 0.35370370370370374,
+      "top3_accuracy": 0.8888888888888888,
+      "automatic_count": 30,
+      "automatic_coverage": 0.1388888888888889,
+      "automatic_precision": 1.0,
+      "review_rate": 0.8611111111111112,
+      "classification_report": {
+        "food": {
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1-score": 0.6666666666666666,
+          "support": 24.0
+        },
+        "transport": {
+          "precision": 0.7391304347826086,
+          "recall": 0.7083333333333334,
+          "f1-score": 0.723404255319149,
+          "support": 24.0
+        },
+        "housing": {
+          "precision": 0.5862068965517241,
+          "recall": 0.7083333333333334,
+          "f1-score": 0.6415094339622641,
+          "support": 24.0
+        },
+        "utilities": {
+          "precision": 0.6190476190476191,
+          "recall": 0.5416666666666666,
+          "f1-score": 0.5777777777777777,
+          "support": 24.0
+        },
+        "shopping": {
+          "precision": 0.782608695652174,
+          "recall": 0.75,
+          "f1-score": 0.7659574468085106,
+          "support": 24.0
+        },
+        "entertainment": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1-score": 0.8571428571428571,
+          "support": 24.0
+        },
+        "health": {
+          "precision": 0.6666666666666666,
+          "recall": 0.5,
+          "f1-score": 0.5714285714285714,
+          "support": 24.0
+        },
+        "education": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "other": {
+          "precision": 0.4,
+          "recall": 0.5,
+          "f1-score": 0.4444444444444444,
+          "support": 24.0
+        },
+        "accuracy": 0.6898148148148148,
+        "macro avg": {
+          "precision": 0.7104067014111991,
+          "recall": 0.6898148148148149,
+          "f1-score": 0.6942590503944712,
+          "support": 216.0
+        },
+        "weighted avg": {
+          "precision": 0.7104067014111991,
+          "recall": 0.6898148148148148,
+          "f1-score": 0.6942590503944712,
+          "support": 216.0
+        }
+      },
+      "labels": [
+        "food",
+        "transport",
+        "housing",
+        "utilities",
+        "shopping",
+        "entertainment",
+        "health",
+        "education",
+        "other"
+      ],
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ],
+        [
+          0,
+          17,
+          0,
+          0,
+          5,
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          17,
+          2,
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          13,
+          0,
+          0,
+          0,
+          0,
+          5
+        ],
+        [
+          6,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0,
+          12,
+          0,
+          6
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          24,
+          0
+        ],
+        [
+          0,
+          6,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          12
+        ]
+      ]
+    },
+    "income": {
+      "rows": 72,
+      "semantic_groups": 12,
+      "macro_f1": 1.0,
+      "rules_macro_f1": 0.41269841269841273,
+      "top3_accuracy": 1.0,
+      "automatic_count": 5,
+      "automatic_coverage": 0.06944444444444445,
+      "automatic_precision": 1.0,
+      "review_rate": 0.9305555555555556,
+      "classification_report": {
+        "salary": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "bonus": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "other": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 72.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 72.0
+        }
+      },
+      "labels": [
+        "salary",
+        "bonus",
+        "other"
+      ],
+      "confusion_matrix": [
+        [
+          24,
+          0,
+          0
+        ],
+        [
+          0,
+          24,
+          0
+        ],
+        [
+          0,
+          0,
+          24
+        ]
+      ]
+    }
+  },
+  "promoted": true
+}

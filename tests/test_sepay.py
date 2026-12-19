@@ -176,6 +176,8 @@ def event(env, cid, secret, **changes):
 def test_cash_and_bank_balances_transfer_and_category_survive_resync(env):
     cid, secret, wallets, cash = setup(env)
     db, provider, clock, key, app, client, headers = env
+    # This legacy balance test exercises the keyword fallback; SVM import has its own test.
+    app.state.db.classifier = None
     provider.rows = [tx(), tx(11, BID, 'in', content='tu chuyen')]
     app.state.banking.tick()
     rows = client.get('/transactions', headers=headers).json()['items']
@@ -311,7 +313,7 @@ def test_migration_v1_backup_and_legacy_preservation(tmp_path):
     with db.connect() as conn:
         assert conn.execute('SELECT amount_vnd FROM transactions').fetchone()[0] == 100
         assert conn.execute('SELECT count(*) FROM wallets').fetchone()[0] == 0
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 4
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 5
     backup = next(tmp_path.glob('*.bak'))
     with sqlite3.connect(backup) as conn:
         assert conn.execute('PRAGMA user_version').fetchone()[0] == 1

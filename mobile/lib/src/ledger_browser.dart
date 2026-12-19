@@ -231,6 +231,8 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
       context,
       widget.repository,
       kind,
+      transactionId: entry.id,
+      content: entry.bank ? (entry.providerContent ?? '') : entry.note,
     );
     if (selected == null || !mounted) return;
     setState(() => _writing = true);
@@ -239,6 +241,7 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
         entry.id,
         selected['category'] as String,
         selected['category_id'] as String?,
+        fingerprint: selected['classification_fingerprint'] as String?,
       );
       if (!mounted) return;
       widget.onChange();
@@ -421,6 +424,8 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
         : e.displayCategory;
     final status = e.needsReview
         ? 'Cần phân loại'
+        : e.classificationSource == 'svm'
+        ? 'Tự phân loại bằng mô hình'
         : e.classificationSource == 'rule'
         ? 'Tự động phân loại'
         : 'Bạn đã chọn';
