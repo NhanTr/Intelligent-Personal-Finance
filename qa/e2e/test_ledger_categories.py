@@ -1,12 +1,11 @@
 """Real Flutter UI against isolated account data, never the live preview DB."""
-from datetime import datetime
 from pathlib import Path
 import re
 
 from playwright.sync_api import expect
 
 from qa.e2e.test_google_browser import google_server
-from scripts.ci.run_flutter_acceptance import fill
+from scripts.ci.run_flutter_acceptance import button as click_button, fill, press, vietnam_today
 
 
 def test_search_filter_classify_custom_category_and_rules(browser, tmp_path, monkeypatch):
@@ -19,10 +18,7 @@ def test_search_filter_classify_custom_category_and_rules(browser, tmp_path, mon
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         def button(name):
-            target=page.get_by_role('button',name=name,exact=True)
-            expect(target).to_be_enabled(timeout=30000)
-            expect(target).to_be_visible(timeout=30000)
-            target.click(force=True)
+            click_button(page,name)
         try:
             page.goto(base)
             button('Đăng nhập với Google')
@@ -30,7 +26,7 @@ def test_search_filter_classify_custom_category_and_rules(browser, tmp_path, mon
             expect(page.get_by_text('Tổng quan tài chính',exact=True)).to_be_visible()
             csrf=context.request.get(base+'/auth/session').json()['csrf_token']
             headers={'Origin':base,'X-CSRF-Token':csrf}
-            stamp=datetime.now().strftime('%Y-%m-%d')+'T10:00:00+07:00'
+            stamp=vietnam_today()+'T10:00:00+07:00'
             for i in range(35):
                 r=context.request.post(base+'/transactions',headers=headers,data={
                     'transaction_id':f'coffee-{i:03}', 'timestamp':stamp,'type':'expense','amount_vnd':50000,
@@ -57,32 +53,32 @@ def test_search_filter_classify_custom_category_and_rules(browser, tmp_path, mon
             button('Áp dụng')
             expect(page.get_by_text('35 giao dịch · Không tính chuyển nội bộ vào thu/chi',exact=True)).to_be_attached()
             # Direct category action; keyboard search and custom creation.
-            page.get_by_role('checkbox',name=re.compile('Phân loại giao dịch')).first.click(force=True)
+            press(page.get_by_role('checkbox',name=re.compile('Phân loại giao dịch')).first)
             button('Tạo danh mục')
             fill(page,'Tên danh mục','Cà phê cá nhân')
-            page.get_by_role('button',name=re.compile('^Thuộc nhóm')).click(force=True)
-            page.get_by_role('menuitem',name='Ăn uống',exact=True).click(force=True)
+            press(page.get_by_role('button',name=re.compile('^Thuộc nhóm')))
+            press(page.get_by_role('menuitem',name='Ăn uống',exact=True))
             button('Lưu danh mục')
             expect(page.get_by_text('Đã cập nhật phân loại.',exact=True).first).to_be_attached()
             items=context.request.get(base+'/transactions?q=ca%20phe').json()['items']
             changed=[r for r in items if r['custom_category_id']]
             assert len(changed)==1 and changed[0]['category']=='food' and changed[0]['classification_source']=='manual'
             button('Danh mục & quy tắc')
-            page.get_by_role('checkbox',name='Quy tắc tự động',exact=True).click(force=True)
+            press(page.get_by_role('checkbox',name='Quy tắc tự động',exact=True))
             button('Thêm quy tắc')
             fill(page,'Nội dung có từ khóa','HIGHLANDS')
             button('Chọn danh mục')
-            page.get_by_role('button',name=re.compile('^Cà phê cá nhân')).click(force=True)
+            press(page.get_by_role('button',name=re.compile('^Cà phê cá nhân')))
             button('Lưu quy tắc')
             rules=context.request.get(base+'/category-rules').json()['items']
             assert len(rules)==1 and rules[0]['custom_category_id']==changed[0]['custom_category_id']
             # Close management; cross-page navigation preserves current filters.
             button('Đóng')
             button('Tổng quan');button('Thu chi')
-            page.get_by_label('Tìm giao dịch',exact=True).click(force=True)
+            press(page.get_by_label('Tìm giao dịch',exact=True))
             expect(page.get_by_label('Tìm giao dịch',exact=True)).to_have_value('ca phe')
             button('Bộ lọc')
-            page.get_by_role('checkbox',name='Cà phê cá nhân',exact=True).click(force=True)
+            press(page.get_by_role('checkbox',name='Cà phê cá nhân',exact=True))
             button('Áp dụng')
             expect(page.get_by_text('1 giao dịch · Không tính chuyển nội bộ vào thu/chi',exact=True)).to_be_attached()
             for width in (390,768,1360):

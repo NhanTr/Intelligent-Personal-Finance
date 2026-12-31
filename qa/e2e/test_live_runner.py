@@ -23,7 +23,7 @@ from finance_api.sepay_client import SePayClient
 from finance_api.webhook_gateway import create_gateway
 from qa.e2e.test_banking_runtime import Provider, ACCOUNT, PASSWORD, TOKEN, eventually
 from scripts.ci import e2e_live
-from scripts.ci.run_flutter_acceptance import fill
+from scripts.ci.run_flutter_acceptance import fill, press
 
 
 def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, browser):
@@ -114,11 +114,11 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
                         client.put("/wallets/"+wallet["wallet_id"]+"/opening-balance", json={"amount_vnd": 1000000,
                             "as_of": (datetime.now(timezone.utc)-timedelta(days=1)).isoformat()}).raise_for_status()
                 client.post("/integrations/sepay/webhook-url", json={"url": public}).raise_for_status()
-            page.get_by_role("button", name="Dùng tài khoản hiện có", exact=True).click(force=True)
+            press(page.get_by_role("button", name="Dùng tài khoản hiện có", exact=True))
             fill(page, "Tên đăng nhập", "e2e-live")
             fill(page, "Mật khẩu", PASSWORD)
             with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/auth/web/login")) as login:
-                page.get_by_role("button", name="Vào không gian tài chính", exact=True).click(force=True)
+                press(page.get_by_role("button", name="Vào không gian tài chính", exact=True))
             assert login.value.status == 200
             expect(page.get_by_text(re.compile(r"^e2e-live(?:\s|$)")).first).to_be_attached(timeout=20000)
             return "ready"
@@ -150,9 +150,9 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
             return "done"
         if prompt.startswith("Trong UI mở đúng"):
             assert attempt["number"] == 1, "Resume must verify completed edits, not rewrite them"
-            page.get_by_text("Thu chi", exact=True).first.click(force=True)
-            page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).click(force=True)
-            page.get_by_role("menuitem", name="Sửa", exact=True).click(force=True)
+            press(page.get_by_text("Thu chi", exact=True).first)
+            press(page.get_by_role("button", name="Thao tác với Ăn uống", exact=True))
+            press(page.get_by_role("menuitem", name="Sửa", exact=True))
             return "ready"
         if prompt.startswith("Số dư MB hiện tại"):
             if attempt["number"] == 1:
