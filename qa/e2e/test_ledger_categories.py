@@ -1,12 +1,11 @@
 """Real Flutter UI against isolated account data, never the live preview DB."""
-from datetime import datetime
 from pathlib import Path
 import re
 
 from playwright.sync_api import expect
 
 from qa.e2e.test_google_browser import google_server
-from scripts.ci.run_flutter_acceptance import button as click_button, fill, press
+from scripts.ci.run_flutter_acceptance import button as click_button, fill, press, vietnam_today
 
 
 def test_search_filter_classify_custom_category_and_rules(browser, tmp_path, monkeypatch):
@@ -27,7 +26,7 @@ def test_search_filter_classify_custom_category_and_rules(browser, tmp_path, mon
             expect(page.get_by_text('Tổng quan tài chính',exact=True)).to_be_visible()
             csrf=context.request.get(base+'/auth/session').json()['csrf_token']
             headers={'Origin':base,'X-CSRF-Token':csrf}
-            stamp=datetime.now().strftime('%Y-%m-%d')+'T10:00:00+07:00'
+            stamp=vietnam_today()+'T10:00:00+07:00'
             for i in range(35):
                 r=context.request.post(base+'/transactions',headers=headers,data={
                     'transaction_id':f'coffee-{i:03}', 'timestamp':stamp,'type':'expense','amount_vnd':50000,

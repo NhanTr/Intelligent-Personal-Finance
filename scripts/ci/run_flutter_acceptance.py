@@ -2,7 +2,7 @@
 
 from argparse import ArgumentParser
 from contextlib import closing, contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 import os
@@ -79,6 +79,11 @@ def serve_flutter(web, db, logs, *, model_pointer=ROOT / "artifacts/models/activ
                     process.wait(timeout=5)
             with process_record.open("a", encoding="utf-8") as ledger:
                 ledger.write(json.dumps({"pid": process.pid, "state": "stopped", "exit_code": process.poll()}) + "\n")
+
+
+def vietnam_today():
+    """The app works in Vietnam time; a CI machine in UTC is a day behind for seven hours."""
+    return datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
 
 
 def press(target):
