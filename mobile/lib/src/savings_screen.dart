@@ -518,7 +518,7 @@ class _OptionCard extends StatelessWidget {
           if (recommended)
             Text(
               option.key == 'balanced'
-                  ? 'Đề xuất vì bạn chỉ cần giảm một nửa so với tháng tiết kiệm nhất của mình.'
+                  ? 'Đề xuất vì bạn chỉ cần giảm bằng một nửa mức đã làm được ở tháng tiết kiệm nhất.'
                   : 'Đề xuất vì đây là mức duy nhất giúp bạn để dành được mỗi tháng.',
             ),
           for (final change in option.changes)
