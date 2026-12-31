@@ -111,7 +111,8 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
     if (result == null) return const SizedBox.shrink();
     final confident = result['needs_review'] == false;
     final candidates = (result['candidates'] as List? ?? []).cast<Map>();
-    final options = confident && result['source'] == 'rule'
+    final remembered = result['source'] == 'memory';
+    final options = confident && (result['source'] == 'rule' || remembered)
         ? [
             <String, dynamic>{'category': result['category']},
           ]
@@ -132,6 +133,10 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
+          if (remembered)
+            const Text('Theo lần bạn chọn trước cho nội dung này.'),
+          if (result['reason'] == 'different_past_choices')
+            const Text('Bạn từng chọn nhiều danh mục cho nội dung này.'),
           if (result['reason'] == 'conflicting_rules')
             const Text(
               'Các quy tắc của bạn đang chọn nhiều danh mục khác nhau.',
@@ -150,7 +155,7 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
                   ),
                   onPressed: () => widget.onSelected({
                     'category': item['category'],
-                    'category_id': result['source'] == 'rule'
+                    'category_id': result['source'] == 'rule' || remembered
                         ? result['custom_category_id']
                         : null,
                     'classification_fingerprint': result['fingerprint'],
@@ -168,7 +173,7 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
                 content: Text(
                   result['source'] == 'svm'
                       ? 'Mô hình SVM ${result['model_version']} học từ bộ nội dung tiếng Việt biên soạn để demo. Kết quả chưa đại diện cho độ chính xác trên sao kê thực tế. Điểm mô hình không phải phần trăm chắc chắn. Bạn có thể sửa danh mục bất cứ lúc nào.'
-                      : 'Ưu tiên quy tắc cá nhân. Khi mô hình chưa sẵn sàng, Sổ Mây dùng quy tắc từ khóa có sẵn. Giao dịch chưa rõ sẽ cần bạn xác nhận.',
+                      : 'Sổ Mây xét lần lượt: quy tắc bạn đặt, lựa chọn trước đây của bạn cho cùng nội dung, rồi mô hình chung. Khi mô hình chưa sẵn sàng, Sổ Mây dùng quy tắc từ khóa có sẵn. Giao dịch chưa rõ sẽ cần bạn xác nhận.',
                 ),
                 actions: [
                   TextButton(

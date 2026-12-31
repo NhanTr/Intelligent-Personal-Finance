@@ -70,10 +70,16 @@ def _month_end(day: date) -> bool:
     return day.day == calendar.monthrange(day.year, day.month)[1]
 
 
+def stable_wording(content: str) -> str:
+    """The words that stay the same between two payments for the same thing: no dates, codes or numbers."""
+    words = normalize_content(content or "").split()
+    numbered = [any(c.isdigit() for c in word) for word in words] + [False]
+    return " ".join(word for i, word in enumerate(words) if not numbered[i]
+                    and not (numbered[i + 1] and word in ("ngay", "thang", "luc")))
+
+
 def bill_key(category: str, content: str) -> str:
-    """Same category and wording. Words with digits (dates, codes, meter numbers) change every month."""
-    words = [word for word in normalize_content(content or "").split() if not any(c.isdigit() for c in word)]
-    return f"{category}|{' '.join(words)}"
+    return f"{category}|{stable_wording(content)}"
 
 
 def similar(first: float, second: float, tolerance: float = LOOSE) -> bool:

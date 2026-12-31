@@ -3209,6 +3209,7 @@ components:
           enum:
           - manual
           - rule
+          - memory
           - default
           - svm
           title: Classification Source
@@ -5200,6 +5201,7 @@ components:
           type: string
           enum:
           - rule
+          - memory
           - svm
           - default
           title: Source

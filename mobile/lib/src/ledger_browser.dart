@@ -450,6 +450,8 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
         ? 'Cần phân loại'
         : e.classificationSource == 'svm'
         ? 'Tự phân loại bằng mô hình'
+        : e.classificationSource == 'memory'
+        ? 'Theo lần bạn chọn trước'
         : e.classificationSource == 'rule'
         ? 'Tự động phân loại'
         : null;

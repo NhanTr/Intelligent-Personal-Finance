@@ -124,7 +124,7 @@ class Transaction(TransactionCreate):
     source: Literal["cash", "sepay", "legacy"] = "legacy"
     provider_transaction_id: str | None = None
     provider_content: str | None = None
-    classification_source: Literal["manual", "rule", "default", "svm"] = "manual"
+    classification_source: Literal["manual", "rule", "memory", "default", "svm"] = "manual"
     needs_review: bool = False
     transfer_id: str | None = None
     custom_category_name: str | None = None

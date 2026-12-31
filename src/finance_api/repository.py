@@ -153,7 +153,7 @@ class OwnedTransactions:
             where.append('('+' OR '.join(category_conditions)+')')
         if filters.review_state:
             where.append({'needs_review':'COALESCE(d.needs_review,0)=1',
-                'automatic':"COALESCE(d.needs_review,0)=0 AND d.classification_source IN ('rule','svm')",
+                'automatic':"COALESCE(d.needs_review,0)=0 AND d.classification_source IN ('rule','memory','svm')",
                 'manual':"COALESCE(d.needs_review,0)=0 AND COALESCE(d.classification_source,'manual')='manual'"}[filters.review_state])
         for value, operator in ((filters.min_amount,'>='),(filters.max_amount,'<=')):
             if value is not None:
