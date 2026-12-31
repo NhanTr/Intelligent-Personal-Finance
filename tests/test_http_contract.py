@@ -93,12 +93,12 @@ def test_all_embedded_json_examples_validate(contract):
 def test_ml_response_schemas_are_copied_from_existing_models(contract):
     for model in (ForecastResult, AnomalyBatchResult, FeedbackRecord):
         schema = model.model_json_schema()
-        definitions = schema.pop("$defs", {})
-        for name, definition in definitions.items():
-            assert contract["components"]["schemas"][name] == definition
         for node in walk(schema):
             if "$ref" in node:
                 node["$ref"] = node["$ref"].replace("#/$defs/", "#/components/schemas/")
+        definitions = schema.pop("$defs", {})
+        for name, definition in definitions.items():
+            assert contract["components"]["schemas"][name] == definition
         assert contract["components"]["schemas"][model.__name__] == schema
 
 

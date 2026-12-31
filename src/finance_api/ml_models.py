@@ -5,7 +5,7 @@ import json
 from collections.abc import Mapping
 from datetime import date
 import re
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -22,6 +22,18 @@ class ForecastFilters(BaseModel):
         if not isinstance(value, str) or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) is None:
             raise ValueError("Use a YYYY-MM-DD date")
         return date.fromisoformat(value)
+
+
+class ForecastFeedbackInput(StrictModel):
+    as_of_date: date
+    model_version: str = Field(min_length=1, max_length=128)
+    rating: Literal["reasonable", "too_high", "too_low"]
+    reason: Literal["one_off_expense", "missing_transactions", "habit_changed", "other"] | None = None
+
+    @field_validator("as_of_date", mode="before")
+    @classmethod
+    def calendar_date(cls, value: str) -> date:
+        return ForecastFilters.calendar_date(value)
 
 
 class FeedbackInput(StrictModel):

@@ -1,0 +1,197 @@
+{
+  "version": "personal-v2.0.0",
+  "data": "simulated, unseen users, new seed",
+  "opened": 1,
+  "frozen_commit": "ec6ba302de2e9173d7f6db94a1e92580ce4c69c8",
+  "model_sha256": "6c1a753bd90207a02f9401fe381b43e4b288300f72e86cc8ee5384e9234e5078",
+  "gate": {
+    "coverage_min": 0.7,
+    "coverage_max": 0.9
+  },
+  "checks": {
+    "early_beats_last_7_days": true,
+    "early_beats_usual_week": true,
+    "early_coverage": true,
+    "full_beats_last_7_days": true,
+    "full_beats_usual_week": true,
+    "full_beats_v1": true,
+    "full_coverage": true
+  },
+  "passed": true,
+  "early": {
+    "rows": 12588,
+    "users": 100,
+    "v2": {
+      "mae_vnd": 807974,
+      "wape": 0.611,
+      "user_normalized_error": 0.6021,
+      "bias": -0.197
+    },
+    "last_7_days": {
+      "mae_vnd": 1122217,
+      "wape": 0.8487,
+      "user_normalized_error": 0.8042,
+      "bias": 0.0172
+    },
+    "usual_week": {
+      "mae_vnd": 1028697,
+      "wape": 0.778,
+      "user_normalized_error": 0.7347,
+      "bias": 0.0135
+    },
+    "interval_coverage": 0.802
+  },
+  "full": {
+    "rows": 8400,
+    "users": 100,
+    "v2": {
+      "mae_vnd": 546414,
+      "wape": 0.4129,
+      "user_normalized_error": 0.4353,
+      "bias": -0.0944
+    },
+    "last_7_days": {
+      "mae_vnd": 1123302,
+      "wape": 0.8489,
+      "user_normalized_error": 0.8044,
+      "bias": 0.0156
+    },
+    "usual_week": {
+      "mae_vnd": 827183,
+      "wape": 0.6251,
+      "user_normalized_error": 0.6007,
+      "bias": 0.0089
+    },
+    "interval_coverage": 0.8027,
+    "v1": {
+      "mae_vnd": 2058231,
+      "wape": 1.5555,
+      "user_normalized_error": 3.2554,
+      "bias": 1.0396
+    }
+  },
+  "by_history_length": {
+    "7": {
+      "rows": 4189,
+      "users": 100,
+      "v2": {
+        "mae_vnd": 869574,
+        "wape": 0.6579,
+        "user_normalized_error": 0.6507,
+        "bias": -0.1394
+      },
+      "last_7_days": {
+        "mae_vnd": 1121321,
+        "wape": 0.8484,
+        "user_normalized_error": 0.8039,
+        "bias": 0.0194
+      },
+      "usual_week": {
+        "mae_vnd": 1121321,
+        "wape": 0.8484,
+        "user_normalized_error": 0.8039,
+        "bias": 0.0194
+      },
+      "interval_coverage": 0.7718
+    },
+    "14": {
+      "rows": 4199,
+      "users": 100,
+      "v2": {
+        "mae_vnd": 784464,
+        "wape": 0.5934,
+        "user_normalized_error": 0.5865,
+        "bias": -0.2108
+      },
+      "last_7_days": {
+        "mae_vnd": 1122026,
+        "wape": 0.8488,
+        "user_normalized_error": 0.8044,
+        "bias": 0.0168
+      },
+      "usual_week": {
+        "mae_vnd": 1003616,
+        "wape": 0.7592,
+        "user_normalized_error": 0.7163,
+        "bias": 0.0115
+      },
+      "interval_coverage": 0.809
+    },
+    "19": {
+      "rows": 4200,
+      "users": 100,
+      "v2": {
+        "mae_vnd": 770041,
+        "wape": 0.582,
+        "user_normalized_error": 0.5693,
+        "bias": -0.2405
+      },
+      "last_7_days": {
+        "mae_vnd": 1123302,
+        "wape": 0.8489,
+        "user_normalized_error": 0.8044,
+        "bias": 0.0156
+      },
+      "usual_week": {
+        "mae_vnd": 961391,
+        "wape": 0.7266,
+        "user_normalized_error": 0.684,
+        "bias": 0.0096
+      },
+      "interval_coverage": 0.825
+    },
+    "28": {
+      "rows": 4200,
+      "users": 100,
+      "v2": {
+        "mae_vnd": 576266,
+        "wape": 0.4355,
+        "user_normalized_error": 0.4513,
+        "bias": -0.1303
+      },
+      "last_7_days": {
+        "mae_vnd": 1123302,
+        "wape": 0.8489,
+        "user_normalized_error": 0.8044,
+        "bias": 0.0156
+      },
+      "usual_week": {
+        "mae_vnd": 827183,
+        "wape": 0.6251,
+        "user_normalized_error": 0.6007,
+        "bias": 0.0089
+      },
+      "interval_coverage": 0.7871
+    },
+    "40": {
+      "rows": 4200,
+      "users": 100,
+      "v2": {
+        "mae_vnd": 516562,
+        "wape": 0.3904,
+        "user_normalized_error": 0.4194,
+        "bias": -0.0584
+      },
+      "last_7_days": {
+        "mae_vnd": 1123302,
+        "wape": 0.8489,
+        "user_normalized_error": 0.8044,
+        "bias": 0.0156
+      },
+      "usual_week": {
+        "mae_vnd": 827183,
+        "wape": 0.6251,
+        "user_normalized_error": 0.6007,
+        "bias": 0.0089
+      },
+      "interval_coverage": 0.8183
+    }
+  },
+  "wape_per_user_full": {
+    "p10": 0.277,
+    "p25": 0.3447,
+    "p50": 0.4042,
+    "p75": 0.5053,
+    "p90": 0.6324
+  }
+}

@@ -183,6 +183,64 @@ class ProfileWindow(BaseModel):
         return self
 
 
+class ForecastEffect(BaseModel):
+    """How much one group of signals moved this forecast, measured on the model itself."""
+
+    factor: Literal["trend", "calendar", "large_expense"]
+    effect_vnd: float
+
+
+class ForecastPeriod(BaseModel):
+    """One finished seven-day period: what was predicted and what was really spent."""
+
+    as_of_date: date
+    predicted_total_vnd: float = Field(ge=0)
+    actual_total_vnd: float = Field(ge=0)
+    within_range: bool
+
+
+class ForecastAccuracy(BaseModel):
+    # live = forecasts issued before the outcome; replay = re-run later on past history.
+    source: Literal["live", "replay"]
+    periods: int = Field(ge=1)
+    mean_absolute_error_vnd: float = Field(ge=0)
+    within_range_count: int = Field(ge=0)
+    recent: list[ForecastPeriod]
+
+
+class ForecastBudget(BaseModel):
+    status: Literal["within", "at_risk", "over"]
+    period_budget_vnd: float = Field(ge=0)
+    daily_limit_vnd: float = Field(ge=0)
+
+
+class ForecastFeedback(BaseModel):
+    rating: Literal["reasonable", "too_high", "too_low"]
+    reason: Literal["one_off_expense", "missing_transactions", "habit_changed", "other"] | None = None
+
+
+class PersonalForecast(BaseModel):
+    """Extra detail for personal accounts; absent for the fixed demo accounts."""
+
+    stage: Literal["collecting", "early", "full"]
+    full_days_required: int = 28
+    history_source: Literal["confirmed", "estimated"] | None = None
+    history_start_date: date | None = None
+    next_step: Literal["set_opening_balance", "keep_recording", "record_spending", "confirm_history"] | None = None
+    confidence: Literal["low", "medium", "high"] | None = None
+    low_vnd: float | None = None
+    high_vnd: float | None = None
+    usual_week_vnd: float | None = None
+    effects: list[ForecastEffect] = Field(default_factory=list)
+    method: Literal["model", "usual_week"] | None = None
+    correction_factor: float = 1.0
+    live_accuracy: ForecastAccuracy | None = None
+    replay_accuracy: ForecastAccuracy | None = None
+    budget: ForecastBudget | None = None
+    can_give_feedback: bool = False
+    feedback: ForecastFeedback | None = None
+
+
 class ForecastResult(BaseModel):
     status: Literal["ok", "insufficient_data", "fallback_baseline"]
     user_id: str
@@ -197,6 +255,7 @@ class ForecastResult(BaseModel):
     days_available: int = Field(ge=0)
     min_days_required: int = 28
     limitations_note: str
+    personal: PersonalForecast | None = None
 
 
 class AnomalyItem(BaseModel):

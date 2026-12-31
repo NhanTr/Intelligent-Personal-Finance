@@ -6,7 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 # Presence is required even for nullable columns used by auth/seed/storage.
 REQUIRED_COLUMNS = {
     "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
@@ -226,6 +226,24 @@ REQUIRED_COLUMNS['classification_predictions'] = {'user_id','transaction_id','in
 REQUIRED_COLUMNS['classification_feedback'] = {'user_id','transaction_id','content','type','category','model_version','confirmed_at'}
 
 
+MIGRATION_6 = (
+    # Forecasts issued to a person, later matched with what was really spent.
+    """CREATE TABLE forecast_log (
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        as_of_date TEXT NOT NULL, model_version TEXT NOT NULL,
+        stage TEXT NOT NULL CHECK(stage IN ('early','full')), history_days INTEGER NOT NULL,
+        history_source TEXT NOT NULL CHECK(history_source IN ('confirmed','estimated')),
+        usual_week_vnd REAL NOT NULL, model_vnd REAL NOT NULL, predicted_vnd REAL NOT NULL,
+        low_vnd REAL NOT NULL, high_vnd REAL NOT NULL, method TEXT NOT NULL, correction_factor REAL NOT NULL,
+        actual_vnd REAL, rating TEXT CHECK(rating IN ('reasonable','too_high','too_low')), reason TEXT,
+        feedback_at TEXT, created_at TEXT NOT NULL,
+        PRIMARY KEY(user_id,as_of_date,model_version))""",
+)
+REQUIRED_COLUMNS['forecast_log'] = {'user_id','as_of_date','model_version','stage','history_days','history_source',
+    'usual_week_vnd','model_vnd','predicted_vnd','low_vnd','high_vnd','method','correction_factor','actual_vnd',
+    'rating','reason','feedback_at','created_at'}
+
+
 class Database:
     def __init__(self, path: Path):
         self.path = Path(path)
@@ -279,6 +297,9 @@ class Database:
                     conn.execute(statement)
             if version < 5:
                 for statement in MIGRATION_5:
+                    conn.execute(statement)
+            if version < 6:
+                for statement in MIGRATION_6:
                     conn.execute(statement)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.commit()

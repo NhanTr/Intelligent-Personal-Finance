@@ -382,6 +382,7 @@ F3 trả tổng chi **7 ngày** bằng VND, không phải dự báo tháng. Demo
 21/08/2026 từ `/auth/me`, dự báo 22–28/08 trước final test. Thiếu khoảng lịch sử
 đã xác nhận/ngoài khoảng trả `insufficient_data`, `days_available=0`, giá trị null.
 Trong khoảng, dưới 28 ngày vẫn null; đủ 28 ngày mới có `ok` hoặc `fallback_baseline`.
+Quy tắc này dành cho tài khoản demo; tài khoản cá nhân có [dự báo sớm từ 7 ngày](docs/SMART_FORECAST.md).
 Không truyền ngày dùng hôm nay Việt Nam. Import/CRUD không tự xác nhận lịch sử.
 
 F4 dùng toàn bộ lịch sử riêng của user để tính đặc trưng nhân quả, rồi mới lọc
@@ -416,6 +417,7 @@ uv run --python 3.12 --frozen python -m pytest tests/test_api_ml.py tests/test_a
 
 - `docs/data_dictionary.md` — Từ điển dữ liệu và đặc trưng.
 - `docs/eda_report.md` — Báo cáo EDA tách riêng 2 luồng `synthetic` và `real_public`.
+- `docs/SMART_FORECAST.md` — Dự báo cá nhân v2: tiêu chí thông minh, phương pháp, số đo và giới hạn.
 - `docs/model_card.md` — Model Card cập nhật trực tiếp từ kết quả thực đo.
 - `contracts/ML_INTEGRATION_CONTRACT.md` & `contracts/samples/` — Hợp đồng tích hợp FastAPI/Flutter và JSON mẫu.
 - `notebooks/finance_ml_colab.ipynb` — Notebook Google Colab mỏng dùng chung mã nguồn `src/finance_ml`.

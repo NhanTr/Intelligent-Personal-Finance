@@ -18,7 +18,7 @@ from starlette.exceptions import HTTPException
 from starlette.concurrency import run_in_threadpool
 from pydantic import ValidationError
 
-from finance_ml.schema import (AnomalyBatchResult, FeedbackRecord, ForecastResult,
+from finance_ml.schema import (AnomalyBatchResult, FeedbackRecord, ForecastFeedback, ForecastResult,
                                CANONICAL_CATEGORIES, ESSENTIAL_CATEGORIES, VN_TZ)
 
 from . import CONTRACT_VERSION
@@ -35,9 +35,9 @@ from .reporting import InvalidStatsPeriod, OwnedReports
 from .reporting_models import BudgetInput, BudgetResult, StatsFilters, StatsResult
 from .repository import CurrentUser, DuplicateTransaction, OwnedTransactions, public_user
 from .security import hash_password, token_hash, verify_password
-from .ml_models import FeedbackInput, ForecastFilters
+from .ml_models import FeedbackInput, ForecastFeedbackInput, ForecastFilters
 from .ml_runtime import load_bundle
-from .ml_service import InvalidForecastDate, MlError, OwnedMl
+from .ml_service import InvalidForecastDate, MlError, OwnedMl, record_daily_forecasts
 from .models import TransactionId
 
 
@@ -120,14 +120,27 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
         # Prepared once, never generated in the unknown-ID login path.
         app.state.dummy_password_hash = hash_password(secrets.token_urlsafe(32))
         app.state.ml_bundle = await run_in_threadpool(load_bundle, pointer)
+        from finance_ml.models.personal_forecast import load_personal_forecaster, DEFAULT_POINTER as FORECAST_POINTER
+        app.state.forecaster = await run_in_threadpool(
+            load_personal_forecaster, os.environ.get('FINANCE_FORECAST_POINTER', str(FORECAST_POINTER)))
         stop = asyncio.Event()
-        worker = asyncio.create_task(app.state.banking.run(stop)) if start_worker else None
+
+        async def daily_forecasts():
+            while not stop.is_set():
+                await run_in_threadpool(record_daily_forecasts, db, app.state.ml_bundle, app.state.forecaster,
+                                        app.state.clock.now())
+                try:
+                    await asyncio.wait_for(stop.wait(), timeout=1800)
+                except TimeoutError:
+                    pass
+
+        workers = [asyncio.create_task(app.state.banking.run(stop)), asyncio.create_task(daily_forecasts())] if start_worker else []
         try:
             yield
         finally:
             stop.set()
-            if worker:
-                await worker
+            if workers:
+                await asyncio.gather(*workers)
             if sepay_client is None:
                 app.state.banking.client.close()
 
@@ -254,12 +267,20 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
                  filters: Annotated[ForecastFilters, Query()]) -> ForecastResult:
         origin = filters.as_of_date if filters.as_of_date is not None else app.state.clock.now().astimezone(VN_TZ).date()
         try:
-            result = OwnedMl(db, owner, request.app.state.ml_bundle).forecast(origin)
+            result = OwnedMl(db, owner, request.app.state.ml_bundle, request.app.state.forecaster).forecast(
+                origin, app.state.clock.now())
         except InvalidForecastDate as exc:
             raise ApiError(422, "VALIDATION_ERROR", "Dữ liệu không hợp lệ.",
                            details=[{"field": "as_of_date", "message": str(exc)}]) from None
         response.headers["Cache-Control"] = "no-store"
         return result
+
+    @app.put("/forecast/feedback", response_model=ForecastFeedback, operation_id="saveForecastFeedback", tags=["ML"],
+             responses=item_errors, dependencies=[Depends(bearer)])
+    def save_forecast_feedback(payload: ForecastFeedbackInput, request: Request,
+                               owner: Annotated[CurrentUser, Depends(current_user)], response: Response) -> ForecastFeedback:
+        response.headers["Cache-Control"] = "no-store"
+        return OwnedMl(db, owner, request.app.state.ml_bundle).save_forecast_feedback(payload, app.state.clock.now())
 
     @app.get("/anomalies", response_model=AnomalyBatchResult, operation_id="getAnomalies", tags=["ML"],
              responses={**item_errors, 200: {"headers": {"Transaction-Fingerprint": {

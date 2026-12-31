@@ -175,9 +175,9 @@ class ApiRepository implements AppRepository {
     userId = user['user_id'] as String;
     final demo = user['demo_context'] as Map<String, dynamic>?;
     isDemo = demo != null;
-    final window = user['tracking_window'] as Map<String, dynamic>?;
+    // Only demo data has a fixed origin; the server uses today for everyone else.
     _forecastOrigin = demo == null
-        ? (window == null ? null : parseDay(window['end_date'] as String))
+        ? null
         : parseDay(demo['forecast_as_of_date'] as String);
     final result = _json(await _request('GET', '/categories'));
     _categories = Map.unmodifiable({
@@ -497,13 +497,7 @@ class ApiRepository implements AppRepository {
     Map<String, Object?>? body,
   }) async {
     final response = await _request(method, path, body: body);
-    final result = response.statusCode == 204
-        ? <String, dynamic>{}
-        : _json(response);
-    if (method == 'PUT' && path == '/tracking-window') {
-      _forecastOrigin = parseDay(result['end_date'] as String);
-    }
-    return result;
+    return response.statusCode == 204 ? <String, dynamic>{} : _json(response);
   }
 
   @override
@@ -544,6 +538,31 @@ class ApiRepository implements AppRepository {
       ),
     );
   }
+
+  Future<void> rateForecast(
+    ForecastSample forecast,
+    String rating,
+    String? reason,
+  ) => bankingRequest(
+    'PUT',
+    '/forecast/feedback',
+    body: {
+      'as_of_date': apiDay(forecast.asOf),
+      'model_version': forecast.version,
+      'rating': rating,
+      'reason': reason,
+    },
+  );
+
+  Future<void> confirmHistory(DateTime start, DateTime end) => bankingRequest(
+    'PUT',
+    '/tracking-window',
+    body: {
+      'start_date': apiDay(start),
+      'end_date': apiDay(end),
+      'confirmed': true,
+    },
+  );
 
   @override
   Future<AlertBatch> alerts(AlertMode mode) async {

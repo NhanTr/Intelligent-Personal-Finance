@@ -439,13 +439,18 @@ def test_forecast_boundaries(make_page, base, demo_db, user, origin, days):
     page = make_page()
     _, result = login_with_response(page, base, "/forecast", user)
     nav(page, "Dự báo")
-    assert result["days_available"] == days and result["min_days_required"] == 28
+    # Without demo metadata this is a personal account, which needs seven days and a wallet balance.
+    assert result["days_available"] == days and result["min_days_required"] == (28 if origin else 7)
     if origin:
         assert result["as_of_date"] == origin
     if days < 28:
         assert result["status"] == "insufficient_data" and result["predicted_total_vnd"] is None
-        text(page, "Chưa đủ lịch sử để dự báo")
-        text(page, f"Hiện có {days} ngày. Cần ít nhất 28 ngày để có kết quả.")
+        if origin:
+            text(page, "Chưa đủ lịch sử để dự báo")
+            text(page, f"Hiện có {days} ngày. Cần ít nhất 28 ngày để có kết quả.")
+        else:
+            assert result["personal"]["next_step"] == "set_opening_balance"
+            text(page, "Chưa bắt đầu tính lịch sử")
         expect(page.get_by_text("Tổng chi dự kiến trong 7 ngày", exact=True)).to_have_count(0)
     else:
         assert result["status"] == "ok" and result["predicted_total_vnd"] is not None

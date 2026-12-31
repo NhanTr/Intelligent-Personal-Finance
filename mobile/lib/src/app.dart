@@ -590,6 +590,8 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                             ForecastScreen(
                               repository: widget.repository,
                               entries: entries,
+                              onOpenWallets: () =>
+                                  setState(() => _page = _Destination.banking),
                             ),
                             AlertsScreen(
                               repository: widget.repository,
