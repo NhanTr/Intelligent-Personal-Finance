@@ -1,10 +1,9 @@
 """SVM UI on an isolated database; no real banking writes."""
 from pathlib import Path
-from datetime import datetime
 import re
 from playwright.sync_api import expect
 from qa.e2e.test_google_browser import google_server
-from scripts.ci.run_flutter_acceptance import button as click_button, fill, press
+from scripts.ci.run_flutter_acceptance import button as click_button, fill, press, vietnam_today
 
 
 def test_svm_preview_save_and_review(browser, tmp_path, monkeypatch):
@@ -25,7 +24,7 @@ def test_svm_preview_save_and_review(browser, tmp_path, monkeypatch):
             button('Thu chi')
             button('Thêm giao dịch')
             button('Thời điểm nâng cao')
-            fill(page,'Thời điểm (ISO-8601)',datetime.now().strftime('%Y-%m-%d')+'T10:00:00+07:00')
+            fill(page,'Thời điểm (ISO-8601)',vietnam_today()+'T10:00:00+07:00')
             button('Ẩn thời điểm nâng cao')
             fill(page,'Số tiền (VND)','120000')
             fill(page,'Ghi chú','khám bệnh tại phòng khám')
@@ -41,7 +40,7 @@ def test_svm_preview_save_and_review(browser, tmp_path, monkeypatch):
             assert items[0]['category']=='health' and not items[0]['needs_review']
             button('Thêm giao dịch')
             button('Thời điểm nâng cao')
-            fill(page,'Thời điểm (ISO-8601)',datetime.now().strftime('%Y-%m-%d')+'T10:00:00+07:00')
+            fill(page,'Thời điểm (ISO-8601)',vietnam_today()+'T10:00:00+07:00')
             button('Ẩn thời điểm nâng cao')
             fill(page,'Số tiền (VND)','50000')
             fill(page,'Ghi chú','Nguyen Van A chuyen tien')
