@@ -6,6 +6,7 @@ import 'entry_amount.dart';
 import 'finance.dart';
 import 'ledger_browser.dart';
 import 'classification_suggestions.dart';
+import 'moment_field.dart';
 
 class LedgerScreen extends StatefulWidget {
   const LedgerScreen({
@@ -529,7 +530,7 @@ class _EntryEditorState extends State<_EntryEditor> {
   late DateTime _day =
       widget.original?.day ?? utcDay(DateTime.now().toUtc().add(_utcPlus7));
   late final _timestamp = TextEditingController(
-    text: widget.original?.timestamp ?? '',
+    text: widget.original?.timestamp ?? (_live ? currentTimestamp() : ''),
   );
   late bool _incoming = widget.original?.incomingTransfer ?? false;
   late EntryKind _kind = widget.original?.kind ?? EntryKind.expense;
@@ -539,8 +540,6 @@ class _EntryEditorState extends State<_EntryEditor> {
       : widget.original?.category;
   bool get _automatic => _category == '__auto__' && _kind != EntryKind.transfer;
   String? _suggestedCustomId;
-  bool _advancedTime = false;
-  bool _showTimeError = false;
   bool get _live => widget.apiCategories.isNotEmpty;
   bool get _bank => widget.original?.bank ?? false;
   bool get _linked => widget.original?.transferId != null;
@@ -554,40 +553,13 @@ class _EntryEditorState extends State<_EntryEditor> {
   }
 
   Future<void> _selectDay() async {
-    final previous = _timestamp.text;
-    final instant = parseTransactionTimestamp(previous.trim());
-    final local = instant?.toUtc().add(_utcPlus7);
     final day = await showDatePicker(
       context: context,
-      initialDate: local ?? _day,
+      initialDate: _day,
       firstDate: DateTime(1),
-      // The picker generates UTC+7 times, including the last day of 9999.
       lastDate: DateTime(9999, 12, 31),
     );
-    if (day == null || !mounted) return;
-    if (!_live) {
-      setState(() => _day = utcDay(day));
-      return;
-    }
-
-    final time = await showTimePicker(
-      context: context,
-      helpText: 'Chọn giờ giao dịch (UTC+7)',
-      initialTime: TimeOfDay.fromDateTime(
-        local ?? DateTime.now().toUtc().add(_utcPlus7),
-      ),
-    );
-    if (time == null || !mounted) return;
-    final timestamp = timestampFromPicker(
-      previous,
-      day: day,
-      hour: time.hour,
-      minute: time.minute,
-    );
-    setState(() {
-      _day = utcDay(day);
-      if (timestamp != previous) _timestamp.text = timestamp;
-    });
+    if (day != null && mounted) setState(() => _day = utcDay(day));
   }
 
   void _submit() {
@@ -596,11 +568,7 @@ class _EntryEditorState extends State<_EntryEditor> {
     final instant = timestamp == null
         ? null
         : parseTransactionTimestamp(timestamp);
-    final invalidTime = _live && instant == null;
-    if (invalidTime != _showTimeError) {
-      setState(() => _showTimeError = invalidTime);
-    }
-    if (!valid || invalidTime) return;
+    if (!valid || (_live && instant == null)) return;
     final day = instant == null ? _day : utcDay(instant.toUtc().add(_utcPlus7));
     Navigator.pop(
       context,
@@ -681,71 +649,14 @@ class _EntryEditorState extends State<_EntryEditor> {
                 },
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: _bank ? null : _selectDay,
-                icon: const Icon(Icons.calendar_today_outlined),
-                label: Text(
-                  _live ? 'Chọn ngày và giờ' : 'Ngày ${dateLabel(_day)}',
+              if (_live)
+                MomentField(timestamp: _timestamp, readOnly: _bank)
+              else
+                OutlinedButton.icon(
+                  onPressed: _bank ? null : _selectDay,
+                  icon: const Icon(Icons.calendar_today_outlined),
+                  label: Text('Ngày ${dateLabel(_day)}'),
                 ),
-              ),
-              if (_live) ...[
-                const SizedBox(height: SomayGap.line),
-                ValueListenableBuilder(
-                  valueListenable: _timestamp,
-                  builder: (context, value, child) {
-                    final local = parseTransactionTimestamp(
-                      value.text.trim(),
-                    )?.toUtc().add(_utcPlus7);
-                    if (local != null) {
-                      final time = TimeOfDay.fromDateTime(
-                        local,
-                      ).format(context);
-                      return Text(
-                        '${dateLabel(local)} · $time (UTC+7)',
-                        style: TextStyle(color: SomayColor.of(context).muted),
-                      );
-                    }
-                    if (_showTimeError && !_advancedTime) {
-                      return Text(
-                        'Chọn ngày và giờ giao dịch.',
-                        style: TextStyle(color: SomayColor.of(context).rose),
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  },
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () =>
-                        setState(() => _advancedTime = !_advancedTime),
-                    icon: Icon(
-                      _advancedTime ? Icons.expand_less : Icons.expand_more,
-                    ),
-                    iconAlignment: IconAlignment.end,
-                    label: Text(
-                      _advancedTime
-                          ? 'Ẩn thời điểm nâng cao'
-                          : 'Thời điểm nâng cao',
-                    ),
-                  ),
-                ),
-                if (_advancedTime) ...[
-                  const SizedBox(height: SomayGap.line),
-                  TextFormField(
-                    controller: _timestamp,
-                    readOnly: _bank,
-                    decoration: const InputDecoration(
-                      labelText: 'Thời điểm (ISO-8601)',
-                      helperText: 'Ví dụ 2026-11-01T12:00:00+07:00',
-                    ),
-                    validator: (value) =>
-                        parseTransactionTimestamp((value ?? '').trim()) == null
-                        ? 'Nhập đầy đủ ngày, giờ và múi giờ giao dịch.'
-                        : null,
-                  ),
-                ],
-              ],
               const SizedBox(height: SomayGap.field),
               DropdownButtonFormField<EntryKind>(
                 initialValue: _kind,

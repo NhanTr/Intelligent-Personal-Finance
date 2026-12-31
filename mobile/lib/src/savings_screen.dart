@@ -1,13 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'advice.dart';
 import 'app_repository.dart';
 import 'design.dart';
 import 'finance.dart';
 
 class SavingsScreen extends StatefulWidget {
-  const SavingsScreen({required this.repository, super.key});
+  const SavingsScreen({required this.repository, this.onSaved, super.key});
   final AppRepository repository;
+  final VoidCallback? onSaved;
 
   @override
   State<SavingsScreen> createState() => _SavingsScreenState();
@@ -22,11 +24,16 @@ class _SavingsScreenState extends State<SavingsScreen> {
     'Chi thiết yếu mỗi tháng',
     'Chi tùy chọn mỗi tháng',
   ];
-  late final _inputs = _example
-      .map((amount) => TextEditingController(text: digitsVnd(amount)))
-      .toList(growable: false);
+  late final _inputs = [
+    for (final amount in _example)
+      TextEditingController(
+        text: widget.repository.sample ? digitsVnd(amount) : '',
+      ),
+  ];
 
   List<int>? _saved;
+  SavingsAdvice? _advice;
+  bool _manual = true;
   bool _busy = true;
   bool _loadFailed = false;
   bool _saveFailed = false;
@@ -64,10 +71,33 @@ class _SavingsScreenState extends State<SavingsScreen> {
       _message = null;
     });
     try {
-      final budget = await widget.repository.budget();
+      final repository = widget.repository;
+      final (budget, advice) = await (
+        repository.budget(),
+        repository is ApiRepository
+            ? loadSavingsAdvice(repository)
+            : Future<SavingsAdvice?>.value(),
+      ).wait;
       if (!mounted) return;
       _saved = budget;
-      if (budget != null) _setInputs(budget);
+      _advice = advice;
+      _manual = !(advice?.ready ?? false);
+      if (budget != null) {
+        _setInputs(budget);
+      } else if (advice != null) {
+        _inputs[1].text = '0';
+        if (advice.ready) {
+          final usual = advice.options.first;
+          _inputs[2].text = digitsVnd(advice.income);
+          _inputs[3].text = digitsVnd(usual.essential);
+          _inputs[4].text = digitsVnd(usual.optional);
+        }
+      }
+    } on ParallelWaitError {
+      if (mounted) {
+        _loadFailed = true;
+        _message = 'Chưa tải được dữ liệu. Kiểm tra kết nối rồi thử lại.';
+      }
     } on RequestFailure catch (error) {
       if (mounted) {
         _loadFailed = true;
@@ -90,7 +120,10 @@ class _SavingsScreenState extends State<SavingsScreen> {
       if (!mounted) return;
       _saved = saved;
       _setInputs(saved);
-      _message = 'Đã lưu giả định.';
+      _message = _manual
+          ? 'Đã lưu giả định.'
+          : 'Đã đặt ngân sách tháng: ${money(BigInt.from(saved[3]) + BigInt.from(saved[4]))}.';
+      widget.onSaved?.call();
     } on RequestFailure catch (error) {
       if (mounted) {
         _saveFailed = true;
@@ -135,126 +168,384 @@ class _SavingsScreenState extends State<SavingsScreen> {
             optional: current[4],
           );
 
+    final advice = _advice;
     return ScreenContent(
       title: 'Kế hoạch tiết kiệm',
       description:
           'So sánh thời gian đạt mục tiêu khi thay đổi mức chi tùy chọn.',
       children: [
-        ResponsivePair(
-          firstFlex: 2,
-          secondFlex: 3,
-          first: Panel(
-            title: 'Giả định của bạn',
-            icon: Icons.edit_note,
-            child: Form(
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < _inputs.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: TextFormField(
-                        controller: _inputs[i],
-                        focusNode: _focus[i],
-                        enabled: !_busy,
-                        keyboardType: TextInputType.number,
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          labelText: _labels[i],
-                          suffixText: 'VND',
-                        ),
-                        validator: (value) =>
-                            parseGroupedVnd(value ?? '') == null
-                            ? 'Nhập số nguyên VND từ 0 trở lên.'
-                            : null,
-                      ),
-                    ),
-                  const SizedBox(height: SomayGap.line),
-                  ActionRow(
-                    primary: widget.repository.sample
-                        ? null
-                        : FilledButton(
-                            onPressed: !_busy && valid && !_loadFailed
-                                ? () => _save(amounts.cast<int>())
-                                : null,
-                            child: Text(
-                              _busy ? 'Đang xử lý…' : 'Lưu và so sánh kịch bản',
-                            ),
-                          ),
-                    secondary: [
-                      if (_loadFailed)
-                        OutlinedButton(
-                          onPressed: _fetch,
-                          child: const Text('Tải lại'),
-                        ),
-                      TextButton.icon(
-                        onPressed: _busy ? null : _reset,
-                        icon: const Icon(Icons.restart_alt),
-                        label: const Text('Khôi phục mẫu'),
-                      ),
-                    ],
-                  ),
-                  if (_message case final message?) ...[
-                    const SizedBox(height: SomayGap.field),
-                    Text(
-                      message,
-                      style: TextStyle(
-                        color: _saveFailed || _loadFailed
-                            ? SomayColor.of(context).rose
-                            : SomayColor.of(context).positive,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+        if (advice != null && advice.ready)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: false, label: Text('Theo lịch sử')),
+                ButtonSegment(value: true, label: Text('Tự nhập')),
+              ],
+              selected: {_manual},
+              onSelectionChanged: (choice) => setState(() {
+                _manual = choice.single;
+                _message = null;
+              }),
             ),
+          )
+        else if (advice != null)
+          InformationPanel(
+            title: advice.status == 'no_income'
+                ? 'Chưa thấy khoản thu nào'
+                : 'Chưa đủ lịch sử để đề xuất',
+            message: advice.status == 'no_income'
+                ? 'Ghi khoản thu của bạn để nhận ba phương án tính từ chi tiêu thật. Trong lúc đó, bạn tự nhập số liệu bên dưới.'
+                : 'Đã có ${advice.monthsUsed}/${advice.monthsRequired} tháng ghi trọn vẹn. Đủ ${advice.monthsRequired} tháng, hệ thống sẽ đưa ba phương án tính từ chi tiêu thật. Trong lúc đó, bạn tự nhập số liệu bên dưới.',
           ),
-          second: current != null
-              ? Column(
+        if (!_manual && advice != null)
+          ..._fromHistory(context, advice)
+        else ...[
+          ResponsivePair(
+            firstFlex: 2,
+            secondFlex: 3,
+            first: Panel(
+              title: 'Giả định của bạn',
+              icon: Icons.edit_note,
+              child: Form(
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (!widget.repository.sample &&
-                        !listEquals(_saved, amounts)) ...[
-                      const Text(
-                        'Bạn đã đổi số liệu. Bấm “Lưu và so sánh kịch bản” để cập nhật kết quả.',
+                    for (var i = 0; i < _inputs.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: TextFormField(
+                          controller: _inputs[i],
+                          focusNode: _focus[i],
+                          enabled: !_busy,
+                          keyboardType: TextInputType.number,
+                          onChanged: (_) => setState(() {}),
+                          decoration: InputDecoration(
+                            labelText: _labels[i],
+                            suffixText: 'VND',
+                          ),
+                          validator: (value) =>
+                              parseGroupedVnd(value ?? '') == null
+                              ? 'Nhập số nguyên VND từ 0 trở lên.'
+                              : null,
+                        ),
                       ),
-                      const SizedBox(height: SomayGap.control),
+                    const SizedBox(height: SomayGap.line),
+                    ActionRow(
+                      primary: widget.repository.sample
+                          ? null
+                          : FilledButton(
+                              onPressed: !_busy && valid && !_loadFailed
+                                  ? () => _save(amounts.cast<int>())
+                                  : null,
+                              child: Text(
+                                _busy
+                                    ? 'Đang xử lý…'
+                                    : 'Lưu và so sánh kịch bản',
+                              ),
+                            ),
+                      secondary: [
+                        if (_loadFailed)
+                          OutlinedButton(
+                            onPressed: _fetch,
+                            child: const Text('Tải lại'),
+                          ),
+                        if (widget.repository.sample)
+                          TextButton.icon(
+                            onPressed: _busy ? null : _reset,
+                            icon: const Icon(Icons.restart_alt),
+                            label: const Text('Khôi phục mẫu'),
+                          ),
+                      ],
+                    ),
+                    if (_message case final message?) ...[
+                      const SizedBox(height: SomayGap.field),
+                      _status(context, message),
                     ],
-                    _Comparison(scenarios: scenarios),
                   ],
-                )
-              : const InformationPanel(
-                  title: 'Chưa thể tính kịch bản',
-                  message:
-                      'Điền đủ năm khoản tiền rồi bấm “Lưu và so sánh kịch bản”.',
-                  warning: true,
                 ),
-        ),
-        const DetailPanel(
-          title: 'Cách tính',
+              ),
+            ),
+            second: current != null
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!widget.repository.sample &&
+                          !listEquals(_saved, amounts)) ...[
+                        const Text(
+                          'Bạn đã đổi số liệu. Bấm “Lưu và so sánh kịch bản” để cập nhật kết quả.',
+                        ),
+                        const SizedBox(height: SomayGap.control),
+                      ],
+                      _Comparison(scenarios: scenarios),
+                    ],
+                  )
+                : const InformationPanel(
+                    title: 'Chưa thể tính kịch bản',
+                    message:
+                        'Điền đủ năm khoản tiền rồi bấm “Lưu và so sánh kịch bản”.',
+                    warning: true,
+                  ),
+          ),
+          const DetailPanel(
+            title: 'Cách tính',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '1. Làm tròn lên chi tùy chọn sau giảm đến đồng nguyên. Ví dụ 2.700.000,9 ₫ thành 2.700.001 ₫.',
+                ),
+                SizedBox(height: 8),
+                Text(
+                  '2. Tiết kiệm mỗi tháng = thu nhập − chi thiết yếu − chi tùy chọn đã làm tròn.',
+                ),
+                SizedBox(height: 8),
+                Text(
+                  '3. Số tháng = số tiền còn thiếu chia cho tiết kiệm mỗi tháng, làm tròn lên.',
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Đã đủ mục tiêu thì cần 0 tháng. Nếu còn thiếu và mức tiết kiệm bằng 0 hoặc âm, mục tiêu chưa thể đạt với giả định này. Kết quả chưa tính lãi suất.',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _status(BuildContext context, String message) => Text(
+    message,
+    style: TextStyle(
+      color: _saveFailed || _loadFailed
+          ? SomayColor.of(context).rose
+          : SomayColor.of(context).positive,
+    ),
+  );
+
+  Widget _goalField(int index, String hint) => TextFormField(
+    controller: _inputs[index],
+    focusNode: _focus[index],
+    enabled: !_busy,
+    keyboardType: TextInputType.number,
+    onChanged: (_) => setState(() {}),
+    decoration: InputDecoration(
+      labelText: _labels[index],
+      hintText: hint,
+      suffixText: 'VND',
+    ),
+    validator: (value) =>
+        value!.trim().isNotEmpty && parseGroupedVnd(value) == null
+        ? 'Nhập số nguyên VND từ 0 trở lên.'
+        : null,
+  );
+
+  /// Goal and saved amount; an empty field counts as 0.
+  int? _goalAmount(int index) => _inputs[index].text.trim().isEmpty
+      ? 0
+      : parseGroupedVnd(_inputs[index].text);
+
+  List<Widget> _fromHistory(BuildContext context, SavingsAdvice advice) {
+    final goal = _goalAmount(0), saved = _goalAmount(1);
+    final first = advice.firstMonth!, last = advice.lastMonth!;
+    return [
+      Panel(
+        title: 'Bạn muốn để dành bao nhiêu?',
+        icon: Icons.flag_outlined,
+        child: Form(
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                '1. Làm tròn lên chi tùy chọn sau giảm đến đồng nguyên. Ví dụ 2.700.000,9 ₫ thành 2.700.001 ₫.',
+              ResponsivePair(
+                first: _goalField(0, 'Ví dụ 10.000.000'),
+                second: _goalField(1, '0'),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: SomayGap.field),
               Text(
-                '2. Tiết kiệm mỗi tháng = thu nhập − chi thiết yếu − chi tùy chọn đã làm tròn.',
+                'Thu nhập trung bình ${money(BigInt.from(advice.income))}/tháng, tính từ ${advice.monthsUsed} tháng trọn vẹn gần nhất (${first.month}/${first.year} – ${last.month}/${last.year}).',
+                style: TextStyle(color: SomayColor.of(context).muted),
               ),
-              SizedBox(height: 8),
-              Text(
-                '3. Số tháng = số tiền còn thiếu chia cho tiết kiệm mỗi tháng, làm tròn lên.',
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Đã đủ mục tiêu thì cần 0 tháng. Nếu còn thiếu và mức tiết kiệm bằng 0 hoặc âm, mục tiêu chưa thể đạt với giả định này. Kết quả chưa tính lãi suất.',
-              ),
+              if (_message case final message?) ...[
+                const SizedBox(height: SomayGap.field),
+                _status(context, message),
+              ],
             ],
           ),
         ),
-      ],
+      ),
+      for (final option in advice.options)
+        _OptionCard(
+          option: option,
+          income: advice.income,
+          goal: goal ?? 0,
+          saved: saved ?? 0,
+          recommended: option.key == advice.recommended,
+          applied:
+              _saved != null &&
+              goal != null &&
+              saved != null &&
+              listEquals(_saved, [
+                goal,
+                saved,
+                advice.income,
+                option.essential,
+                option.optional,
+              ]),
+          apply: _busy || goal == null || saved == null
+              ? null
+              : () => _save([
+                  goal,
+                  saved,
+                  advice.income,
+                  option.essential,
+                  option.optional,
+                ]),
+        ),
+      const DetailPanel(
+        title: 'Cách tính',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '1. Giữ nguyên: mức chi trung bình của từng danh mục trong các tháng đã xét.',
+            ),
+            SizedBox(height: 8),
+            Text(
+              '2. Như tháng tiết kiệm nhất: lấy tháng thấp nhất của chính bạn cho Ăn uống, Di chuyển, Mua sắm và Giải trí, không giảm quá một nửa. Các khoản khác giữ nguyên.',
+            ),
+            SizedBox(height: 8),
+            Text('3. Vừa sức: giảm một nửa của mức trên.'),
+            SizedBox(height: 8),
+            Text(
+              'Số tháng = số tiền còn thiếu chia cho số để dành mỗi tháng, làm tròn lên. Chưa tính lãi suất.',
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+}
+
+class _OptionCard extends StatelessWidget {
+  const _OptionCard({
+    required this.option,
+    required this.income,
+    required this.goal,
+    required this.saved,
+    required this.recommended,
+    required this.applied,
+    required this.apply,
+  });
+
+  final SavingsOption option;
+  final int income;
+  final int goal;
+  final int saved;
+  final bool recommended;
+  final bool applied;
+  final VoidCallback? apply;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = SomayColor.of(context);
+    final cost = BigInt.from(option.essential) + BigInt.from(option.optional);
+    final monthly = BigInt.from(income) - cost;
+    final months = monthsToGoal(goal: goal, saved: saved, monthly: monthly);
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: SomayGap.control,
+            runSpacing: SomayGap.line,
+            children: [
+              Wrap(
+                spacing: SomayGap.control,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    option.label,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (recommended)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: palette.wash,
+                        borderRadius: BorderRadius.circular(SomayRadius.card),
+                      ),
+                      child: Text(
+                        'Đề xuất',
+                        style: TextStyle(
+                          color: palette.onWash,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              if (goal > 0)
+                Text(
+                  months == null
+                      ? 'Chưa thể đạt'
+                      : '${digitsVnd(months)} tháng',
+                  style: numberStyle(
+                    context,
+                    size: months == null ? 17 : 25,
+                    color: palette.accent,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: SomayGap.line),
+          Text(
+            monthly < BigInt.zero
+                ? 'Chi ${money(cost)}/tháng · Vượt thu nhập ${money(-monthly)}/tháng'
+                : 'Chi ${money(cost)}/tháng · Để dành ${money(monthly)}/tháng',
+          ),
+          for (final change in option.changes)
+            Padding(
+              padding: const EdgeInsets.only(top: SomayGap.line),
+              child: Text(
+                '${change.category}: ${money(change.usual)} → ${money(change.planned)}',
+                style: TextStyle(color: palette.muted),
+              ),
+            ),
+          const SizedBox(height: SomayGap.field),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: applied
+                ? Text(
+                    'Đang áp dụng',
+                    style: TextStyle(
+                      color: palette.positive,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  )
+                : recommended
+                ? FilledButton(
+                    onPressed: apply,
+                    child: Text('Áp dụng “${option.label}”'),
+                  )
+                : OutlinedButton(
+                    onPressed: apply,
+                    child: Text('Áp dụng “${option.label}”'),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

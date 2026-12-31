@@ -94,8 +94,8 @@ def personal_features(history: pd.DataFrame, origin: date, unit_days: int = FULL
     }, scale
 
 
-def bills_due(bills: Iterable[Bill], origin: date) -> list[tuple[Bill, date]]:
-    """Recognized monthly bills expected in the coming week, with the expected day.
+def bills_due(bills: Iterable[Bill], origin: date, days: int = HORIZON) -> list[tuple[Bill, date]]:
+    """Recognized monthly bills expected in the coming days, with the expected day.
 
     A bill whose day has passed without a payment is still expected until it is clearly late.
     """
@@ -103,7 +103,7 @@ def bills_due(bills: Iterable[Bill], origin: date) -> list[tuple[Bill, date]]:
     for bill in bills:
         if bill.recognized and (origin - bill.last.day).days < MAX_GAP:
             expected = max(bill.next_date, origin + timedelta(days=1))
-            if expected <= origin + timedelta(days=HORIZON):
+            if expected <= origin + timedelta(days=days):
                 due.append((bill, expected))
     return sorted(due, key=lambda item: item[1])
 

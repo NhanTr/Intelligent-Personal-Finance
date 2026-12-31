@@ -261,6 +261,17 @@ class SavingsScenario {
 BigInt _divideUp(BigInt value, BigInt unit) =>
     (value + unit - BigInt.one) ~/ unit;
 
+/// Whole months until the goal, or null when nothing is left to save each month.
+BigInt? monthsToGoal({
+  required int goal,
+  required int saved,
+  required BigInt monthly,
+}) {
+  final remaining = BigInt.from(goal) - BigInt.from(saved);
+  if (remaining <= BigInt.zero) return BigInt.zero;
+  return monthly > BigInt.zero ? _divideUp(remaining, monthly) : null;
+}
+
 List<SavingsScenario> savings({
   required int goal,
   required int saved,
@@ -268,7 +279,6 @@ List<SavingsScenario> savings({
   required int essential,
   required int optional,
 }) {
-  final remaining = BigInt.from(goal) - BigInt.from(saved);
   return [0, 10, 20]
       .map((discount) {
         final discounted = _divideUp(
@@ -277,12 +287,12 @@ List<SavingsScenario> savings({
         );
         final cost = BigInt.from(essential) + discounted;
         final monthly = BigInt.from(income) - cost;
-        final months = remaining <= BigInt.zero
-            ? BigInt.zero
-            : monthly > BigInt.zero
-            ? _divideUp(remaining, monthly)
-            : null;
-        return SavingsScenario(discount, cost, monthly, months);
+        return SavingsScenario(
+          discount,
+          cost,
+          monthly,
+          monthsToGoal(goal: goal, saved: saved, monthly: monthly),
+        );
       })
       .toList(growable: false);
 }

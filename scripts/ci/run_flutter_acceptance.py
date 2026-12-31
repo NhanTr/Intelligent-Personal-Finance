@@ -234,41 +234,42 @@ def exercise(page, base, db, output, record):
     # Fixed-date acceptance transactions must remain visible in every calendar month.
     button(page, "Bỏ lọc")
     button(page, "Thêm giao dịch")
-    timestamp_field = "Thời điểm (ISO-8601)"
-    expect(page.get_by_label(timestamp_field, exact=True)).to_have_count(0)
-    button(page, "Lưu")
-    text(page, "Chọn ngày và giờ giao dịch.")
-    button(page, "Thời điểm nâng cao")
-    expect(page.get_by_label(timestamp_field, exact=True)).to_have_value("")
-    fill(page, timestamp_field, "2026-11-14")
+    # Flutter fills the semantics input only while the field has focus.
+    press(page.get_by_label("Ngày", exact=True))
+    expect(page.get_by_label("Ngày", exact=True)).to_have_value(re.compile(r"^\d\d/\d\d/\d{4}$"))
+    fill(page, "Ngày", "31/02/2026")
+    fill(page, "Giờ", "12:34")
     press(page.get_by_role("button", name=re.compile("^Danh mục")).last)
     press(page.get_by_role("menuitem", name="Ăn uống", exact=True))
     fill(page, "Số tiền (VND)", "123456")
     fill(page, "Ghi chú", "QA Flutter")
     button(page, "Lưu")
-    text(page, "Nhập đầy đủ ngày, giờ và múi giờ giao dịch.")
+    text(page, "Nhập ngày dạng 31/12/2026.")
     assert sql(db, "SELECT COUNT(*) FROM transactions WHERE user_id='user_001'") == [(388,)]
     button(page, "Hủy")
     button(page, "Thêm giao dịch")
-    button(page, "Thời điểm nâng cao")
-    fill(page, timestamp_field, "2026-11-14T12:34:56.123456+07:00")
+    fill(page, "Ngày", "14/11/2026")
+    fill(page, "Giờ", "12:34")
     press(page.get_by_role("button", name=re.compile("^Danh mục")).last)
     press(page.get_by_role("menuitem", name="Ăn uống", exact=True))
     fill(page, "Số tiền (VND)", "123456")
     fill(page, "Ghi chú", "QA Flutter")
     entry = response(page, "POST", "/transactions", lambda: button(page, "Lưu"), 201)
     entry_id = entry["transaction_id"]
-    assert entry["timestamp"] == "2026-11-14T12:34:56.123456+07:00"
+    assert entry["timestamp"] == "2026-11-14T12:34:00.000000+07:00", entry["timestamp"]
     fill(page, "Tìm giao dịch", "QA Flutter")
     expect(page.get_by_text(re.compile(r"^QA Flutter(?:\s|$)")).first).to_be_attached()
     press(page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first)
     press(page.get_by_role("menuitem", name="Sửa", exact=True))
     text(page, "Sửa giao dịch")
     fill(page, "Ghi chú", "QA Flutter đã sửa")
-    button(page, "Chọn ngày và giờ")
+    button(page, "Chọn ngày")
     button(page, "OK")
+    press(page.get_by_label("Ngày", exact=True))
+    expect(page.get_by_label("Ngày", exact=True)).to_have_value("14/11/2026")
+    button(page, "Chọn giờ")
     dialog = page.get_by_role("dialog")
-    expect(dialog.get_by_role("group", name=re.compile(r"Chọn giờ giao dịch \(UTC\+7\)"))).to_be_attached()
+    expect(dialog.get_by_role("group", name=re.compile(r"Chọn giờ \(Việt Nam\)"))).to_be_attached()
     press(dialog.get_by_role("button", name="OK", exact=True))
     expect(dialog).to_be_hidden()
     updated = response(page, "PATCH", f"/transactions/{entry_id}", lambda: button(page, "Lưu"), 200)
@@ -322,6 +323,11 @@ def exercise(page, base, db, output, record):
     screenshot(page, output, "f4-feedback", record)
 
     nav(page, "Tiết kiệm")
+    text(page, "Đề xuất")
+    press(page.get_by_text("Tự nhập", exact=True))
+    for name, amount in (("Mục tiêu", 12000000), ("Đã tiết kiệm", 2000000), ("Thu nhập mỗi tháng", 8000000),
+                         ("Chi thiết yếu mỗi tháng", 4000000), ("Chi tùy chọn mỗi tháng", 3000000)):
+        fill(page, name, str(amount))
     saved = response(page, "PUT", "/budget", lambda: button(page, "Lưu và so sánh kịch bản"), 200)
     assert saved["budget"]["target_vnd"] == 12000000
     assert sql(db, "SELECT user_id, target_vnd FROM budgets") == [("user_001", 12000000)]
@@ -344,6 +350,7 @@ def exercise(page, base, db, output, record):
         second = response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 200)
         assert second["user"]["user_id"] == "user_002"
         nav(page, "Tiết kiệm")
+        press(page.get_by_text("Tự nhập", exact=True))
         text(page, "Chưa thể tính kịch bản")
         assert not sql(db, "SELECT 1 FROM budgets WHERE user_id='user_002'")
         assert httpx.get(base + "/auth/me", headers={"Authorization": "Bearer " + signed_in["access_token"]}).status_code == 401

@@ -417,6 +417,7 @@ class _Workspace extends StatefulWidget {
 
 class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
   final _ledger = GlobalKey<LedgerScreenState>();
+  final _analysisTabs = GlobalKey();
   _Destination _page = _Destination.dashboard;
   bool _offline = false;
   bool _setup = false;
@@ -485,6 +486,12 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
       _setup = false;
       _accountSettings = false;
     });
+  }
+
+  void _openAnalysis(int tab) {
+    _select(_Destination.analysis);
+    final tabs = _analysisTabs.currentContext;
+    if (tabs != null) DefaultTabController.of(tabs).animateTo(tab);
   }
 
   void _newEntry() {
@@ -567,6 +574,8 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
               entries: entries,
               openLedger: () => _select(_Destination.ledger),
               addEntry: _newEntry,
+              openAlerts: () => _openAnalysis(1),
+              openSavings: () => _openAnalysis(2),
             ),
             LedgerScreen(
               key: _ledger,
@@ -579,10 +588,11 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
               length: 3,
               child: Column(
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     child: TabBar(
-                      tabs: [
+                      key: _analysisTabs,
+                      tabs: const [
                         Tab(text: 'Dự báo'),
                         Tab(text: 'Cảnh báo'),
                         Tab(text: 'Tiết kiệm'),
@@ -606,7 +616,10 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                               repository: widget.repository,
                               entries: entries,
                             ),
-                            SavingsScreen(repository: widget.repository),
+                            SavingsScreen(
+                              repository: widget.repository,
+                              onSaved: _refresh,
+                            ),
                           ],
                         ),
                       ),

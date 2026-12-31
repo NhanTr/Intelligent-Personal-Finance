@@ -4,7 +4,7 @@ Cài và chạy bản tích hợp theo [hướng dẫn Flutter](../../mobile/REA
 
 ## Thu chi
 
-Bấm **Thêm giao dịch**. Chọn loại và danh mục, rồi dùng **Chọn ngày và giờ** hoặc nhập thời điểm ISO-8601 như `2026-11-14T12:34:56.123456+07:00`. Nhập số tiền VND nguyên dương và bấm **Lưu**. Bạn có thể kết hợp lọc theo loại, danh mục và khoảng ngày. Mở menu của từng giao dịch để sửa hoặc xóa.
+Bấm **Thêm giao dịch**. Ngày và giờ được điền sẵn theo lúc này; gõ lại (ví dụ `14/11/2026` và `12:34`) hoặc bấm biểu tượng lịch, đồng hồ để đổi. Chọn loại và danh mục. Nhập số tiền VND nguyên dương và bấm **Lưu**. Bạn có thể kết hợp lọc theo loại, danh mục và khoảng ngày. Mở menu của từng giao dịch để sửa hoặc xóa.
 
 Bấm **Nhập CSV** và chọn [tệp mẫu UTF-8](../../contracts/samples/http_stats_duy.csv). Bản SQLite mới sẽ nhận 7 giao dịch. Nếu có dòng sai hoặc trùng, hộp thoại chỉ ra các dòng cần sửa và cả tệp được từ chối. Nếu tệp có cột người dùng, các dòng hợp lệ vẫn thuộc tài khoản đang mở.
 
@@ -22,6 +22,8 @@ Chọn giao dịch được đánh dấu, đọc lý do rồi bấm **Đúng · 
 
 ## Tiết kiệm
 
-Điền mục tiêu, số đã tiết kiệm, thu nhập, chi thiết yếu và chi tùy chọn. Bấm **Lưu và so sánh kịch bản**. Bộ mẫu 12/2/8/4/3 triệu VND cho kết quả **10 tháng** khi giữ nguyên chi, **8 tháng** khi giảm chi tùy chọn 10% và **7 tháng** khi giảm 20%.
+Khi đã có ba tháng ghi trọn vẹn, mục **Theo lịch sử** đưa ba phương án tính từ chi tiêu thật và đề xuất một. Nhập mục tiêu để xem số tháng, rồi bấm **Áp dụng** để đặt ngân sách tháng.
+
+Muốn tự thử số liệu, chọn **Tự nhập**, điền mục tiêu, số đã tiết kiệm, thu nhập, chi thiết yếu và chi tùy chọn. Bấm **Lưu và so sánh kịch bản**. Bộ mẫu 12/2/8/4/3 triệu VND cho kết quả **10 tháng** khi giữ nguyên chi, **8 tháng** khi giảm chi tùy chọn 10% và **7 tháng** khi giảm 20%.
 
 Dùng **Đổi tài khoản** để kết thúc phiên. Nếu mất kết nối lúc lưu, kiểm tra lại trạng thái tại máy chủ sau khi kết nối phục hồi. [Video minh họa F1–F5](../../docs/issue-27/demo/so-may-f1-f5.webm)
