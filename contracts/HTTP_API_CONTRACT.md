@@ -326,6 +326,11 @@ người dùng trả lời "không phải" không được tính.
 chừng thì ngân sách tính theo tỷ lệ ngày. `GET /advice/savings` trả ba phương án chi linh hoạt (giữ nguyên, vừa sức, bằng tháng
 thấp nhất, không cắt quá một nửa) từ ba tháng gần nhất đã ghi đủ; dưới ba tháng trả `short_history`. Cả hai chỉ đọc, không tự đổi ngân sách.
 
+**Cập nhật 0.12.0 — hệ thống đã học gì:** `GET /learning` đếm theo tháng, chỉ từ dữ liệu của chính người dùng: số giao dịch
+được tự chọn danh mục và số lần bị sửa; cảnh báo được đánh giá là đáng xem; khoản định kỳ đã xác nhận hoặc loại; sai số dự
+báo so với chi tiêu thật. Dự báo phát hành trước (`live`) và chạy lại trên tuần cũ (`replay`) luôn tách riêng. Giao dịch người dùng
+tự chọn danh mục cũng lưu gợi ý của hệ thống tại thời điểm đó để so sánh; danh mục đã chọn không đổi.
+
 **Không tự xác nhận ngày không giao dịch là ngày chi 0.** Khoảng lịch sử đầy đủ
 start/end phải được xác nhận trong metadata seed demo (từ manifest/profile window
 của Nhân), không suy từ min/max giao dịch hay ngày tạo tài khoản. Chỉ forecast khi

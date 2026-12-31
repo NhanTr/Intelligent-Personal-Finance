@@ -76,15 +76,18 @@ class OwnedTransactions:
         from .classification import predict, decide, save_prediction, save_confirmation
         automatic = payload.classification_mode == 'auto'
         content = payload.note or ''
-        model_result = predict(self.db, content, payload.type) if automatic else None
+        # Also classify when the person chose the category: comparing the two shows how good the suggestions are.
+        judged = automatic or bool(content.strip()) and not payload.is_internal_transfer
+        model_result = predict(self.db, content, payload.type) if judged else None
         result = None
         if payload.transaction_id.startswith("sepay-"):
             raise BankingError(422, "RESERVED_TRANSACTION_ID", "Tiền tố sepay- dành cho giao dịch ngân hàng.")
         try:
             with self.db.connect() as conn, conn:
                 conn.execute("BEGIN IMMEDIATE")
+                suggestion = decide(conn,self.owner.user_id,content,payload.type,model_result) if judged else None
                 if automatic:
-                    result = decide(conn,self.owner.user_id,content,payload.type,model_result)
+                    result = suggestion
                     payload = payload.model_copy(update={'category':result['category'], 'custom_category_id':result['custom_category_id'], 'classification_mode':'manual'})
                 profile = conn.execute("SELECT tracking_mode FROM user_profiles WHERE user_id=?", (self.owner.user_id,)).fetchone()
                 if profile and profile[0]=='bank' and not conn.execute("SELECT 1 FROM wallets WHERE user_id=? AND kind='cash'",(self.owner.user_id,)).fetchone():
@@ -110,8 +113,9 @@ class OwnedTransactions:
                 if result:
                     conn.execute("UPDATE transaction_details SET classification_source=?,needs_review=? WHERE user_id=? AND transaction_id=?",
                                  (result['source'],int(result['needs_review']),self.owner.user_id,payload.transaction_id))
-                    save_prediction(conn,self.owner.user_id,payload.transaction_id,content,payload.type,result)
-                else:
+                if suggestion:
+                    save_prediction(conn,self.owner.user_id,payload.transaction_id,content,payload.type,suggestion)
+                if not automatic:
                     save_confirmation(conn,self.owner.user_id,payload.transaction_id,payload.model_dump() | {'source':'cash'})
         except sqlite3.IntegrityError as exc:
             if exc.sqlite_errorcode in (sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY, sqlite3.SQLITE_CONSTRAINT_UNIQUE):

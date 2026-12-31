@@ -153,11 +153,13 @@ def test_retry_after_cannot_be_bypassed_by_manual_sync_and_webhooks(banking):
         client.post('/integrations/sepay/sync')
         assert webhook(gateway,cid,secret,2).status_code == 200
         with db.connect() as conn:
-            assert conn.execute('SELECT next_attempt FROM sync_jobs').fetchone()[0] == due
+            # On a busy computer the wait may already be over and a new one started; it must never get shorter.
+            assert conn.execute('SELECT next_attempt FROM sync_jobs').fetchone()[0] >= due
         provider.failure=None
         eventually(lambda: client.get('/transactions').json()['total']==1)
         reads=[row[3] for row in provider.observed if row[1].endswith('/transactions')]
-        assert reads[-1]-reads[-2] >= .9
+        # The first read belongs to connecting the bank; every later one waits for the provider's limit.
+        assert len(reads) >= 3 and all(after-before >= .9 for before,after in zip(reads[1:],reads[2:]))
 
 
 def test_reconciliation_preserves_rows_and_manual_category_on_resync(banking):

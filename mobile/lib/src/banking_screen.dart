@@ -10,6 +10,7 @@ import 'app_repository.dart';
 import 'bank_link_flow.dart';
 import 'design.dart';
 import 'finance.dart';
+import 'learning.dart';
 import 'moment_field.dart';
 
 enum WalletSection {
@@ -1307,6 +1308,7 @@ class _BankingScreenState extends State<BankingScreen>
               ],
             ),
           ),
+        if (widget.settingsOnly) LearningPanel(repository: api!),
         if (widget.settingsOnly)
           Panel(
             title: 'Trải nghiệm',

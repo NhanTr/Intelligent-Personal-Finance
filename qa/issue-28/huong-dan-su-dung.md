@@ -18,7 +18,7 @@ Vào **Dự báo** và xem mốc dữ liệu cùng khoảng bảy ngày. Với U
 
 ## Cảnh báo
 
-Chọn giao dịch được đánh dấu, đọc lý do rồi bấm **Đúng · cần xem xét** hoặc **Sai · bình thường**. Kiểm tra trạng thái sau khi máy chủ xác nhận. Nếu giao dịch đã thay đổi, bấm **Tải lại cảnh báo** và đọc lại trước khi gửi phản hồi. Dùng **Sao chép CSV phản hồi** để lấy nội dung CSV đã lưu.
+Chọn giao dịch được đánh dấu, đọc lý do rồi bấm **Đúng · cần xem xét** hoặc **Sai · bình thường**. Kiểm tra trạng thái sau khi máy chủ xác nhận. Nếu giao dịch đã thay đổi, bấm **Tải lại cảnh báo** và đọc lại trước khi gửi phản hồi. Vào **Cài đặt**, mục **Hệ thống đã học gì từ bạn**, để xem mức đúng theo thời gian và sao chép CSV phản hồi.
 
 ## Tiết kiệm
 

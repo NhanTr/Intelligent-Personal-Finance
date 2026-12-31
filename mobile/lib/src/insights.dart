@@ -1,9 +1,7 @@
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'app_repository.dart';
 import 'demo_repository.dart';
@@ -327,20 +325,6 @@ class _AlertsScreenState extends State<AlertsScreen> {
     }
   }
 
-  Future<void> _copyFeedback() async {
-    try {
-      final bytes = await widget.repository.exportFeedback();
-      if (bytes == null || !mounted) return;
-      await Clipboard.setData(ClipboardData(text: utf8.decode(bytes)));
-      if (mounted) _message('Đã sao chép CSV phản hồi.');
-    } on RequestFailure catch (error) {
-      if (mounted) _message(error.message);
-    } on PlatformException {
-      if (mounted)
-        _message('Không sao chép được CSV phản hồi trên thiết bị này.');
-    }
-  }
-
   @override
   Widget build(BuildContext context) => FutureBuilder<AlertBatch?>(
     future: _request,
@@ -361,6 +345,16 @@ class _AlertsScreenState extends State<AlertsScreen> {
       return _result(context, batch);
     },
   );
+
+  /// What the person or the bank wrote for this transaction.
+  String? _wording(AlertSample item) {
+    final entry = widget.entries.where((e) => e.id == item.id).firstOrNull;
+    final text = [
+      entry?.note,
+      entry?.providerContent,
+    ].whereType<String>().where((text) => text.trim().isNotEmpty).firstOrNull;
+    return text?.trim();
+  }
 
   Widget _result(BuildContext context, AlertBatch batch) {
     final all = batch.items.toList()
@@ -397,12 +391,6 @@ class _AlertsScreenState extends State<AlertsScreen> {
                   icon: const Icon(Icons.refresh, size: 18),
                   label: const Text('Tải lại cảnh báo'),
                 ),
-                if (_group == _AlertGroup.done)
-                  TextButton.icon(
-                    onPressed: _saving ? null : _copyFeedback,
-                    icon: const Icon(Icons.copy_outlined, size: 18),
-                    label: const Text('Sao chép CSV phản hồi'),
-                  ),
               ],
             ),
       children: [
@@ -516,9 +504,9 @@ class _AlertsScreenState extends State<AlertsScreen> {
                                       context,
                                     ).amberWash,
                                   ),
-                                  title: Text(item.category),
+                                  title: Text(_wording(item) ?? item.category),
                                   subtitle: Text(
-                                    '${item.timeLabel.split(' · ').first} · ${money(item.amount)}\n${_reviewLabel(item, batch.version)}',
+                                    '${item.timeLabel.split(' · ').first} · ${money(item.amount)}\n${_wording(item) == null ? '' : '${item.category} · '}${_reviewLabel(item, batch.version)}',
                                   ),
                                   onTap: () =>
                                       setState(() => _selection = item.id),
@@ -539,6 +527,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     money(selected.amount),
                     style: numberStyle(context, size: 30),
                   ),
+                  if (_wording(selected) case final wording?) Text(wording),
                   Text(
                     selected.timeLabel,
                     style: TextStyle(color: SomayColor.of(context).muted),
@@ -620,16 +609,16 @@ class _AlertsScreenState extends State<AlertsScreen> {
     );
   }
 
-  String _reviewLabel(AlertSample item, String version) =>
-      switch (widget.repository.feedback(item.id, version)) {
-        true => 'Đã xác nhận cần xem xét',
-        false => 'Đã đánh giá bình thường',
-        null when item.group == 'known' =>
-          'Giống khoản bạn đã đánh dấu bình thường',
-        null when item.group == 'recurring' => 'Khoản định kỳ',
-        null =>
-          _deferred.contains(item.id) ? 'Đã để xem sau' : 'Chờ bạn xem xét',
-      };
+  String _reviewLabel(AlertSample item, String version) => switch (widget
+      .repository
+      .feedback(item.id, version)) {
+    true => 'Đã xác nhận cần xem xét',
+    false => 'Đã đánh giá bình thường',
+    null when item.group == 'known' =>
+      'Giống khoản bạn đã đánh dấu bình thường',
+    null when item.group == 'recurring' => 'Khoản định kỳ',
+    null => _deferred.contains(item.id) ? 'Đã để xem sau' : 'Chờ bạn xem xét',
+  };
 }
 
 class _ScoreGauge extends StatelessWidget {

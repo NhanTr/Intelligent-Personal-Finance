@@ -668,7 +668,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                     }
                   },
                   itemBuilder: (context) => [
-                    if (personal)
+                    if (!widget.repository.sample)
                       const PopupMenuItem(
                         value: 'settings',
                         child: Text('Tài khoản & cài đặt'),
@@ -702,7 +702,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                 themeButton: widget.themeButton,
                 accountLabel: accountLabel,
                 accountDescription: accountDescription,
-                page: _page,
+                page: _accountSettings || _setup ? null : _page,
                 select: _select,
                 settings: widget.repository.sample
                     ? _settings
@@ -716,6 +716,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                         _accountSettings = false;
                       })
                     : null,
+                sample: widget.repository.sample,
                 logout: widget.onLogout,
               ),
             Expanded(
@@ -811,6 +812,7 @@ class _Sidebar extends StatelessWidget {
     required this.select,
     required this.settings,
     this.guide,
+    this.sample = false,
     required this.logout,
     required this.themeButton,
     super.key,
@@ -818,10 +820,11 @@ class _Sidebar extends StatelessWidget {
 
   final String accountLabel;
   final String accountDescription;
-  final _Destination page;
+  final _Destination? page;
   final ValueChanged<_Destination> select;
   final VoidCallback? settings;
   final VoidCallback? guide;
+  final bool sample;
   final VoidCallback logout;
   final Widget themeButton;
 
@@ -877,10 +880,8 @@ class _Sidebar extends StatelessWidget {
           ),
           if (settings != null)
             _SidebarItem(
-              icon: guide == null
-                  ? Icons.science_outlined
-                  : Icons.settings_outlined,
-              label: guide == null ? 'Kiểm thử demo' : 'Cài đặt',
+              icon: sample ? Icons.science_outlined : Icons.settings_outlined,
+              label: sample ? 'Kiểm thử demo' : 'Cài đặt',
               onTap: settings,
             ),
           if (guide != null)

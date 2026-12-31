@@ -543,6 +543,10 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         changed = feedback_row(demo_db, tx_id)
         assert len(changed) == 1 and changed[0][0] == 0 and changed[0][2] == version
         alert_group(page, "Đã xem")
+        response(page, "GET", "/learning", lambda: button(page, "Cài đặt"), 200)
+        text(page, "Hệ thống đã học gì từ bạn")
+        expect(page.get_by_text(re.compile("0/1 đáng xem")).first).to_be_attached()
+        page.screenshot(path=evidence / "learning.png")
         payload = response(page, "GET", "/feedback/export",
                            lambda: button(page, "Sao chép CSV phản hồi"), 200, raw=True)
         exported = list(csv.DictReader(io.StringIO(payload.decode("utf-8"))))
@@ -552,6 +556,7 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         text(page, "Đã sao chép CSV phản hồi.")
         with client(base, token) as api:
             bills = api.get("/recurring").json()["items"]
+        nav(page, "Cảnh báo")
         alert_group(page, "Định kỳ")
         page.screenshot(path=evidence / "monthly-bills.png")
         response(page, "PUT", "/recurring/" + bills[0]["transaction_id"],
