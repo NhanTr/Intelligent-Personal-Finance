@@ -25,6 +25,7 @@ from scripts.ci.run_flutter_acceptance import (
     MANIFEST,
     ROOT,
     button,
+    press,
     fill as stable_fill,
     serve_flutter,
     sql,
@@ -106,7 +107,7 @@ def make_page(browser, evidence):
 
 def fill(page, name, value):
     if name == 'Mốc số dư (có múi giờ)' and page.get_by_label(name, exact=True).count() == 0:
-        page.get_by_text('Thời điểm nâng cao', exact=True).click(force=True)
+        press(page.get_by_text('Thời điểm nâng cao', exact=True))
     if name == 'Thời điểm (ISO-8601)' and page.get_by_label(name, exact=True).count() == 0:
         button(page, 'Thời điểm nâng cao')
     stable_fill(page, name, value)
@@ -119,13 +120,13 @@ def nav(page, destination):
         "Tiết kiệm": "Kế hoạch tiết kiệm",
     }[destination]
     if destination in ("Dự báo", "Cảnh báo", "Tiết kiệm"):
-        page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True).click(force=True)
+        press(page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True))
     target = page.get_by_role("heading", name=heading, exact=True)
-    (page.get_by_role('tab', name=destination, exact=True) if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm') else page.get_by_text(destination, exact=True).first).click(force=True)
+    press(page.get_by_role('tab', name=destination, exact=True) if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm') else page.get_by_text(destination, exact=True).first)
     try:
         expect(target).to_be_attached(timeout=3000)
     except AssertionError:
-        page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True).click(force=True)
+        press(page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True))
         expect(target).to_be_attached(timeout=12000)
 
 
@@ -179,7 +180,7 @@ def login(page, base, user="U001", *, navigate=True):
     session = response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 200)
     assert session["user"]["user_id"] == "user_" + user[1:]
     if session["user"].get("demo_context") is None:
-        page.get_by_role("button", name="Tổng quan", exact=True).click(force=True)
+        press(page.get_by_role("button", name="Tổng quan", exact=True))
     text(page, "Tổng quan tài chính")
     return session["access_token"]
 
@@ -201,9 +202,9 @@ def client(base, token=None):
 def select_menu(page, opener, name, *, regex=False, last=False):
     choices = page.get_by_role("button", name=re.compile(opener))
     control = choices.last if last else choices.first
-    control.click(force=True)
+    press(control)
     option = page.get_by_role("menuitem", name=re.compile(name) if regex else name, exact=not regex)
-    option.click(force=True)
+    press(option)
     expect(option).to_be_hidden()
 
 
@@ -235,8 +236,8 @@ def create_manual(page, *, amount=100, note='E2E tiền mặt'):
 
 def choose_period(page, button_name, start, end):
     if button_name == 'Khoảng ngày':
-        page.get_by_role('button', name=re.compile('^Chọn thời gian')).click(force=True)
-        page.get_by_role('menuitem', name='Khoảng ngày', exact=True).click(force=True)
+        press(page.get_by_role('button', name=re.compile('^Chọn thời gian')))
+        press(page.get_by_role('menuitem', name='Khoảng ngày', exact=True))
     else:
         button(page, button_name)
     button(page, "Chuyển sang chế độ nhập")
@@ -244,11 +245,11 @@ def choose_period(page, button_name, start, end):
     for name, value in (("Ngày bắt đầu", start), ("Ngày kết thúc", end)):
         # Flutter adds the placeholder to the accessible name while the field is empty.
         field = dialog.get_by_role("textbox", name=re.compile(f"^{name}"))
-        field.click(force=True)
+        press(field)
         page.keyboard.press("Control+A")
         page.keyboard.insert_text(value)
         expect(field).to_have_value(value)
-    dialog.get_by_role("button", name="OK", exact=True).click(force=True)
+    press(dialog.get_by_role("button", name="OK", exact=True))
     expect(dialog).to_be_hidden()
 
 
@@ -291,9 +292,9 @@ def test_T07_combined_filters(make_page, base):
     login(page, base)
     nav(page, "Thu chi")
     choose_period(page, "Khoảng ngày", "14/11/2026", "14/11/2026")
-    page.get_by_role('checkbox', name='Chi', exact=True).click(force=True)
+    press(page.get_by_role('checkbox', name='Chi', exact=True))
     button(page, 'Bộ lọc')
-    page.get_by_role('checkbox', name='Ăn uống', exact=True).click(force=True)
+    press(page.get_by_role('checkbox', name='Ăn uống', exact=True))
     button(page, 'Áp dụng')
     expect(page.get_by_role("button",name=re.compile("^qa28-match "))).to_be_attached()
     for note in ("qa28-other-date", "qa28-other-kind", "qa28-other-category"):
@@ -454,7 +455,7 @@ def test_forecast_boundaries(make_page, base, demo_db, user, origin, days):
         expect(page.get_by_text("Tổng chi dự kiến trong 7 ngày", exact=True)).to_have_count(0)
     else:
         assert result["status"] == "ok" and result["predicted_total_vnd"] is not None
-        page.get_by_role("button", name="Nguồn kết quả", exact=True).click(force=True)
+        press(page.get_by_role("button", name="Nguồn kết quả", exact=True))
         text(page, "28 ngày lịch sử")
         text(page, "Tổng chi dự kiến trong 7 ngày")
 
@@ -469,7 +470,7 @@ def test_T23_T40_model_fallback(make_page, web_dir, demo_db, evidence, tmp_path,
         _, result = login_with_response(page, base, "/forecast")
         nav(page, "Dự báo")
         assert result["status"] == "fallback_baseline" and result["predicted_total_vnd"] == 679000
-        page.get_by_text("Nguồn kết quả", exact=True).click(force=True)
+        press(page.get_by_text("Nguồn kết quả", exact=True))
         text(page, "Dự báo cơ sở")
         text(page, "679.000 ₫")
         nav(page, "Cảnh báo")
@@ -492,7 +493,7 @@ def shown_alert(batch):
 
 
 def alert_group(page, name):
-    page.get_by_role("checkbox", name=re.compile(rf"^{name} \(\d+\)$")).click(force=True)
+    press(page.get_by_role("checkbox", name=re.compile(rf"^{name} \(\d+\)$")))
 
 
 def feedback_row(db, tx_id):
@@ -521,7 +522,7 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         text(page, category)
         text(page, amount)
         text(page, instant.strftime("%d/%m/%Y · %H:%M (UTC+7)"))
-        page.get_by_role("button", name="Chi tiết kỹ thuật", exact=True).click(force=True)
+        press(page.get_by_role("button", name="Chi tiết kỹ thuật", exact=True))
         text(page, "Điểm " + f"{alert['anomaly_score']:.5f}".replace(".", ","))
         text(page, "Ngưỡng " + f"{alert['threshold']:.5f}".replace(".", ","))
         assert alert["reasons"]
@@ -550,7 +551,7 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         alert_group(page, "Định kỳ")
         page.screenshot(path=evidence / "monthly-bills.png")
         response(page, "PUT", "/recurring/" + bills[0]["transaction_id"],
-                 lambda: page.get_by_role("button", name="Đúng, hằng tháng", exact=True).first.click(force=True), 200)
+                 lambda: press(page.get_by_role("button", name="Đúng, hằng tháng", exact=True).first), 200)
         text(page, "Bạn đã xác nhận")
         assert sql(demo_db, "SELECT user_id, confirmed FROM recurring_decisions") == [("user_001", 1)]
     with serve_flutter(web_dir, demo_db, evidence / "api.log") as restarted:
@@ -634,12 +635,12 @@ def test_all_screens_and_theme_reload(make_page, base, width, height):
                                ('Dự báo', 'Dự báo chi tiêu'), ('Cảnh báo', 'Cảnh báo bất thường'),
                                ('Tiết kiệm', 'Kế hoạch tiết kiệm'), ('Ví', 'Ví & ngân hàng')]:
         if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm'):
-            page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True).click(force=True)
-        page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True).click(force=True)
+            press(page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True))
+        press(page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True))
         expect(page.get_by_role('heading', name=title, exact=True)).to_be_attached()
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     button(page, 'Giao diện')
-    page.get_by_role('menuitemcheckbox', name='Tối', exact=True).click(force=True)
+    press(page.get_by_role('menuitemcheckbox', name='Tối', exact=True))
     button(page, 'Giao diện')
     expect(page.get_by_role('menuitemcheckbox', name='Tối', exact=True)).to_be_checked()
     page.keyboard.press('Escape')
@@ -674,8 +675,8 @@ def test_cash_checkpoint_edit_delete_and_restart(make_page, web_dir, tmp_path, e
         created = create_manual(page, amount=50000, note='Tiền mặt E2E')
         with client(base, session['access_token']) as api:
             assert api.get('/balances').json()['cash_vnd'] == 950000
-        page.get_by_role('button', name='Thao tác với Ăn uống', exact=True).first.click(force=True)
-        page.get_by_role('menuitem', name='Sửa', exact=True).click(force=True)
+        press(page.get_by_role('button', name='Thao tác với Ăn uống', exact=True).first)
+        press(page.get_by_role('menuitem', name='Sửa', exact=True))
         fill(page, 'Số tiền (VND)', '60000')
         response(page, 'PATCH', '/transactions/'+created['transaction_id'], lambda: button(page, 'Lưu'), 200)
         with client(base, session['access_token']) as api:
