@@ -85,7 +85,7 @@ tuần lệch 42%, lấy trung bình lệch 51%, và 9/12 tuần nằm trong kho
 
 ### 5.5. Kiểm thử phần mềm
 
-Bản này có 644 test Python và 68 test Flutter, cùng các bài kiểm tra trên trình duyệt cho cả năm chức năng ở màn hình máy tính và điện thoại.
+Bản này có 651 test Python và 68 test Flutter, cùng các bài kiểm tra trên trình duyệt cho cả năm chức năng ở màn hình máy tính và điện thoại.
 
 Thời gian trả lời đo trên tài khoản trình diễn (430 giao dịch, 30 lần mỗi chức năng, một máy Windows): 95% số lần gợi ý danh mục dưới 32 ms, cảnh báo dưới 109 ms, dự báo dưới 298 ms.
 Số này chưa gồm thời gian vẽ màn hình.
