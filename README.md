@@ -417,7 +417,8 @@ uv run --python 3.12 --frozen python -m pytest tests/test_api_ml.py tests/test_a
 
 - `docs/data_dictionary.md` — Từ điển dữ liệu và đặc trưng.
 - `docs/eda_report.md` — Báo cáo EDA tách riêng 2 luồng `synthetic` và `real_public`.
-- `docs/SMART_FORECAST.md` — Dự báo cá nhân v2: tiêu chí thông minh, phương pháp, số đo và giới hạn.
+- `docs/SMART_FORECAST.md` — Dự báo cá nhân v3: tiêu chí thông minh, phương pháp, số đo và giới hạn.
+- `docs/issue-29/README.md` — Hồ sơ bảo vệ: bảng tiêu chí, kịch bản, hỏi đáp, nội dung slide và chương báo cáo.
 - `docs/model_card.md` — Model Card cập nhật trực tiếp từ kết quả thực đo.
 - `contracts/ML_INTEGRATION_CONTRACT.md` & `contracts/samples/` — Hợp đồng tích hợp FastAPI/Flutter và JSON mẫu.
 - `notebooks/finance_ml_colab.ipynb` — Notebook Google Colab mỏng dùng chung mã nguồn `src/finance_ml`.

@@ -6,11 +6,9 @@ Cài và chạy bản tích hợp theo [hướng dẫn Flutter](../../mobile/REA
 
 Bấm **Thêm giao dịch**. Ngày và giờ được điền sẵn theo lúc này; gõ lại (ví dụ `14/11/2026` và `12:34`) hoặc bấm biểu tượng lịch, đồng hồ để đổi. Chọn loại và danh mục. Nhập số tiền VND nguyên dương và bấm **Lưu**. Bạn có thể kết hợp lọc theo loại, danh mục và khoảng ngày. Mở menu của từng giao dịch để sửa hoặc xóa.
 
-Bấm **Nhập CSV** và chọn [tệp mẫu UTF-8](../../contracts/samples/http_stats_duy.csv). Bản SQLite mới sẽ nhận 7 giao dịch. Nếu có dòng sai hoặc trùng, hộp thoại chỉ ra các dòng cần sửa và cả tệp được từ chối. Nếu tệp có cột người dùng, các dòng hợp lệ vẫn thuộc tài khoản đang mở.
-
 ## Tổng quan
 
-Chọn kỳ tháng 11/2026 sau khi nhập mẫu. Số liệu demo là **8.000.000 VND thu**, **750.000 VND chi** và **7.250.000 VND chênh lệch**. Giao dịch chuyển nội bộ được loại khỏi tổng thu và tổng chi. Dùng lựa chọn theo tuần hoặc tháng để xem biểu đồ cột.
+Thẻ **Hôm nay bạn nên biết** cho biết số tiền còn được tiêu mỗi ngày, khoản sắp đến hạn và việc cần xem. Chọn kỳ ở góc phải để xem tổng thu, tổng chi và chênh lệch. Giao dịch chuyển nội bộ được loại khỏi tổng thu và tổng chi. Dùng lựa chọn theo tuần hoặc tháng để xem biểu đồ cột.
 
 ## Dự báo
 
