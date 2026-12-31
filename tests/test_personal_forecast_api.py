@@ -3,14 +3,16 @@
 from datetime import date, datetime, timedelta, timezone
 import sqlite3
 
+import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
 from finance_api.app import create_app
 from finance_api.db import Database, MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4, MIGRATION_5
-from finance_api.forecast_learning import FACTOR_LIMITS, Period, personalize
+from finance_api.forecast_learning import FACTOR_LIMITS, History, Period, compare_budget, personalize
 from finance_api.ml_service import record_daily_forecasts
 from finance_api.security import hash_password
+from finance_ml.recurring import Payment
 from test_api_auth import assert_schema
 
 OPENED = "2026-12-01T00:00:00+07:00"
@@ -220,6 +222,24 @@ def test_budget_comparison_uses_what_is_left_this_month(env):
     comparison = ask()[0]["personal"]["budget"]
     assert comparison["daily_limit_vnd"] == round((2_200_000 - spent) / 21)
     assert comparison["status"] in ("at_risk", "over")
+
+
+def test_budget_sets_bills_aside_before_the_daily_limit():
+    first, today = date(2026, 9, 1), date(2026, 12, 31)
+    days = [first + timedelta(days=i) for i in range((today - first).days + 1)]
+    rent = [Payment(f"r{day}", day, 3_200_000, "housing", "Tiền thuê nhà") for day in days if day.day == 3]
+    daily = pd.DataFrame({"date": days, "total_expense_vnd": [3_300_000.0 if d.day == 3 else 100_000.0 for d in days]})
+
+    def compare(budget, predicted):
+        return compare_budget(History(today=today, start=first, source="confirmed", known_until=today, daily=daily,
+                                      log=[], payments=rent, monthly_budget=budget), today, predicted, None)
+
+    # January: 6,300,000 minus the rent leaves 100,000 a day. A normal week with the rent in it is within budget.
+    result = compare(6_300_000, 3_850_000)
+    assert (result.status, result.period_budget_vnd, result.daily_limit_vnd) == ("within", 3_900_000, 100_000)
+    # Once the budget cannot even cover the rent, nothing is left for everyday spending.
+    result = compare(2_000_000, 3_850_000)
+    assert (result.status, result.period_budget_vnd, result.daily_limit_vnd) == ("over", 2_000_000, 0)
 
 
 def test_missing_model_still_answers_with_a_labelled_average(env):
