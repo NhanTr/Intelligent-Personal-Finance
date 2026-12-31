@@ -620,6 +620,8 @@ class _EntryEditorState extends State<_EntryEditor> {
     final save = FilledButton(onPressed: _submit, child: const Text('Lưu'));
     return AlertDialog(
       title: Text(widget.original == null ? 'Thêm giao dịch' : 'Sửa giao dịch'),
+      // Pinned to the top: a message appearing lower down must not move the fields.
+      alignment: Alignment.topCenter,
       insetPadding: EdgeInsets.symmetric(
         horizontal: narrow ? 16 : 40,
         vertical: 24,
