@@ -16,8 +16,8 @@
       "threshold": 0.04215,
       "is_anomaly": true,
       "reasons": [
-        "Số tiền gấp 6.8 lần mức chi tiêu trung vị lịch sử của bạn",
-        "Cao gấp 5.2 lần mức thường chi cho danh mục 'shopping'"
+        "Gấp 6,8 lần một khoản chi thông thường của bạn",
+        "Gấp 5,2 lần mức bạn thường chi cho danh mục 'shopping'"
       ]
     },
     {

@@ -263,7 +263,7 @@ def test_v5_database_is_backed_up_and_keeps_its_rows(tmp_path):
     db.initialize()
     db.validate()
     with db.connect() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 7
         assert conn.execute("SELECT amount_vnd,note FROM transactions").fetchone()[:] == (123, "note")
         assert conn.execute("SELECT COUNT(*) FROM forecast_log").fetchone()[0] == 0
     assert len(list(tmp_path.glob("old.sqlite3.v5-*.bak"))) == 1

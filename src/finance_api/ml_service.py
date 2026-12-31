@@ -11,6 +11,7 @@ import pandas as pd
 from finance_ml.data.cleaning import CANONICAL_TX_COLUMNS, clean_transactions
 from finance_ml.inference.loader import LoadedBundle
 from finance_ml.inference.predictor import detect_anomalies, predict_next_7d
+from finance_ml.recurring import STEADY, bill_key, increase_over_bill, similar
 from finance_ml.schema import AnomalyBatchResult, FeedbackRecord, ForecastFeedback, ForecastResult, VN_TZ
 
 from .db import Database
@@ -18,6 +19,7 @@ from .forecast_learning import personal_forecast, read_history, save_feedback as
 from .ml_models import FeedbackInput, ForecastFeedbackInput, transaction_fingerprint
 from .ml_runtime import validate_anomalies, validate_forecast
 from .models import Transaction
+from .recurring import read_bills, read_payments
 from .repository import CurrentUser, public_user, transaction_record
 
 logger = logging.getLogger(__name__)
@@ -54,6 +56,33 @@ def owned_record(conn: sqlite3.Connection, user_id: str, transaction_id: str) ->
     if row is None:
         raise MlError(404, "NOT_FOUND", "Không tìm thấy.")
     return Transaction.model_validate(transaction_record(row)).model_dump()
+
+
+def sort_alerts(result: AnomalyBatchResult, payments: dict, bills: list, answers: dict[str, bool]) -> AnomalyBatchResult:
+    """Separate what needs a look from monthly bills and from spending the owner already called normal."""
+    billed = {p.transaction_id for bill in bills if bill.recognized for p in bill.payments}
+    normal = [payments[tid] for tid, unusual in answers.items() if not unusual and tid in payments]
+    items = []
+    for item in result.items:
+        payment = payments.get(item.transaction_id)
+        if not item.is_anomaly or payment is None:
+            items.append(item)
+            continue
+        key = bill_key(payment.category, payment.content)
+        # Without any wording, only practically the same amount counts as the same kind of expense.
+        tolerance = STEADY if key.endswith("|") else 0.25
+        group, reasons = "review", item.reasons
+        if item.transaction_id in billed:
+            group = "recurring"
+        elif item.transaction_id not in answers and any(
+                bill_key(p.category, p.content) == key and similar(p.amount, payment.amount, tolerance) for p in normal):
+            group = "known"
+        else:
+            increase = increase_over_bill(payment, bills)
+            if increase is not None:
+                reasons = [f"Khoản hằng tháng này cao hơn lần trước {increase:.0%}", *reasons][:3]
+        items.append(item.model_copy(update={"review_group": group, "reasons": reasons}))
+    return result.model_copy(update={"items": items})
 
 
 class OwnedMl:
@@ -98,7 +127,12 @@ class OwnedMl:
             conn.execute("BEGIN")
             records = [owned_record(conn, self.owner.user_id, tid) for tid in targets] if targets else []
             frame = history_frame(conn, self.owner.user_id)
+            payments = {p.transaction_id: p for p in read_payments(conn, self.owner.user_id)}
+            bills = read_bills(conn, self.owner.user_id)
+            answers = {row["transaction_id"]: bool(row["is_confirmed_anomaly"]) for row in conn.execute(
+                "SELECT * FROM anomaly_feedback WHERE user_id=? ORDER BY created_at", (self.owner.user_id,))}
         result = validate_anomalies(detect_anomalies(frame, self.owner.user_id, self.bundle, targets))
+        result = sort_alerts(result, payments, bills, answers)
         fingerprint = None
         if targets is not None and len(targets) == 1 and result.status == "ok" and len(result.items) == 1:
             fingerprint = transaction_fingerprint(records[0])

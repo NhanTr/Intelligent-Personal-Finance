@@ -403,6 +403,8 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     register_banking(app, current_user, bearer)
     from .categories import register_categories
     register_categories(app, current_user, bearer)
+    from .recurring import register_recurring
+    register_recurring(app, current_user, bearer)
     from .classification import register_classification
     register_classification(app, current_user, bearer)
     return app

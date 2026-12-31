@@ -9,6 +9,7 @@ import 'app_repository.dart';
 import 'demo_repository.dart';
 import 'design.dart';
 import 'finance.dart';
+import 'monthly_bills.dart';
 import 'personal_forecast.dart';
 
 class ForecastScreen extends StatefulWidget {
@@ -242,6 +243,15 @@ class _ForecastHistory extends StatelessWidget {
   }
 }
 
+enum _AlertGroup {
+  review('Cần xem'),
+  monthly('Định kỳ'),
+  done('Đã xem');
+
+  const _AlertGroup(this.label);
+  final String label;
+}
+
 class AlertsScreen extends StatefulWidget {
   const AlertsScreen({
     required this.repository,
@@ -258,6 +268,7 @@ class AlertsScreen extends StatefulWidget {
 class _AlertsScreenState extends State<AlertsScreen> {
   AlertMode _mode = AlertMode.account;
   late Future<AlertBatch?> _request = widget.repository.alerts(_mode);
+  _AlertGroup _group = _AlertGroup.review;
   String? _selection;
   bool _saving = false;
   bool _needsReload = false;
@@ -281,6 +292,14 @@ class _AlertsScreenState extends State<AlertsScreen> {
 
   void _message(String text) => showNotice(context, text);
 
+  _AlertGroup _groupOf(AlertSample item, String version) =>
+      widget.repository.feedback(item.id, version) != null ||
+          item.group == 'known'
+      ? _AlertGroup.done
+      : item.group == 'recurring'
+      ? _AlertGroup.monthly
+      : _AlertGroup.review;
+
   Future<void> _answer(AlertBatch batch, String id, bool value) async {
     if (_saving || _needsReload) return;
     setState(() => _saving = true);
@@ -288,6 +307,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
       await widget.repository.reviewAlert(id, value, batch);
       if (!mounted) return;
       _deferred.remove(id);
+      // Keep showing the answered item although it moves to "Đã xem".
+      _selection = id;
       _message(
         widget.repository.sample
             ? 'Đã lưu phản hồi trong phiên demo.'
@@ -324,7 +345,9 @@ class _AlertsScreenState extends State<AlertsScreen> {
   Widget build(BuildContext context) => FutureBuilder<AlertBatch?>(
     future: _request,
     builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done) {
+      // Keep the list in view while it is refreshed after an answer.
+      if (snapshot.connectionState != ConnectionState.done &&
+          snapshot.data == null) {
         return const Center(child: CircularProgressIndicator());
       }
       final batch = snapshot.data;
@@ -340,10 +363,27 @@ class _AlertsScreenState extends State<AlertsScreen> {
   );
 
   Widget _result(BuildContext context, AlertBatch batch) {
-    final alerts = batch.items;
+    final all = batch.items.toList()
+      ..sort((a, b) => b.instant.compareTo(a.instant));
+    final counts = {
+      for (final group in _AlertGroup.values)
+        group: all
+            .where((item) => _groupOf(item, batch.version) == group)
+            .length,
+    };
+    // The answered item stays in view until the person picks another one.
+    final alerts = all
+        .where(
+          (item) =>
+              item.id == _selection || _groupOf(item, batch.version) == _group,
+        )
+        .toList(growable: false);
     final selected =
         alerts.where((item) => item.id == _selection).firstOrNull ??
         alerts.firstOrNull;
+    final repository = widget.repository;
+    final monthly =
+        _group == _AlertGroup.monthly && repository is ApiRepository;
     return ScreenContent(
       title: 'Cảnh báo bất thường',
       description:
@@ -357,11 +397,12 @@ class _AlertsScreenState extends State<AlertsScreen> {
                   icon: const Icon(Icons.refresh, size: 18),
                   label: const Text('Tải lại cảnh báo'),
                 ),
-                TextButton.icon(
-                  onPressed: _saving ? null : _copyFeedback,
-                  icon: const Icon(Icons.copy_outlined, size: 18),
-                  label: const Text('Sao chép CSV phản hồi'),
-                ),
+                if (_group == _AlertGroup.done)
+                  TextButton.icon(
+                    onPressed: _saving ? null : _copyFeedback,
+                    icon: const Icon(Icons.copy_outlined, size: 18),
+                    label: const Text('Sao chép CSV phản hồi'),
+                  ),
               ],
             ),
       children: [
@@ -381,16 +422,47 @@ class _AlertsScreenState extends State<AlertsScreen> {
             icon: Icons.model_training_outlined,
             warning: true,
           )
-        else if (selected == null)
-          const InformationPanel(
-            title: 'Không có cảnh báo để xem',
-            message: 'Không có giao dịch được đánh dấu cho tài khoản này.',
-            icon: Icons.notifications_none_outlined,
-          )
         else ...[
-          Text(
-            'Có ${alerts.length} giao dịch nên xem lại trong ${batch.evaluated} giao dịch đã kiểm tra.',
+          Wrap(
+            spacing: SomayGap.control,
+            runSpacing: SomayGap.control,
+            children: [
+              for (final group in _AlertGroup.values)
+                ChoiceChip(
+                  label: Text('${group.label} (${counts[group]})'),
+                  selected: _group == group,
+                  onSelected: (_) => setState(() {
+                    _group = group;
+                    _selection = null;
+                  }),
+                ),
+            ],
           ),
+          Text(switch (_group) {
+            _AlertGroup.review =>
+              '${counts[_group]} giao dịch khác thói quen của bạn, trong ${batch.evaluated} giao dịch đã kiểm tra.',
+            _AlertGroup.monthly =>
+              '${counts[_group]} lần trả định kỳ có số tiền lớn nhưng đều đặn hằng tháng, nên không cần xem từng lần.',
+            _AlertGroup.done =>
+              'Giao dịch bạn đã đánh giá, và giao dịch giống khoản bạn từng đánh dấu bình thường.',
+          }),
+          if (monthly)
+            MonthlyBillsPanel(
+              repository: repository,
+              onChanged: () => setState(() {
+                _request = widget.repository.alerts(_mode);
+              }),
+            ),
+        ],
+        if (!batch.unavailable && !monthly && selected == null)
+          InformationPanel(
+            title: 'Không có cảnh báo để xem',
+            message: _group == _AlertGroup.review
+                ? 'Không có giao dịch nào đang chờ bạn xem lại.'
+                : 'Nhóm này chưa có giao dịch nào.',
+            icon: Icons.notifications_none_outlined,
+          ),
+        if (!batch.unavailable && !monthly && selected != null) ...[
           ResponsivePair(
             firstFlex: 2,
             secondFlex: 3,
@@ -411,7 +483,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                           DropdownMenuItem(
                             value: item.id,
                             child: Text(
-                              '${item.category} · ${money(item.amount)}',
+                              '${item.timeLabel.split(' · ').first} · ${item.category} · ${money(item.amount)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -446,7 +518,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                                   ),
                                   title: Text(item.category),
                                   subtitle: Text(
-                                    '${money(item.amount)} · ${_reviewLabel(item.id, batch.version)}',
+                                    '${item.timeLabel.split(' · ').first} · ${money(item.amount)}\n${_reviewLabel(item, batch.version)}',
                                   ),
                                   onTap: () =>
                                       setState(() => _selection = item.id),
@@ -483,7 +555,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     ),
                   const SizedBox(height: SomayGap.section),
                   Text(
-                    _reviewLabel(selected.id, batch.version),
+                    _reviewLabel(selected, batch.version),
                     style: TextStyle(color: SomayColor.of(context).muted),
                   ),
                   const SizedBox(height: 8),
@@ -548,11 +620,15 @@ class _AlertsScreenState extends State<AlertsScreen> {
     );
   }
 
-  String _reviewLabel(String id, String version) =>
-      switch (widget.repository.feedback(id, version)) {
+  String _reviewLabel(AlertSample item, String version) =>
+      switch (widget.repository.feedback(item.id, version)) {
         true => 'Đã xác nhận cần xem xét',
         false => 'Đã đánh giá bình thường',
-        null => _deferred.contains(id) ? 'Đã để xem sau' : 'Chờ bạn xem xét',
+        null when item.group == 'known' =>
+          'Giống khoản bạn đã đánh dấu bình thường',
+        null when item.group == 'recurring' => 'Khoản định kỳ',
+        null =>
+          _deferred.contains(item.id) ? 'Đã để xem sau' : 'Chờ bạn xem xét',
       };
 }
 

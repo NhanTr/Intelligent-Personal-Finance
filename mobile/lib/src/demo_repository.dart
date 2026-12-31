@@ -222,6 +222,7 @@ class AlertSample {
       category = _categoryLabels[data['category']] ?? 'Chưa phân loại',
       score = (data['anomaly_score'] as num).toDouble(),
       threshold = (data['threshold'] as num).toDouble(),
+      group = data['review_group'] as String? ?? 'review',
       reasons = (data['reasons'] as List)
           .cast<String>()
           .map(_localizeAlertReason)
@@ -235,7 +236,14 @@ class AlertSample {
   final String category;
   final double score;
   final double threshold;
+
+  /// `review`, `recurring` (part of a monthly bill) or `known` (like something
+  /// the owner already called normal).
+  final String group;
   final List<String> reasons;
+
+  DateTime get instant =>
+      DateTime.tryParse(timestamp)?.toUtc() ?? DateTime.utc(1);
 
   bool matches(AlertSample other) =>
       id == other.id &&

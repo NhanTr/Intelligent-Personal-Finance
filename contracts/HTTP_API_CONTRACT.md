@@ -307,6 +307,12 @@ mang nhãn `estimated`; vẫn không suy từ min/max giao dịch. `GET /forecas
 một dòng `forecast_log`; `PUT /forecast/feedback` lưu ý kiến của chính chủ, 404 nếu không có
 dự báo đó. Xem [SMART_FORECAST](../docs/SMART_FORECAST.md).
 
+**Cập nhật 0.9.0 — khoản định kỳ:** `GET /recurring` trả các khoản chi hằng tháng hệ thống tìm thấy trong
+sổ của chính người dùng, kèm ngày trả kế tiếp; `PUT /recurring/{transaction_id}` lưu câu trả lời "đúng" hoặc
+"không phải". `AnomalyItem` có thêm `review_group`: `review` (cần xem), `recurring` (thuộc khoản định kỳ),
+`known` (giống khoản người dùng đã đánh dấu bình thường). `is_anomaly`, điểm và ngưỡng vẫn là kết quả nguyên
+gốc của mô hình.
+
 **Không tự xác nhận ngày không giao dịch là ngày chi 0.** Khoảng lịch sử đầy đủ
 start/end phải được xác nhận trong metadata seed demo (từ manifest/profile window
 của Nhân), không suy từ min/max giao dịch hay ngày tạo tài khoản. Chỉ forecast khi
