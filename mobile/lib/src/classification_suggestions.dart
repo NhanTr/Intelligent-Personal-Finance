@@ -86,29 +86,86 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
     super.dispose();
   }
 
+  /// Every state fills the same space, so the controls around the panel never
+  /// move while a suggestion is loading. The space is measured from an invisible
+  /// copy of the largest answer, so it also follows text size and screen width.
+  Widget _panel(BuildContext context, Widget child) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.primary.withValues(alpha: .06),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Stack(
+      children: [
+        Visibility(
+          visible: false,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: _largest(),
+        ),
+        child,
+      ],
+    ),
+  );
+
+  Widget _largest() {
+    final labels = [
+      for (final label in widget.repository.categories.values)
+        'n' * label.length,
+    ]..sort((a, b) => b.length.compareTo(a.length));
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Danh mục đề xuất: ${labels.firstOrNull ?? ''}',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final label in labels.take(3)) Chip(label: Text(label)),
+            ],
+          ),
+          TextButton.icon(
+            icon: const Icon(Icons.info_outline, size: 16),
+            label: const Text('nnnnnnnnnnnnnn'),
+            onPressed: null,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.content.trim().isEmpty)
-      return const Text('Nhập nội dung để nhận gợi ý danh mục.');
-    if (_busy)
-      return const Padding(
-        padding: EdgeInsets.all(8),
-        child: Text('Đang tìm danh mục phù hợp…'),
+      return _panel(
+        context,
+        const Text('Nhập nội dung để nhận gợi ý danh mục.'),
       );
+    if (_busy)
+      return _panel(context, const Text('Đang tìm danh mục phù hợp…'));
     if (_failed)
-      return Row(
-        children: [
-          const Expanded(
-            child: Text('Chưa tải được gợi ý. Bạn vẫn có thể chọn danh mục.'),
-          ),
-          TextButton(
-            onPressed: () => setState(_schedule),
-            child: const Text('Thử lại'),
-          ),
-        ],
+      return _panel(
+        context,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Chưa tải được gợi ý. Bạn vẫn có thể chọn danh mục.'),
+            TextButton(
+              onPressed: () => setState(_schedule),
+              child: const Text('Thử lại'),
+            ),
+          ],
+        ),
       );
     final result = _result;
-    if (result == null) return const SizedBox.shrink();
+    if (result == null) return _panel(context, const SizedBox.shrink());
     final confident = result['needs_review'] == false;
     final candidates = (result['candidates'] as List? ?? []).cast<Map>();
     final options = confident && result['source'] == 'rule'
@@ -116,13 +173,9 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
             <String, dynamic>{'category': result['category']},
           ]
         : candidates;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: .06),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
+    return _panel(
+      context,
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(

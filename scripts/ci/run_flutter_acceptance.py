@@ -78,16 +78,33 @@ def serve_flutter(web, db, logs, *, model_pointer=ROOT / "artifacts/models/activ
                 ledger.write(json.dumps({"pid": process.pid, "state": "stopped", "exit_code": process.poll()}) + "\n")
 
 
+def press(target):
+    """Click a Flutter control once it is ready and no longer moving.
+
+    A forced click skips Playwright's own stability check, so a control that is
+    still moving (screen loading, dialog opening, message appearing) would be missed.
+    """
+    expect(target).to_be_enabled(timeout=30_000)
+    until, previous = time.monotonic() + 5, None
+    while time.monotonic() < until:
+        box = target.bounding_box()
+        if box is not None and box == previous:
+            break
+        previous = box
+        target.page.wait_for_timeout(100)
+    target.click(force=True)
+
+
 def button(page, name):
-    page.get_by_role("button", name=name, exact=True).click(force=True)
+    press(page.get_by_role("button", name=name, exact=True))
 
 
 def nav(page, label):
     if label in ('Dự báo', 'Cảnh báo', 'Tiết kiệm'):
-        page.get_by_text('Phân tích', exact=True).first.click(force=True)
-        page.get_by_role('tab', name=label, exact=True).click(force=True)
+        press(page.get_by_text('Phân tích', exact=True).first)
+        press(page.get_by_role('tab', name=label, exact=True))
         return
-    page.get_by_text(label, exact=True).first.click(force=True)
+    press(page.get_by_text(label, exact=True).first)
 
 
 def text(page, value):
@@ -216,8 +233,8 @@ def exercise(page, base, db, output, record):
     button(page, "Thời điểm nâng cao")
     expect(page.get_by_label(timestamp_field, exact=True)).to_have_value("")
     fill(page, timestamp_field, "2026-11-14")
-    page.get_by_role("button", name=re.compile("^Danh mục")).last.click(force=True)
-    page.get_by_role("menuitem", name="Ăn uống", exact=True).click(force=True)
+    press(page.get_by_role("button", name=re.compile("^Danh mục")).last)
+    press(page.get_by_role("menuitem", name="Ăn uống", exact=True))
     fill(page, "Số tiền (VND)", "123456")
     fill(page, "Ghi chú", "QA Flutter")
     button(page, "Lưu")
@@ -227,8 +244,8 @@ def exercise(page, base, db, output, record):
     button(page, "Thêm giao dịch")
     button(page, "Thời điểm nâng cao")
     fill(page, timestamp_field, "2026-11-14T12:34:56.123456+07:00")
-    page.get_by_role("button", name=re.compile("^Danh mục")).last.click(force=True)
-    page.get_by_role("menuitem", name="Ăn uống", exact=True).click(force=True)
+    press(page.get_by_role("button", name=re.compile("^Danh mục")).last)
+    press(page.get_by_role("menuitem", name="Ăn uống", exact=True))
     fill(page, "Số tiền (VND)", "123456")
     fill(page, "Ghi chú", "QA Flutter")
     entry = response(page, "POST", "/transactions", lambda: button(page, "Lưu"), 201)
@@ -236,15 +253,15 @@ def exercise(page, base, db, output, record):
     assert entry["timestamp"] == "2026-11-14T12:34:56.123456+07:00"
     fill(page, "Tìm giao dịch", "QA Flutter")
     expect(page.get_by_text(re.compile(r"^QA Flutter(?:\s|$)")).first).to_be_attached()
-    page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first.click(force=True)
-    page.get_by_role("menuitem", name="Sửa", exact=True).click(force=True)
+    press(page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first)
+    press(page.get_by_role("menuitem", name="Sửa", exact=True))
     text(page, "Sửa giao dịch")
     fill(page, "Ghi chú", "QA Flutter đã sửa")
     button(page, "Chọn ngày và giờ")
     button(page, "OK")
     dialog = page.get_by_role("dialog")
     expect(dialog.get_by_role("group", name=re.compile(r"Chọn giờ giao dịch \(UTC\+7\)"))).to_be_attached()
-    dialog.get_by_role("button", name="OK", exact=True).click(force=True)
+    press(dialog.get_by_role("button", name="OK", exact=True))
     expect(dialog).to_be_hidden()
     updated = response(page, "PATCH", f"/transactions/{entry_id}", lambda: button(page, "Lưu"), 200)
     text(page, "Đã cập nhật giao dịch.")
@@ -258,7 +275,7 @@ def exercise(page, base, db, output, record):
     button(page, "Bỏ lọc")
     fill(page, "Tìm giao dịch", "QA Flutter")
     expect(page.get_by_text(re.compile(r"^QA Flutter đã sửa(?:\s|$)")).first).to_be_attached()
-    page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first.click(force=True)
+    press(page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first)
     page.get_by_role("menuitem", name="Xóa", exact=True).click()
     response(page, "DELETE", f"/transactions/{entry_id}", lambda: button(page, "Xóa"), 204)
     assert sql(db, "SELECT note FROM transactions WHERE transaction_id=?", (entry_id,)) == []
@@ -313,8 +330,8 @@ def exercise(page, base, db, output, record):
         assert logout.value.status == 204
         text(page, "Chào mừng đến Sổ Mây")
         assert sql(db, "SELECT COUNT(*) FROM sessions") == [(0,)]
-        page.get_by_role("button", name=re.compile("^Tài khoản demo")).click(force=True)
-        page.get_by_role("menuitem", name=re.compile("^U002")).click(force=True)
+        press(page.get_by_role("button", name=re.compile("^Tài khoản demo")))
+        press(page.get_by_role("menuitem", name=re.compile("^U002")))
         fill(page, "Mật khẩu demo", "demo")
         second = response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 200)
         assert second["user"]["user_id"] == "user_002"

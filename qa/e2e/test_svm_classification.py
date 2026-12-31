@@ -4,7 +4,7 @@ from datetime import datetime
 import re
 from playwright.sync_api import expect
 from qa.e2e.test_google_browser import google_server
-from scripts.ci.run_flutter_acceptance import fill
+from scripts.ci.run_flutter_acceptance import button as click_button, fill, press
 
 
 def test_svm_preview_save_and_review(browser, tmp_path, monkeypatch):
@@ -17,9 +17,7 @@ def test_svm_preview_save_and_review(browser, tmp_path, monkeypatch):
         errors=[]
         page.on('pageerror',lambda error:errors.append(str(error)))
         def button(name):
-            target=page.get_by_role('button',name=name,exact=True)
-            expect(target).to_be_enabled()
-            target.click(force=True)
+            click_button(page,name)
         try:
             page.goto(base)
             button('Đăng nhập với Google')
@@ -53,10 +51,10 @@ def test_svm_preview_save_and_review(browser, tmp_path, monkeypatch):
             items=context.request.get(base+'/transactions').json()['items']
             unknown=next(row for row in items if row['note']=='Nguyen Van A chuyen tien')
             assert unknown['needs_review']
-            page.get_by_role('checkbox',name='Phân loại giao dịch Khác',exact=True).click(force=True)
+            press(page.get_by_role('checkbox',name='Phân loại giao dịch Khác',exact=True))
             candidate=page.get_by_role('checkbox',name='Sức khỏe',exact=True)
             expect(candidate).to_be_visible()
-            candidate.click(force=True)
+            press(candidate)
             expect(page.get_by_text('Đã cập nhật phân loại.',exact=True).first).to_be_attached()
             confirmed=context.request.get(base+'/transactions/'+unknown['transaction_id']).json()
             assert confirmed['classification_source']=='manual' and not confirmed['needs_review']
