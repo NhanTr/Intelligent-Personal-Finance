@@ -49,7 +49,7 @@ sai số không quá 30% và ít nhất 70% số tuần nằm trong khoảng d�
 
 ## Vòng tự cải thiện
 
-1. Mỗi ngày hệ thống lưu một dự báo cho từng tài khoản cá nhân, kể cả khi người dùng không mở màn hình.
+1. Mỗi ngày máy chủ đang chạy, hệ thống lưu một dự báo cho từng tài khoản cá nhân, kể cả khi người dùng không mở màn hình.
 2. Khi đủ 7 ngày, tổng chi thật được ghi cạnh dự báo.
 3. Từ 4 tuần không chồng nhau, hệ thống chọn cách sai ít hơn giữa mô hình và mức chi trung bình, rồi tính hệ số
    điều chỉnh trong giới hạn 0,6–1,6. Hệ số chỉ được dùng nếu nó giảm sai số trên những tuần không tham gia tính hệ số.
@@ -71,7 +71,7 @@ Mô hình được khóa ở commit `ec6ba30`. Sau đó tập gồm 100 người
 | **Mô hình v2** | **61,1%** | **41,3%** |
 | Độ phủ khoảng dự báo của v2 | 80,2% | 80,3% |
 
-Phân bố lỗi theo người khi có từ 28 ngày: một nửa số người có WAPE dưới 40%, nhưng 10% số người có WAPE trên 63%.
+Phân bố lỗi theo người khi có từ 28 ngày: trung vị WAPE là 40%, nhưng 10% số người có WAPE trên 63%.
 
 ## Giới hạn
 
