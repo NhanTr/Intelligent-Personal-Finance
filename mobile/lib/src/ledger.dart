@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'app_repository.dart';
 import 'design.dart';
 import 'finance.dart';
+import 'ledger_browser.dart';
+import 'classification_suggestions.dart';
 
 class LedgerScreen extends StatefulWidget {
   const LedgerScreen({
@@ -61,7 +63,44 @@ class LedgerScreenState extends State<LedgerScreen> {
     }
   }
 
-  Future<void> addEntry() => _edit();
+  Future<void> addEntry() async {
+    final repo = widget.repository;
+    if (repo is ApiRepository && !repo.isDemo) {
+      try {
+        final setup = await repo.bankingRequest('GET', '/onboarding');
+        final wallets = await repo.bankingRequest('GET', '/wallets');
+        if (!mounted) return;
+        if (setup['tracking_mode'] == 'bank' &&
+            !(wallets['items'] as List).cast<Map>().any(
+              (w) => w['kind'] == 'cash',
+            )) {
+          await showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Thiết lập ví tiền mặt'),
+              content: const Text(
+                'Bạn đang chỉ theo dõi ngân hàng. Mở Ví & NH, tạo ví tiền mặt và xác nhận số dư để nhập giao dịch này.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Đã hiểu'),
+                ),
+              ],
+            ),
+          );
+          return;
+        }
+      } on RequestFailure catch (error) {
+        if (mounted)
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(error.message)));
+        return;
+      }
+    }
+    await _edit();
+  }
 
   Future<void> _edit([Entry? existing]) async {
     if (_writing) return;
@@ -69,6 +108,9 @@ class LedgerScreenState extends State<LedgerScreen> {
       context: context,
       builder: (context) => _EntryEditor(
         original: existing,
+        repository: widget.repository is ApiRepository
+            ? widget.repository as ApiRepository
+            : null,
         id: existing?.id ?? widget.repository.newEntryId(),
         apiCategories: widget.repository.categories,
       ),
@@ -168,6 +210,18 @@ class LedgerScreenState extends State<LedgerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final repo = widget.repository;
+    if (repo is ApiRepository) {
+      return LedgerBrowser(
+        repository: repo,
+        entries: widget.entries,
+        onChange: widget.onChange,
+        add: addEntry,
+        edit: _edit,
+        remove: _remove,
+        unlink: _unlink,
+      );
+    }
     final categories =
         widget.entries.map((entry) => entry.category).toSet().toList()..sort();
     final category = categories.contains(_category) ? _category : null;
@@ -467,10 +521,12 @@ class _EntryEditor extends StatefulWidget {
     required this.id,
     required this.apiCategories,
     this.original,
+    this.repository,
   });
   final Map<String, String> apiCategories;
   final String id;
   final Entry? original;
+  final ApiRepository? repository;
 
   @override
   State<_EntryEditor> createState() => _EntryEditorState();
@@ -491,8 +547,11 @@ class _EntryEditorState extends State<_EntryEditor> {
   late bool _incoming = widget.original?.incomingTransfer ?? false;
   late EntryKind _kind = widget.original?.kind ?? EntryKind.expense;
   late String? _category = _live
-      ? widget.original?.categoryCode
+      ? (widget.original?.categoryCode ??
+            (widget.repository != null ? '__auto__' : null))
       : widget.original?.category;
+  bool get _automatic => _category == '__auto__' && _kind != EntryKind.transfer;
+  String? _suggestedCustomId;
   bool _advancedTime = false;
   bool _showTimeError = false;
   bool get _live => widget.apiCategories.isNotEmpty;
@@ -563,9 +622,12 @@ class _EntryEditorState extends State<_EntryEditor> {
         day: day,
         kind: _kind,
         amount: parseVnd(_amount.text)!,
-        category: widget.apiCategories[_category] ?? _category!,
+        category: _automatic
+            ? 'Khác'
+            : widget.apiCategories[_category] ?? _category!,
+        classificationMode: _automatic ? 'auto' : 'manual',
         note: _note.text.trim(),
-        categoryCode: _live ? _category : null,
+        categoryCode: _live ? (_automatic ? 'other' : _category) : null,
         timestamp: timestamp,
         incomingTransfer: _bank ? widget.original!.incomingTransfer : _incoming,
         source: widget.original?.source ?? 'cash',
@@ -573,6 +635,17 @@ class _EntryEditorState extends State<_EntryEditor> {
         providerContent: widget.original?.providerContent,
         needsReview: widget.original?.needsReview ?? false,
         transferId: widget.original?.transferId,
+        customCategoryId:
+            _suggestedCustomId ??
+            (_category == widget.original?.categoryCode &&
+                    _kind == widget.original?.kind
+                ? widget.original?.customCategoryId
+                : null),
+        customCategoryName:
+            _category == widget.original?.categoryCode &&
+                _kind == widget.original?.kind
+            ? widget.original?.customCategoryName
+            : null,
       ),
     );
   }
@@ -710,24 +783,42 @@ class _EntryEditorState extends State<_EntryEditor> {
                         if (value == null || value == _kind) return;
                         setState(() {
                           _kind = value;
-                          _category = null;
+                          _suggestedCustomId = null;
+                          _category =
+                              widget.original == null &&
+                                  widget.repository != null &&
+                                  value != EntryKind.transfer
+                              ? '__auto__'
+                              : null;
                         });
                       },
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                key: ValueKey(_kind),
+                key: ValueKey('${_kind.name}:$_category'),
                 initialValue: _category,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Danh mục'),
                 items: [
+                  if (widget.original == null &&
+                      widget.repository != null &&
+                      _kind != EntryKind.transfer)
+                    const DropdownMenuItem(
+                      value: '__auto__',
+                      child: Text('Tự phân loại theo nội dung'),
+                    ),
                   for (final name in categories)
                     DropdownMenuItem(
                       value: name,
                       child: Text(widget.apiCategories[name] ?? name),
                     ),
                 ],
-                onChanged: _linked ? null : (value) => _category = value,
+                onChanged: _linked
+                    ? null
+                    : (value) => setState(() {
+                        _category = value;
+                        _suggestedCustomId = null;
+                      }),
                 validator: (value) => value == null ? 'Chọn danh mục.' : null,
               ),
               if (_live && _kind == EntryKind.transfer)
@@ -742,7 +833,24 @@ class _EntryEditorState extends State<_EntryEditor> {
               TextFormField(
                 controller: _note,
                 decoration: const InputDecoration(labelText: 'Ghi chú'),
+                onChanged: (_) => setState(() {}),
               ),
+              if (widget.repository != null &&
+                  _kind != EntryKind.transfer &&
+                  !_linked) ...[
+                const SizedBox(height: 12),
+                ClassificationSuggestions(
+                  repository: widget.repository!,
+                  kind: _kind.name,
+                  content: _bank
+                      ? (widget.original?.providerContent ?? '')
+                      : _note.text,
+                  onSelected: (selection) => setState(() {
+                    _category = selection['category'] as String;
+                    _suggestedCustomId = selection['category_id'] as String?;
+                  }),
+                ),
+              ],
             ],
           ),
         ),

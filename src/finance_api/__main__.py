@@ -74,7 +74,7 @@ def main() -> int:
                 if not (args.web_dir / "index.html").is_file():
                     raise ValueError("--web-dir must contain the Flutter web build. Run flutter build web first.")
                 app.mount("/", StaticFiles(directory=args.web_dir, html=True), name="flutter-web")
-            uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False)
+            uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
     except (OSError, ValueError, sqlite3.Error) as exc:
         parser.exit(1, f"Command failed: {exc}\n")
     return 0

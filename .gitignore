@@ -52,3 +52,9 @@ docs/.eda_sections.json
 
 # OS
 .DS_Store
+
+# Versioned public authored categorization model (private feedback stays ignored).
+!artifacts/categorization/
+artifacts/categorization/*
+!artifacts/categorization/active.json
+!artifacts/categorization/svm-demo-v1/

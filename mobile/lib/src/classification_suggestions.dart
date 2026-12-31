@@ -1,0 +1,186 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'app_repository.dart';
+
+/// Debounced, read-only predictions. Selecting a chip is explicit confirmation.
+class ClassificationSuggestions extends StatefulWidget {
+  const ClassificationSuggestions({
+    required this.repository,
+    required this.kind,
+    required this.content,
+    required this.onSelected,
+    this.transactionId,
+    super.key,
+  });
+  final ApiRepository repository;
+  final String kind;
+  final String content;
+  final String? transactionId;
+  final ValueChanged<Map<String, dynamic>> onSelected;
+  @override
+  State<ClassificationSuggestions> createState() =>
+      _ClassificationSuggestionsState();
+}
+
+class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
+  Timer? _timer;
+  int _epoch = 0;
+  Map<String, dynamic>? _result;
+  bool _busy = false;
+  bool _failed = false;
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  @override
+  void didUpdateWidget(ClassificationSuggestions oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.content != widget.content ||
+        oldWidget.kind != widget.kind ||
+        oldWidget.transactionId != widget.transactionId)
+      _schedule();
+  }
+
+  void _schedule() {
+    _timer?.cancel();
+    final epoch = ++_epoch;
+    _result = null;
+    _failed = false;
+    _busy = widget.content.trim().isNotEmpty;
+    if (!_busy) return;
+    _timer = Timer(const Duration(milliseconds: 400), () => _load(epoch));
+  }
+
+  Future<void> _load(int epoch) async {
+    try {
+      final id = widget.transactionId;
+      final result = await widget.repository.bankingRequest(
+        id == null ? 'POST' : 'GET',
+        id == null
+            ? '/classification/preview'
+            : '/transactions/${Uri.encodeComponent(id)}/classification',
+        body: id == null
+            ? {'type': widget.kind, 'content': widget.content}
+            : null,
+      );
+      if (!mounted || epoch != _epoch) return;
+      setState(() {
+        _result = result;
+        _busy = false;
+      });
+    } on RequestFailure {
+      if (!mounted || epoch != _epoch) return;
+      setState(() {
+        _failed = true;
+        _busy = false;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _epoch++;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.content.trim().isEmpty)
+      return const Text('Nhập nội dung để nhận gợi ý danh mục.');
+    if (_busy)
+      return const Padding(
+        padding: EdgeInsets.all(8),
+        child: Text('Đang tìm danh mục phù hợp…'),
+      );
+    if (_failed)
+      return Row(
+        children: [
+          const Expanded(
+            child: Text('Chưa tải được gợi ý. Bạn vẫn có thể chọn danh mục.'),
+          ),
+          TextButton(
+            onPressed: () => setState(_schedule),
+            child: const Text('Thử lại'),
+          ),
+        ],
+      );
+    final result = _result;
+    if (result == null) return const SizedBox.shrink();
+    final confident = result['needs_review'] == false;
+    final candidates = (result['candidates'] as List? ?? []).cast<Map>();
+    final options = confident && result['source'] == 'rule'
+        ? [
+            <String, dynamic>{'category': result['category']},
+          ]
+        : candidates;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: .06),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            confident
+                ? 'Danh mục đề xuất: ${widget.repository.categories[result['category']] ?? result['category']}'
+                : 'Cần bạn xác nhận danh mục',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          if (result['reason'] == 'conflicting_rules')
+            const Text(
+              'Các quy tắc của bạn đang chọn nhiều danh mục khác nhau.',
+            ),
+          if (options.isEmpty && result['reason'] != 'conflicting_rules')
+            const Text('Nội dung chưa đủ rõ. Hãy chọn danh mục phù hợp.'),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final item in options)
+                ActionChip(
+                  label: Text(
+                    widget.repository.categories[item['category']] ??
+                        item['category'].toString(),
+                  ),
+                  onPressed: () => widget.onSelected({
+                    'category': item['category'],
+                    'category_id': result['source'] == 'rule'
+                        ? result['custom_category_id']
+                        : null,
+                    'classification_fingerprint': result['fingerprint'],
+                  }),
+                ),
+            ],
+          ),
+          TextButton.icon(
+            icon: const Icon(Icons.info_outline, size: 16),
+            label: const Text('Cách phân loại'),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('Gợi ý danh mục'),
+                content: Text(
+                  result['source'] == 'svm'
+                      ? 'Mô hình SVM ${result['model_version']} học từ bộ nội dung tiếng Việt biên soạn để demo. Kết quả chưa đại diện cho độ chính xác trên sao kê thực tế. Điểm mô hình không phải phần trăm chắc chắn. Bạn có thể sửa danh mục bất cứ lúc nào.'
+                      : 'Ưu tiên quy tắc cá nhân. Khi mô hình chưa sẵn sàng, Sổ Mây dùng quy tắc từ khóa có sẵn. Giao dịch chưa rõ sẽ cần bạn xác nhận.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Đã hiểu'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

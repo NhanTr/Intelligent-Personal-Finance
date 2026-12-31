@@ -1,0 +1,1441 @@
+id,group_id,type,content,category,split,label_source
+food-00-0,food-00,expense,bún bò bữa trưa,food,test,authored_demo
+food-00-1,food-00,expense,BÚN BÒ BỮA TRƯA,food,test,authored_demo
+food-00-2,food-00,expense,bun bo bua trua,food,test,authored_demo
+food-00-3,food-00,expense,GD 123456789 bún bò bữa trưa,food,test,authored_demo
+food-00-4,food-00,expense,Nội dung: bún bò bữa trưa,food,test,authored_demo
+food-00-5,food-00,expense,bún bò bữa trưa theo hóa đơn 987654321,food,test,authored_demo
+food-01-0,food-01,expense,cơm văn phòng bữa trưa,food,validation,authored_demo
+food-01-1,food-01,expense,CƠM VĂN PHÒNG BỮA TRƯA,food,validation,authored_demo
+food-01-2,food-01,expense,com van phong bua trua,food,validation,authored_demo
+food-01-3,food-01,expense,GD 123456789 cơm văn phòng bữa trưa,food,validation,authored_demo
+food-01-4,food-01,expense,Nội dung: cơm văn phòng bữa trưa,food,validation,authored_demo
+food-01-5,food-01,expense,cơm văn phòng bữa trưa theo hóa đơn 987654321,food,validation,authored_demo
+food-02-0,food-02,expense,phở bò buổi sáng,food,validation,authored_demo
+food-02-1,food-02,expense,PHỞ BÒ BUỔI SÁNG,food,validation,authored_demo
+food-02-2,food-02,expense,pho bo buoi sang,food,validation,authored_demo
+food-02-3,food-02,expense,GD 123456789 phở bò buổi sáng,food,validation,authored_demo
+food-02-4,food-02,expense,Nội dung: phở bò buổi sáng,food,validation,authored_demo
+food-02-5,food-02,expense,phở bò buổi sáng theo hóa đơn 987654321,food,validation,authored_demo
+food-03-0,food-03,expense,bánh mì ăn sáng,food,test,authored_demo
+food-03-1,food-03,expense,BÁNH MÌ ĂN SÁNG,food,test,authored_demo
+food-03-2,food-03,expense,banh mi an sang,food,test,authored_demo
+food-03-3,food-03,expense,GD 123456789 bánh mì ăn sáng,food,test,authored_demo
+food-03-4,food-03,expense,Nội dung: bánh mì ăn sáng,food,test,authored_demo
+food-03-5,food-03,expense,bánh mì ăn sáng theo hóa đơn 987654321,food,test,authored_demo
+food-04-0,food-04,expense,trà sữa chiều nay,food,train,authored_demo
+food-04-1,food-04,expense,TRÀ SỮA CHIỀU NAY,food,train,authored_demo
+food-04-2,food-04,expense,tra sua chieu nay,food,train,authored_demo
+food-04-3,food-04,expense,GD 123456789 trà sữa chiều nay,food,train,authored_demo
+food-04-4,food-04,expense,Nội dung: trà sữa chiều nay,food,train,authored_demo
+food-04-5,food-04,expense,trà sữa chiều nay theo hóa đơn 987654321,food,train,authored_demo
+food-05-0,food-05,expense,cà phê sáng tại quán,food,train,authored_demo
+food-05-1,food-05,expense,CÀ PHÊ SÁNG TẠI QUÁN,food,train,authored_demo
+food-05-2,food-05,expense,ca phe sang tai quan,food,train,authored_demo
+food-05-3,food-05,expense,GD 123456789 cà phê sáng tại quán,food,train,authored_demo
+food-05-4,food-05,expense,Nội dung: cà phê sáng tại quán,food,train,authored_demo
+food-05-5,food-05,expense,cà phê sáng tại quán theo hóa đơn 987654321,food,train,authored_demo
+food-06-0,food-06,expense,ăn tối nhà hàng,food,train,authored_demo
+food-06-1,food-06,expense,ĂN TỐI NHÀ HÀNG,food,train,authored_demo
+food-06-2,food-06,expense,an toi nha hang,food,train,authored_demo
+food-06-3,food-06,expense,GD 123456789 ăn tối nhà hàng,food,train,authored_demo
+food-06-4,food-06,expense,Nội dung: ăn tối nhà hàng,food,train,authored_demo
+food-06-5,food-06,expense,ăn tối nhà hàng theo hóa đơn 987654321,food,train,authored_demo
+food-07-0,food-07,expense,đồ ăn giao tận nhà,food,test,authored_demo
+food-07-1,food-07,expense,ĐỒ ĂN GIAO TẬN NHÀ,food,test,authored_demo
+food-07-2,food-07,expense,do an giao tan nha,food,test,authored_demo
+food-07-3,food-07,expense,GD 123456789 đồ ăn giao tận nhà,food,test,authored_demo
+food-07-4,food-07,expense,Nội dung: đồ ăn giao tận nhà,food,test,authored_demo
+food-07-5,food-07,expense,đồ ăn giao tận nhà theo hóa đơn 987654321,food,test,authored_demo
+food-08-0,food-08,expense,bún chả ăn trưa,food,test,authored_demo
+food-08-1,food-08,expense,BÚN CHẢ ĂN TRƯA,food,test,authored_demo
+food-08-2,food-08,expense,bun cha an trua,food,test,authored_demo
+food-08-3,food-08,expense,GD 123456789 bún chả ăn trưa,food,test,authored_demo
+food-08-4,food-08,expense,Nội dung: bún chả ăn trưa,food,test,authored_demo
+food-08-5,food-08,expense,bún chả ăn trưa theo hóa đơn 987654321,food,test,authored_demo
+food-09-0,food-09,expense,cơm gà ăn tối,food,train,authored_demo
+food-09-1,food-09,expense,CƠM GÀ ĂN TỐI,food,train,authored_demo
+food-09-2,food-09,expense,com ga an toi,food,train,authored_demo
+food-09-3,food-09,expense,GD 123456789 cơm gà ăn tối,food,train,authored_demo
+food-09-4,food-09,expense,Nội dung: cơm gà ăn tối,food,train,authored_demo
+food-09-5,food-09,expense,cơm gà ăn tối theo hóa đơn 987654321,food,train,authored_demo
+food-10-0,food-10,expense,mì quảng bữa sáng,food,train,authored_demo
+food-10-1,food-10,expense,MÌ QUẢNG BỮA SÁNG,food,train,authored_demo
+food-10-2,food-10,expense,mi quang bua sang,food,train,authored_demo
+food-10-3,food-10,expense,GD 123456789 mì quảng bữa sáng,food,train,authored_demo
+food-10-4,food-10,expense,Nội dung: mì quảng bữa sáng,food,train,authored_demo
+food-10-5,food-10,expense,mì quảng bữa sáng theo hóa đơn 987654321,food,train,authored_demo
+food-11-0,food-11,expense,bánh cuốn ăn sáng,food,validation,authored_demo
+food-11-1,food-11,expense,BÁNH CUỐN ĂN SÁNG,food,validation,authored_demo
+food-11-2,food-11,expense,banh cuon an sang,food,validation,authored_demo
+food-11-3,food-11,expense,GD 123456789 bánh cuốn ăn sáng,food,validation,authored_demo
+food-11-4,food-11,expense,Nội dung: bánh cuốn ăn sáng,food,validation,authored_demo
+food-11-5,food-11,expense,bánh cuốn ăn sáng theo hóa đơn 987654321,food,validation,authored_demo
+food-12-0,food-12,expense,cafe mang đi,food,train,authored_demo
+food-12-1,food-12,expense,CAFE MANG ĐI,food,train,authored_demo
+food-12-2,food-12,expense,cafe mang di,food,train,authored_demo
+food-12-3,food-12,expense,GD 123456789 cafe mang đi,food,train,authored_demo
+food-12-4,food-12,expense,Nội dung: cafe mang đi,food,train,authored_demo
+food-12-5,food-12,expense,cafe mang đi theo hóa đơn 987654321,food,train,authored_demo
+food-13-0,food-13,expense,cơm phần tại căn tin,food,train,authored_demo
+food-13-1,food-13,expense,CƠM PHẦN TẠI CĂN TIN,food,train,authored_demo
+food-13-2,food-13,expense,com phan tai can tin,food,train,authored_demo
+food-13-3,food-13,expense,GD 123456789 cơm phần tại căn tin,food,train,authored_demo
+food-13-4,food-13,expense,Nội dung: cơm phần tại căn tin,food,train,authored_demo
+food-13-5,food-13,expense,cơm phần tại căn tin theo hóa đơn 987654321,food,train,authored_demo
+food-14-0,food-14,expense,lẩu cùng bạn bè,food,train,authored_demo
+food-14-1,food-14,expense,LẨU CÙNG BẠN BÈ,food,train,authored_demo
+food-14-2,food-14,expense,lau cung ban be,food,train,authored_demo
+food-14-3,food-14,expense,GD 123456789 lẩu cùng bạn bè,food,train,authored_demo
+food-14-4,food-14,expense,Nội dung: lẩu cùng bạn bè,food,train,authored_demo
+food-14-5,food-14,expense,lẩu cùng bạn bè theo hóa đơn 987654321,food,train,authored_demo
+food-15-0,food-15,expense,bánh ngọt ăn nhẹ,food,train,authored_demo
+food-15-1,food-15,expense,BÁNH NGỌT ĂN NHẸ,food,train,authored_demo
+food-15-2,food-15,expense,banh ngot an nhe,food,train,authored_demo
+food-15-3,food-15,expense,GD 123456789 bánh ngọt ăn nhẹ,food,train,authored_demo
+food-15-4,food-15,expense,Nội dung: bánh ngọt ăn nhẹ,food,train,authored_demo
+food-15-5,food-15,expense,bánh ngọt ăn nhẹ theo hóa đơn 987654321,food,train,authored_demo
+food-16-0,food-16,expense,nước uống tại quán,food,validation,authored_demo
+food-16-1,food-16,expense,NƯỚC UỐNG TẠI QUÁN,food,validation,authored_demo
+food-16-2,food-16,expense,nuoc uong tai quan,food,validation,authored_demo
+food-16-3,food-16,expense,GD 123456789 nước uống tại quán,food,validation,authored_demo
+food-16-4,food-16,expense,Nội dung: nước uống tại quán,food,validation,authored_demo
+food-16-5,food-16,expense,nước uống tại quán theo hóa đơn 987654321,food,validation,authored_demo
+food-17-0,food-17,expense,đặt suất ăn trưa,food,train,authored_demo
+food-17-1,food-17,expense,ĐẶT SUẤT ĂN TRƯA,food,train,authored_demo
+food-17-2,food-17,expense,dat suat an trua,food,train,authored_demo
+food-17-3,food-17,expense,GD 123456789 đặt suất ăn trưa,food,train,authored_demo
+food-17-4,food-17,expense,Nội dung: đặt suất ăn trưa,food,train,authored_demo
+food-17-5,food-17,expense,đặt suất ăn trưa theo hóa đơn 987654321,food,train,authored_demo
+food-18-0,food-18,expense,bữa tối quán chay,food,train,authored_demo
+food-18-1,food-18,expense,BỮA TỐI QUÁN CHAY,food,train,authored_demo
+food-18-2,food-18,expense,bua toi quan chay,food,train,authored_demo
+food-18-3,food-18,expense,GD 123456789 bữa tối quán chay,food,train,authored_demo
+food-18-4,food-18,expense,Nội dung: bữa tối quán chay,food,train,authored_demo
+food-18-5,food-18,expense,bữa tối quán chay theo hóa đơn 987654321,food,train,authored_demo
+food-19-0,food-19,expense,sữa chua tráng miệng,food,train,authored_demo
+food-19-1,food-19,expense,SỮA CHUA TRÁNG MIỆNG,food,train,authored_demo
+food-19-2,food-19,expense,sua chua trang mieng,food,train,authored_demo
+food-19-3,food-19,expense,GD 123456789 sữa chua tráng miệng,food,train,authored_demo
+food-19-4,food-19,expense,Nội dung: sữa chua tráng miệng,food,train,authored_demo
+food-19-5,food-19,expense,sữa chua tráng miệng theo hóa đơn 987654321,food,train,authored_demo
+transport-00-0,transport-00,expense,xăng xe máy,transport,test,authored_demo
+transport-00-1,transport-00,expense,XĂNG XE MÁY,transport,test,authored_demo
+transport-00-2,transport-00,expense,xang xe may,transport,test,authored_demo
+transport-00-3,transport-00,expense,GD 123456789 xăng xe máy,transport,test,authored_demo
+transport-00-4,transport-00,expense,Nội dung: xăng xe máy,transport,test,authored_demo
+transport-00-5,transport-00,expense,xăng xe máy theo hóa đơn 987654321,transport,test,authored_demo
+transport-01-0,transport-01,expense,vé xe buýt tháng,transport,validation,authored_demo
+transport-01-1,transport-01,expense,VÉ XE BUÝT THÁNG,transport,validation,authored_demo
+transport-01-2,transport-01,expense,ve xe buyt thang,transport,validation,authored_demo
+transport-01-3,transport-01,expense,GD 123456789 vé xe buýt tháng,transport,validation,authored_demo
+transport-01-4,transport-01,expense,Nội dung: vé xe buýt tháng,transport,validation,authored_demo
+transport-01-5,transport-01,expense,vé xe buýt tháng theo hóa đơn 987654321,transport,validation,authored_demo
+transport-02-0,transport-02,expense,taxi đi sân bay,transport,validation,authored_demo
+transport-02-1,transport-02,expense,TAXI ĐI SÂN BAY,transport,validation,authored_demo
+transport-02-2,transport-02,expense,taxi di san bay,transport,validation,authored_demo
+transport-02-3,transport-02,expense,GD 123456789 taxi đi sân bay,transport,validation,authored_demo
+transport-02-4,transport-02,expense,Nội dung: taxi đi sân bay,transport,validation,authored_demo
+transport-02-5,transport-02,expense,taxi đi sân bay theo hóa đơn 987654321,transport,validation,authored_demo
+transport-03-0,transport-03,expense,gửi xe tại bãi,transport,test,authored_demo
+transport-03-1,transport-03,expense,GỬI XE TẠI BÃI,transport,test,authored_demo
+transport-03-2,transport-03,expense,gui xe tai bai,transport,test,authored_demo
+transport-03-3,transport-03,expense,GD 123456789 gửi xe tại bãi,transport,test,authored_demo
+transport-03-4,transport-03,expense,Nội dung: gửi xe tại bãi,transport,test,authored_demo
+transport-03-5,transport-03,expense,gửi xe tại bãi theo hóa đơn 987654321,transport,test,authored_demo
+transport-04-0,transport-04,expense,vé tàu về quê,transport,train,authored_demo
+transport-04-1,transport-04,expense,VÉ TÀU VỀ QUÊ,transport,train,authored_demo
+transport-04-2,transport-04,expense,ve tau ve que,transport,train,authored_demo
+transport-04-3,transport-04,expense,GD 123456789 vé tàu về quê,transport,train,authored_demo
+transport-04-4,transport-04,expense,Nội dung: vé tàu về quê,transport,train,authored_demo
+transport-04-5,transport-04,expense,vé tàu về quê theo hóa đơn 987654321,transport,train,authored_demo
+transport-05-0,transport-05,expense,xe ôm đi làm,transport,train,authored_demo
+transport-05-1,transport-05,expense,XE ÔM ĐI LÀM,transport,train,authored_demo
+transport-05-2,transport-05,expense,xe om di lam,transport,train,authored_demo
+transport-05-3,transport-05,expense,GD 123456789 xe ôm đi làm,transport,train,authored_demo
+transport-05-4,transport-05,expense,Nội dung: xe ôm đi làm,transport,train,authored_demo
+transport-05-5,transport-05,expense,xe ôm đi làm theo hóa đơn 987654321,transport,train,authored_demo
+transport-06-0,transport-06,expense,phí đường bộ xe,transport,train,authored_demo
+transport-06-1,transport-06,expense,PHÍ ĐƯỜNG BỘ XE,transport,train,authored_demo
+transport-06-2,transport-06,expense,phi duong bo xe,transport,train,authored_demo
+transport-06-3,transport-06,expense,GD 123456789 phí đường bộ xe,transport,train,authored_demo
+transport-06-4,transport-06,expense,Nội dung: phí đường bộ xe,transport,train,authored_demo
+transport-06-5,transport-06,expense,phí đường bộ xe theo hóa đơn 987654321,transport,train,authored_demo
+transport-07-0,transport-07,expense,đổ dầu ô tô,transport,test,authored_demo
+transport-07-1,transport-07,expense,ĐỔ DẦU Ô TÔ,transport,test,authored_demo
+transport-07-2,transport-07,expense,do dau o to,transport,test,authored_demo
+transport-07-3,transport-07,expense,GD 123456789 đổ dầu ô tô,transport,test,authored_demo
+transport-07-4,transport-07,expense,Nội dung: đổ dầu ô tô,transport,test,authored_demo
+transport-07-5,transport-07,expense,đổ dầu ô tô theo hóa đơn 987654321,transport,test,authored_demo
+transport-08-0,transport-08,expense,vé xe khách liên tỉnh,transport,test,authored_demo
+transport-08-1,transport-08,expense,VÉ XE KHÁCH LIÊN TỈNH,transport,test,authored_demo
+transport-08-2,transport-08,expense,ve xe khach lien tinh,transport,test,authored_demo
+transport-08-3,transport-08,expense,GD 123456789 vé xe khách liên tỉnh,transport,test,authored_demo
+transport-08-4,transport-08,expense,Nội dung: vé xe khách liên tỉnh,transport,test,authored_demo
+transport-08-5,transport-08,expense,vé xe khách liên tỉnh theo hóa đơn 987654321,transport,test,authored_demo
+transport-09-0,transport-09,expense,phí đỗ xe tầng hầm,transport,train,authored_demo
+transport-09-1,transport-09,expense,PHÍ ĐỖ XE TẦNG HẦM,transport,train,authored_demo
+transport-09-2,transport-09,expense,phi do xe tang ham,transport,train,authored_demo
+transport-09-3,transport-09,expense,GD 123456789 phí đỗ xe tầng hầm,transport,train,authored_demo
+transport-09-4,transport-09,expense,Nội dung: phí đỗ xe tầng hầm,transport,train,authored_demo
+transport-09-5,transport-09,expense,phí đỗ xe tầng hầm theo hóa đơn 987654321,transport,train,authored_demo
+transport-10-0,transport-10,expense,chuyến xe công nghệ,transport,train,authored_demo
+transport-10-1,transport-10,expense,CHUYẾN XE CÔNG NGHỆ,transport,train,authored_demo
+transport-10-2,transport-10,expense,chuyen xe cong nghe,transport,train,authored_demo
+transport-10-3,transport-10,expense,GD 123456789 chuyến xe công nghệ,transport,train,authored_demo
+transport-10-4,transport-10,expense,Nội dung: chuyến xe công nghệ,transport,train,authored_demo
+transport-10-5,transport-10,expense,chuyến xe công nghệ theo hóa đơn 987654321,transport,train,authored_demo
+transport-11-0,transport-11,expense,cước taxi buổi tối,transport,validation,authored_demo
+transport-11-1,transport-11,expense,CƯỚC TAXI BUỔI TỐI,transport,validation,authored_demo
+transport-11-2,transport-11,expense,cuoc taxi buoi toi,transport,validation,authored_demo
+transport-11-3,transport-11,expense,GD 123456789 cước taxi buổi tối,transport,validation,authored_demo
+transport-11-4,transport-11,expense,Nội dung: cước taxi buổi tối,transport,validation,authored_demo
+transport-11-5,transport-11,expense,cước taxi buổi tối theo hóa đơn 987654321,transport,validation,authored_demo
+transport-12-0,transport-12,expense,vé tàu điện nội đô,transport,train,authored_demo
+transport-12-1,transport-12,expense,VÉ TÀU ĐIỆN NỘI ĐÔ,transport,train,authored_demo
+transport-12-2,transport-12,expense,ve tau dien noi do,transport,train,authored_demo
+transport-12-3,transport-12,expense,GD 123456789 vé tàu điện nội đô,transport,train,authored_demo
+transport-12-4,transport-12,expense,Nội dung: vé tàu điện nội đô,transport,train,authored_demo
+transport-12-5,transport-12,expense,vé tàu điện nội đô theo hóa đơn 987654321,transport,train,authored_demo
+transport-13-0,transport-13,expense,tiền xăng đi làm,transport,train,authored_demo
+transport-13-1,transport-13,expense,TIỀN XĂNG ĐI LÀM,transport,train,authored_demo
+transport-13-2,transport-13,expense,tien xang di lam,transport,train,authored_demo
+transport-13-3,transport-13,expense,GD 123456789 tiền xăng đi làm,transport,train,authored_demo
+transport-13-4,transport-13,expense,Nội dung: tiền xăng đi làm,transport,train,authored_demo
+transport-13-5,transport-13,expense,tiền xăng đi làm theo hóa đơn 987654321,transport,train,authored_demo
+transport-14-0,transport-14,expense,thuê xe đạp đi lại,transport,train,authored_demo
+transport-14-1,transport-14,expense,THUÊ XE ĐẠP ĐI LẠI,transport,train,authored_demo
+transport-14-2,transport-14,expense,thue xe dap di lai,transport,train,authored_demo
+transport-14-3,transport-14,expense,GD 123456789 thuê xe đạp đi lại,transport,train,authored_demo
+transport-14-4,transport-14,expense,Nội dung: thuê xe đạp đi lại,transport,train,authored_demo
+transport-14-5,transport-14,expense,thuê xe đạp đi lại theo hóa đơn 987654321,transport,train,authored_demo
+transport-15-0,transport-15,expense,phí cầu đường,transport,train,authored_demo
+transport-15-1,transport-15,expense,PHÍ CẦU ĐƯỜNG,transport,train,authored_demo
+transport-15-2,transport-15,expense,phi cau duong,transport,train,authored_demo
+transport-15-3,transport-15,expense,GD 123456789 phí cầu đường,transport,train,authored_demo
+transport-15-4,transport-15,expense,Nội dung: phí cầu đường,transport,train,authored_demo
+transport-15-5,transport-15,expense,phí cầu đường theo hóa đơn 987654321,transport,train,authored_demo
+transport-16-0,transport-16,expense,gửi xe máy tháng,transport,validation,authored_demo
+transport-16-1,transport-16,expense,GỬI XE MÁY THÁNG,transport,validation,authored_demo
+transport-16-2,transport-16,expense,gui xe may thang,transport,validation,authored_demo
+transport-16-3,transport-16,expense,GD 123456789 gửi xe máy tháng,transport,validation,authored_demo
+transport-16-4,transport-16,expense,Nội dung: gửi xe máy tháng,transport,validation,authored_demo
+transport-16-5,transport-16,expense,gửi xe máy tháng theo hóa đơn 987654321,transport,validation,authored_demo
+transport-17-0,transport-17,expense,vé xe bus đi học,transport,train,authored_demo
+transport-17-1,transport-17,expense,VÉ XE BUS ĐI HỌC,transport,train,authored_demo
+transport-17-2,transport-17,expense,ve xe bus di hoc,transport,train,authored_demo
+transport-17-3,transport-17,expense,GD 123456789 vé xe bus đi học,transport,train,authored_demo
+transport-17-4,transport-17,expense,Nội dung: vé xe bus đi học,transport,train,authored_demo
+transport-17-5,transport-17,expense,vé xe bus đi học theo hóa đơn 987654321,transport,train,authored_demo
+transport-18-0,transport-18,expense,nạp nhiên liệu xe,transport,train,authored_demo
+transport-18-1,transport-18,expense,NẠP NHIÊN LIỆU XE,transport,train,authored_demo
+transport-18-2,transport-18,expense,nap nhien lieu xe,transport,train,authored_demo
+transport-18-3,transport-18,expense,GD 123456789 nạp nhiên liệu xe,transport,train,authored_demo
+transport-18-4,transport-18,expense,Nội dung: nạp nhiên liệu xe,transport,train,authored_demo
+transport-18-5,transport-18,expense,nạp nhiên liệu xe theo hóa đơn 987654321,transport,train,authored_demo
+transport-19-0,transport-19,expense,vé xe về nhà,transport,train,authored_demo
+transport-19-1,transport-19,expense,VÉ XE VỀ NHÀ,transport,train,authored_demo
+transport-19-2,transport-19,expense,ve xe ve nha,transport,train,authored_demo
+transport-19-3,transport-19,expense,GD 123456789 vé xe về nhà,transport,train,authored_demo
+transport-19-4,transport-19,expense,Nội dung: vé xe về nhà,transport,train,authored_demo
+transport-19-5,transport-19,expense,vé xe về nhà theo hóa đơn 987654321,transport,train,authored_demo
+housing-00-0,housing-00,expense,tiền thuê nhà tháng này,housing,test,authored_demo
+housing-00-1,housing-00,expense,TIỀN THUÊ NHÀ THÁNG NÀY,housing,test,authored_demo
+housing-00-2,housing-00,expense,tien thue nha thang nay,housing,test,authored_demo
+housing-00-3,housing-00,expense,GD 123456789 tiền thuê nhà tháng này,housing,test,authored_demo
+housing-00-4,housing-00,expense,Nội dung: tiền thuê nhà tháng này,housing,test,authored_demo
+housing-00-5,housing-00,expense,tiền thuê nhà tháng này theo hóa đơn 987654321,housing,test,authored_demo
+housing-01-0,housing-01,expense,thuê phòng trọ,housing,validation,authored_demo
+housing-01-1,housing-01,expense,THUÊ PHÒNG TRỌ,housing,validation,authored_demo
+housing-01-2,housing-01,expense,thue phong tro,housing,validation,authored_demo
+housing-01-3,housing-01,expense,GD 123456789 thuê phòng trọ,housing,validation,authored_demo
+housing-01-4,housing-01,expense,Nội dung: thuê phòng trọ,housing,validation,authored_demo
+housing-01-5,housing-01,expense,thuê phòng trọ theo hóa đơn 987654321,housing,validation,authored_demo
+housing-02-0,housing-02,expense,cọc thuê căn hộ,housing,validation,authored_demo
+housing-02-1,housing-02,expense,CỌC THUÊ CĂN HỘ,housing,validation,authored_demo
+housing-02-2,housing-02,expense,coc thue can ho,housing,validation,authored_demo
+housing-02-3,housing-02,expense,GD 123456789 cọc thuê căn hộ,housing,validation,authored_demo
+housing-02-4,housing-02,expense,Nội dung: cọc thuê căn hộ,housing,validation,authored_demo
+housing-02-5,housing-02,expense,cọc thuê căn hộ theo hóa đơn 987654321,housing,validation,authored_demo
+housing-03-0,housing-03,expense,phí quản lý chung cư,housing,test,authored_demo
+housing-03-1,housing-03,expense,PHÍ QUẢN LÝ CHUNG CƯ,housing,test,authored_demo
+housing-03-2,housing-03,expense,phi quan ly chung cu,housing,test,authored_demo
+housing-03-3,housing-03,expense,GD 123456789 phí quản lý chung cư,housing,test,authored_demo
+housing-03-4,housing-03,expense,Nội dung: phí quản lý chung cư,housing,test,authored_demo
+housing-03-5,housing-03,expense,phí quản lý chung cư theo hóa đơn 987654321,housing,test,authored_demo
+housing-04-0,housing-04,expense,sửa mái nhà bị dột,housing,train,authored_demo
+housing-04-1,housing-04,expense,SỬA MÁI NHÀ BỊ DỘT,housing,train,authored_demo
+housing-04-2,housing-04,expense,sua mai nha bi dot,housing,train,authored_demo
+housing-04-3,housing-04,expense,GD 123456789 sửa mái nhà bị dột,housing,train,authored_demo
+housing-04-4,housing-04,expense,Nội dung: sửa mái nhà bị dột,housing,train,authored_demo
+housing-04-5,housing-04,expense,sửa mái nhà bị dột theo hóa đơn 987654321,housing,train,authored_demo
+housing-05-0,housing-05,expense,thuê căn hộ ở,housing,train,authored_demo
+housing-05-1,housing-05,expense,THUÊ CĂN HỘ Ở,housing,train,authored_demo
+housing-05-2,housing-05,expense,thue can ho o,housing,train,authored_demo
+housing-05-3,housing-05,expense,GD 123456789 thuê căn hộ ở,housing,train,authored_demo
+housing-05-4,housing-05,expense,Nội dung: thuê căn hộ ở,housing,train,authored_demo
+housing-05-5,housing-05,expense,thuê căn hộ ở theo hóa đơn 987654321,housing,train,authored_demo
+housing-06-0,housing-06,expense,tiền phòng trọ tháng tới,housing,train,authored_demo
+housing-06-1,housing-06,expense,TIỀN PHÒNG TRỌ THÁNG TỚI,housing,train,authored_demo
+housing-06-2,housing-06,expense,tien phong tro thang toi,housing,train,authored_demo
+housing-06-3,housing-06,expense,GD 123456789 tiền phòng trọ tháng tới,housing,train,authored_demo
+housing-06-4,housing-06,expense,Nội dung: tiền phòng trọ tháng tới,housing,train,authored_demo
+housing-06-5,housing-06,expense,tiền phòng trọ tháng tới theo hóa đơn 987654321,housing,train,authored_demo
+housing-07-0,housing-07,expense,phí bảo trì nhà ở,housing,test,authored_demo
+housing-07-1,housing-07,expense,PHÍ BẢO TRÌ NHÀ Ở,housing,test,authored_demo
+housing-07-2,housing-07,expense,phi bao tri nha o,housing,test,authored_demo
+housing-07-3,housing-07,expense,GD 123456789 phí bảo trì nhà ở,housing,test,authored_demo
+housing-07-4,housing-07,expense,Nội dung: phí bảo trì nhà ở,housing,test,authored_demo
+housing-07-5,housing-07,expense,phí bảo trì nhà ở theo hóa đơn 987654321,housing,test,authored_demo
+housing-08-0,housing-08,expense,sửa cửa nhà,housing,test,authored_demo
+housing-08-1,housing-08,expense,SỬA CỬA NHÀ,housing,test,authored_demo
+housing-08-2,housing-08,expense,sua cua nha,housing,test,authored_demo
+housing-08-3,housing-08,expense,GD 123456789 sửa cửa nhà,housing,test,authored_demo
+housing-08-4,housing-08,expense,Nội dung: sửa cửa nhà,housing,test,authored_demo
+housing-08-5,housing-08,expense,sửa cửa nhà theo hóa đơn 987654321,housing,test,authored_demo
+housing-09-0,housing-09,expense,sơn tường căn hộ,housing,train,authored_demo
+housing-09-1,housing-09,expense,SƠN TƯỜNG CĂN HỘ,housing,train,authored_demo
+housing-09-2,housing-09,expense,son tuong can ho,housing,train,authored_demo
+housing-09-3,housing-09,expense,GD 123456789 sơn tường căn hộ,housing,train,authored_demo
+housing-09-4,housing-09,expense,Nội dung: sơn tường căn hộ,housing,train,authored_demo
+housing-09-5,housing-09,expense,sơn tường căn hộ theo hóa đơn 987654321,housing,train,authored_demo
+housing-10-0,housing-10,expense,trả chủ nhà tiền thuê,housing,train,authored_demo
+housing-10-1,housing-10,expense,TRẢ CHỦ NHÀ TIỀN THUÊ,housing,train,authored_demo
+housing-10-2,housing-10,expense,tra chu nha tien thue,housing,train,authored_demo
+housing-10-3,housing-10,expense,GD 123456789 trả chủ nhà tiền thuê,housing,train,authored_demo
+housing-10-4,housing-10,expense,Nội dung: trả chủ nhà tiền thuê,housing,train,authored_demo
+housing-10-5,housing-10,expense,trả chủ nhà tiền thuê theo hóa đơn 987654321,housing,train,authored_demo
+housing-11-0,housing-11,expense,thuê chỗ ở tháng này,housing,validation,authored_demo
+housing-11-1,housing-11,expense,THUÊ CHỖ Ở THÁNG NÀY,housing,validation,authored_demo
+housing-11-2,housing-11,expense,thue cho o thang nay,housing,validation,authored_demo
+housing-11-3,housing-11,expense,GD 123456789 thuê chỗ ở tháng này,housing,validation,authored_demo
+housing-11-4,housing-11,expense,Nội dung: thuê chỗ ở tháng này,housing,validation,authored_demo
+housing-11-5,housing-11,expense,thuê chỗ ở tháng này theo hóa đơn 987654321,housing,validation,authored_demo
+housing-12-0,housing-12,expense,sửa đường ống trong nhà,housing,train,authored_demo
+housing-12-1,housing-12,expense,SỬA ĐƯỜNG ỐNG TRONG NHÀ,housing,train,authored_demo
+housing-12-2,housing-12,expense,sua duong ong trong nha,housing,train,authored_demo
+housing-12-3,housing-12,expense,GD 123456789 sửa đường ống trong nhà,housing,train,authored_demo
+housing-12-4,housing-12,expense,Nội dung: sửa đường ống trong nhà,housing,train,authored_demo
+housing-12-5,housing-12,expense,sửa đường ống trong nhà theo hóa đơn 987654321,housing,train,authored_demo
+housing-13-0,housing-13,expense,phí dịch vụ chung cư,housing,train,authored_demo
+housing-13-1,housing-13,expense,PHÍ DỊCH VỤ CHUNG CƯ,housing,train,authored_demo
+housing-13-2,housing-13,expense,phi dich vu chung cu,housing,train,authored_demo
+housing-13-3,housing-13,expense,GD 123456789 phí dịch vụ chung cư,housing,train,authored_demo
+housing-13-4,housing-13,expense,Nội dung: phí dịch vụ chung cư,housing,train,authored_demo
+housing-13-5,housing-13,expense,phí dịch vụ chung cư theo hóa đơn 987654321,housing,train,authored_demo
+housing-14-0,housing-14,expense,thuê phòng ở ký túc xá,housing,train,authored_demo
+housing-14-1,housing-14,expense,THUÊ PHÒNG Ở KÝ TÚC XÁ,housing,train,authored_demo
+housing-14-2,housing-14,expense,thue phong o ky tuc xa,housing,train,authored_demo
+housing-14-3,housing-14,expense,GD 123456789 thuê phòng ở ký túc xá,housing,train,authored_demo
+housing-14-4,housing-14,expense,Nội dung: thuê phòng ở ký túc xá,housing,train,authored_demo
+housing-14-5,housing-14,expense,thuê phòng ở ký túc xá theo hóa đơn 987654321,housing,train,authored_demo
+housing-15-0,housing-15,expense,đặt cọc nhà trọ,housing,train,authored_demo
+housing-15-1,housing-15,expense,ĐẶT CỌC NHÀ TRỌ,housing,train,authored_demo
+housing-15-2,housing-15,expense,dat coc nha tro,housing,train,authored_demo
+housing-15-3,housing-15,expense,GD 123456789 đặt cọc nhà trọ,housing,train,authored_demo
+housing-15-4,housing-15,expense,Nội dung: đặt cọc nhà trọ,housing,train,authored_demo
+housing-15-5,housing-15,expense,đặt cọc nhà trọ theo hóa đơn 987654321,housing,train,authored_demo
+housing-16-0,housing-16,expense,sửa chữa nhà ở,housing,validation,authored_demo
+housing-16-1,housing-16,expense,SỬA CHỮA NHÀ Ở,housing,validation,authored_demo
+housing-16-2,housing-16,expense,sua chua nha o,housing,validation,authored_demo
+housing-16-3,housing-16,expense,GD 123456789 sửa chữa nhà ở,housing,validation,authored_demo
+housing-16-4,housing-16,expense,Nội dung: sửa chữa nhà ở,housing,validation,authored_demo
+housing-16-5,housing-16,expense,sửa chữa nhà ở theo hóa đơn 987654321,housing,validation,authored_demo
+housing-17-0,housing-17,expense,bảo dưỡng căn hộ,housing,train,authored_demo
+housing-17-1,housing-17,expense,BẢO DƯỠNG CĂN HỘ,housing,train,authored_demo
+housing-17-2,housing-17,expense,bao duong can ho,housing,train,authored_demo
+housing-17-3,housing-17,expense,GD 123456789 bảo dưỡng căn hộ,housing,train,authored_demo
+housing-17-4,housing-17,expense,Nội dung: bảo dưỡng căn hộ,housing,train,authored_demo
+housing-17-5,housing-17,expense,bảo dưỡng căn hộ theo hóa đơn 987654321,housing,train,authored_demo
+housing-18-0,housing-18,expense,tiền thuê chỗ ở,housing,train,authored_demo
+housing-18-1,housing-18,expense,TIỀN THUÊ CHỖ Ở,housing,train,authored_demo
+housing-18-2,housing-18,expense,tien thue cho o,housing,train,authored_demo
+housing-18-3,housing-18,expense,GD 123456789 tiền thuê chỗ ở,housing,train,authored_demo
+housing-18-4,housing-18,expense,Nội dung: tiền thuê chỗ ở,housing,train,authored_demo
+housing-18-5,housing-18,expense,tiền thuê chỗ ở theo hóa đơn 987654321,housing,train,authored_demo
+housing-19-0,housing-19,expense,phí vệ sinh tòa nhà,housing,train,authored_demo
+housing-19-1,housing-19,expense,PHÍ VỆ SINH TÒA NHÀ,housing,train,authored_demo
+housing-19-2,housing-19,expense,phi ve sinh toa nha,housing,train,authored_demo
+housing-19-3,housing-19,expense,GD 123456789 phí vệ sinh tòa nhà,housing,train,authored_demo
+housing-19-4,housing-19,expense,Nội dung: phí vệ sinh tòa nhà,housing,train,authored_demo
+housing-19-5,housing-19,expense,phí vệ sinh tòa nhà theo hóa đơn 987654321,housing,train,authored_demo
+utilities-00-0,utilities-00,expense,tiền điện sinh hoạt,utilities,test,authored_demo
+utilities-00-1,utilities-00,expense,TIỀN ĐIỆN SINH HOẠT,utilities,test,authored_demo
+utilities-00-2,utilities-00,expense,tien dien sinh hoat,utilities,test,authored_demo
+utilities-00-3,utilities-00,expense,GD 123456789 tiền điện sinh hoạt,utilities,test,authored_demo
+utilities-00-4,utilities-00,expense,Nội dung: tiền điện sinh hoạt,utilities,test,authored_demo
+utilities-00-5,utilities-00,expense,tiền điện sinh hoạt theo hóa đơn 987654321,utilities,test,authored_demo
+utilities-01-0,utilities-01,expense,hóa đơn nước sinh hoạt,utilities,validation,authored_demo
+utilities-01-1,utilities-01,expense,HÓA ĐƠN NƯỚC SINH HOẠT,utilities,validation,authored_demo
+utilities-01-2,utilities-01,expense,hoa don nuoc sinh hoat,utilities,validation,authored_demo
+utilities-01-3,utilities-01,expense,GD 123456789 hóa đơn nước sinh hoạt,utilities,validation,authored_demo
+utilities-01-4,utilities-01,expense,Nội dung: hóa đơn nước sinh hoạt,utilities,validation,authored_demo
+utilities-01-5,utilities-01,expense,hóa đơn nước sinh hoạt theo hóa đơn 987654321,utilities,validation,authored_demo
+utilities-02-0,utilities-02,expense,cước internet tháng này,utilities,validation,authored_demo
+utilities-02-1,utilities-02,expense,CƯỚC INTERNET THÁNG NÀY,utilities,validation,authored_demo
+utilities-02-2,utilities-02,expense,cuoc internet thang nay,utilities,validation,authored_demo
+utilities-02-3,utilities-02,expense,GD 123456789 cước internet tháng này,utilities,validation,authored_demo
+utilities-02-4,utilities-02,expense,Nội dung: cước internet tháng này,utilities,validation,authored_demo
+utilities-02-5,utilities-02,expense,cước internet tháng này theo hóa đơn 987654321,utilities,validation,authored_demo
+utilities-03-0,utilities-03,expense,nạp cước điện thoại,utilities,test,authored_demo
+utilities-03-1,utilities-03,expense,NẠP CƯỚC ĐIỆN THOẠI,utilities,test,authored_demo
+utilities-03-2,utilities-03,expense,nap cuoc dien thoai,utilities,test,authored_demo
+utilities-03-3,utilities-03,expense,GD 123456789 nạp cước điện thoại,utilities,test,authored_demo
+utilities-03-4,utilities-03,expense,Nội dung: nạp cước điện thoại,utilities,test,authored_demo
+utilities-03-5,utilities-03,expense,nạp cước điện thoại theo hóa đơn 987654321,utilities,test,authored_demo
+utilities-04-0,utilities-04,expense,hóa đơn truyền hình cáp,utilities,train,authored_demo
+utilities-04-1,utilities-04,expense,HÓA ĐƠN TRUYỀN HÌNH CÁP,utilities,train,authored_demo
+utilities-04-2,utilities-04,expense,hoa don truyen hinh cap,utilities,train,authored_demo
+utilities-04-3,utilities-04,expense,GD 123456789 hóa đơn truyền hình cáp,utilities,train,authored_demo
+utilities-04-4,utilities-04,expense,Nội dung: hóa đơn truyền hình cáp,utilities,train,authored_demo
+utilities-04-5,utilities-04,expense,hóa đơn truyền hình cáp theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-05-0,utilities-05,expense,tiền gas nấu ăn,utilities,train,authored_demo
+utilities-05-1,utilities-05,expense,TIỀN GAS NẤU ĂN,utilities,train,authored_demo
+utilities-05-2,utilities-05,expense,tien gas nau an,utilities,train,authored_demo
+utilities-05-3,utilities-05,expense,GD 123456789 tiền gas nấu ăn,utilities,train,authored_demo
+utilities-05-4,utilities-05,expense,Nội dung: tiền gas nấu ăn,utilities,train,authored_demo
+utilities-05-5,utilities-05,expense,tiền gas nấu ăn theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-06-0,utilities-06,expense,gia hạn mạng internet,utilities,train,authored_demo
+utilities-06-1,utilities-06,expense,GIA HẠN MẠNG INTERNET,utilities,train,authored_demo
+utilities-06-2,utilities-06,expense,gia han mang internet,utilities,train,authored_demo
+utilities-06-3,utilities-06,expense,GD 123456789 gia hạn mạng internet,utilities,train,authored_demo
+utilities-06-4,utilities-06,expense,Nội dung: gia hạn mạng internet,utilities,train,authored_demo
+utilities-06-5,utilities-06,expense,gia hạn mạng internet theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-07-0,utilities-07,expense,đóng tiền nước sạch,utilities,test,authored_demo
+utilities-07-1,utilities-07,expense,ĐÓNG TIỀN NƯỚC SẠCH,utilities,test,authored_demo
+utilities-07-2,utilities-07,expense,dong tien nuoc sach,utilities,test,authored_demo
+utilities-07-3,utilities-07,expense,GD 123456789 đóng tiền nước sạch,utilities,test,authored_demo
+utilities-07-4,utilities-07,expense,Nội dung: đóng tiền nước sạch,utilities,test,authored_demo
+utilities-07-5,utilities-07,expense,đóng tiền nước sạch theo hóa đơn 987654321,utilities,test,authored_demo
+utilities-08-0,utilities-08,expense,thanh toán cước wifi,utilities,test,authored_demo
+utilities-08-1,utilities-08,expense,THANH TOÁN CƯỚC WIFI,utilities,test,authored_demo
+utilities-08-2,utilities-08,expense,thanh toan cuoc wifi,utilities,test,authored_demo
+utilities-08-3,utilities-08,expense,GD 123456789 thanh toán cước wifi,utilities,test,authored_demo
+utilities-08-4,utilities-08,expense,Nội dung: thanh toán cước wifi,utilities,test,authored_demo
+utilities-08-5,utilities-08,expense,thanh toán cước wifi theo hóa đơn 987654321,utilities,test,authored_demo
+utilities-09-0,utilities-09,expense,hóa đơn điện gia đình,utilities,train,authored_demo
+utilities-09-1,utilities-09,expense,HÓA ĐƠN ĐIỆN GIA ĐÌNH,utilities,train,authored_demo
+utilities-09-2,utilities-09,expense,hoa don dien gia dinh,utilities,train,authored_demo
+utilities-09-3,utilities-09,expense,GD 123456789 hóa đơn điện gia đình,utilities,train,authored_demo
+utilities-09-4,utilities-09,expense,Nội dung: hóa đơn điện gia đình,utilities,train,authored_demo
+utilities-09-5,utilities-09,expense,hóa đơn điện gia đình theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-10-0,utilities-10,expense,cước di động trả sau,utilities,train,authored_demo
+utilities-10-1,utilities-10,expense,CƯỚC DI ĐỘNG TRẢ SAU,utilities,train,authored_demo
+utilities-10-2,utilities-10,expense,cuoc di dong tra sau,utilities,train,authored_demo
+utilities-10-3,utilities-10,expense,GD 123456789 cước di động trả sau,utilities,train,authored_demo
+utilities-10-4,utilities-10,expense,Nội dung: cước di động trả sau,utilities,train,authored_demo
+utilities-10-5,utilities-10,expense,cước di động trả sau theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-11-0,utilities-11,expense,gói dữ liệu điện thoại,utilities,validation,authored_demo
+utilities-11-1,utilities-11,expense,GÓI DỮ LIỆU ĐIỆN THOẠI,utilities,validation,authored_demo
+utilities-11-2,utilities-11,expense,goi du lieu dien thoai,utilities,validation,authored_demo
+utilities-11-3,utilities-11,expense,GD 123456789 gói dữ liệu điện thoại,utilities,validation,authored_demo
+utilities-11-4,utilities-11,expense,Nội dung: gói dữ liệu điện thoại,utilities,validation,authored_demo
+utilities-11-5,utilities-11,expense,gói dữ liệu điện thoại theo hóa đơn 987654321,utilities,validation,authored_demo
+utilities-12-0,utilities-12,expense,phí mạng cáp quang,utilities,train,authored_demo
+utilities-12-1,utilities-12,expense,PHÍ MẠNG CÁP QUANG,utilities,train,authored_demo
+utilities-12-2,utilities-12,expense,phi mang cap quang,utilities,train,authored_demo
+utilities-12-3,utilities-12,expense,GD 123456789 phí mạng cáp quang,utilities,train,authored_demo
+utilities-12-4,utilities-12,expense,Nội dung: phí mạng cáp quang,utilities,train,authored_demo
+utilities-12-5,utilities-12,expense,phí mạng cáp quang theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-13-0,utilities-13,expense,tiền nước chung cư,utilities,train,authored_demo
+utilities-13-1,utilities-13,expense,TIỀN NƯỚC CHUNG CƯ,utilities,train,authored_demo
+utilities-13-2,utilities-13,expense,tien nuoc chung cu,utilities,train,authored_demo
+utilities-13-3,utilities-13,expense,GD 123456789 tiền nước chung cư,utilities,train,authored_demo
+utilities-13-4,utilities-13,expense,Nội dung: tiền nước chung cư,utilities,train,authored_demo
+utilities-13-5,utilities-13,expense,tiền nước chung cư theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-14-0,utilities-14,expense,nạp điện thoại trả trước,utilities,train,authored_demo
+utilities-14-1,utilities-14,expense,NẠP ĐIỆN THOẠI TRẢ TRƯỚC,utilities,train,authored_demo
+utilities-14-2,utilities-14,expense,nap dien thoai tra truoc,utilities,train,authored_demo
+utilities-14-3,utilities-14,expense,GD 123456789 nạp điện thoại trả trước,utilities,train,authored_demo
+utilities-14-4,utilities-14,expense,Nội dung: nạp điện thoại trả trước,utilities,train,authored_demo
+utilities-14-5,utilities-14,expense,nạp điện thoại trả trước theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-15-0,utilities-15,expense,đóng cước truyền hình,utilities,train,authored_demo
+utilities-15-1,utilities-15,expense,ĐÓNG CƯỚC TRUYỀN HÌNH,utilities,train,authored_demo
+utilities-15-2,utilities-15,expense,dong cuoc truyen hinh,utilities,train,authored_demo
+utilities-15-3,utilities-15,expense,GD 123456789 đóng cước truyền hình,utilities,train,authored_demo
+utilities-15-4,utilities-15,expense,Nội dung: đóng cước truyền hình,utilities,train,authored_demo
+utilities-15-5,utilities-15,expense,đóng cước truyền hình theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-16-0,utilities-16,expense,tiền điện tháng trước,utilities,validation,authored_demo
+utilities-16-1,utilities-16,expense,TIỀN ĐIỆN THÁNG TRƯỚC,utilities,validation,authored_demo
+utilities-16-2,utilities-16,expense,tien dien thang truoc,utilities,validation,authored_demo
+utilities-16-3,utilities-16,expense,GD 123456789 tiền điện tháng trước,utilities,validation,authored_demo
+utilities-16-4,utilities-16,expense,Nội dung: tiền điện tháng trước,utilities,validation,authored_demo
+utilities-16-5,utilities-16,expense,tiền điện tháng trước theo hóa đơn 987654321,utilities,validation,authored_demo
+utilities-17-0,utilities-17,expense,gia hạn gói wifi,utilities,train,authored_demo
+utilities-17-1,utilities-17,expense,GIA HẠN GÓI WIFI,utilities,train,authored_demo
+utilities-17-2,utilities-17,expense,gia han goi wifi,utilities,train,authored_demo
+utilities-17-3,utilities-17,expense,GD 123456789 gia hạn gói wifi,utilities,train,authored_demo
+utilities-17-4,utilities-17,expense,Nội dung: gia hạn gói wifi,utilities,train,authored_demo
+utilities-17-5,utilities-17,expense,gia hạn gói wifi theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-18-0,utilities-18,expense,đổi bình gas gia đình,utilities,train,authored_demo
+utilities-18-1,utilities-18,expense,ĐỔI BÌNH GAS GIA ĐÌNH,utilities,train,authored_demo
+utilities-18-2,utilities-18,expense,doi binh gas gia dinh,utilities,train,authored_demo
+utilities-18-3,utilities-18,expense,GD 123456789 đổi bình gas gia đình,utilities,train,authored_demo
+utilities-18-4,utilities-18,expense,Nội dung: đổi bình gas gia đình,utilities,train,authored_demo
+utilities-18-5,utilities-18,expense,đổi bình gas gia đình theo hóa đơn 987654321,utilities,train,authored_demo
+utilities-19-0,utilities-19,expense,cước viễn thông tháng này,utilities,train,authored_demo
+utilities-19-1,utilities-19,expense,CƯỚC VIỄN THÔNG THÁNG NÀY,utilities,train,authored_demo
+utilities-19-2,utilities-19,expense,cuoc vien thong thang nay,utilities,train,authored_demo
+utilities-19-3,utilities-19,expense,GD 123456789 cước viễn thông tháng này,utilities,train,authored_demo
+utilities-19-4,utilities-19,expense,Nội dung: cước viễn thông tháng này,utilities,train,authored_demo
+utilities-19-5,utilities-19,expense,cước viễn thông tháng này theo hóa đơn 987654321,utilities,train,authored_demo
+shopping-00-0,shopping-00,expense,mua áo sơ mi,shopping,test,authored_demo
+shopping-00-1,shopping-00,expense,MUA ÁO SƠ MI,shopping,test,authored_demo
+shopping-00-2,shopping-00,expense,mua ao so mi,shopping,test,authored_demo
+shopping-00-3,shopping-00,expense,GD 123456789 mua áo sơ mi,shopping,test,authored_demo
+shopping-00-4,shopping-00,expense,Nội dung: mua áo sơ mi,shopping,test,authored_demo
+shopping-00-5,shopping-00,expense,mua áo sơ mi theo hóa đơn 987654321,shopping,test,authored_demo
+shopping-01-0,shopping-01,expense,mua quần jeans,shopping,validation,authored_demo
+shopping-01-1,shopping-01,expense,MUA QUẦN JEANS,shopping,validation,authored_demo
+shopping-01-2,shopping-01,expense,mua quan jeans,shopping,validation,authored_demo
+shopping-01-3,shopping-01,expense,GD 123456789 mua quần jeans,shopping,validation,authored_demo
+shopping-01-4,shopping-01,expense,Nội dung: mua quần jeans,shopping,validation,authored_demo
+shopping-01-5,shopping-01,expense,mua quần jeans theo hóa đơn 987654321,shopping,validation,authored_demo
+shopping-02-0,shopping-02,expense,đặt đôi giày thể thao,shopping,validation,authored_demo
+shopping-02-1,shopping-02,expense,ĐẶT ĐÔI GIÀY THỂ THAO,shopping,validation,authored_demo
+shopping-02-2,shopping-02,expense,dat doi giay the thao,shopping,validation,authored_demo
+shopping-02-3,shopping-02,expense,GD 123456789 đặt đôi giày thể thao,shopping,validation,authored_demo
+shopping-02-4,shopping-02,expense,Nội dung: đặt đôi giày thể thao,shopping,validation,authored_demo
+shopping-02-5,shopping-02,expense,đặt đôi giày thể thao theo hóa đơn 987654321,shopping,validation,authored_demo
+shopping-03-0,shopping-03,expense,mua túi xách,shopping,test,authored_demo
+shopping-03-1,shopping-03,expense,MUA TÚI XÁCH,shopping,test,authored_demo
+shopping-03-2,shopping-03,expense,mua tui xach,shopping,test,authored_demo
+shopping-03-3,shopping-03,expense,GD 123456789 mua túi xách,shopping,test,authored_demo
+shopping-03-4,shopping-03,expense,Nội dung: mua túi xách,shopping,test,authored_demo
+shopping-03-5,shopping-03,expense,mua túi xách theo hóa đơn 987654321,shopping,test,authored_demo
+shopping-04-0,shopping-04,expense,mua bàn phím máy tính,shopping,train,authored_demo
+shopping-04-1,shopping-04,expense,MUA BÀN PHÍM MÁY TÍNH,shopping,train,authored_demo
+shopping-04-2,shopping-04,expense,mua ban phim may tinh,shopping,train,authored_demo
+shopping-04-3,shopping-04,expense,GD 123456789 mua bàn phím máy tính,shopping,train,authored_demo
+shopping-04-4,shopping-04,expense,Nội dung: mua bàn phím máy tính,shopping,train,authored_demo
+shopping-04-5,shopping-04,expense,mua bàn phím máy tính theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-05-0,shopping-05,expense,đặt tai nghe bluetooth,shopping,train,authored_demo
+shopping-05-1,shopping-05,expense,ĐẶT TAI NGHE BLUETOOTH,shopping,train,authored_demo
+shopping-05-2,shopping-05,expense,dat tai nghe bluetooth,shopping,train,authored_demo
+shopping-05-3,shopping-05,expense,GD 123456789 đặt tai nghe bluetooth,shopping,train,authored_demo
+shopping-05-4,shopping-05,expense,Nội dung: đặt tai nghe bluetooth,shopping,train,authored_demo
+shopping-05-5,shopping-05,expense,đặt tai nghe bluetooth theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-06-0,shopping-06,expense,mua đồ gia dụng,shopping,train,authored_demo
+shopping-06-1,shopping-06,expense,MUA ĐỒ GIA DỤNG,shopping,train,authored_demo
+shopping-06-2,shopping-06,expense,mua do gia dung,shopping,train,authored_demo
+shopping-06-3,shopping-06,expense,GD 123456789 mua đồ gia dụng,shopping,train,authored_demo
+shopping-06-4,shopping-06,expense,Nội dung: mua đồ gia dụng,shopping,train,authored_demo
+shopping-06-5,shopping-06,expense,mua đồ gia dụng theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-07-0,shopping-07,expense,mua mỹ phẩm dưỡng da,shopping,test,authored_demo
+shopping-07-1,shopping-07,expense,MUA MỸ PHẨM DƯỠNG DA,shopping,test,authored_demo
+shopping-07-2,shopping-07,expense,mua my pham duong da,shopping,test,authored_demo
+shopping-07-3,shopping-07,expense,GD 123456789 mua mỹ phẩm dưỡng da,shopping,test,authored_demo
+shopping-07-4,shopping-07,expense,Nội dung: mua mỹ phẩm dưỡng da,shopping,test,authored_demo
+shopping-07-5,shopping-07,expense,mua mỹ phẩm dưỡng da theo hóa đơn 987654321,shopping,test,authored_demo
+shopping-08-0,shopping-08,expense,đặt hàng quần áo,shopping,test,authored_demo
+shopping-08-1,shopping-08,expense,ĐẶT HÀNG QUẦN ÁO,shopping,test,authored_demo
+shopping-08-2,shopping-08,expense,dat hang quan ao,shopping,test,authored_demo
+shopping-08-3,shopping-08,expense,GD 123456789 đặt hàng quần áo,shopping,test,authored_demo
+shopping-08-4,shopping-08,expense,Nội dung: đặt hàng quần áo,shopping,test,authored_demo
+shopping-08-5,shopping-08,expense,đặt hàng quần áo theo hóa đơn 987654321,shopping,test,authored_demo
+shopping-09-0,shopping-09,expense,mua đồng hồ đeo tay,shopping,train,authored_demo
+shopping-09-1,shopping-09,expense,MUA ĐỒNG HỒ ĐEO TAY,shopping,train,authored_demo
+shopping-09-2,shopping-09,expense,mua dong ho deo tay,shopping,train,authored_demo
+shopping-09-3,shopping-09,expense,GD 123456789 mua đồng hồ đeo tay,shopping,train,authored_demo
+shopping-09-4,shopping-09,expense,Nội dung: mua đồng hồ đeo tay,shopping,train,authored_demo
+shopping-09-5,shopping-09,expense,mua đồng hồ đeo tay theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-10-0,shopping-10,expense,mua nồi cơm điện,shopping,train,authored_demo
+shopping-10-1,shopping-10,expense,MUA NỒI CƠM ĐIỆN,shopping,train,authored_demo
+shopping-10-2,shopping-10,expense,mua noi com dien,shopping,train,authored_demo
+shopping-10-3,shopping-10,expense,GD 123456789 mua nồi cơm điện,shopping,train,authored_demo
+shopping-10-4,shopping-10,expense,Nội dung: mua nồi cơm điện,shopping,train,authored_demo
+shopping-10-5,shopping-10,expense,mua nồi cơm điện theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-11-0,shopping-11,expense,mua chuột máy tính,shopping,validation,authored_demo
+shopping-11-1,shopping-11,expense,MUA CHUỘT MÁY TÍNH,shopping,validation,authored_demo
+shopping-11-2,shopping-11,expense,mua chuot may tinh,shopping,validation,authored_demo
+shopping-11-3,shopping-11,expense,GD 123456789 mua chuột máy tính,shopping,validation,authored_demo
+shopping-11-4,shopping-11,expense,Nội dung: mua chuột máy tính,shopping,validation,authored_demo
+shopping-11-5,shopping-11,expense,mua chuột máy tính theo hóa đơn 987654321,shopping,validation,authored_demo
+shopping-12-0,shopping-12,expense,mua áo khoác,shopping,train,authored_demo
+shopping-12-1,shopping-12,expense,MUA ÁO KHOÁC,shopping,train,authored_demo
+shopping-12-2,shopping-12,expense,mua ao khoac,shopping,train,authored_demo
+shopping-12-3,shopping-12,expense,GD 123456789 mua áo khoác,shopping,train,authored_demo
+shopping-12-4,shopping-12,expense,Nội dung: mua áo khoác,shopping,train,authored_demo
+shopping-12-5,shopping-12,expense,mua áo khoác theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-13-0,shopping-13,expense,mua giày đi làm,shopping,train,authored_demo
+shopping-13-1,shopping-13,expense,MUA GIÀY ĐI LÀM,shopping,train,authored_demo
+shopping-13-2,shopping-13,expense,mua giay di lam,shopping,train,authored_demo
+shopping-13-3,shopping-13,expense,GD 123456789 mua giày đi làm,shopping,train,authored_demo
+shopping-13-4,shopping-13,expense,Nội dung: mua giày đi làm,shopping,train,authored_demo
+shopping-13-5,shopping-13,expense,mua giày đi làm theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-14-0,shopping-14,expense,đặt kệ để đồ,shopping,train,authored_demo
+shopping-14-1,shopping-14,expense,ĐẶT KỆ ĐỂ ĐỒ,shopping,train,authored_demo
+shopping-14-2,shopping-14,expense,dat ke de do,shopping,train,authored_demo
+shopping-14-3,shopping-14,expense,GD 123456789 đặt kệ để đồ,shopping,train,authored_demo
+shopping-14-4,shopping-14,expense,Nội dung: đặt kệ để đồ,shopping,train,authored_demo
+shopping-14-5,shopping-14,expense,đặt kệ để đồ theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-15-0,shopping-15,expense,mua điện thoại mới,shopping,train,authored_demo
+shopping-15-1,shopping-15,expense,MUA ĐIỆN THOẠI MỚI,shopping,train,authored_demo
+shopping-15-2,shopping-15,expense,mua dien thoai moi,shopping,train,authored_demo
+shopping-15-3,shopping-15,expense,GD 123456789 mua điện thoại mới,shopping,train,authored_demo
+shopping-15-4,shopping-15,expense,Nội dung: mua điện thoại mới,shopping,train,authored_demo
+shopping-15-5,shopping-15,expense,mua điện thoại mới theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-16-0,shopping-16,expense,mua váy dự tiệc,shopping,validation,authored_demo
+shopping-16-1,shopping-16,expense,MUA VÁY DỰ TIỆC,shopping,validation,authored_demo
+shopping-16-2,shopping-16,expense,mua vay du tiec,shopping,validation,authored_demo
+shopping-16-3,shopping-16,expense,GD 123456789 mua váy dự tiệc,shopping,validation,authored_demo
+shopping-16-4,shopping-16,expense,Nội dung: mua váy dự tiệc,shopping,validation,authored_demo
+shopping-16-5,shopping-16,expense,mua váy dự tiệc theo hóa đơn 987654321,shopping,validation,authored_demo
+shopping-17-0,shopping-17,expense,mua vali du lịch,shopping,train,authored_demo
+shopping-17-1,shopping-17,expense,MUA VALI DU LỊCH,shopping,train,authored_demo
+shopping-17-2,shopping-17,expense,mua vali du lich,shopping,train,authored_demo
+shopping-17-3,shopping-17,expense,GD 123456789 mua vali du lịch,shopping,train,authored_demo
+shopping-17-4,shopping-17,expense,Nội dung: mua vali du lịch,shopping,train,authored_demo
+shopping-17-5,shopping-17,expense,mua vali du lịch theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-18-0,shopping-18,expense,đặt kem chống nắng,shopping,train,authored_demo
+shopping-18-1,shopping-18,expense,ĐẶT KEM CHỐNG NẮNG,shopping,train,authored_demo
+shopping-18-2,shopping-18,expense,dat kem chong nang,shopping,train,authored_demo
+shopping-18-3,shopping-18,expense,GD 123456789 đặt kem chống nắng,shopping,train,authored_demo
+shopping-18-4,shopping-18,expense,Nội dung: đặt kem chống nắng,shopping,train,authored_demo
+shopping-18-5,shopping-18,expense,đặt kem chống nắng theo hóa đơn 987654321,shopping,train,authored_demo
+shopping-19-0,shopping-19,expense,mua khăn tắm mới,shopping,train,authored_demo
+shopping-19-1,shopping-19,expense,MUA KHĂN TẮM MỚI,shopping,train,authored_demo
+shopping-19-2,shopping-19,expense,mua khan tam moi,shopping,train,authored_demo
+shopping-19-3,shopping-19,expense,GD 123456789 mua khăn tắm mới,shopping,train,authored_demo
+shopping-19-4,shopping-19,expense,Nội dung: mua khăn tắm mới,shopping,train,authored_demo
+shopping-19-5,shopping-19,expense,mua khăn tắm mới theo hóa đơn 987654321,shopping,train,authored_demo
+entertainment-00-0,entertainment-00,expense,vé xem phim tối nay,entertainment,test,authored_demo
+entertainment-00-1,entertainment-00,expense,VÉ XEM PHIM TỐI NAY,entertainment,test,authored_demo
+entertainment-00-2,entertainment-00,expense,ve xem phim toi nay,entertainment,test,authored_demo
+entertainment-00-3,entertainment-00,expense,GD 123456789 vé xem phim tối nay,entertainment,test,authored_demo
+entertainment-00-4,entertainment-00,expense,Nội dung: vé xem phim tối nay,entertainment,test,authored_demo
+entertainment-00-5,entertainment-00,expense,vé xem phim tối nay theo hóa đơn 987654321,entertainment,test,authored_demo
+entertainment-01-0,entertainment-01,expense,gia hạn netflix,entertainment,validation,authored_demo
+entertainment-01-1,entertainment-01,expense,GIA HẠN NETFLIX,entertainment,validation,authored_demo
+entertainment-01-2,entertainment-01,expense,gia han netflix,entertainment,validation,authored_demo
+entertainment-01-3,entertainment-01,expense,GD 123456789 gia hạn netflix,entertainment,validation,authored_demo
+entertainment-01-4,entertainment-01,expense,Nội dung: gia hạn netflix,entertainment,validation,authored_demo
+entertainment-01-5,entertainment-01,expense,gia hạn netflix theo hóa đơn 987654321,entertainment,validation,authored_demo
+entertainment-02-0,entertainment-02,expense,vé ca nhạc cuối tuần,entertainment,validation,authored_demo
+entertainment-02-1,entertainment-02,expense,VÉ CA NHẠC CUỐI TUẦN,entertainment,validation,authored_demo
+entertainment-02-2,entertainment-02,expense,ve ca nhac cuoi tuan,entertainment,validation,authored_demo
+entertainment-02-3,entertainment-02,expense,GD 123456789 vé ca nhạc cuối tuần,entertainment,validation,authored_demo
+entertainment-02-4,entertainment-02,expense,Nội dung: vé ca nhạc cuối tuần,entertainment,validation,authored_demo
+entertainment-02-5,entertainment-02,expense,vé ca nhạc cuối tuần theo hóa đơn 987654321,entertainment,validation,authored_demo
+entertainment-03-0,entertainment-03,expense,vé công viên giải trí,entertainment,test,authored_demo
+entertainment-03-1,entertainment-03,expense,VÉ CÔNG VIÊN GIẢI TRÍ,entertainment,test,authored_demo
+entertainment-03-2,entertainment-03,expense,ve cong vien giai tri,entertainment,test,authored_demo
+entertainment-03-3,entertainment-03,expense,GD 123456789 vé công viên giải trí,entertainment,test,authored_demo
+entertainment-03-4,entertainment-03,expense,Nội dung: vé công viên giải trí,entertainment,test,authored_demo
+entertainment-03-5,entertainment-03,expense,vé công viên giải trí theo hóa đơn 987654321,entertainment,test,authored_demo
+entertainment-04-0,entertainment-04,expense,nạp game giải trí,entertainment,train,authored_demo
+entertainment-04-1,entertainment-04,expense,NẠP GAME GIẢI TRÍ,entertainment,train,authored_demo
+entertainment-04-2,entertainment-04,expense,nap game giai tri,entertainment,train,authored_demo
+entertainment-04-3,entertainment-04,expense,GD 123456789 nạp game giải trí,entertainment,train,authored_demo
+entertainment-04-4,entertainment-04,expense,Nội dung: nạp game giải trí,entertainment,train,authored_demo
+entertainment-04-5,entertainment-04,expense,nạp game giải trí theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-05-0,entertainment-05,expense,thuê sân bóng cuối tuần,entertainment,train,authored_demo
+entertainment-05-1,entertainment-05,expense,THUÊ SÂN BÓNG CUỐI TUẦN,entertainment,train,authored_demo
+entertainment-05-2,entertainment-05,expense,thue san bong cuoi tuan,entertainment,train,authored_demo
+entertainment-05-3,entertainment-05,expense,GD 123456789 thuê sân bóng cuối tuần,entertainment,train,authored_demo
+entertainment-05-4,entertainment-05,expense,Nội dung: thuê sân bóng cuối tuần,entertainment,train,authored_demo
+entertainment-05-5,entertainment-05,expense,thuê sân bóng cuối tuần theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-06-0,entertainment-06,expense,vé bảo tàng tham quan,entertainment,train,authored_demo
+entertainment-06-1,entertainment-06,expense,VÉ BẢO TÀNG THAM QUAN,entertainment,train,authored_demo
+entertainment-06-2,entertainment-06,expense,ve bao tang tham quan,entertainment,train,authored_demo
+entertainment-06-3,entertainment-06,expense,GD 123456789 vé bảo tàng tham quan,entertainment,train,authored_demo
+entertainment-06-4,entertainment-06,expense,Nội dung: vé bảo tàng tham quan,entertainment,train,authored_demo
+entertainment-06-5,entertainment-06,expense,vé bảo tàng tham quan theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-07-0,entertainment-07,expense,dịch vụ nghe nhạc trực tuyến,entertainment,test,authored_demo
+entertainment-07-1,entertainment-07,expense,DỊCH VỤ NGHE NHẠC TRỰC TUYẾN,entertainment,test,authored_demo
+entertainment-07-2,entertainment-07,expense,dich vu nghe nhac truc tuyen,entertainment,test,authored_demo
+entertainment-07-3,entertainment-07,expense,GD 123456789 dịch vụ nghe nhạc trực tuyến,entertainment,test,authored_demo
+entertainment-07-4,entertainment-07,expense,Nội dung: dịch vụ nghe nhạc trực tuyến,entertainment,test,authored_demo
+entertainment-07-5,entertainment-07,expense,dịch vụ nghe nhạc trực tuyến theo hóa đơn 987654321,entertainment,test,authored_demo
+entertainment-08-0,entertainment-08,expense,karaoke cùng bạn bè,entertainment,test,authored_demo
+entertainment-08-1,entertainment-08,expense,KARAOKE CÙNG BẠN BÈ,entertainment,test,authored_demo
+entertainment-08-2,entertainment-08,expense,karaoke cung ban be,entertainment,test,authored_demo
+entertainment-08-3,entertainment-08,expense,GD 123456789 karaoke cùng bạn bè,entertainment,test,authored_demo
+entertainment-08-4,entertainment-08,expense,Nội dung: karaoke cùng bạn bè,entertainment,test,authored_demo
+entertainment-08-5,entertainment-08,expense,karaoke cùng bạn bè theo hóa đơn 987654321,entertainment,test,authored_demo
+entertainment-09-0,entertainment-09,expense,vé xem kịch,entertainment,train,authored_demo
+entertainment-09-1,entertainment-09,expense,VÉ XEM KỊCH,entertainment,train,authored_demo
+entertainment-09-2,entertainment-09,expense,ve xem kich,entertainment,train,authored_demo
+entertainment-09-3,entertainment-09,expense,GD 123456789 vé xem kịch,entertainment,train,authored_demo
+entertainment-09-4,entertainment-09,expense,Nội dung: vé xem kịch,entertainment,train,authored_demo
+entertainment-09-5,entertainment-09,expense,vé xem kịch theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-10-0,entertainment-10,expense,vé triển lãm nghệ thuật,entertainment,train,authored_demo
+entertainment-10-1,entertainment-10,expense,VÉ TRIỂN LÃM NGHỆ THUẬT,entertainment,train,authored_demo
+entertainment-10-2,entertainment-10,expense,ve trien lam nghe thuat,entertainment,train,authored_demo
+entertainment-10-3,entertainment-10,expense,GD 123456789 vé triển lãm nghệ thuật,entertainment,train,authored_demo
+entertainment-10-4,entertainment-10,expense,Nội dung: vé triển lãm nghệ thuật,entertainment,train,authored_demo
+entertainment-10-5,entertainment-10,expense,vé triển lãm nghệ thuật theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-11-0,entertainment-11,expense,phim trực tuyến tháng này,entertainment,validation,authored_demo
+entertainment-11-1,entertainment-11,expense,PHIM TRỰC TUYẾN THÁNG NÀY,entertainment,validation,authored_demo
+entertainment-11-2,entertainment-11,expense,phim truc tuyen thang nay,entertainment,validation,authored_demo
+entertainment-11-3,entertainment-11,expense,GD 123456789 phim trực tuyến tháng này,entertainment,validation,authored_demo
+entertainment-11-4,entertainment-11,expense,Nội dung: phim trực tuyến tháng này,entertainment,validation,authored_demo
+entertainment-11-5,entertainment-11,expense,phim trực tuyến tháng này theo hóa đơn 987654321,entertainment,validation,authored_demo
+entertainment-12-0,entertainment-12,expense,mua trò chơi điện tử,entertainment,train,authored_demo
+entertainment-12-1,entertainment-12,expense,MUA TRÒ CHƠI ĐIỆN TỬ,entertainment,train,authored_demo
+entertainment-12-2,entertainment-12,expense,mua tro choi dien tu,entertainment,train,authored_demo
+entertainment-12-3,entertainment-12,expense,GD 123456789 mua trò chơi điện tử,entertainment,train,authored_demo
+entertainment-12-4,entertainment-12,expense,Nội dung: mua trò chơi điện tử,entertainment,train,authored_demo
+entertainment-12-5,entertainment-12,expense,mua trò chơi điện tử theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-13-0,entertainment-13,expense,vé xem biểu diễn,entertainment,train,authored_demo
+entertainment-13-1,entertainment-13,expense,VÉ XEM BIỂU DIỄN,entertainment,train,authored_demo
+entertainment-13-2,entertainment-13,expense,ve xem bieu dien,entertainment,train,authored_demo
+entertainment-13-3,entertainment-13,expense,GD 123456789 vé xem biểu diễn,entertainment,train,authored_demo
+entertainment-13-4,entertainment-13,expense,Nội dung: vé xem biểu diễn,entertainment,train,authored_demo
+entertainment-13-5,entertainment-13,expense,vé xem biểu diễn theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-14-0,entertainment-14,expense,đăng ký spotify,entertainment,train,authored_demo
+entertainment-14-1,entertainment-14,expense,ĐĂNG KÝ SPOTIFY,entertainment,train,authored_demo
+entertainment-14-2,entertainment-14,expense,dang ky spotify,entertainment,train,authored_demo
+entertainment-14-3,entertainment-14,expense,GD 123456789 đăng ký spotify,entertainment,train,authored_demo
+entertainment-14-4,entertainment-14,expense,Nội dung: đăng ký spotify,entertainment,train,authored_demo
+entertainment-14-5,entertainment-14,expense,đăng ký spotify theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-15-0,entertainment-15,expense,vé khu vui chơi,entertainment,train,authored_demo
+entertainment-15-1,entertainment-15,expense,VÉ KHU VUI CHƠI,entertainment,train,authored_demo
+entertainment-15-2,entertainment-15,expense,ve khu vui choi,entertainment,train,authored_demo
+entertainment-15-3,entertainment-15,expense,GD 123456789 vé khu vui chơi,entertainment,train,authored_demo
+entertainment-15-4,entertainment-15,expense,Nội dung: vé khu vui chơi,entertainment,train,authored_demo
+entertainment-15-5,entertainment-15,expense,vé khu vui chơi theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-16-0,entertainment-16,expense,chơi bowling cuối tuần,entertainment,validation,authored_demo
+entertainment-16-1,entertainment-16,expense,CHƠI BOWLING CUỐI TUẦN,entertainment,validation,authored_demo
+entertainment-16-2,entertainment-16,expense,choi bowling cuoi tuan,entertainment,validation,authored_demo
+entertainment-16-3,entertainment-16,expense,GD 123456789 chơi bowling cuối tuần,entertainment,validation,authored_demo
+entertainment-16-4,entertainment-16,expense,Nội dung: chơi bowling cuối tuần,entertainment,validation,authored_demo
+entertainment-16-5,entertainment-16,expense,chơi bowling cuối tuần theo hóa đơn 987654321,entertainment,validation,authored_demo
+entertainment-17-0,entertainment-17,expense,vé rạp chiếu phim,entertainment,train,authored_demo
+entertainment-17-1,entertainment-17,expense,VÉ RẠP CHIẾU PHIM,entertainment,train,authored_demo
+entertainment-17-2,entertainment-17,expense,ve rap chieu phim,entertainment,train,authored_demo
+entertainment-17-3,entertainment-17,expense,GD 123456789 vé rạp chiếu phim,entertainment,train,authored_demo
+entertainment-17-4,entertainment-17,expense,Nội dung: vé rạp chiếu phim,entertainment,train,authored_demo
+entertainment-17-5,entertainment-17,expense,vé rạp chiếu phim theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-18-0,entertainment-18,expense,dịch vụ giải trí trực tuyến,entertainment,train,authored_demo
+entertainment-18-1,entertainment-18,expense,DỊCH VỤ GIẢI TRÍ TRỰC TUYẾN,entertainment,train,authored_demo
+entertainment-18-2,entertainment-18,expense,dich vu giai tri truc tuyen,entertainment,train,authored_demo
+entertainment-18-3,entertainment-18,expense,GD 123456789 dịch vụ giải trí trực tuyến,entertainment,train,authored_demo
+entertainment-18-4,entertainment-18,expense,Nội dung: dịch vụ giải trí trực tuyến,entertainment,train,authored_demo
+entertainment-18-5,entertainment-18,expense,dịch vụ giải trí trực tuyến theo hóa đơn 987654321,entertainment,train,authored_demo
+entertainment-19-0,entertainment-19,expense,vé hòa nhạc tối nay,entertainment,train,authored_demo
+entertainment-19-1,entertainment-19,expense,VÉ HÒA NHẠC TỐI NAY,entertainment,train,authored_demo
+entertainment-19-2,entertainment-19,expense,ve hoa nhac toi nay,entertainment,train,authored_demo
+entertainment-19-3,entertainment-19,expense,GD 123456789 vé hòa nhạc tối nay,entertainment,train,authored_demo
+entertainment-19-4,entertainment-19,expense,Nội dung: vé hòa nhạc tối nay,entertainment,train,authored_demo
+entertainment-19-5,entertainment-19,expense,vé hòa nhạc tối nay theo hóa đơn 987654321,entertainment,train,authored_demo
+health-00-0,health-00,expense,khám bệnh tại phòng khám,health,test,authored_demo
+health-00-1,health-00,expense,KHÁM BỆNH TẠI PHÒNG KHÁM,health,test,authored_demo
+health-00-2,health-00,expense,kham benh tai phong kham,health,test,authored_demo
+health-00-3,health-00,expense,GD 123456789 khám bệnh tại phòng khám,health,test,authored_demo
+health-00-4,health-00,expense,Nội dung: khám bệnh tại phòng khám,health,test,authored_demo
+health-00-5,health-00,expense,khám bệnh tại phòng khám theo hóa đơn 987654321,health,test,authored_demo
+health-01-0,health-01,expense,mua thuốc theo đơn,health,validation,authored_demo
+health-01-1,health-01,expense,MUA THUỐC THEO ĐƠN,health,validation,authored_demo
+health-01-2,health-01,expense,mua thuoc theo don,health,validation,authored_demo
+health-01-3,health-01,expense,GD 123456789 mua thuốc theo đơn,health,validation,authored_demo
+health-01-4,health-01,expense,Nội dung: mua thuốc theo đơn,health,validation,authored_demo
+health-01-5,health-01,expense,mua thuốc theo đơn theo hóa đơn 987654321,health,validation,authored_demo
+health-02-0,health-02,expense,viện phí điều trị,health,validation,authored_demo
+health-02-1,health-02,expense,VIỆN PHÍ ĐIỀU TRỊ,health,validation,authored_demo
+health-02-2,health-02,expense,vien phi dieu tri,health,validation,authored_demo
+health-02-3,health-02,expense,GD 123456789 viện phí điều trị,health,validation,authored_demo
+health-02-4,health-02,expense,Nội dung: viện phí điều trị,health,validation,authored_demo
+health-02-5,health-02,expense,viện phí điều trị theo hóa đơn 987654321,health,validation,authored_demo
+health-03-0,health-03,expense,xét nghiệm máu,health,test,authored_demo
+health-03-1,health-03,expense,XÉT NGHIỆM MÁU,health,test,authored_demo
+health-03-2,health-03,expense,xet nghiem mau,health,test,authored_demo
+health-03-3,health-03,expense,GD 123456789 xét nghiệm máu,health,test,authored_demo
+health-03-4,health-03,expense,Nội dung: xét nghiệm máu,health,test,authored_demo
+health-03-5,health-03,expense,xét nghiệm máu theo hóa đơn 987654321,health,test,authored_demo
+health-04-0,health-04,expense,khám răng định kỳ,health,train,authored_demo
+health-04-1,health-04,expense,KHÁM RĂNG ĐỊNH KỲ,health,train,authored_demo
+health-04-2,health-04,expense,kham rang dinh ky,health,train,authored_demo
+health-04-3,health-04,expense,GD 123456789 khám răng định kỳ,health,train,authored_demo
+health-04-4,health-04,expense,Nội dung: khám răng định kỳ,health,train,authored_demo
+health-04-5,health-04,expense,khám răng định kỳ theo hóa đơn 987654321,health,train,authored_demo
+health-05-0,health-05,expense,tiêm vaccine,health,train,authored_demo
+health-05-1,health-05,expense,TIÊM VACCINE,health,train,authored_demo
+health-05-2,health-05,expense,tiem vaccine,health,train,authored_demo
+health-05-3,health-05,expense,GD 123456789 tiêm vaccine,health,train,authored_demo
+health-05-4,health-05,expense,Nội dung: tiêm vaccine,health,train,authored_demo
+health-05-5,health-05,expense,tiêm vaccine theo hóa đơn 987654321,health,train,authored_demo
+health-06-0,health-06,expense,mua thuốc nhà thuốc,health,train,authored_demo
+health-06-1,health-06,expense,MUA THUỐC NHÀ THUỐC,health,train,authored_demo
+health-06-2,health-06,expense,mua thuoc nha thuoc,health,train,authored_demo
+health-06-3,health-06,expense,GD 123456789 mua thuốc nhà thuốc,health,train,authored_demo
+health-06-4,health-06,expense,Nội dung: mua thuốc nhà thuốc,health,train,authored_demo
+health-06-5,health-06,expense,mua thuốc nhà thuốc theo hóa đơn 987654321,health,train,authored_demo
+health-07-0,health-07,expense,khám sức khỏe tổng quát,health,test,authored_demo
+health-07-1,health-07,expense,KHÁM SỨC KHỎE TỔNG QUÁT,health,test,authored_demo
+health-07-2,health-07,expense,kham suc khoe tong quat,health,test,authored_demo
+health-07-3,health-07,expense,GD 123456789 khám sức khỏe tổng quát,health,test,authored_demo
+health-07-4,health-07,expense,Nội dung: khám sức khỏe tổng quát,health,test,authored_demo
+health-07-5,health-07,expense,khám sức khỏe tổng quát theo hóa đơn 987654321,health,test,authored_demo
+health-08-0,health-08,expense,chụp x quang,health,test,authored_demo
+health-08-1,health-08,expense,CHỤP X QUANG,health,test,authored_demo
+health-08-2,health-08,expense,chup x quang,health,test,authored_demo
+health-08-3,health-08,expense,GD 123456789 chụp x quang,health,test,authored_demo
+health-08-4,health-08,expense,Nội dung: chụp x quang,health,test,authored_demo
+health-08-5,health-08,expense,chụp x quang theo hóa đơn 987654321,health,test,authored_demo
+health-09-0,health-09,expense,vật lý trị liệu,health,train,authored_demo
+health-09-1,health-09,expense,VẬT LÝ TRỊ LIỆU,health,train,authored_demo
+health-09-2,health-09,expense,vat ly tri lieu,health,train,authored_demo
+health-09-3,health-09,expense,GD 123456789 vật lý trị liệu,health,train,authored_demo
+health-09-4,health-09,expense,Nội dung: vật lý trị liệu,health,train,authored_demo
+health-09-5,health-09,expense,vật lý trị liệu theo hóa đơn 987654321,health,train,authored_demo
+health-10-0,health-10,expense,thuốc điều trị cảm,health,train,authored_demo
+health-10-1,health-10,expense,THUỐC ĐIỀU TRỊ CẢM,health,train,authored_demo
+health-10-2,health-10,expense,thuoc dieu tri cam,health,train,authored_demo
+health-10-3,health-10,expense,GD 123456789 thuốc điều trị cảm,health,train,authored_demo
+health-10-4,health-10,expense,Nội dung: thuốc điều trị cảm,health,train,authored_demo
+health-10-5,health-10,expense,thuốc điều trị cảm theo hóa đơn 987654321,health,train,authored_demo
+health-11-0,health-11,expense,khám mắt đo thị lực,health,validation,authored_demo
+health-11-1,health-11,expense,KHÁM MẮT ĐO THỊ LỰC,health,validation,authored_demo
+health-11-2,health-11,expense,kham mat do thi luc,health,validation,authored_demo
+health-11-3,health-11,expense,GD 123456789 khám mắt đo thị lực,health,validation,authored_demo
+health-11-4,health-11,expense,Nội dung: khám mắt đo thị lực,health,validation,authored_demo
+health-11-5,health-11,expense,khám mắt đo thị lực theo hóa đơn 987654321,health,validation,authored_demo
+health-12-0,health-12,expense,chi phí bệnh viện,health,train,authored_demo
+health-12-1,health-12,expense,CHI PHÍ BỆNH VIỆN,health,train,authored_demo
+health-12-2,health-12,expense,chi phi benh vien,health,train,authored_demo
+health-12-3,health-12,expense,GD 123456789 chi phí bệnh viện,health,train,authored_demo
+health-12-4,health-12,expense,Nội dung: chi phí bệnh viện,health,train,authored_demo
+health-12-5,health-12,expense,chi phí bệnh viện theo hóa đơn 987654321,health,train,authored_demo
+health-13-0,health-13,expense,đóng tiền khám bác sĩ,health,train,authored_demo
+health-13-1,health-13,expense,ĐÓNG TIỀN KHÁM BÁC SĨ,health,train,authored_demo
+health-13-2,health-13,expense,dong tien kham bac si,health,train,authored_demo
+health-13-3,health-13,expense,GD 123456789 đóng tiền khám bác sĩ,health,train,authored_demo
+health-13-4,health-13,expense,Nội dung: đóng tiền khám bác sĩ,health,train,authored_demo
+health-13-5,health-13,expense,đóng tiền khám bác sĩ theo hóa đơn 987654321,health,train,authored_demo
+health-14-0,health-14,expense,mua dụng cụ y tế,health,train,authored_demo
+health-14-1,health-14,expense,MUA DỤNG CỤ Y TẾ,health,train,authored_demo
+health-14-2,health-14,expense,mua dung cu y te,health,train,authored_demo
+health-14-3,health-14,expense,GD 123456789 mua dụng cụ y tế,health,train,authored_demo
+health-14-4,health-14,expense,Nội dung: mua dụng cụ y tế,health,train,authored_demo
+health-14-5,health-14,expense,mua dụng cụ y tế theo hóa đơn 987654321,health,train,authored_demo
+health-15-0,health-15,expense,điều trị nha khoa,health,train,authored_demo
+health-15-1,health-15,expense,ĐIỀU TRỊ NHA KHOA,health,train,authored_demo
+health-15-2,health-15,expense,dieu tri nha khoa,health,train,authored_demo
+health-15-3,health-15,expense,GD 123456789 điều trị nha khoa,health,train,authored_demo
+health-15-4,health-15,expense,Nội dung: điều trị nha khoa,health,train,authored_demo
+health-15-5,health-15,expense,điều trị nha khoa theo hóa đơn 987654321,health,train,authored_demo
+health-16-0,health-16,expense,xét nghiệm tại bệnh viện,health,validation,authored_demo
+health-16-1,health-16,expense,XÉT NGHIỆM TẠI BỆNH VIỆN,health,validation,authored_demo
+health-16-2,health-16,expense,xet nghiem tai benh vien,health,validation,authored_demo
+health-16-3,health-16,expense,GD 123456789 xét nghiệm tại bệnh viện,health,validation,authored_demo
+health-16-4,health-16,expense,Nội dung: xét nghiệm tại bệnh viện,health,validation,authored_demo
+health-16-5,health-16,expense,xét nghiệm tại bệnh viện theo hóa đơn 987654321,health,validation,authored_demo
+health-17-0,health-17,expense,thuốc đau dạ dày,health,train,authored_demo
+health-17-1,health-17,expense,THUỐC ĐAU DẠ DÀY,health,train,authored_demo
+health-17-2,health-17,expense,thuoc dau da day,health,train,authored_demo
+health-17-3,health-17,expense,GD 123456789 thuốc đau dạ dày,health,train,authored_demo
+health-17-4,health-17,expense,Nội dung: thuốc đau dạ dày,health,train,authored_demo
+health-17-5,health-17,expense,thuốc đau dạ dày theo hóa đơn 987654321,health,train,authored_demo
+health-18-0,health-18,expense,khám chuyên khoa,health,train,authored_demo
+health-18-1,health-18,expense,KHÁM CHUYÊN KHOA,health,train,authored_demo
+health-18-2,health-18,expense,kham chuyen khoa,health,train,authored_demo
+health-18-3,health-18,expense,GD 123456789 khám chuyên khoa,health,train,authored_demo
+health-18-4,health-18,expense,Nội dung: khám chuyên khoa,health,train,authored_demo
+health-18-5,health-18,expense,khám chuyên khoa theo hóa đơn 987654321,health,train,authored_demo
+health-19-0,health-19,expense,tiền giường bệnh,health,train,authored_demo
+health-19-1,health-19,expense,TIỀN GIƯỜNG BỆNH,health,train,authored_demo
+health-19-2,health-19,expense,tien giuong benh,health,train,authored_demo
+health-19-3,health-19,expense,GD 123456789 tiền giường bệnh,health,train,authored_demo
+health-19-4,health-19,expense,Nội dung: tiền giường bệnh,health,train,authored_demo
+health-19-5,health-19,expense,tiền giường bệnh theo hóa đơn 987654321,health,train,authored_demo
+education-00-0,education-00,expense,học phí đại học,education,test,authored_demo
+education-00-1,education-00,expense,HỌC PHÍ ĐẠI HỌC,education,test,authored_demo
+education-00-2,education-00,expense,hoc phi dai hoc,education,test,authored_demo
+education-00-3,education-00,expense,GD 123456789 học phí đại học,education,test,authored_demo
+education-00-4,education-00,expense,Nội dung: học phí đại học,education,test,authored_demo
+education-00-5,education-00,expense,học phí đại học theo hóa đơn 987654321,education,test,authored_demo
+education-01-0,education-01,expense,khóa học tiếng anh,education,validation,authored_demo
+education-01-1,education-01,expense,KHÓA HỌC TIẾNG ANH,education,validation,authored_demo
+education-01-2,education-01,expense,khoa hoc tieng anh,education,validation,authored_demo
+education-01-3,education-01,expense,GD 123456789 khóa học tiếng anh,education,validation,authored_demo
+education-01-4,education-01,expense,Nội dung: khóa học tiếng anh,education,validation,authored_demo
+education-01-5,education-01,expense,khóa học tiếng anh theo hóa đơn 987654321,education,validation,authored_demo
+education-02-0,education-02,expense,mua giáo trình học tập,education,validation,authored_demo
+education-02-1,education-02,expense,MUA GIÁO TRÌNH HỌC TẬP,education,validation,authored_demo
+education-02-2,education-02,expense,mua giao trinh hoc tap,education,validation,authored_demo
+education-02-3,education-02,expense,GD 123456789 mua giáo trình học tập,education,validation,authored_demo
+education-02-4,education-02,expense,Nội dung: mua giáo trình học tập,education,validation,authored_demo
+education-02-5,education-02,expense,mua giáo trình học tập theo hóa đơn 987654321,education,validation,authored_demo
+education-03-0,education-03,expense,lệ phí thi chứng chỉ,education,test,authored_demo
+education-03-1,education-03,expense,LỆ PHÍ THI CHỨNG CHỈ,education,test,authored_demo
+education-03-2,education-03,expense,le phi thi chung chi,education,test,authored_demo
+education-03-3,education-03,expense,GD 123456789 lệ phí thi chứng chỉ,education,test,authored_demo
+education-03-4,education-03,expense,Nội dung: lệ phí thi chứng chỉ,education,test,authored_demo
+education-03-5,education-03,expense,lệ phí thi chứng chỉ theo hóa đơn 987654321,education,test,authored_demo
+education-04-0,education-04,expense,học phí trung tâm ngoại ngữ,education,train,authored_demo
+education-04-1,education-04,expense,HỌC PHÍ TRUNG TÂM NGOẠI NGỮ,education,train,authored_demo
+education-04-2,education-04,expense,hoc phi trung tam ngoai ngu,education,train,authored_demo
+education-04-3,education-04,expense,GD 123456789 học phí trung tâm ngoại ngữ,education,train,authored_demo
+education-04-4,education-04,expense,Nội dung: học phí trung tâm ngoại ngữ,education,train,authored_demo
+education-04-5,education-04,expense,học phí trung tâm ngoại ngữ theo hóa đơn 987654321,education,train,authored_demo
+education-05-0,education-05,expense,mua sách luyện thi,education,train,authored_demo
+education-05-1,education-05,expense,MUA SÁCH LUYỆN THI,education,train,authored_demo
+education-05-2,education-05,expense,mua sach luyen thi,education,train,authored_demo
+education-05-3,education-05,expense,GD 123456789 mua sách luyện thi,education,train,authored_demo
+education-05-4,education-05,expense,Nội dung: mua sách luyện thi,education,train,authored_demo
+education-05-5,education-05,expense,mua sách luyện thi theo hóa đơn 987654321,education,train,authored_demo
+education-06-0,education-06,expense,khóa học lập trình,education,train,authored_demo
+education-06-1,education-06,expense,KHÓA HỌC LẬP TRÌNH,education,train,authored_demo
+education-06-2,education-06,expense,khoa hoc lap trinh,education,train,authored_demo
+education-06-3,education-06,expense,GD 123456789 khóa học lập trình,education,train,authored_demo
+education-06-4,education-06,expense,Nội dung: khóa học lập trình,education,train,authored_demo
+education-06-5,education-06,expense,khóa học lập trình theo hóa đơn 987654321,education,train,authored_demo
+education-07-0,education-07,expense,đăng ký lớp kỹ năng,education,test,authored_demo
+education-07-1,education-07,expense,ĐĂNG KÝ LỚP KỸ NĂNG,education,test,authored_demo
+education-07-2,education-07,expense,dang ky lop ky nang,education,test,authored_demo
+education-07-3,education-07,expense,GD 123456789 đăng ký lớp kỹ năng,education,test,authored_demo
+education-07-4,education-07,expense,Nội dung: đăng ký lớp kỹ năng,education,test,authored_demo
+education-07-5,education-07,expense,đăng ký lớp kỹ năng theo hóa đơn 987654321,education,test,authored_demo
+education-08-0,education-08,expense,tiền học thêm,education,test,authored_demo
+education-08-1,education-08,expense,TIỀN HỌC THÊM,education,test,authored_demo
+education-08-2,education-08,expense,tien hoc them,education,test,authored_demo
+education-08-3,education-08,expense,GD 123456789 tiền học thêm,education,test,authored_demo
+education-08-4,education-08,expense,Nội dung: tiền học thêm,education,test,authored_demo
+education-08-5,education-08,expense,tiền học thêm theo hóa đơn 987654321,education,test,authored_demo
+education-09-0,education-09,expense,lệ phí thi học kỳ,education,train,authored_demo
+education-09-1,education-09,expense,LỆ PHÍ THI HỌC KỲ,education,train,authored_demo
+education-09-2,education-09,expense,le phi thi hoc ky,education,train,authored_demo
+education-09-3,education-09,expense,GD 123456789 lệ phí thi học kỳ,education,train,authored_demo
+education-09-4,education-09,expense,Nội dung: lệ phí thi học kỳ,education,train,authored_demo
+education-09-5,education-09,expense,lệ phí thi học kỳ theo hóa đơn 987654321,education,train,authored_demo
+education-10-0,education-10,expense,học phí cao học,education,train,authored_demo
+education-10-1,education-10,expense,HỌC PHÍ CAO HỌC,education,train,authored_demo
+education-10-2,education-10,expense,hoc phi cao hoc,education,train,authored_demo
+education-10-3,education-10,expense,GD 123456789 học phí cao học,education,train,authored_demo
+education-10-4,education-10,expense,Nội dung: học phí cao học,education,train,authored_demo
+education-10-5,education-10,expense,học phí cao học theo hóa đơn 987654321,education,train,authored_demo
+education-11-0,education-11,expense,khóa đào tạo nghề,education,validation,authored_demo
+education-11-1,education-11,expense,KHÓA ĐÀO TẠO NGHỀ,education,validation,authored_demo
+education-11-2,education-11,expense,khoa dao tao nghe,education,validation,authored_demo
+education-11-3,education-11,expense,GD 123456789 khóa đào tạo nghề,education,validation,authored_demo
+education-11-4,education-11,expense,Nội dung: khóa đào tạo nghề,education,validation,authored_demo
+education-11-5,education-11,expense,khóa đào tạo nghề theo hóa đơn 987654321,education,validation,authored_demo
+education-12-0,education-12,expense,mua tài liệu môn học,education,train,authored_demo
+education-12-1,education-12,expense,MUA TÀI LIỆU MÔN HỌC,education,train,authored_demo
+education-12-2,education-12,expense,mua tai lieu mon hoc,education,train,authored_demo
+education-12-3,education-12,expense,GD 123456789 mua tài liệu môn học,education,train,authored_demo
+education-12-4,education-12,expense,Nội dung: mua tài liệu môn học,education,train,authored_demo
+education-12-5,education-12,expense,mua tài liệu môn học theo hóa đơn 987654321,education,train,authored_demo
+education-13-0,education-13,expense,đăng ký thi tiếng anh,education,train,authored_demo
+education-13-1,education-13,expense,ĐĂNG KÝ THI TIẾNG ANH,education,train,authored_demo
+education-13-2,education-13,expense,dang ky thi tieng anh,education,train,authored_demo
+education-13-3,education-13,expense,GD 123456789 đăng ký thi tiếng anh,education,train,authored_demo
+education-13-4,education-13,expense,Nội dung: đăng ký thi tiếng anh,education,train,authored_demo
+education-13-5,education-13,expense,đăng ký thi tiếng anh theo hóa đơn 987654321,education,train,authored_demo
+education-14-0,education-14,expense,học phí trường học,education,train,authored_demo
+education-14-1,education-14,expense,HỌC PHÍ TRƯỜNG HỌC,education,train,authored_demo
+education-14-2,education-14,expense,hoc phi truong hoc,education,train,authored_demo
+education-14-3,education-14,expense,GD 123456789 học phí trường học,education,train,authored_demo
+education-14-4,education-14,expense,Nội dung: học phí trường học,education,train,authored_demo
+education-14-5,education-14,expense,học phí trường học theo hóa đơn 987654321,education,train,authored_demo
+education-15-0,education-15,expense,lớp luyện thi chứng chỉ,education,train,authored_demo
+education-15-1,education-15,expense,LỚP LUYỆN THI CHỨNG CHỈ,education,train,authored_demo
+education-15-2,education-15,expense,lop luyen thi chung chi,education,train,authored_demo
+education-15-3,education-15,expense,GD 123456789 lớp luyện thi chứng chỉ,education,train,authored_demo
+education-15-4,education-15,expense,Nội dung: lớp luyện thi chứng chỉ,education,train,authored_demo
+education-15-5,education-15,expense,lớp luyện thi chứng chỉ theo hóa đơn 987654321,education,train,authored_demo
+education-16-0,education-16,expense,mua sách giáo khoa,education,validation,authored_demo
+education-16-1,education-16,expense,MUA SÁCH GIÁO KHOA,education,validation,authored_demo
+education-16-2,education-16,expense,mua sach giao khoa,education,validation,authored_demo
+education-16-3,education-16,expense,GD 123456789 mua sách giáo khoa,education,validation,authored_demo
+education-16-4,education-16,expense,Nội dung: mua sách giáo khoa,education,validation,authored_demo
+education-16-5,education-16,expense,mua sách giáo khoa theo hóa đơn 987654321,education,validation,authored_demo
+education-17-0,education-17,expense,khóa học thiết kế,education,train,authored_demo
+education-17-1,education-17,expense,KHÓA HỌC THIẾT KẾ,education,train,authored_demo
+education-17-2,education-17,expense,khoa hoc thiet ke,education,train,authored_demo
+education-17-3,education-17,expense,GD 123456789 khóa học thiết kế,education,train,authored_demo
+education-17-4,education-17,expense,Nội dung: khóa học thiết kế,education,train,authored_demo
+education-17-5,education-17,expense,khóa học thiết kế theo hóa đơn 987654321,education,train,authored_demo
+education-18-0,education-18,expense,lệ phí nhập học,education,train,authored_demo
+education-18-1,education-18,expense,LỆ PHÍ NHẬP HỌC,education,train,authored_demo
+education-18-2,education-18,expense,le phi nhap hoc,education,train,authored_demo
+education-18-3,education-18,expense,GD 123456789 lệ phí nhập học,education,train,authored_demo
+education-18-4,education-18,expense,Nội dung: lệ phí nhập học,education,train,authored_demo
+education-18-5,education-18,expense,lệ phí nhập học theo hóa đơn 987654321,education,train,authored_demo
+education-19-0,education-19,expense,học phí lớp bồi dưỡng,education,train,authored_demo
+education-19-1,education-19,expense,HỌC PHÍ LỚP BỒI DƯỠNG,education,train,authored_demo
+education-19-2,education-19,expense,hoc phi lop boi duong,education,train,authored_demo
+education-19-3,education-19,expense,GD 123456789 học phí lớp bồi dưỡng,education,train,authored_demo
+education-19-4,education-19,expense,Nội dung: học phí lớp bồi dưỡng,education,train,authored_demo
+education-19-5,education-19,expense,học phí lớp bồi dưỡng theo hóa đơn 987654321,education,train,authored_demo
+salary-00-0,salary-00,income,nhận lương tháng này,salary,test,authored_demo
+salary-00-1,salary-00,income,NHẬN LƯƠNG THÁNG NÀY,salary,test,authored_demo
+salary-00-2,salary-00,income,nhan luong thang nay,salary,test,authored_demo
+salary-00-3,salary-00,income,GD 123456789 nhận lương tháng này,salary,test,authored_demo
+salary-00-4,salary-00,income,Nội dung: nhận lương tháng này,salary,test,authored_demo
+salary-00-5,salary-00,income,nhận lương tháng này theo hóa đơn 987654321,salary,test,authored_demo
+salary-01-0,salary-01,income,công ty trả lương,salary,validation,authored_demo
+salary-01-1,salary-01,income,CÔNG TY TRẢ LƯƠNG,salary,validation,authored_demo
+salary-01-2,salary-01,income,cong ty tra luong,salary,validation,authored_demo
+salary-01-3,salary-01,income,GD 123456789 công ty trả lương,salary,validation,authored_demo
+salary-01-4,salary-01,income,Nội dung: công ty trả lương,salary,validation,authored_demo
+salary-01-5,salary-01,income,công ty trả lương theo hóa đơn 987654321,salary,validation,authored_demo
+salary-02-0,salary-02,income,lương nhân viên tháng trước,salary,validation,authored_demo
+salary-02-1,salary-02,income,LƯƠNG NHÂN VIÊN THÁNG TRƯỚC,salary,validation,authored_demo
+salary-02-2,salary-02,income,luong nhan vien thang truoc,salary,validation,authored_demo
+salary-02-3,salary-02,income,GD 123456789 lương nhân viên tháng trước,salary,validation,authored_demo
+salary-02-4,salary-02,income,Nội dung: lương nhân viên tháng trước,salary,validation,authored_demo
+salary-02-5,salary-02,income,lương nhân viên tháng trước theo hóa đơn 987654321,salary,validation,authored_demo
+salary-03-0,salary-03,income,tiền công làm việc,salary,test,authored_demo
+salary-03-1,salary-03,income,TIỀN CÔNG LÀM VIỆC,salary,test,authored_demo
+salary-03-2,salary-03,income,tien cong lam viec,salary,test,authored_demo
+salary-03-3,salary-03,income,GD 123456789 tiền công làm việc,salary,test,authored_demo
+salary-03-4,salary-03,income,Nội dung: tiền công làm việc,salary,test,authored_demo
+salary-03-5,salary-03,income,tiền công làm việc theo hóa đơn 987654321,salary,test,authored_demo
+salary-04-0,salary-04,income,lương thử việc,salary,train,authored_demo
+salary-04-1,salary-04,income,LƯƠNG THỬ VIỆC,salary,train,authored_demo
+salary-04-2,salary-04,income,luong thu viec,salary,train,authored_demo
+salary-04-3,salary-04,income,GD 123456789 lương thử việc,salary,train,authored_demo
+salary-04-4,salary-04,income,Nội dung: lương thử việc,salary,train,authored_demo
+salary-04-5,salary-04,income,lương thử việc theo hóa đơn 987654321,salary,train,authored_demo
+salary-05-0,salary-05,income,thanh toán tiền công dự án,salary,train,authored_demo
+salary-05-1,salary-05,income,THANH TOÁN TIỀN CÔNG DỰ ÁN,salary,train,authored_demo
+salary-05-2,salary-05,income,thanh toan tien cong du an,salary,train,authored_demo
+salary-05-3,salary-05,income,GD 123456789 thanh toán tiền công dự án,salary,train,authored_demo
+salary-05-4,salary-05,income,Nội dung: thanh toán tiền công dự án,salary,train,authored_demo
+salary-05-5,salary-05,income,thanh toán tiền công dự án theo hóa đơn 987654321,salary,train,authored_demo
+salary-06-0,salary-06,income,nhận lương làm thêm,salary,train,authored_demo
+salary-06-1,salary-06,income,NHẬN LƯƠNG LÀM THÊM,salary,train,authored_demo
+salary-06-2,salary-06,income,nhan luong lam them,salary,train,authored_demo
+salary-06-3,salary-06,income,GD 123456789 nhận lương làm thêm,salary,train,authored_demo
+salary-06-4,salary-06,income,Nội dung: nhận lương làm thêm,salary,train,authored_demo
+salary-06-5,salary-06,income,nhận lương làm thêm theo hóa đơn 987654321,salary,train,authored_demo
+salary-07-0,salary-07,income,lương theo hợp đồng,salary,test,authored_demo
+salary-07-1,salary-07,income,LƯƠNG THEO HỢP ĐỒNG,salary,test,authored_demo
+salary-07-2,salary-07,income,luong theo hop dong,salary,test,authored_demo
+salary-07-3,salary-07,income,GD 123456789 lương theo hợp đồng,salary,test,authored_demo
+salary-07-4,salary-07,income,Nội dung: lương theo hợp đồng,salary,test,authored_demo
+salary-07-5,salary-07,income,lương theo hợp đồng theo hóa đơn 987654321,salary,test,authored_demo
+salary-08-0,salary-08,income,tiền công ca tối,salary,test,authored_demo
+salary-08-1,salary-08,income,TIỀN CÔNG CA TỐI,salary,test,authored_demo
+salary-08-2,salary-08,income,tien cong ca toi,salary,test,authored_demo
+salary-08-3,salary-08,income,GD 123456789 tiền công ca tối,salary,test,authored_demo
+salary-08-4,salary-08,income,Nội dung: tiền công ca tối,salary,test,authored_demo
+salary-08-5,salary-08,income,tiền công ca tối theo hóa đơn 987654321,salary,test,authored_demo
+salary-09-0,salary-09,income,công ty chuyển lương tháng,salary,train,authored_demo
+salary-09-1,salary-09,income,CÔNG TY CHUYỂN LƯƠNG THÁNG,salary,train,authored_demo
+salary-09-2,salary-09,income,cong ty chuyen luong thang,salary,train,authored_demo
+salary-09-3,salary-09,income,GD 123456789 công ty chuyển lương tháng,salary,train,authored_demo
+salary-09-4,salary-09,income,Nội dung: công ty chuyển lương tháng,salary,train,authored_demo
+salary-09-5,salary-09,income,công ty chuyển lương tháng theo hóa đơn 987654321,salary,train,authored_demo
+salary-10-0,salary-10,income,lương cơ bản kỳ này,salary,train,authored_demo
+salary-10-1,salary-10,income,LƯƠNG CƠ BẢN KỲ NÀY,salary,train,authored_demo
+salary-10-2,salary-10,income,luong co ban ky nay,salary,train,authored_demo
+salary-10-3,salary-10,income,GD 123456789 lương cơ bản kỳ này,salary,train,authored_demo
+salary-10-4,salary-10,income,Nội dung: lương cơ bản kỳ này,salary,train,authored_demo
+salary-10-5,salary-10,income,lương cơ bản kỳ này theo hóa đơn 987654321,salary,train,authored_demo
+salary-11-0,salary-11,income,nhận tiền công lao động,salary,validation,authored_demo
+salary-11-1,salary-11,income,NHẬN TIỀN CÔNG LAO ĐỘNG,salary,validation,authored_demo
+salary-11-2,salary-11,income,nhan tien cong lao dong,salary,validation,authored_demo
+salary-11-3,salary-11,income,GD 123456789 nhận tiền công lao động,salary,validation,authored_demo
+salary-11-4,salary-11,income,Nội dung: nhận tiền công lao động,salary,validation,authored_demo
+salary-11-5,salary-11,income,nhận tiền công lao động theo hóa đơn 987654321,salary,validation,authored_demo
+salary-12-0,salary-12,income,lương tháng tại doanh nghiệp,salary,train,authored_demo
+salary-12-1,salary-12,income,LƯƠNG THÁNG TẠI DOANH NGHIỆP,salary,train,authored_demo
+salary-12-2,salary-12,income,luong thang tai doanh nghiep,salary,train,authored_demo
+salary-12-3,salary-12,income,GD 123456789 lương tháng tại doanh nghiệp,salary,train,authored_demo
+salary-12-4,salary-12,income,Nội dung: lương tháng tại doanh nghiệp,salary,train,authored_demo
+salary-12-5,salary-12,income,lương tháng tại doanh nghiệp theo hóa đơn 987654321,salary,train,authored_demo
+salary-13-0,salary-13,income,tiền công việc bán thời gian,salary,train,authored_demo
+salary-13-1,salary-13,income,TIỀN CÔNG VIỆC BÁN THỜI GIAN,salary,train,authored_demo
+salary-13-2,salary-13,income,tien cong viec ban thoi gian,salary,train,authored_demo
+salary-13-3,salary-13,income,GD 123456789 tiền công việc bán thời gian,salary,train,authored_demo
+salary-13-4,salary-13,income,Nội dung: tiền công việc bán thời gian,salary,train,authored_demo
+salary-13-5,salary-13,income,tiền công việc bán thời gian theo hóa đơn 987654321,salary,train,authored_demo
+salary-14-0,salary-14,income,trả lương kỳ hai,salary,train,authored_demo
+salary-14-1,salary-14,income,TRẢ LƯƠNG KỲ HAI,salary,train,authored_demo
+salary-14-2,salary-14,income,tra luong ky hai,salary,train,authored_demo
+salary-14-3,salary-14,income,GD 123456789 trả lương kỳ hai,salary,train,authored_demo
+salary-14-4,salary-14,income,Nội dung: trả lương kỳ hai,salary,train,authored_demo
+salary-14-5,salary-14,income,trả lương kỳ hai theo hóa đơn 987654321,salary,train,authored_demo
+salary-15-0,salary-15,income,lương làm việc tuần này,salary,train,authored_demo
+salary-15-1,salary-15,income,LƯƠNG LÀM VIỆC TUẦN NÀY,salary,train,authored_demo
+salary-15-2,salary-15,income,luong lam viec tuan nay,salary,train,authored_demo
+salary-15-3,salary-15,income,GD 123456789 lương làm việc tuần này,salary,train,authored_demo
+salary-15-4,salary-15,income,Nội dung: lương làm việc tuần này,salary,train,authored_demo
+salary-15-5,salary-15,income,lương làm việc tuần này theo hóa đơn 987654321,salary,train,authored_demo
+salary-16-0,salary-16,income,tiền công hỗ trợ dự án,salary,validation,authored_demo
+salary-16-1,salary-16,income,TIỀN CÔNG HỖ TRỢ DỰ ÁN,salary,validation,authored_demo
+salary-16-2,salary-16,income,tien cong ho tro du an,salary,validation,authored_demo
+salary-16-3,salary-16,income,GD 123456789 tiền công hỗ trợ dự án,salary,validation,authored_demo
+salary-16-4,salary-16,income,Nội dung: tiền công hỗ trợ dự án,salary,validation,authored_demo
+salary-16-5,salary-16,income,tiền công hỗ trợ dự án theo hóa đơn 987654321,salary,validation,authored_demo
+salary-17-0,salary-17,income,lương làm thêm giờ,salary,train,authored_demo
+salary-17-1,salary-17,income,LƯƠNG LÀM THÊM GIỜ,salary,train,authored_demo
+salary-17-2,salary-17,income,luong lam them gio,salary,train,authored_demo
+salary-17-3,salary-17,income,GD 123456789 lương làm thêm giờ,salary,train,authored_demo
+salary-17-4,salary-17,income,Nội dung: lương làm thêm giờ,salary,train,authored_demo
+salary-17-5,salary-17,income,lương làm thêm giờ theo hóa đơn 987654321,salary,train,authored_demo
+salary-18-0,salary-18,income,nhận lương từ cơ quan,salary,train,authored_demo
+salary-18-1,salary-18,income,NHẬN LƯƠNG TỪ CƠ QUAN,salary,train,authored_demo
+salary-18-2,salary-18,income,nhan luong tu co quan,salary,train,authored_demo
+salary-18-3,salary-18,income,GD 123456789 nhận lương từ cơ quan,salary,train,authored_demo
+salary-18-4,salary-18,income,Nội dung: nhận lương từ cơ quan,salary,train,authored_demo
+salary-18-5,salary-18,income,nhận lương từ cơ quan theo hóa đơn 987654321,salary,train,authored_demo
+salary-19-0,salary-19,income,thanh toán lương hợp đồng,salary,train,authored_demo
+salary-19-1,salary-19,income,THANH TOÁN LƯƠNG HỢP ĐỒNG,salary,train,authored_demo
+salary-19-2,salary-19,income,thanh toan luong hop dong,salary,train,authored_demo
+salary-19-3,salary-19,income,GD 123456789 thanh toán lương hợp đồng,salary,train,authored_demo
+salary-19-4,salary-19,income,Nội dung: thanh toán lương hợp đồng,salary,train,authored_demo
+salary-19-5,salary-19,income,thanh toán lương hợp đồng theo hóa đơn 987654321,salary,train,authored_demo
+bonus-00-0,bonus-00,income,thưởng hiệu suất công việc,bonus,test,authored_demo
+bonus-00-1,bonus-00,income,THƯỞNG HIỆU SUẤT CÔNG VIỆC,bonus,test,authored_demo
+bonus-00-2,bonus-00,income,thuong hieu suat cong viec,bonus,test,authored_demo
+bonus-00-3,bonus-00,income,GD 123456789 thưởng hiệu suất công việc,bonus,test,authored_demo
+bonus-00-4,bonus-00,income,Nội dung: thưởng hiệu suất công việc,bonus,test,authored_demo
+bonus-00-5,bonus-00,income,thưởng hiệu suất công việc theo hóa đơn 987654321,bonus,test,authored_demo
+bonus-01-0,bonus-01,income,thưởng tết công ty,bonus,validation,authored_demo
+bonus-01-1,bonus-01,income,THƯỞNG TẾT CÔNG TY,bonus,validation,authored_demo
+bonus-01-2,bonus-01,income,thuong tet cong ty,bonus,validation,authored_demo
+bonus-01-3,bonus-01,income,GD 123456789 thưởng tết công ty,bonus,validation,authored_demo
+bonus-01-4,bonus-01,income,Nội dung: thưởng tết công ty,bonus,validation,authored_demo
+bonus-01-5,bonus-01,income,thưởng tết công ty theo hóa đơn 987654321,bonus,validation,authored_demo
+bonus-02-0,bonus-02,income,nhận thưởng doanh số,bonus,validation,authored_demo
+bonus-02-1,bonus-02,income,NHẬN THƯỞNG DOANH SỐ,bonus,validation,authored_demo
+bonus-02-2,bonus-02,income,nhan thuong doanh so,bonus,validation,authored_demo
+bonus-02-3,bonus-02,income,GD 123456789 nhận thưởng doanh số,bonus,validation,authored_demo
+bonus-02-4,bonus-02,income,Nội dung: nhận thưởng doanh số,bonus,validation,authored_demo
+bonus-02-5,bonus-02,income,nhận thưởng doanh số theo hóa đơn 987654321,bonus,validation,authored_demo
+bonus-03-0,bonus-03,income,thưởng dự án hoàn thành,bonus,test,authored_demo
+bonus-03-1,bonus-03,income,THƯỞNG DỰ ÁN HOÀN THÀNH,bonus,test,authored_demo
+bonus-03-2,bonus-03,income,thuong du an hoan thanh,bonus,test,authored_demo
+bonus-03-3,bonus-03,income,GD 123456789 thưởng dự án hoàn thành,bonus,test,authored_demo
+bonus-03-4,bonus-03,income,Nội dung: thưởng dự án hoàn thành,bonus,test,authored_demo
+bonus-03-5,bonus-03,income,thưởng dự án hoàn thành theo hóa đơn 987654321,bonus,test,authored_demo
+bonus-04-0,bonus-04,income,tiền thưởng cuối năm,bonus,train,authored_demo
+bonus-04-1,bonus-04,income,TIỀN THƯỞNG CUỐI NĂM,bonus,train,authored_demo
+bonus-04-2,bonus-04,income,tien thuong cuoi nam,bonus,train,authored_demo
+bonus-04-3,bonus-04,income,GD 123456789 tiền thưởng cuối năm,bonus,train,authored_demo
+bonus-04-4,bonus-04,income,Nội dung: tiền thưởng cuối năm,bonus,train,authored_demo
+bonus-04-5,bonus-04,income,tiền thưởng cuối năm theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-05-0,bonus-05,income,thưởng lễ công ty,bonus,train,authored_demo
+bonus-05-1,bonus-05,income,THƯỞNG LỄ CÔNG TY,bonus,train,authored_demo
+bonus-05-2,bonus-05,income,thuong le cong ty,bonus,train,authored_demo
+bonus-05-3,bonus-05,income,GD 123456789 thưởng lễ công ty,bonus,train,authored_demo
+bonus-05-4,bonus-05,income,Nội dung: thưởng lễ công ty,bonus,train,authored_demo
+bonus-05-5,bonus-05,income,thưởng lễ công ty theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-06-0,bonus-06,income,nhận thưởng thành tích,bonus,train,authored_demo
+bonus-06-1,bonus-06,income,NHẬN THƯỞNG THÀNH TÍCH,bonus,train,authored_demo
+bonus-06-2,bonus-06,income,nhan thuong thanh tich,bonus,train,authored_demo
+bonus-06-3,bonus-06,income,GD 123456789 nhận thưởng thành tích,bonus,train,authored_demo
+bonus-06-4,bonus-06,income,Nội dung: nhận thưởng thành tích,bonus,train,authored_demo
+bonus-06-5,bonus-06,income,nhận thưởng thành tích theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-07-0,bonus-07,income,thưởng chuyên cần,bonus,test,authored_demo
+bonus-07-1,bonus-07,income,THƯỞNG CHUYÊN CẦN,bonus,test,authored_demo
+bonus-07-2,bonus-07,income,thuong chuyen can,bonus,test,authored_demo
+bonus-07-3,bonus-07,income,GD 123456789 thưởng chuyên cần,bonus,test,authored_demo
+bonus-07-4,bonus-07,income,Nội dung: thưởng chuyên cần,bonus,test,authored_demo
+bonus-07-5,bonus-07,income,thưởng chuyên cần theo hóa đơn 987654321,bonus,test,authored_demo
+bonus-08-0,bonus-08,income,thưởng vượt chỉ tiêu,bonus,test,authored_demo
+bonus-08-1,bonus-08,income,THƯỞNG VƯỢT CHỈ TIÊU,bonus,test,authored_demo
+bonus-08-2,bonus-08,income,thuong vuot chi tieu,bonus,test,authored_demo
+bonus-08-3,bonus-08,income,GD 123456789 thưởng vượt chỉ tiêu,bonus,test,authored_demo
+bonus-08-4,bonus-08,income,Nội dung: thưởng vượt chỉ tiêu,bonus,test,authored_demo
+bonus-08-5,bonus-08,income,thưởng vượt chỉ tiêu theo hóa đơn 987654321,bonus,test,authored_demo
+bonus-09-0,bonus-09,income,công ty thưởng quý,bonus,train,authored_demo
+bonus-09-1,bonus-09,income,CÔNG TY THƯỞNG QUÝ,bonus,train,authored_demo
+bonus-09-2,bonus-09,income,cong ty thuong quy,bonus,train,authored_demo
+bonus-09-3,bonus-09,income,GD 123456789 công ty thưởng quý,bonus,train,authored_demo
+bonus-09-4,bonus-09,income,Nội dung: công ty thưởng quý,bonus,train,authored_demo
+bonus-09-5,bonus-09,income,công ty thưởng quý theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-10-0,bonus-10,income,tiền thưởng sáng kiến,bonus,train,authored_demo
+bonus-10-1,bonus-10,income,TIỀN THƯỞNG SÁNG KIẾN,bonus,train,authored_demo
+bonus-10-2,bonus-10,income,tien thuong sang kien,bonus,train,authored_demo
+bonus-10-3,bonus-10,income,GD 123456789 tiền thưởng sáng kiến,bonus,train,authored_demo
+bonus-10-4,bonus-10,income,Nội dung: tiền thưởng sáng kiến,bonus,train,authored_demo
+bonus-10-5,bonus-10,income,tiền thưởng sáng kiến theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-11-0,bonus-11,income,thưởng kết quả kinh doanh,bonus,validation,authored_demo
+bonus-11-1,bonus-11,income,THƯỞNG KẾT QUẢ KINH DOANH,bonus,validation,authored_demo
+bonus-11-2,bonus-11,income,thuong ket qua kinh doanh,bonus,validation,authored_demo
+bonus-11-3,bonus-11,income,GD 123456789 thưởng kết quả kinh doanh,bonus,validation,authored_demo
+bonus-11-4,bonus-11,income,Nội dung: thưởng kết quả kinh doanh,bonus,validation,authored_demo
+bonus-11-5,bonus-11,income,thưởng kết quả kinh doanh theo hóa đơn 987654321,bonus,validation,authored_demo
+bonus-12-0,bonus-12,income,nhận thưởng năng suất,bonus,train,authored_demo
+bonus-12-1,bonus-12,income,NHẬN THƯỞNG NĂNG SUẤT,bonus,train,authored_demo
+bonus-12-2,bonus-12,income,nhan thuong nang suat,bonus,train,authored_demo
+bonus-12-3,bonus-12,income,GD 123456789 nhận thưởng năng suất,bonus,train,authored_demo
+bonus-12-4,bonus-12,income,Nội dung: nhận thưởng năng suất,bonus,train,authored_demo
+bonus-12-5,bonus-12,income,nhận thưởng năng suất theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-13-0,bonus-13,income,thưởng doanh thu tháng,bonus,train,authored_demo
+bonus-13-1,bonus-13,income,THƯỞNG DOANH THU THÁNG,bonus,train,authored_demo
+bonus-13-2,bonus-13,income,thuong doanh thu thang,bonus,train,authored_demo
+bonus-13-3,bonus-13,income,GD 123456789 thưởng doanh thu tháng,bonus,train,authored_demo
+bonus-13-4,bonus-13,income,Nội dung: thưởng doanh thu tháng,bonus,train,authored_demo
+bonus-13-5,bonus-13,income,thưởng doanh thu tháng theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-14-0,bonus-14,income,thưởng thi đua,bonus,train,authored_demo
+bonus-14-1,bonus-14,income,THƯỞNG THI ĐUA,bonus,train,authored_demo
+bonus-14-2,bonus-14,income,thuong thi dua,bonus,train,authored_demo
+bonus-14-3,bonus-14,income,GD 123456789 thưởng thi đua,bonus,train,authored_demo
+bonus-14-4,bonus-14,income,Nội dung: thưởng thi đua,bonus,train,authored_demo
+bonus-14-5,bonus-14,income,thưởng thi đua theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-15-0,bonus-15,income,tiền thưởng nhân viên xuất sắc,bonus,train,authored_demo
+bonus-15-1,bonus-15,income,TIỀN THƯỞNG NHÂN VIÊN XUẤT SẮC,bonus,train,authored_demo
+bonus-15-2,bonus-15,income,tien thuong nhan vien xuat sac,bonus,train,authored_demo
+bonus-15-3,bonus-15,income,GD 123456789 tiền thưởng nhân viên xuất sắc,bonus,train,authored_demo
+bonus-15-4,bonus-15,income,Nội dung: tiền thưởng nhân viên xuất sắc,bonus,train,authored_demo
+bonus-15-5,bonus-15,income,tiền thưởng nhân viên xuất sắc theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-16-0,bonus-16,income,thưởng hoàn thành nhiệm vụ,bonus,validation,authored_demo
+bonus-16-1,bonus-16,income,THƯỞNG HOÀN THÀNH NHIỆM VỤ,bonus,validation,authored_demo
+bonus-16-2,bonus-16,income,thuong hoan thanh nhiem vu,bonus,validation,authored_demo
+bonus-16-3,bonus-16,income,GD 123456789 thưởng hoàn thành nhiệm vụ,bonus,validation,authored_demo
+bonus-16-4,bonus-16,income,Nội dung: thưởng hoàn thành nhiệm vụ,bonus,validation,authored_demo
+bonus-16-5,bonus-16,income,thưởng hoàn thành nhiệm vụ theo hóa đơn 987654321,bonus,validation,authored_demo
+bonus-17-0,bonus-17,income,nhận thưởng quý này,bonus,train,authored_demo
+bonus-17-1,bonus-17,income,NHẬN THƯỞNG QUÝ NÀY,bonus,train,authored_demo
+bonus-17-2,bonus-17,income,nhan thuong quy nay,bonus,train,authored_demo
+bonus-17-3,bonus-17,income,GD 123456789 nhận thưởng quý này,bonus,train,authored_demo
+bonus-17-4,bonus-17,income,Nội dung: nhận thưởng quý này,bonus,train,authored_demo
+bonus-17-5,bonus-17,income,nhận thưởng quý này theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-18-0,bonus-18,income,thưởng dịp lễ tết,bonus,train,authored_demo
+bonus-18-1,bonus-18,income,THƯỞNG DỊP LỄ TẾT,bonus,train,authored_demo
+bonus-18-2,bonus-18,income,thuong dip le tet,bonus,train,authored_demo
+bonus-18-3,bonus-18,income,GD 123456789 thưởng dịp lễ tết,bonus,train,authored_demo
+bonus-18-4,bonus-18,income,Nội dung: thưởng dịp lễ tết,bonus,train,authored_demo
+bonus-18-5,bonus-18,income,thưởng dịp lễ tết theo hóa đơn 987654321,bonus,train,authored_demo
+bonus-19-0,bonus-19,income,thưởng hoàn thành kế hoạch,bonus,train,authored_demo
+bonus-19-1,bonus-19,income,THƯỞNG HOÀN THÀNH KẾ HOẠCH,bonus,train,authored_demo
+bonus-19-2,bonus-19,income,thuong hoan thanh ke hoach,bonus,train,authored_demo
+bonus-19-3,bonus-19,income,GD 123456789 thưởng hoàn thành kế hoạch,bonus,train,authored_demo
+bonus-19-4,bonus-19,income,Nội dung: thưởng hoàn thành kế hoạch,bonus,train,authored_demo
+bonus-19-5,bonus-19,income,thưởng hoàn thành kế hoạch theo hóa đơn 987654321,bonus,train,authored_demo
+expense_other-00-0,expense_other-00,expense,chuyển tiền theo yêu cầu,other,test,authored_demo
+expense_other-00-1,expense_other-00,expense,CHUYỂN TIỀN THEO YÊU CẦU,other,test,authored_demo
+expense_other-00-2,expense_other-00,expense,chuyen tien theo yeu cau,other,test,authored_demo
+expense_other-00-3,expense_other-00,expense,GD 123456789 chuyển tiền theo yêu cầu,other,test,authored_demo
+expense_other-00-4,expense_other-00,expense,Nội dung: chuyển tiền theo yêu cầu,other,test,authored_demo
+expense_other-00-5,expense_other-00,expense,chuyển tiền theo yêu cầu theo hóa đơn 987654321,other,test,authored_demo
+expense_other-01-0,expense_other-01,expense,gửi tiền cá nhân,other,validation,authored_demo
+expense_other-01-1,expense_other-01,expense,GỬI TIỀN CÁ NHÂN,other,validation,authored_demo
+expense_other-01-2,expense_other-01,expense,gui tien ca nhan,other,validation,authored_demo
+expense_other-01-3,expense_other-01,expense,GD 123456789 gửi tiền cá nhân,other,validation,authored_demo
+expense_other-01-4,expense_other-01,expense,Nội dung: gửi tiền cá nhân,other,validation,authored_demo
+expense_other-01-5,expense_other-01,expense,gửi tiền cá nhân theo hóa đơn 987654321,other,validation,authored_demo
+expense_other-02-0,expense_other-02,expense,giao dịch chuyển khoản,other,validation,authored_demo
+expense_other-02-1,expense_other-02,expense,GIAO DỊCH CHUYỂN KHOẢN,other,validation,authored_demo
+expense_other-02-2,expense_other-02,expense,giao dich chuyen khoan,other,validation,authored_demo
+expense_other-02-3,expense_other-02,expense,GD 123456789 giao dịch chuyển khoản,other,validation,authored_demo
+expense_other-02-4,expense_other-02,expense,Nội dung: giao dịch chuyển khoản,other,validation,authored_demo
+expense_other-02-5,expense_other-02,expense,giao dịch chuyển khoản theo hóa đơn 987654321,other,validation,authored_demo
+expense_other-03-0,expense_other-03,expense,nội dung không rõ,other,test,authored_demo
+expense_other-03-1,expense_other-03,expense,NỘI DUNG KHÔNG RÕ,other,test,authored_demo
+expense_other-03-2,expense_other-03,expense,noi dung khong ro,other,test,authored_demo
+expense_other-03-3,expense_other-03,expense,GD 123456789 nội dung không rõ,other,test,authored_demo
+expense_other-03-4,expense_other-03,expense,Nội dung: nội dung không rõ,other,test,authored_demo
+expense_other-03-5,expense_other-03,expense,nội dung không rõ theo hóa đơn 987654321,other,test,authored_demo
+expense_other-04-0,expense_other-04,expense,thanh toán khoản khác,other,train,authored_demo
+expense_other-04-1,expense_other-04,expense,THANH TOÁN KHOẢN KHÁC,other,train,authored_demo
+expense_other-04-2,expense_other-04,expense,thanh toan khoan khac,other,train,authored_demo
+expense_other-04-3,expense_other-04,expense,GD 123456789 thanh toán khoản khác,other,train,authored_demo
+expense_other-04-4,expense_other-04,expense,Nội dung: thanh toán khoản khác,other,train,authored_demo
+expense_other-04-5,expense_other-04,expense,thanh toán khoản khác theo hóa đơn 987654321,other,train,authored_demo
+expense_other-05-0,expense_other-05,expense,gửi lại số tiền,other,train,authored_demo
+expense_other-05-1,expense_other-05,expense,GỬI LẠI SỐ TIỀN,other,train,authored_demo
+expense_other-05-2,expense_other-05,expense,gui lai so tien,other,train,authored_demo
+expense_other-05-3,expense_other-05,expense,GD 123456789 gửi lại số tiền,other,train,authored_demo
+expense_other-05-4,expense_other-05,expense,Nội dung: gửi lại số tiền,other,train,authored_demo
+expense_other-05-5,expense_other-05,expense,gửi lại số tiền theo hóa đơn 987654321,other,train,authored_demo
+expense_other-06-0,expense_other-06,expense,chi khoản chưa ghi chú,other,train,authored_demo
+expense_other-06-1,expense_other-06,expense,CHI KHOẢN CHƯA GHI CHÚ,other,train,authored_demo
+expense_other-06-2,expense_other-06,expense,chi khoan chua ghi chu,other,train,authored_demo
+expense_other-06-3,expense_other-06,expense,GD 123456789 chi khoản chưa ghi chú,other,train,authored_demo
+expense_other-06-4,expense_other-06,expense,Nội dung: chi khoản chưa ghi chú,other,train,authored_demo
+expense_other-06-5,expense_other-06,expense,chi khoản chưa ghi chú theo hóa đơn 987654321,other,train,authored_demo
+expense_other-07-0,expense_other-07,expense,chuyển tiền cho người quen,other,test,authored_demo
+expense_other-07-1,expense_other-07,expense,CHUYỂN TIỀN CHO NGƯỜI QUEN,other,test,authored_demo
+expense_other-07-2,expense_other-07,expense,chuyen tien cho nguoi quen,other,test,authored_demo
+expense_other-07-3,expense_other-07,expense,GD 123456789 chuyển tiền cho người quen,other,test,authored_demo
+expense_other-07-4,expense_other-07,expense,Nội dung: chuyển tiền cho người quen,other,test,authored_demo
+expense_other-07-5,expense_other-07,expense,chuyển tiền cho người quen theo hóa đơn 987654321,other,test,authored_demo
+expense_other-08-0,expense_other-08,expense,thanh toán theo thỏa thuận,other,test,authored_demo
+expense_other-08-1,expense_other-08,expense,THANH TOÁN THEO THỎA THUẬN,other,test,authored_demo
+expense_other-08-2,expense_other-08,expense,thanh toan theo thoa thuan,other,test,authored_demo
+expense_other-08-3,expense_other-08,expense,GD 123456789 thanh toán theo thỏa thuận,other,test,authored_demo
+expense_other-08-4,expense_other-08,expense,Nội dung: thanh toán theo thỏa thuận,other,test,authored_demo
+expense_other-08-5,expense_other-08,expense,thanh toán theo thỏa thuận theo hóa đơn 987654321,other,test,authored_demo
+expense_other-09-0,expense_other-09,expense,khoản chi không xác định,other,train,authored_demo
+expense_other-09-1,expense_other-09,expense,KHOẢN CHI KHÔNG XÁC ĐỊNH,other,train,authored_demo
+expense_other-09-2,expense_other-09,expense,khoan chi khong xac dinh,other,train,authored_demo
+expense_other-09-3,expense_other-09,expense,GD 123456789 khoản chi không xác định,other,train,authored_demo
+expense_other-09-4,expense_other-09,expense,Nội dung: khoản chi không xác định,other,train,authored_demo
+expense_other-09-5,expense_other-09,expense,khoản chi không xác định theo hóa đơn 987654321,other,train,authored_demo
+expense_other-10-0,expense_other-10,expense,gửi khoản đã hẹn,other,train,authored_demo
+expense_other-10-1,expense_other-10,expense,GỬI KHOẢN ĐÃ HẸN,other,train,authored_demo
+expense_other-10-2,expense_other-10,expense,gui khoan da hen,other,train,authored_demo
+expense_other-10-3,expense_other-10,expense,GD 123456789 gửi khoản đã hẹn,other,train,authored_demo
+expense_other-10-4,expense_other-10,expense,Nội dung: gửi khoản đã hẹn,other,train,authored_demo
+expense_other-10-5,expense_other-10,expense,gửi khoản đã hẹn theo hóa đơn 987654321,other,train,authored_demo
+expense_other-11-0,expense_other-11,expense,chuyển khoản thành công,other,validation,authored_demo
+expense_other-11-1,expense_other-11,expense,CHUYỂN KHOẢN THÀNH CÔNG,other,validation,authored_demo
+expense_other-11-2,expense_other-11,expense,chuyen khoan thanh cong,other,validation,authored_demo
+expense_other-11-3,expense_other-11,expense,GD 123456789 chuyển khoản thành công,other,validation,authored_demo
+expense_other-11-4,expense_other-11,expense,Nội dung: chuyển khoản thành công,other,validation,authored_demo
+expense_other-11-5,expense_other-11,expense,chuyển khoản thành công theo hóa đơn 987654321,other,validation,authored_demo
+expense_other-12-0,expense_other-12,expense,chi tiền theo đề nghị,other,train,authored_demo
+expense_other-12-1,expense_other-12,expense,CHI TIỀN THEO ĐỀ NGHỊ,other,train,authored_demo
+expense_other-12-2,expense_other-12,expense,chi tien theo de nghi,other,train,authored_demo
+expense_other-12-3,expense_other-12,expense,GD 123456789 chi tiền theo đề nghị,other,train,authored_demo
+expense_other-12-4,expense_other-12,expense,Nội dung: chi tiền theo đề nghị,other,train,authored_demo
+expense_other-12-5,expense_other-12,expense,chi tiền theo đề nghị theo hóa đơn 987654321,other,train,authored_demo
+expense_other-13-0,expense_other-13,expense,gửi tiền giúp bạn,other,train,authored_demo
+expense_other-13-1,expense_other-13,expense,GỬI TIỀN GIÚP BẠN,other,train,authored_demo
+expense_other-13-2,expense_other-13,expense,gui tien giup ban,other,train,authored_demo
+expense_other-13-3,expense_other-13,expense,GD 123456789 gửi tiền giúp bạn,other,train,authored_demo
+expense_other-13-4,expense_other-13,expense,Nội dung: gửi tiền giúp bạn,other,train,authored_demo
+expense_other-13-5,expense_other-13,expense,gửi tiền giúp bạn theo hóa đơn 987654321,other,train,authored_demo
+expense_other-14-0,expense_other-14,expense,giao dịch cá nhân,other,train,authored_demo
+expense_other-14-1,expense_other-14,expense,GIAO DỊCH CÁ NHÂN,other,train,authored_demo
+expense_other-14-2,expense_other-14,expense,giao dich ca nhan,other,train,authored_demo
+expense_other-14-3,expense_other-14,expense,GD 123456789 giao dịch cá nhân,other,train,authored_demo
+expense_other-14-4,expense_other-14,expense,Nội dung: giao dịch cá nhân,other,train,authored_demo
+expense_other-14-5,expense_other-14,expense,giao dịch cá nhân theo hóa đơn 987654321,other,train,authored_demo
+expense_other-15-0,expense_other-15,expense,thanh toán mã tham chiếu,other,train,authored_demo
+expense_other-15-1,expense_other-15,expense,THANH TOÁN MÃ THAM CHIẾU,other,train,authored_demo
+expense_other-15-2,expense_other-15,expense,thanh toan ma tham chieu,other,train,authored_demo
+expense_other-15-3,expense_other-15,expense,GD 123456789 thanh toán mã tham chiếu,other,train,authored_demo
+expense_other-15-4,expense_other-15,expense,Nội dung: thanh toán mã tham chiếu,other,train,authored_demo
+expense_other-15-5,expense_other-15,expense,thanh toán mã tham chiếu theo hóa đơn 987654321,other,train,authored_demo
+expense_other-16-0,expense_other-16,expense,chuyển khoản bổ sung,other,validation,authored_demo
+expense_other-16-1,expense_other-16,expense,CHUYỂN KHOẢN BỔ SUNG,other,validation,authored_demo
+expense_other-16-2,expense_other-16,expense,chuyen khoan bo sung,other,validation,authored_demo
+expense_other-16-3,expense_other-16,expense,GD 123456789 chuyển khoản bổ sung,other,validation,authored_demo
+expense_other-16-4,expense_other-16,expense,Nội dung: chuyển khoản bổ sung,other,validation,authored_demo
+expense_other-16-5,expense_other-16,expense,chuyển khoản bổ sung theo hóa đơn 987654321,other,validation,authored_demo
+expense_other-17-0,expense_other-17,expense,chi khoản còn lại,other,train,authored_demo
+expense_other-17-1,expense_other-17,expense,CHI KHOẢN CÒN LẠI,other,train,authored_demo
+expense_other-17-2,expense_other-17,expense,chi khoan con lai,other,train,authored_demo
+expense_other-17-3,expense_other-17,expense,GD 123456789 chi khoản còn lại,other,train,authored_demo
+expense_other-17-4,expense_other-17,expense,Nội dung: chi khoản còn lại,other,train,authored_demo
+expense_other-17-5,expense_other-17,expense,chi khoản còn lại theo hóa đơn 987654321,other,train,authored_demo
+expense_other-18-0,expense_other-18,expense,gửi số tiền còn thiếu,other,train,authored_demo
+expense_other-18-1,expense_other-18,expense,GỬI SỐ TIỀN CÒN THIẾU,other,train,authored_demo
+expense_other-18-2,expense_other-18,expense,gui so tien con thieu,other,train,authored_demo
+expense_other-18-3,expense_other-18,expense,GD 123456789 gửi số tiền còn thiếu,other,train,authored_demo
+expense_other-18-4,expense_other-18,expense,Nội dung: gửi số tiền còn thiếu,other,train,authored_demo
+expense_other-18-5,expense_other-18,expense,gửi số tiền còn thiếu theo hóa đơn 987654321,other,train,authored_demo
+expense_other-19-0,expense_other-19,expense,thanh toán theo thông báo,other,train,authored_demo
+expense_other-19-1,expense_other-19,expense,THANH TOÁN THEO THÔNG BÁO,other,train,authored_demo
+expense_other-19-2,expense_other-19,expense,thanh toan theo thong bao,other,train,authored_demo
+expense_other-19-3,expense_other-19,expense,GD 123456789 thanh toán theo thông báo,other,train,authored_demo
+expense_other-19-4,expense_other-19,expense,Nội dung: thanh toán theo thông báo,other,train,authored_demo
+expense_other-19-5,expense_other-19,expense,thanh toán theo thông báo theo hóa đơn 987654321,other,train,authored_demo
+income_other-00-0,income_other-00,income,nhận chuyển khoản cá nhân,other,test,authored_demo
+income_other-00-1,income_other-00,income,NHẬN CHUYỂN KHOẢN CÁ NHÂN,other,test,authored_demo
+income_other-00-2,income_other-00,income,nhan chuyen khoan ca nhan,other,test,authored_demo
+income_other-00-3,income_other-00,income,GD 123456789 nhận chuyển khoản cá nhân,other,test,authored_demo
+income_other-00-4,income_other-00,income,Nội dung: nhận chuyển khoản cá nhân,other,test,authored_demo
+income_other-00-5,income_other-00,income,nhận chuyển khoản cá nhân theo hóa đơn 987654321,other,test,authored_demo
+income_other-01-0,income_other-01,income,người quen gửi tiền,other,validation,authored_demo
+income_other-01-1,income_other-01,income,NGƯỜI QUEN GỬI TIỀN,other,validation,authored_demo
+income_other-01-2,income_other-01,income,nguoi quen gui tien,other,validation,authored_demo
+income_other-01-3,income_other-01,income,GD 123456789 người quen gửi tiền,other,validation,authored_demo
+income_other-01-4,income_other-01,income,Nội dung: người quen gửi tiền,other,validation,authored_demo
+income_other-01-5,income_other-01,income,người quen gửi tiền theo hóa đơn 987654321,other,validation,authored_demo
+income_other-02-0,income_other-02,income,nhận tiền hoàn trả,other,validation,authored_demo
+income_other-02-1,income_other-02,income,NHẬN TIỀN HOÀN TRẢ,other,validation,authored_demo
+income_other-02-2,income_other-02,income,nhan tien hoan tra,other,validation,authored_demo
+income_other-02-3,income_other-02,income,GD 123456789 nhận tiền hoàn trả,other,validation,authored_demo
+income_other-02-4,income_other-02,income,Nội dung: nhận tiền hoàn trả,other,validation,authored_demo
+income_other-02-5,income_other-02,income,nhận tiền hoàn trả theo hóa đơn 987654321,other,validation,authored_demo
+income_other-03-0,income_other-03,income,tiền được tặng,other,test,authored_demo
+income_other-03-1,income_other-03,income,TIỀN ĐƯỢC TẶNG,other,test,authored_demo
+income_other-03-2,income_other-03,income,tien duoc tang,other,test,authored_demo
+income_other-03-3,income_other-03,income,GD 123456789 tiền được tặng,other,test,authored_demo
+income_other-03-4,income_other-03,income,Nội dung: tiền được tặng,other,test,authored_demo
+income_other-03-5,income_other-03,income,tiền được tặng theo hóa đơn 987654321,other,test,authored_demo
+income_other-04-0,income_other-04,income,nhận lại khoản ứng trước,other,train,authored_demo
+income_other-04-1,income_other-04,income,NHẬN LẠI KHOẢN ỨNG TRƯỚC,other,train,authored_demo
+income_other-04-2,income_other-04,income,nhan lai khoan ung truoc,other,train,authored_demo
+income_other-04-3,income_other-04,income,GD 123456789 nhận lại khoản ứng trước,other,train,authored_demo
+income_other-04-4,income_other-04,income,Nội dung: nhận lại khoản ứng trước,other,train,authored_demo
+income_other-04-5,income_other-04,income,nhận lại khoản ứng trước theo hóa đơn 987654321,other,train,authored_demo
+income_other-05-0,income_other-05,income,bán đồ cũ nhận tiền,other,train,authored_demo
+income_other-05-1,income_other-05,income,BÁN ĐỒ CŨ NHẬN TIỀN,other,train,authored_demo
+income_other-05-2,income_other-05,income,ban do cu nhan tien,other,train,authored_demo
+income_other-05-3,income_other-05,income,GD 123456789 bán đồ cũ nhận tiền,other,train,authored_demo
+income_other-05-4,income_other-05,income,Nội dung: bán đồ cũ nhận tiền,other,train,authored_demo
+income_other-05-5,income_other-05,income,bán đồ cũ nhận tiền theo hóa đơn 987654321,other,train,authored_demo
+income_other-06-0,income_other-06,income,thu khoản chưa rõ,other,train,authored_demo
+income_other-06-1,income_other-06,income,THU KHOẢN CHƯA RÕ,other,train,authored_demo
+income_other-06-2,income_other-06,income,thu khoan chua ro,other,train,authored_demo
+income_other-06-3,income_other-06,income,GD 123456789 thu khoản chưa rõ,other,train,authored_demo
+income_other-06-4,income_other-06,income,Nội dung: thu khoản chưa rõ,other,train,authored_demo
+income_other-06-5,income_other-06,income,thu khoản chưa rõ theo hóa đơn 987654321,other,train,authored_demo
+income_other-07-0,income_other-07,income,nhận khoản thanh toán khác,other,test,authored_demo
+income_other-07-1,income_other-07,income,NHẬN KHOẢN THANH TOÁN KHÁC,other,test,authored_demo
+income_other-07-2,income_other-07,income,nhan khoan thanh toan khac,other,test,authored_demo
+income_other-07-3,income_other-07,income,GD 123456789 nhận khoản thanh toán khác,other,test,authored_demo
+income_other-07-4,income_other-07,income,Nội dung: nhận khoản thanh toán khác,other,test,authored_demo
+income_other-07-5,income_other-07,income,nhận khoản thanh toán khác theo hóa đơn 987654321,other,test,authored_demo
+income_other-08-0,income_other-08,income,tiền hoàn đơn hàng,other,test,authored_demo
+income_other-08-1,income_other-08,income,TIỀN HOÀN ĐƠN HÀNG,other,test,authored_demo
+income_other-08-2,income_other-08,income,tien hoan don hang,other,test,authored_demo
+income_other-08-3,income_other-08,income,GD 123456789 tiền hoàn đơn hàng,other,test,authored_demo
+income_other-08-4,income_other-08,income,Nội dung: tiền hoàn đơn hàng,other,test,authored_demo
+income_other-08-5,income_other-08,income,tiền hoàn đơn hàng theo hóa đơn 987654321,other,test,authored_demo
+income_other-09-0,income_other-09,income,nhận tiền theo thỏa thuận,other,train,authored_demo
+income_other-09-1,income_other-09,income,NHẬN TIỀN THEO THỎA THUẬN,other,train,authored_demo
+income_other-09-2,income_other-09,income,nhan tien theo thoa thuan,other,train,authored_demo
+income_other-09-3,income_other-09,income,GD 123456789 nhận tiền theo thỏa thuận,other,train,authored_demo
+income_other-09-4,income_other-09,income,Nội dung: nhận tiền theo thỏa thuận,other,train,authored_demo
+income_other-09-5,income_other-09,income,nhận tiền theo thỏa thuận theo hóa đơn 987654321,other,train,authored_demo
+income_other-10-0,income_other-10,income,thu tiền chưa ghi chú,other,train,authored_demo
+income_other-10-1,income_other-10,income,THU TIỀN CHƯA GHI CHÚ,other,train,authored_demo
+income_other-10-2,income_other-10,income,thu tien chua ghi chu,other,train,authored_demo
+income_other-10-3,income_other-10,income,GD 123456789 thu tiền chưa ghi chú,other,train,authored_demo
+income_other-10-4,income_other-10,income,Nội dung: thu tiền chưa ghi chú,other,train,authored_demo
+income_other-10-5,income_other-10,income,thu tiền chưa ghi chú theo hóa đơn 987654321,other,train,authored_demo
+income_other-11-0,income_other-11,income,nhận chuyển tiền thành công,other,validation,authored_demo
+income_other-11-1,income_other-11,income,NHẬN CHUYỂN TIỀN THÀNH CÔNG,other,validation,authored_demo
+income_other-11-2,income_other-11,income,nhan chuyen tien thanh cong,other,validation,authored_demo
+income_other-11-3,income_other-11,income,GD 123456789 nhận chuyển tiền thành công,other,validation,authored_demo
+income_other-11-4,income_other-11,income,Nội dung: nhận chuyển tiền thành công,other,validation,authored_demo
+income_other-11-5,income_other-11,income,nhận chuyển tiền thành công theo hóa đơn 987654321,other,validation,authored_demo
+income_other-12-0,income_other-12,income,nhận lại tiền cọc,other,train,authored_demo
+income_other-12-1,income_other-12,income,NHẬN LẠI TIỀN CỌC,other,train,authored_demo
+income_other-12-2,income_other-12,income,nhan lai tien coc,other,train,authored_demo
+income_other-12-3,income_other-12,income,GD 123456789 nhận lại tiền cọc,other,train,authored_demo
+income_other-12-4,income_other-12,income,Nội dung: nhận lại tiền cọc,other,train,authored_demo
+income_other-12-5,income_other-12,income,nhận lại tiền cọc theo hóa đơn 987654321,other,train,authored_demo
+income_other-13-0,income_other-13,income,thu khoản bổ sung,other,train,authored_demo
+income_other-13-1,income_other-13,income,THU KHOẢN BỔ SUNG,other,train,authored_demo
+income_other-13-2,income_other-13,income,thu khoan bo sung,other,train,authored_demo
+income_other-13-3,income_other-13,income,GD 123456789 thu khoản bổ sung,other,train,authored_demo
+income_other-13-4,income_other-13,income,Nội dung: thu khoản bổ sung,other,train,authored_demo
+income_other-13-5,income_other-13,income,thu khoản bổ sung theo hóa đơn 987654321,other,train,authored_demo
+income_other-14-0,income_other-14,income,nhận quà bằng tiền,other,train,authored_demo
+income_other-14-1,income_other-14,income,NHẬN QUÀ BẰNG TIỀN,other,train,authored_demo
+income_other-14-2,income_other-14,income,nhan qua bang tien,other,train,authored_demo
+income_other-14-3,income_other-14,income,GD 123456789 nhận quà bằng tiền,other,train,authored_demo
+income_other-14-4,income_other-14,income,Nội dung: nhận quà bằng tiền,other,train,authored_demo
+income_other-14-5,income_other-14,income,nhận quà bằng tiền theo hóa đơn 987654321,other,train,authored_demo
+income_other-15-0,income_other-15,income,thu tiền người quen trả,other,train,authored_demo
+income_other-15-1,income_other-15,income,THU TIỀN NGƯỜI QUEN TRẢ,other,train,authored_demo
+income_other-15-2,income_other-15,income,thu tien nguoi quen tra,other,train,authored_demo
+income_other-15-3,income_other-15,income,GD 123456789 thu tiền người quen trả,other,train,authored_demo
+income_other-15-4,income_other-15,income,Nội dung: thu tiền người quen trả,other,train,authored_demo
+income_other-15-5,income_other-15,income,thu tiền người quen trả theo hóa đơn 987654321,other,train,authored_demo
+income_other-16-0,income_other-16,income,nhận tiền hoàn vé,other,validation,authored_demo
+income_other-16-1,income_other-16,income,NHẬN TIỀN HOÀN VÉ,other,validation,authored_demo
+income_other-16-2,income_other-16,income,nhan tien hoan ve,other,validation,authored_demo
+income_other-16-3,income_other-16,income,GD 123456789 nhận tiền hoàn vé,other,validation,authored_demo
+income_other-16-4,income_other-16,income,Nội dung: nhận tiền hoàn vé,other,validation,authored_demo
+income_other-16-5,income_other-16,income,nhận tiền hoàn vé theo hóa đơn 987654321,other,validation,authored_demo
+income_other-17-0,income_other-17,income,thu khoản theo thông báo,other,train,authored_demo
+income_other-17-1,income_other-17,income,THU KHOẢN THEO THÔNG BÁO,other,train,authored_demo
+income_other-17-2,income_other-17,income,thu khoan theo thong bao,other,train,authored_demo
+income_other-17-3,income_other-17,income,GD 123456789 thu khoản theo thông báo,other,train,authored_demo
+income_other-17-4,income_other-17,income,Nội dung: thu khoản theo thông báo,other,train,authored_demo
+income_other-17-5,income_other-17,income,thu khoản theo thông báo theo hóa đơn 987654321,other,train,authored_demo
+income_other-18-0,income_other-18,income,nhận tiền từ bạn,other,train,authored_demo
+income_other-18-1,income_other-18,income,NHẬN TIỀN TỪ BẠN,other,train,authored_demo
+income_other-18-2,income_other-18,income,nhan tien tu ban,other,train,authored_demo
+income_other-18-3,income_other-18,income,GD 123456789 nhận tiền từ bạn,other,train,authored_demo
+income_other-18-4,income_other-18,income,Nội dung: nhận tiền từ bạn,other,train,authored_demo
+income_other-18-5,income_other-18,income,nhận tiền từ bạn theo hóa đơn 987654321,other,train,authored_demo
+income_other-19-0,income_other-19,income,thu khoản còn thiếu,other,train,authored_demo
+income_other-19-1,income_other-19,income,THU KHOẢN CÒN THIẾU,other,train,authored_demo
+income_other-19-2,income_other-19,income,thu khoan con thieu,other,train,authored_demo
+income_other-19-3,income_other-19,income,GD 123456789 thu khoản còn thiếu,other,train,authored_demo
+income_other-19-4,income_other-19,income,Nội dung: thu khoản còn thiếu,other,train,authored_demo
+income_other-19-5,income_other-19,income,thu khoản còn thiếu theo hóa đơn 987654321,other,train,authored_demo

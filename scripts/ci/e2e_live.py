@@ -289,7 +289,10 @@ def run_live(directory, web, report, *, interactive=True):
     api_port, gateway_port = available_port(), available_port()
     api_base, gateway_base = f"http://127.0.0.1:{api_port}", f"http://127.0.0.1:{gateway_port}"
     env = clean_environment()
-    env.update(FINANCE_SEPAY_KEY=live.key.decode(), FINANCE_SEPAY_ENV="live")
+    # This live acceptance scenario asserts the deterministic keyword fallback.
+    # SVM decisions and review are covered by test_svm_classification separately.
+    env.update(FINANCE_SEPAY_KEY=live.key.decode(), FINANCE_SEPAY_ENV="live", FINANCE_APP_ORIGIN=api_base,
+               FINANCE_CLASSIFIER_ENABLED="0")
     ledger_path = private / "processes.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.exists() else []
     server = LocalProcess([sys.executable, "-m", "finance_api", "--db-path", str(live.db_path),
@@ -381,7 +384,7 @@ def run_live(directory, web, report, *, interactive=True):
             if len(found) != 1:
                 raise AssertionError("Duplicate planned movement")
             live.complete_restart(found[0]["transaction_id"])
-        print("MB thật: đăng nhập e2e-live, nhập token trực tiếp ở Ví & NH.", flush=True)
+        print("MB thật: đăng nhập e2e-live, nhập token trực tiếp ở Ví.", flush=True)
         print("Chọn một MB; tạo ví tiền mặt, xác nhận số dư cả hai ví. Giữ nguyên mốc khi resume.", flush=True)
         with sync_playwright() as runtime:
             browser = runtime.chromium.launch(headless=False)
@@ -571,9 +574,9 @@ def run_live(directory, web, report, *, interactive=True):
                 for viewport in ({'width': 1360, 'height': 900}, {'width': 390, 'height': 844}):
                     page.set_viewport_size(viewport)
                     if viewport['width'] < 600:
-                        page.get_by_role('tab', name='Ví & NH', exact=True).click(force=True)
+                        page.get_by_role('tab', name='Ví', exact=True).click(force=True)
                     else:
-                        page.get_by_text('Ví & NH', exact=True).first.click(force=True)
+                        page.get_by_text('Ví', exact=True).first.click(force=True)
                     expect(page.get_by_role('button', name='Tải lại số dư', exact=True)).to_be_attached()
                     if not page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'):
                         raise AssertionError('Horizontal overflow in live banking UI')

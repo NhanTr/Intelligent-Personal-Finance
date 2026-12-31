@@ -105,6 +105,8 @@ def make_page(browser, evidence):
 
 
 def fill(page, name, value):
+    if name == 'Mốc số dư (có múi giờ)' and page.get_by_label(name, exact=True).count() == 0:
+        page.get_by_text('Thời điểm nâng cao', exact=True).click(force=True)
     if name == 'Thời điểm (ISO-8601)' and page.get_by_label(name, exact=True).count() == 0:
         button(page, 'Thời điểm nâng cao')
     stable_fill(page, name, value)
@@ -116,12 +118,14 @@ def nav(page, destination):
         "Dự báo": "Dự báo chi tiêu", "Cảnh báo": "Cảnh báo bất thường",
         "Tiết kiệm": "Kế hoạch tiết kiệm",
     }[destination]
+    if destination in ("Dự báo", "Cảnh báo", "Tiết kiệm"):
+        page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True).click(force=True)
     target = page.get_by_role("heading", name=heading, exact=True)
-    page.get_by_text(destination, exact=True).first.click(force=True)
+    (page.get_by_role('tab', name=destination, exact=True) if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm') else page.get_by_text(destination, exact=True).first).click(force=True)
     try:
         expect(target).to_be_attached(timeout=3000)
     except AssertionError:
-        page.get_by_text(destination, exact=True).first.click(force=True)
+        page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True).click(force=True)
         expect(target).to_be_attached(timeout=12000)
 
 
@@ -159,7 +163,10 @@ def response(page, method, path, action, status, *, raw=False):
     assert actual == status, (method, path, actual)
     if status == 204 or raw:
         return body
-    return json.loads(body)
+    data=json.loads(body)
+    if path=='/auth/web/login' and status==200:
+        data['access_token']=next(c['value'] for c in page.context.cookies() if c['name']=='somay_session')
+    return data
 
 
 def login(page, base, user="U001", *, navigate=True):
@@ -169,8 +176,10 @@ def login(page, base, user="U001", *, navigate=True):
     if user != "U001":
         select_menu(page, "^Tài khoản demo", user + ".*", regex=True)
     fill(page, "Mật khẩu demo", "demo")
-    session = response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 200)
+    session = response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 200)
     assert session["user"]["user_id"] == "user_" + user[1:]
+    if session["user"].get("demo_context") is None:
+        page.get_by_role("button", name="Tổng quan", exact=True).click(force=True)
     text(page, "Tổng quan tài chính")
     return session["access_token"]
 
@@ -215,6 +224,7 @@ def user_count(db, user="user_001"):
 
 
 def create_manual(page, *, amount=100, note='E2E tiền mặt'):
+    button(page, 'Bỏ lọc')
     button(page, 'Thêm giao dịch')
     fill(page, 'Thời điểm (ISO-8601)', STAMP)
     select_menu(page, '^Danh mục', 'Ăn uống', last=True)
@@ -224,7 +234,11 @@ def create_manual(page, *, amount=100, note='E2E tiền mặt'):
 
 
 def choose_period(page, button_name, start, end):
-    button(page, button_name)
+    if button_name == 'Khoảng ngày':
+        page.get_by_role('button', name=re.compile('^Chọn thời gian')).click(force=True)
+        page.get_by_role('menuitem', name='Khoảng ngày', exact=True).click(force=True)
+    else:
+        button(page, button_name)
     button(page, "Chuyển sang chế độ nhập")
     dialog = page.get_by_role("dialog")
     for name, value in (("Ngày bắt đầu", start), ("Ngày kết thúc", end)):
@@ -241,7 +255,7 @@ def choose_period(page, button_name, start, end):
 @pytest.mark.parametrize(("amount", "category", "message"), [
     ("0", True, "Nhập số nguyên VND lớn hơn 0."),
     ("-1", True, "Nhập số nguyên VND lớn hơn 0."),
-    ("100", False, "Chọn danh mục."),
+    ("", False, "Nhập số nguyên VND lớn hơn 0."),
 ], ids=["T02", "T03", "T04"])
 def test_invalid_transaction_form(make_page, base, demo_db, amount, category, message):
     page = make_page()
@@ -277,11 +291,13 @@ def test_T07_combined_filters(make_page, base):
     login(page, base)
     nav(page, "Thu chi")
     choose_period(page, "Khoảng ngày", "14/11/2026", "14/11/2026")
-    select_menu(page, "^Loại giao dịch", "Chi")
-    select_menu(page, "^Danh mục", "Ăn uống")
-    text(page, "qa28-match")
+    page.get_by_role('checkbox', name='Chi', exact=True).click(force=True)
+    button(page, 'Bộ lọc')
+    page.get_by_role('checkbox', name='Ăn uống', exact=True).click(force=True)
+    button(page, 'Áp dụng')
+    expect(page.get_by_role("button",name=re.compile("^qa28-match "))).to_be_attached()
     for note in ("qa28-other-date", "qa28-other-kind", "qa28-other-category"):
-        expect(page.get_by_text(note, exact=True)).to_have_count(0)
+        expect(page.get_by_role("button", name=re.compile("^"+re.escape(note)+" "))).to_have_count(0)
 
 
 def test_transaction_csv_removed(make_page, base, demo_db):
@@ -306,7 +322,8 @@ def test_T13_T14_T42_account_isolation(make_page, base, demo_db):
     second = make_page()
     token_b = login(second, base, "U002")
     nav(second, "Thu chi")
-    text(second, "Giao dịch")
+    expect(second.get_by_role("heading", name="Thu chi", exact=True)).to_be_attached()
+    button(second, "Bỏ lọc")
     expect(second.get_by_text(row["note"], exact=True)).to_have_count(0)
     with client(base, token_b) as api:
         path = "/transactions/qa28-private"
@@ -325,7 +342,9 @@ def test_T13_T14_T42_account_isolation(make_page, base, demo_db):
     response(first, "POST", "/auth/logout", lambda: button(first, "Đổi tài khoản"), 204)
     login(first, base, "U002", navigate=False)
     nav(first, "Thu chi")
-    text(first, "Nội dung riêng U002")
+    button(first, "Bỏ lọc")
+    fill(first, "Tìm giao dịch", "Nội dung riêng U002")
+    expect(first.get_by_role("button", name=re.compile("^Nội dung riêng U002 "))).to_be_attached()
     expect(first.get_by_text(row["note"], exact=True)).to_have_count(0)
     with client(base, token_a) as api:
         assert api.get("/auth/me").status_code == 401
@@ -430,6 +449,7 @@ def test_forecast_boundaries(make_page, base, demo_db, user, origin, days):
         expect(page.get_by_text("Tổng chi dự kiến trong 7 ngày", exact=True)).to_have_count(0)
     else:
         assert result["status"] == "ok" and result["predicted_total_vnd"] is not None
+        page.get_by_role("button", name="Nguồn kết quả", exact=True).click(force=True)
         text(page, "28 ngày lịch sử")
         text(page, "Tổng chi dự kiến trong 7 ngày")
 
@@ -444,6 +464,7 @@ def test_T23_T40_model_fallback(make_page, web_dir, demo_db, evidence, tmp_path,
         _, result = login_with_response(page, base, "/forecast")
         nav(page, "Dự báo")
         assert result["status"] == "fallback_baseline" and result["predicted_total_vnd"] == 679000
+        page.get_by_text("Nguồn kết quả", exact=True).click(force=True)
         text(page, "Dự báo cơ sở")
         text(page, "679.000 ₫")
         nav(page, "Cảnh báo")
@@ -455,7 +476,8 @@ def test_T23_T40_model_fallback(make_page, web_dir, demo_db, evidence, tmp_path,
         nav(page, "Thu chi")
         created = create_manual(page, amount=1000, note="Thu chi vẫn dùng khi model lỗi")
         assert created["amount_vnd"] == 1000
-        text(page, "Thu chi vẫn dùng khi model lỗi")
+        fill(page, "Tìm giao dịch", "Thu chi vẫn dùng khi model lỗi")
+        expect(page.get_by_role("button", name=re.compile("^Thu chi vẫn dùng khi model lỗi "))).to_be_attached()
 
 
 def feedback_row(db, tx_id):
@@ -572,7 +594,7 @@ def test_session_expiry_returns_to_login(make_page, base, demo_db, state):
         else:
             connection.execute('DELETE FROM sessions')
     # The application polls through its normal UI lifecycle and handles the 401.
-    expect(page.get_by_role('heading', name='Đăng nhập', exact=True)).to_be_attached(timeout=25000)
+    expect(page.get_by_role('heading', name='Chào mừng đến Sổ Mây', exact=True)).to_be_attached(timeout=25000)
     expect(page.get_by_role('button', name='Vào không gian tài chính', exact=True)).to_be_attached()
     with client(base, token) as api:
         assert api.get('/auth/me').status_code == 401
@@ -584,8 +606,10 @@ def test_all_screens_and_theme_reload(make_page, base, width, height):
     login(page, base)
     for destination, title in [('Tổng quan', 'Tổng quan tài chính'), ('Thu chi', 'Thu chi'),
                                ('Dự báo', 'Dự báo chi tiêu'), ('Cảnh báo', 'Cảnh báo bất thường'),
-                               ('Tiết kiệm', 'Kế hoạch tiết kiệm'), ('Ví & NH', 'Ví & ngân hàng')]:
-        page.get_by_role('tab' if width < 900 else 'button', name=destination, exact=True).click(force=True)
+                               ('Tiết kiệm', 'Kế hoạch tiết kiệm'), ('Ví', 'Ví & ngân hàng')]:
+        if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm'):
+            page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True).click(force=True)
+        page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True).click(force=True)
         expect(page.get_by_role('heading', name=title, exact=True)).to_be_attached()
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     button(page, 'Giao diện')
@@ -594,7 +618,7 @@ def test_all_screens_and_theme_reload(make_page, base, width, height):
     expect(page.get_by_role('menuitemcheckbox', name='Tối', exact=True)).to_be_checked()
     page.keyboard.press('Escape')
     page.reload()
-    text(page, 'Đăng nhập')
+    text(page, 'Tổng quan tài chính')
     button(page, 'Giao diện')
     expect(page.get_by_role('menuitemcheckbox', name='Tối', exact=True)).to_be_checked()
     page.keyboard.press('Escape')
@@ -611,10 +635,10 @@ def test_cash_checkpoint_edit_delete_and_restart(make_page, web_dir, tmp_path, e
     with serve_flutter(web_dir, db.path, evidence / 'api.log') as base:
         page = make_page()
         page.goto(base)
-        page.get_by_role('switch', name='Tài khoản cá nhân', exact=True).click(force=True)
+        button(page, 'Dùng tài khoản hiện có')
         fill(page, 'Tên đăng nhập', 'cash-qa')
         fill(page, 'Mật khẩu', 'local-only-password')
-        session = response(page, 'POST', '/auth/login', lambda: button(page, 'Vào không gian tài chính'), 200)
+        session = response(page, 'POST', '/auth/web/login', lambda: button(page, 'Vào không gian tài chính'), 200)
         with client(base, session['access_token']) as api:
             cash = api.post('/wallets', json={'name':'Tiền mặt'}).json()
             assert api.get('/balances').json()['cash_vnd'] is None

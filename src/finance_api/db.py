@@ -6,7 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 5
 # Presence is required even for nullable columns used by auth/seed/storage.
 REQUIRED_COLUMNS = {
     "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
@@ -153,15 +153,91 @@ MIGRATION_2 = (
 )
 
 
+MIGRATION_3 = (
+    """CREATE TABLE user_profiles (
+        user_id TEXT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+        display_name TEXT, email TEXT, password_enabled INTEGER NOT NULL DEFAULT 1,
+        tracking_mode TEXT CHECK(tracking_mode IN ('cash','bank','both')),
+        dismissed INTEGER NOT NULL DEFAULT 0)""",
+    """CREATE TABLE oauth_identities (
+        provider TEXT NOT NULL, subject TEXT NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        PRIMARY KEY(provider,subject), UNIQUE(provider,user_id))""",
+    """CREATE TABLE oauth_flows (
+        state_hash TEXT PRIMARY KEY, browser_hash TEXT NOT NULL, nonce TEXT NOT NULL,
+        verifier TEXT NOT NULL, expires_at TEXT NOT NULL,
+        user_id TEXT REFERENCES users(user_id), session_hash TEXT)""",
+    """CREATE TABLE web_sessions (
+        token_hash TEXT PRIMARY KEY REFERENCES sessions(token_hash) ON DELETE CASCADE,
+        csrf_token TEXT NOT NULL)""",
+    "ALTER TABLE bank_accounts ADD COLUMN metadata_json TEXT NOT NULL DEFAULT '{}'",
+    "ALTER TABLE bank_accounts ADD COLUMN last_attempt_at TEXT",
+    "ALTER TABLE bank_accounts ADD COLUMN last_success_at TEXT",
+    "ALTER TABLE bank_accounts ADD COLUMN last_transaction_at TEXT",
+    "ALTER TABLE bank_accounts ADD COLUMN sync_error TEXT",
+    "ALTER TABLE sync_jobs ADD COLUMN running INTEGER NOT NULL DEFAULT 0",
+)
+REQUIRED_COLUMNS.update({
+    "user_profiles": {"user_id", "password_enabled", "tracking_mode", "dismissed"},
+    "oauth_identities": {"provider", "subject", "user_id"},
+    "oauth_flows": {"state_hash", "browser_hash", "nonce", "verifier", "expires_at"},
+    "web_sessions": {"token_hash", "csrf_token"},
+})
+REQUIRED_COLUMNS["bank_accounts"].update({"metadata_json", "last_attempt_at", "last_success_at", "last_transaction_at", "sync_error"})
+REQUIRED_COLUMNS["sync_jobs"].add("running")
+
+
+MIGRATION_4 = (
+    """CREATE TABLE custom_categories (
+        user_id TEXT NOT NULL REFERENCES users(user_id), category_id TEXT NOT NULL,
+        name TEXT NOT NULL, normalized_name TEXT NOT NULL, category TEXT NOT NULL,
+        type TEXT NOT NULL CHECK(type IN ('income','expense')), icon TEXT NOT NULL, color TEXT NOT NULL,
+        archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0,1)),
+        PRIMARY KEY(user_id,category_id), UNIQUE(user_id,type,normalized_name))""",
+    """CREATE TABLE transaction_categories (
+        user_id TEXT NOT NULL, transaction_id TEXT NOT NULL, custom_category_id TEXT NOT NULL,
+        PRIMARY KEY(user_id,transaction_id),
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE,
+        FOREIGN KEY(user_id,custom_category_id) REFERENCES custom_categories(user_id,category_id))""",
+    "ALTER TABLE category_rules ADD COLUMN custom_category_id TEXT",
+    *(f"""CREATE TRIGGER revision_{table}_{event.lower()} AFTER {event} ON {table}
+        BEGIN INSERT INTO ledger_revisions(user_id,revision) VALUES ({ref}.user_id,1)
+        ON CONFLICT(user_id) DO UPDATE SET revision=revision+1; END"""
+      for table in ('custom_categories','transaction_categories')
+      for event, ref in (('INSERT','NEW'),('UPDATE','NEW'),('DELETE','OLD'))),
+)
+REQUIRED_COLUMNS['custom_categories'] = {'user_id','category_id','name','category','type','archived'}
+REQUIRED_COLUMNS['transaction_categories'] = {'user_id','transaction_id','custom_category_id'}
+REQUIRED_COLUMNS['category_rules'].add('custom_category_id')
+
+
+MIGRATION_5 = (
+    """CREATE TABLE classification_predictions (
+        user_id TEXT NOT NULL, transaction_id TEXT NOT NULL, input_text TEXT NOT NULL,
+        type TEXT NOT NULL, result_json TEXT NOT NULL, PRIMARY KEY(user_id,transaction_id),
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE)""",
+    """CREATE TABLE classification_feedback (
+        user_id TEXT NOT NULL, transaction_id TEXT NOT NULL, content TEXT NOT NULL,
+        type TEXT NOT NULL, category TEXT NOT NULL, model_version TEXT, confirmed_at TEXT NOT NULL,
+        PRIMARY KEY(user_id,transaction_id),
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE)""",
+)
+REQUIRED_COLUMNS['classification_predictions'] = {'user_id','transaction_id','input_text','type','result_json'}
+REQUIRED_COLUMNS['classification_feedback'] = {'user_id','transaction_id','content','type','category','model_version','confirmed_at'}
+
+
 class Database:
     def __init__(self, path: Path):
         self.path = Path(path)
+        self.classifier = None
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
         # mode=rw prevents an accidental empty DB when init-db has not been run.
         conn = sqlite3.connect(self.path.resolve().as_uri() + "?mode=rw", uri=True, timeout=5)
         conn.row_factory = sqlite3.Row
+        from .wallets import normalize
+        conn.create_function("normalize_text", 1, lambda v: normalize(v or ""), deterministic=True)
         conn.execute("PRAGMA foreign_keys = ON")
         try:
             yield conn
@@ -178,11 +254,11 @@ class Database:
             if version == SCHEMA_VERSION:
                 self.validate()
                 return
-            if version == 1:
+            if 0 < version < SCHEMA_VERSION:
                 # SQLite backup includes committed WAL data; never overwrite an earlier backup.
                 from datetime import datetime, timezone
                 stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
-                backup_path = self.path.with_name(self.path.name + f'.v1-{stamp}.bak')
+                backup_path = self.path.with_name(self.path.name + f'.v{version}-{stamp}.bak')
                 with sqlite3.connect(backup_path) as backup:
                     conn.backup(backup)
             conn.execute("BEGIN IMMEDIATE")
@@ -194,6 +270,15 @@ class Database:
                     conn.execute(statement)
             if version < 2:
                 for statement in MIGRATION_2:
+                    conn.execute(statement)
+            if version < 3:
+                for statement in MIGRATION_3:
+                    conn.execute(statement)
+            if version < 4:
+                for statement in MIGRATION_4:
+                    conn.execute(statement)
+            if version < 5:
+                for statement in MIGRATION_5:
                     conn.execute(statement)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.commit()
