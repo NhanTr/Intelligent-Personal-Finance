@@ -62,6 +62,19 @@ class ForecastAccuracy {
   final List<ForecastPeriod> recent;
 }
 
+class ForecastBill {
+  ForecastBill.fromJson(Map<String, dynamic> data)
+    : title = (data['label'] as String).isEmpty
+          ? _categoryLabels[data['category']] ?? 'Khoản định kỳ'
+          : data['label'] as String,
+      amount = _vnd(data['amount_vnd'])!,
+      due = parseDay(data['due_date'] as String)!;
+
+  final String title;
+  final BigInt amount;
+  final DateTime due;
+}
+
 class PersonalForecast {
   PersonalForecast.fromJson(Map<String, dynamic> data)
     : stage = data['stage'] as String,
@@ -79,6 +92,11 @@ class PersonalForecast {
         for (final row in (data['effects'] as List).cast<Map>())
           row['factor'] as String: _vnd(row['effect_vnd'])!,
       },
+      bills = [
+        for (final row
+            in (data['bills'] as List? ?? []).cast<Map<String, dynamic>>())
+          ForecastBill.fromJson(row),
+      ],
       live = _accuracy(data['live_accuracy']),
       replay = _accuracy(data['replay_accuracy']),
       budgetStatus = (data['budget'] as Map?)?['status'] as String?,
@@ -103,6 +121,7 @@ class PersonalForecast {
   final bool averageMethod;
   final double correction;
   final Map<String, BigInt> effects;
+  final List<ForecastBill> bills;
   final ForecastAccuracy? live;
   final ForecastAccuracy? replay;
   final String? budgetStatus;

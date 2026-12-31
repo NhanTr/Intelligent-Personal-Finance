@@ -111,7 +111,11 @@ void main() {
     testWidgets('early forecast shows range, reasons and feedback at $width', (
       tester,
     ) async {
-      final requests = await open(tester, forecast(total: 620401), width: width);
+      final requests = await open(
+        tester,
+        forecast(total: 620401),
+        width: width,
+      );
       expect(tester.takeException(), isNull);
       // A personal account always asks for today, not for a stale confirmed date.
       expect(
@@ -139,6 +143,38 @@ void main() {
       expect(find.text('Đã lưu phản hồi về dự báo.'), findsOneWidget);
     });
   }
+
+  testWidgets('bills due next week are listed apart from daily spending', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      forecast(
+        total: 3600000,
+        personal: {
+          'bills': [
+            {
+              'label': 'Tiền nhà',
+              'category': 'housing',
+              'amount_vnd': 3000000,
+              'due_date': '2027-01-05',
+            },
+          ],
+          'effects': [
+            {'factor': 'bills', 'effect_vnd': 2300000},
+          ],
+        },
+      ),
+    );
+    expect(find.text('Tiền nhà · khoảng 5/1'), findsOneWidget);
+    expect(find.text('3.000.000 ₫'), findsOneWidget);
+    expect(find.text('Chi thường ngày: khoảng 600.000 ₫'), findsOneWidget);
+    expect(
+      find.textContaining('Có khoản định kỳ đến hạn làm dự báo tăng'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('progress replaces a forecast before seven days', (tester) async {
     await open(tester, forecast());
@@ -213,7 +249,10 @@ void main() {
         },
       ),
     );
-    expect(find.textContaining('chưa phải kết quả dự báo thật'), findsOneWidget);
+    expect(
+      find.textContaining('chưa phải kết quả dự báo thật'),
+      findsOneWidget,
+    );
     expect(find.textContaining('24/12 – 30/12'), findsOneWidget);
     expect(find.text('Dự kiến vượt ngân sách'), findsOneWidget);
     expect(find.textContaining('57.000 ₫ mỗi ngày'), findsOneWidget);

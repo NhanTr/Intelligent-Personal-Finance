@@ -267,3 +267,23 @@ def test_v5_database_is_backed_up_and_keeps_its_rows(tmp_path):
         assert conn.execute("SELECT amount_vnd,note FROM transactions").fetchone()[:] == (123, "note")
         assert conn.execute("SELECT COUNT(*) FROM forecast_log").fetchone()[0] == 0
     assert len(list(tmp_path.glob("old.sqlite3.v5-*.bak"))) == 1
+
+
+def test_forecast_lists_bills_due_and_respects_the_owner(env):
+    db, clock, client, ask = env
+    add_wallet(db, "alice", "cash", OPENED)
+    fill(db, days=75)
+    clock.on(date(2027, 2, 1))
+    for month in ("2026-12", "2027-01"):
+        spend(db, "alice", f"{month}-04", 3_000_000, "rent")
+    with db.connect() as conn, conn:
+        conn.execute("UPDATE transactions SET category='housing', note='Tiền nhà' WHERE amount_vnd=3000000")
+    result, headers = ask()
+    bill, = result["personal"]["bills"]
+    assert bill == {"label": "Tiền nhà", "category": "housing", "amount_vnd": 3_000_000, "due_date": "2027-02-04"}
+    assert next(e["effect_vnd"] for e in result["personal"]["effects"] if e["factor"] == "bills") > 0
+    assert ask("bob")[0]["personal"].get("bills") == []
+    changed = client.put("/recurring/2027-01-04-rent", headers=headers, json={"status": "dismissed"})
+    assert changed.status_code == 200, changed.text
+    after = ask()[0]
+    assert after["personal"]["bills"] == [] and after["predicted_total_vnd"] < result["predicted_total_vnd"]
