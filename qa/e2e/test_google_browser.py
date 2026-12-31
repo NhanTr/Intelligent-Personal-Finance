@@ -11,7 +11,7 @@ import uvicorn
 
 from finance_api.app import create_app
 from finance_api.db import Database
-from scripts.ci.run_flutter_acceptance import ROOT
+from scripts.ci.run_flutter_acceptance import ROOT, press
 
 
 @contextmanager
@@ -60,7 +60,7 @@ def test_google_browser_redirect_restore_and_isolation(browser, tmp_path, monkey
         try:
             page = context.new_page()
             page.goto(base)
-            page.get_by_role("button", name="Đăng nhập với Google", exact=True).click(force=True)
+            press(page.get_by_role("button", name="Đăng nhập với Google", exact=True))
             expect(page).to_have_url(base + "/?auth=ok")
             expect(page.get_by_text("Bắt đầu với Sổ Mây", exact=True)).to_be_visible(timeout=15000)
             session = context.request.get(base + "/auth/session").json()
@@ -89,39 +89,39 @@ def test_glass_onboarding_cash_skip_resume(browser, tmp_path, monkeypatch):
         try:
             page = context.new_page()
             page.goto(base)
-            page.get_by_role('button',name='Đăng nhập với Google',exact=True).click(force=True)
+            press(page.get_by_role('button',name='Đăng nhập với Google',exact=True))
             expect(page.get_by_text('Bắt đầu với Sổ Mây',exact=True)).to_be_visible()
-            page.get_by_role('button',name='Thiết lập sau',exact=True).click(force=True)
+            press(page.get_by_role('button',name='Thiết lập sau',exact=True))
             expect(page.get_by_text('Tổng quan tài chính',exact=True)).to_be_visible()
             data=context.request.get(base+'/onboarding').json()
             assert data['dismissed'] and data['tracking_mode'] is None
             page.reload()
             expect(page.get_by_text('Tổng quan tài chính',exact=True)).to_be_visible()
-            page.get_by_role('button',name='Thiết lập ví',exact=True).click(force=True)
-            page.get_by_role('button',name='Dùng ví tiền mặt',exact=True).click(force=True)
-            page.get_by_role('button',name='Tạo ví tiền mặt',exact=True).click(force=True)
+            press(page.get_by_role('button',name='Thiết lập ví',exact=True))
+            press(page.get_by_role('button',name='Dùng ví tiền mặt',exact=True))
+            press(page.get_by_role('button',name='Tạo ví tiền mặt',exact=True))
             expect(page.get_by_role('button',name='Tiếp tục',exact=True)).to_be_enabled()
-            page.get_by_role('button',name='Tiếp tục',exact=True).click(force=True)
+            press(page.get_by_role('button',name='Tiếp tục',exact=True))
             expect(page.get_by_text('Số dư ban đầu',exact=True)).to_be_visible()
-            page.get_by_role('button',name='Xác nhận số dư',exact=True).click(force=True)
+            press(page.get_by_role('button',name='Xác nhận số dư',exact=True))
             fill(page,'Số dư (VND)','1000000')
-            page.get_by_role('button',name='Xác nhận',exact=True).click(force=True)
+            press(page.get_by_role('button',name='Xác nhận',exact=True))
             expect(page.get_by_role('button',name='Tiếp tục',exact=True)).to_be_enabled()
-            page.get_by_role('button',name='Tiếp tục',exact=True).click(force=True)
+            press(page.get_by_role('button',name='Tiếp tục',exact=True))
             expect(page.get_by_role('button',name='Vào Tổng quan',exact=True)).to_be_enabled()
-            page.get_by_role('button',name='Vào Tổng quan',exact=True).click(force=True)
+            press(page.get_by_role('button',name='Vào Tổng quan',exact=True))
             assert context.request.get(base+'/onboarding').json()['complete']
             assert len(context.request.get(base+'/wallets').json()['items']) == 1
             for width in (390,768,1360,1920):
                 page.set_viewport_size({'width':width,'height':900})
-                page.get_by_role('tab' if width < 900 else 'button',name='Ví',exact=True).click(force=True)
+                press(page.get_by_role('tab' if width < 900 else 'button',name='Ví',exact=True))
                 expect(page.get_by_text('Ví & ngân hàng',exact=True)).to_be_visible()
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 output = ROOT/'.cache/glass-visual'
                 output.mkdir(parents=True,exist_ok=True)
                 page.screenshot(path=output/f'wallet-{width}.png')
-            page.get_by_role('button',name='Cài đặt',exact=True).click(force=True)
-            page.get_by_role('switch',name='Giảm hiệu ứng',exact=False).click(force=True)
+            press(page.get_by_role('button',name='Cài đặt',exact=True))
+            press(page.get_by_role('switch',name='Giảm hiệu ứng',exact=False))
             page.reload()
             assert context.request.get(base+'/auth/session').ok
         finally:

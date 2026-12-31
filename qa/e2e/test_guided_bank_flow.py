@@ -10,7 +10,7 @@ from playwright.sync_api import expect
 
 from finance_api.sepay_client import BankingError
 from qa.e2e.test_google_browser import google_server
-from scripts.ci.run_flutter_acceptance import fill
+from scripts.ci.run_flutter_acceptance import button as click_button, fill, press
 
 
 class GuidedBankProvider:
@@ -46,7 +46,7 @@ def test_guided_bank_setup_resume_refresh_sync_and_responsive(browser, tmp_path,
         page.on('pageerror', lambda error: errors.append(str(error)))
 
         def button(name):
-            page.get_by_role('button', name=name, exact=True).click(force=True)
+            click_button(page, name)
 
         def wait_for(predicate):
             deadline = time.monotonic() + 30
@@ -78,7 +78,7 @@ def test_guided_bank_setup_resume_refresh_sync_and_responsive(browser, tmp_path,
             expect(page.get_by_text('Chọn tài khoản để tạo ví', exact=True)).to_be_visible()
             page.reload()
             expect(page.get_by_text('Chọn tài khoản để tạo ví', exact=True)).to_be_visible()
-            page.get_by_role('checkbox', name=re.compile(r'MB · 11112222')).click(force=True)
+            press(page.get_by_role('checkbox', name=re.compile(r'MB · 11112222')))
             provider.banks.append({'id': str(UUID(int=2)), 'bank_code': 'MB', 'account_number': '99990000',
                                    'account_holder_name': 'SECOND ACCOUNT', 'active': False})
             button('Làm mới danh sách')
@@ -115,7 +115,7 @@ def test_guided_bank_setup_resume_refresh_sync_and_responsive(browser, tmp_path,
             page.screenshot(path=output / 'complete.png', full_page=True)
             button('Xem ví của tôi')
             # Existing shell lands on dashboard after onboarding, then opens wallets.
-            page.get_by_role('button', name='Ví', exact=True).click(force=True)
+            press(page.get_by_role('button', name='Ví', exact=True))
             expect(page.get_by_text('Ngân hàng của bạn', exact=True)).to_be_visible()
             for width in (390, 768, 1360, 1920):
                 page.set_viewport_size({'width': width, 'height': 1000})
