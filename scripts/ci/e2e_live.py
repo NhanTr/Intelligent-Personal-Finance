@@ -268,6 +268,7 @@ def run_live(directory, web, report, *, interactive=True):
         report["message"] = "Cần cài cloudflared để nghiệm thu webhook MB thật."
         return "pending"
     from playwright.sync_api import expect, sync_playwright
+    from scripts.ci.run_flutter_acceptance import fill, press
     private = directory / "live-private"
     private.mkdir(exist_ok=True)
     live = LiveState(private)
@@ -526,31 +527,30 @@ def run_live(directory, web, report, *, interactive=True):
                 if not state.get('edit_completed'):
                     required_input("Trong UI mở đúng giao dịch tiền ra vừa test, chọn Sửa, để nguyên hộp thoại. Gõ ready: ", {"ready"})
                     amount_field = page.get_by_label('Số tiền (VND)', exact=True)
-                    amount_field.click(force=True)
+                    press(amount_field)
                     expect(amount_field).to_have_js_property('readOnly', True)
                     amount_before = amount_field.input_value()
                     page.keyboard.press('Control+A')
                     page.keyboard.insert_text('1')
                     expect(amount_field).to_have_value(amount_before)
                     expect(page.get_by_role('button', name='Chọn ngày và giờ', exact=True)).to_be_disabled()
-                    page.get_by_role('button', name='Thời điểm nâng cao', exact=True).click(force=True)
+                    press(page.get_by_role('button', name='Thời điểm nâng cao', exact=True))
                     time_field = page.get_by_label('Thời điểm (ISO-8601)', exact=True)
-                    time_field.click(force=True)
+                    press(time_field)
                     expect(time_field).to_have_js_property('readOnly', True)
                     time_before = time_field.input_value()
                     page.keyboard.press('Control+A')
                     page.keyboard.insert_text('2000-01-01T00:00:00+07:00')
                     expect(time_field).to_have_value(time_before)
-                    from scripts.ci.run_flutter_acceptance import fill
-                    page.get_by_role('button', name=re.compile('^Danh mục')).last.click(force=True)
-                    page.get_by_role('menuitem', name='Mua sắm', exact=True).click(force=True)
+                    press(page.get_by_role('button', name=re.compile('^Danh mục')).last)
+                    press(page.get_by_role('menuitem', name='Mua sắm', exact=True))
                     fill(page, 'Ghi chú', 'E2E-live-note')
                     expected_edit = {**outgoing, 'category': 'shopping', 'note': 'E2E-live-note',
                                      'classification_source': 'manual', 'needs_review': 0}
                     state['edit_intent'] = expected_edit
                     live.save()
                     with page.expect_response(lambda r: r.request.method == 'PATCH' and r.url == api_base+'/transactions/'+outgoing['transaction_id']) as saved:
-                        page.get_by_role('button', name='Lưu', exact=True).click(force=True)
+                        press(page.get_by_role('button', name='Lưu', exact=True))
                     if saved.value.status != 200:
                         raise AssertionError('Live UI note update failed')
                     edited = next(r for r in rows() if r['transaction_id'] == outgoing['transaction_id'])
@@ -574,9 +574,9 @@ def run_live(directory, web, report, *, interactive=True):
                 for viewport in ({'width': 1360, 'height': 900}, {'width': 390, 'height': 844}):
                     page.set_viewport_size(viewport)
                     if viewport['width'] < 600:
-                        page.get_by_role('tab', name='Ví', exact=True).click(force=True)
+                        press(page.get_by_role('tab', name='Ví', exact=True))
                     else:
-                        page.get_by_text('Ví', exact=True).first.click(force=True)
+                        press(page.get_by_text('Ví', exact=True).first)
                     expect(page.get_by_role('button', name='Tải lại số dư', exact=True)).to_be_attached()
                     if not page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'):
                         raise AssertionError('Horizontal overflow in live banking UI')
