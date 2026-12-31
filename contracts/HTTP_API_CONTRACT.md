@@ -313,6 +313,10 @@ sổ của chính người dùng, kèm ngày trả kế tiếp; `PUT /recurring/
 `known` (giống khoản người dùng đã đánh dấu bình thường). `is_anomaly`, điểm và ngưỡng vẫn là kết quả nguyên
 gốc của mô hình.
 
+**Cập nhật 0.9.0 — nhớ lần sửa trước:** danh mục được chọn theo thứ tự quy tắc của người dùng, lựa chọn đã xác
+nhận cho cùng nội dung (`source: memory`), rồi mô hình SVM. Ba lần gần nhất phải giống nhau thì hệ thống mới tự
+gán; khác nhau thì hỏi lại. Nội dung chỉ gần giống được đưa lên đầu gợi ý, không tự gán.
+
 **Không tự xác nhận ngày không giao dịch là ngày chi 0.** Khoảng lịch sử đầy đủ
 start/end phải được xác nhận trong metadata seed demo (từ manifest/profile window
 của Nhân), không suy từ min/max giao dịch hay ngày tạo tài khoản. Chỉ forecast khi

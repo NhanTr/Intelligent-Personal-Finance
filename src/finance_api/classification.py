@@ -10,6 +10,7 @@ from fastapi import Depends, Response
 from pydantic import Field
 
 from finance_ml.models.categorization import normalize_content
+from finance_ml.recurring import stable_wording
 from .models import StrictModel, CategoryCode, TransactionId, ErrorResponse
 from .sepay_client import BankingError
 
@@ -26,7 +27,7 @@ class Candidate(StrictModel):
 
 class ClassificationResult(StrictModel):
     category: CategoryCode
-    source: Literal['rule', 'svm', 'default']
+    source: Literal['rule', 'memory', 'svm', 'default']
     needs_review: bool
     model_version: str | None = None
     dataset_kind: str | None = None
@@ -44,18 +45,69 @@ def predict(db, content, kind):
         return None
 
 
-def decide(conn, owner, content, kind, model_result=None):
+def recall(conn, owner, content, kind, exclude=None):
+    """What the owner chose for the same wording before, or for the closest wording.
+
+    Returns (exact, choices), newest choice first. The last three answers for the same wording must
+    agree before one is reused, so a changed mind wins after three transactions, not immediately.
+    """
+    words = stable_wording(content)
+    if len(words) < 3:
+        return False, []
+    rows = conn.execute('''SELECT f.content,f.category,c.custom_category_id FROM classification_feedback f
+        JOIN transactions t USING(user_id,transaction_id)
+        LEFT JOIN transaction_categories c USING(user_id,transaction_id)
+        LEFT JOIN custom_categories m ON m.user_id=f.user_id AND m.category_id=c.custom_category_id
+        WHERE f.user_id=? AND f.type=? AND f.transaction_id IS NOT ? AND t.category=f.category AND t.type=f.type
+        AND t.is_internal_transfer=0 AND COALESCE(m.archived,0)=0 ORDER BY f.confirmed_at DESC,f.transaction_id''',
+        (owner,kind,exclude)).fetchall()
+    exact, near, tokens = [], [], set(words.split())
+    for row in rows:
+        text, choice = stable_wording(row['content']), (row['category'],row['custom_category_id'])
+        if text == words:
+            exact.append(choice)
+            continue
+        other = set(text.split())
+        if len(tokens & other) >= 2 and len(tokens & other) / len(tokens | other) >= .6:
+            near.append(choice)
+    return (True, exact[:3]) if exact else (False, near[:3])
+
+
+def decide(conn, owner, content, kind, model_result=None, exclude=None):
+    from .wallets import normalize
+    rules = conn.execute('''SELECT r.category,r.custom_category_id,r.keyword FROM category_rules r
+        LEFT JOIN custom_categories c ON c.user_id=r.user_id AND c.category_id=r.custom_category_id
+        WHERE r.user_id=? AND (r.type IS NULL OR r.type=?)
+        AND (r.custom_category_id IS NULL OR (c.archived=0 AND c.type=?))''', (owner,kind,kind)).fetchall()
+    text = normalize(content)
+    # An explicit rule always wins; after that, the owner's own past answers; the shared model comes last.
+    if any(r['keyword'] in text for r in rules):
+        return general(conn, owner, content, kind, model_result, rules)
+    exact, choices = recall(conn, owner, content, kind, exclude)
+    if exact:
+        same = len(set(choices)) == 1
+        category, custom_id = choices[0] if same else ('other', None)
+        return dict(category=category, custom_category_id=custom_id, source='memory' if same else 'default',
+                    needs_review=not same, model_version=None, dataset_kind=None,
+                    reason='past_choice' if same else 'different_past_choices', candidates=[] if same else
+                    [dict(category=c, score=0.0) for c in dict.fromkeys(c for c, _ in choices)])
+    result = general(conn, owner, content, kind, model_result, rules)
+    if choices and result['needs_review']:
+        first = list(dict.fromkeys(c for c, _ in choices))
+        rest = [c for c in result['candidates'] if c['category'] not in first]
+        result = result | dict(reason='similar_past_choice',
+                               candidates=([dict(category=c, score=0.0) for c in first] + rest)[:3])
+    return result
+
+
+def general(conn, owner, content, kind, model_result, rules):
     from .wallets import classify_with_custom, normalize
     if model_result is None:
         category, source, review, custom_id = classify_with_custom(conn, owner, content, kind)
         return dict(category=category, source=source, needs_review=review, custom_category_id=custom_id,
                     model_version=None, dataset_kind=None, reason='rules_fallback', candidates=[])
-    rows = conn.execute('''SELECT r.category,r.custom_category_id,r.keyword FROM category_rules r
-        LEFT JOIN custom_categories c ON c.user_id=r.user_id AND c.category_id=r.custom_category_id
-        WHERE r.user_id=? AND (r.type IS NULL OR r.type=?)
-        AND (r.custom_category_id IS NULL OR (c.archived=0 AND c.type=?))''', (owner,kind,kind))
     text = normalize(content)
-    matches = {(r['category'], r['custom_category_id']) for r in rows if r['keyword'] in text}
+    matches = {(r['category'], r['custom_category_id']) for r in rules if r['keyword'] in text}
     if matches:
         category, custom_id = next(iter(matches)) if len(matches)==1 else ('other', None)
         return dict(category=category, custom_category_id=custom_id, source='rule' if len(matches)==1 else 'default',
@@ -116,7 +168,7 @@ def register_classification(app, current_user, bearer):
         response.headers['Cache-Control']='no-store'
         result = predict(app.state.db,content,row['type'])
         with app.state.db.connect() as conn:
-            return decide(conn,owner.user_id,content,row['type'],result) | {'fingerprint':fingerprint(row)}
+            return decide(conn,owner.user_id,content,row['type'],result,exclude=transaction_id) | {'fingerprint':fingerprint(row)}
 
     @app.get('/classification/feedback/export', response_class=Response, dependencies=dependencies, responses={**errors, 200: {'content': {'text/csv': {'schema': {'type': 'string'}}}}}, tags=['Classification'])
     def export(owner=Depends(current_user)):

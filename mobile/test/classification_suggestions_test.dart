@@ -45,6 +45,20 @@ void main() {
     expect(selected?['category'],'health');
   });
 
+  testWidgets('A remembered choice says where it came from', (tester) async {
+    final repo = SuggestionRepository();
+    Map<String,dynamic>? selected;
+    await tester.pumpWidget(MaterialApp(home:Scaffold(body:ClassificationSuggestions(
+      repository:repo,kind:'expense',content:'cà phê',onSelected:(value)=>selected=value))));
+    await tester.pump(const Duration(milliseconds:401));
+    repo.pending['cà phê']!.complete({'category':'food','source':'memory','needs_review':false,
+      'reason':'past_choice','custom_category_id':'mine','candidates':[]});
+    await tester.pumpAndSettle();
+    expect(find.text('Theo lần bạn chọn trước cho nội dung này.'),findsOneWidget);
+    await tester.tap(find.widgetWithText(ActionChip,'Ăn uống'));
+    expect(selected?['category_id'],'mine');
+  });
+
   testWidgets('Empty input clears suggestions and dispose cancels pending request', (tester) async {
     final repo=SuggestionRepository();
     Widget screen(String text)=>MaterialApp(home:Scaffold(body:ClassificationSuggestions(repository:repo,kind:'income',content:text,onSelected:(_){})));

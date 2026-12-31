@@ -125,3 +125,63 @@ def test_v4_backup_preserves_history(tmp_path):
         assert tuple(c.execute('SELECT amount_vnd,category,note FROM transactions').fetchone())==(123,'food','note')
         assert c.execute('SELECT COUNT(*) FROM classification_predictions').fetchone()[0]==0
     assert list(tmp_path.glob('*.v4-*.bak'))
+
+
+def test_learns_from_the_owners_own_choices(env):
+    client,headers=env[5:]
+    note='Highlands Coffee HD00123 ngày 05/12'
+    assert preview(env,note)['needs_review']
+    create_auto(env,'first',note)
+    # A prediction alone teaches nothing.
+    assert preview(env,note)['source']!='memory'
+    assert client.patch('/transactions/first',headers=headers,json={'category':'food'}).status_code==200
+    again=preview(env,'HIGHLANDS COFFEE HD00999 ngay 06/12')
+    assert (again['category'],again['source'],again['needs_review'],again['reason'])==('food','memory',False,'past_choice')
+    row=create_auto(env,'second','Highlands coffee HD00999')
+    assert row['category']=='food' and row['classification_source']=='memory' and not row['needs_review']
+    assert client.get('/transactions',headers=headers,params={'review_state':'automatic'}).json()['total']==1
+    # Its own answer is not evidence when the same transaction is opened again.
+    assert client.get('/transactions/first/classification',headers=headers).json()['source']!='memory'
+    # Other wording is not assumed; close wording is only suggested first.
+    close=preview(env,'highlands nguyen hue')
+    assert close['source']!='memory'
+    near=preview(env,'highlands coffee hue')
+    assert near['needs_review'] and near['reason']=='similar_past_choice' and near['candidates'][0]['category']=='food'
+    # Income and other people are separate.
+    assert preview(env,note,'income')['source']!='memory'
+    token=client.post('/auth/login',json={'user_id':'bob','password':'test-password'}).json()['access_token']
+    other=client.post('/classification/preview',headers={'Authorization':'Bearer '+token},json={'content':note,'type':'expense'})
+    assert other.json()['source']!='memory'
+    # A rule the owner wrote still wins.
+    client.post('/category-rules',headers=headers,json={'keyword':'highlands','category':'entertainment','type':'expense'})
+    assert preview(env,note)['source']=='rule'
+
+
+def test_changed_mind_asks_first_then_follows_and_deleted_history_is_forgotten(env):
+    client,headers=env[5:]
+    def choose(tid,category,day):
+        row=create_auto(env,tid,'Circle K',timestamp=f'2026-12-{day:02}T10:00:00+07:00')
+        assert client.patch('/transactions/'+tid,headers=headers,json={'category':category}).status_code==200
+        return row
+    choose('a','shopping',1)
+    assert preview(env,'circle k')['category']=='shopping'
+    choose('b','food',2)
+    mixed=preview(env,'circle k')
+    assert mixed['needs_review'] and mixed['reason']=='different_past_choices'
+    assert {c['category'] for c in mixed['candidates']}=={'food','shopping'}
+    choose('c','food',3); choose('d','food',4)
+    assert (preview(env,'circle k')['category'],preview(env,'circle k')['source'])==('food','memory')
+    for tid in 'abcd':
+        assert client.delete('/transactions/'+tid,headers=headers).status_code==204
+    assert preview(env,'circle k')['source']!='memory'
+
+
+def test_memory_keeps_the_personal_category(env):
+    client,headers=env[5:]
+    from test_ledger_categories import category
+    cid=category(client,headers)
+    create_auto(env,'one','The Coffee House')
+    assert client.patch('/transactions/one',headers=headers,json={'category':'food','custom_category_id':cid}).status_code==200
+    assert preview(env,'the coffee house')['custom_category_id']==cid
+    assert client.patch('/custom-categories/'+cid,headers=headers,json={'archived':True}).status_code==200
+    assert preview(env,'the coffee house')['source']!='memory'
