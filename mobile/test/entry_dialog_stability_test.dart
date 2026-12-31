@@ -60,7 +60,7 @@ void main() {
       final controls = {
         'Hủy': find.widgetWithText(TextButton, 'Hủy'),
         'Lưu': find.widgetWithText(FilledButton, 'Lưu'),
-        'Ngày': find.text('Chọn ngày và giờ'),
+        'Ngày': find.widgetWithText(TextFormField, 'Ngày'),
         'Số tiền (VND)': find.widgetWithText(TextFormField, 'Số tiền (VND)'),
       };
       Map<String, Offset> positions() => {
