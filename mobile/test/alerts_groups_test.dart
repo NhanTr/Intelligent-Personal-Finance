@@ -113,7 +113,6 @@ void main() {
 
       await tester.tap(find.text('Đã xem (2)'));
       await tester.pumpAndSettle();
-      expect(find.text('Sao chép CSV phản hồi'), findsOneWidget);
 
       await tester.tap(find.text('Định kỳ (1)'));
       await tester.pumpAndSettle();

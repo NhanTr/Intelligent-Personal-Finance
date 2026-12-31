@@ -407,6 +407,8 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     register_recurring(app, current_user, bearer)
     from .advice import register_advice
     register_advice(app, current_user, bearer)
+    from .learning import register_learning
+    register_learning(app, current_user, bearer)
     from .classification import register_classification
     register_classification(app, current_user, bearer)
     return app

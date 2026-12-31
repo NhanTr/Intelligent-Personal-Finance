@@ -1,9 +1,7 @@
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'app_repository.dart';
 import 'demo_repository.dart';
@@ -327,20 +325,6 @@ class _AlertsScreenState extends State<AlertsScreen> {
     }
   }
 
-  Future<void> _copyFeedback() async {
-    try {
-      final bytes = await widget.repository.exportFeedback();
-      if (bytes == null || !mounted) return;
-      await Clipboard.setData(ClipboardData(text: utf8.decode(bytes)));
-      if (mounted) _message('Đã sao chép CSV phản hồi.');
-    } on RequestFailure catch (error) {
-      if (mounted) _message(error.message);
-    } on PlatformException {
-      if (mounted)
-        _message('Không sao chép được CSV phản hồi trên thiết bị này.');
-    }
-  }
-
   @override
   Widget build(BuildContext context) => FutureBuilder<AlertBatch?>(
     future: _request,
@@ -397,12 +381,6 @@ class _AlertsScreenState extends State<AlertsScreen> {
                   icon: const Icon(Icons.refresh, size: 18),
                   label: const Text('Tải lại cảnh báo'),
                 ),
-                if (_group == _AlertGroup.done)
-                  TextButton.icon(
-                    onPressed: _saving ? null : _copyFeedback,
-                    icon: const Icon(Icons.copy_outlined, size: 18),
-                    label: const Text('Sao chép CSV phản hồi'),
-                  ),
               ],
             ),
       children: [

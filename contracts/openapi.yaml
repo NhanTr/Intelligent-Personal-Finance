@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.11.0
+  version: 0.12.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.11.0
+                contract_version: 0.12.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -1052,6 +1052,25 @@ paths:
         feedback. STALE_TRANSACTION takes precedence over NOT_AN_ALERT when the record
         changed. A mismatch writes nothing. Keep the five-field FeedbackRecord/export
         schema unchanged.
+  /learning:
+    get:
+      operationId: getLearningReport
+      summary: Mức đúng của phân loại, dự báo và cảnh báo theo thời gian, tính từ phản hồi của chính người dùng
+      tags:
+      - ML
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReport'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
   /recurring:
     get:
       operationId: listRecurringBills
@@ -3816,9 +3835,9 @@ components:
           type: string
         contract_version:
           type: string
-          const: 0.11.0
+          const: 0.12.0
           title: Contract Version
-          default: 0.11.0
+          default: 0.12.0
       title: Health
       type: object
       required: []
@@ -4421,6 +4440,182 @@ components:
       - status
       - months_used
       title: SavingsAdvice
+    LearningReport:
+      properties:
+        sorting:
+          $ref: '#/components/schemas/SortingReport'
+        alerts:
+          items:
+            $ref: '#/components/schemas/AlertMonth'
+          type: array
+          title: Alerts
+        bills:
+          $ref: '#/components/schemas/BillAnswers'
+        forecast:
+          anyOf:
+          - $ref: '#/components/schemas/ForecastReport'
+          - type: 'null'
+      additionalProperties: false
+      type: object
+      required:
+      - sorting
+      - alerts
+      - bills
+      title: LearningReport
+    SortingReport:
+      properties:
+        months:
+          items:
+            $ref: '#/components/schemas/SortingMonth'
+          type: array
+          title: Months
+        from_your_choices:
+          type: integer
+          minimum: 0.0
+          title: From Your Choices
+        choices_kept:
+          type: integer
+          minimum: 0.0
+          title: Choices Kept
+      additionalProperties: false
+      type: object
+      required:
+      - months
+      - from_your_choices
+      - choices_kept
+      title: SortingReport
+      description: '`automatic`: category chosen without asking. `corrected`: of those,
+        the owner picked another one.'
+    SortingMonth:
+      properties:
+        month:
+          type: string
+          format: date
+          title: Month
+        total:
+          type: integer
+          minimum: 1.0
+          title: Total
+        automatic:
+          type: integer
+          minimum: 0.0
+          title: Automatic
+        corrected:
+          type: integer
+          minimum: 0.0
+          title: Corrected
+      additionalProperties: false
+      type: object
+      required:
+      - month
+      - total
+      - automatic
+      - corrected
+      title: SortingMonth
+    AlertMonth:
+      properties:
+        month:
+          type: string
+          format: date
+          title: Month
+        answered:
+          type: integer
+          minimum: 1.0
+          title: Answered
+        useful:
+          type: integer
+          minimum: 0.0
+          title: Useful
+      additionalProperties: false
+      type: object
+      required:
+      - month
+      - answered
+      - useful
+      title: AlertMonth
+    BillAnswers:
+      properties:
+        confirmed:
+          type: integer
+          minimum: 0.0
+          title: Confirmed
+        rejected:
+          type: integer
+          minimum: 0.0
+          title: Rejected
+      additionalProperties: false
+      type: object
+      required:
+      - confirmed
+      - rejected
+      title: BillAnswers
+    ForecastReport:
+      properties:
+        method:
+          type: string
+          enum:
+          - model
+          - usual_week
+          title: Method
+        correction_factor:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Correction Factor
+        weeks_needed:
+          type: integer
+          minimum: 0.0
+          title: Weeks Needed
+        tracks:
+          items:
+            $ref: '#/components/schemas/ForecastTrack'
+          type: array
+          title: Tracks
+      additionalProperties: false
+      type: object
+      required:
+      - method
+      - correction_factor
+      - weeks_needed
+      - tracks
+      title: ForecastReport
+    ForecastTrack:
+      properties:
+        source:
+          type: string
+          enum:
+          - live
+          - replay
+          title: Source
+        error_percent:
+          anyOf:
+          - type: number
+            minimum: 0.0
+          - type: 'null'
+          title: Error Percent
+        usual_error_percent:
+          anyOf:
+          - type: number
+            minimum: 0.0
+          - type: 'null'
+          title: Usual Error Percent
+        within_range:
+          type: integer
+          minimum: 0.0
+          title: Within Range
+        weeks:
+          items:
+            $ref: '#/components/schemas/ForecastPeriod'
+          type: array
+          title: Weeks
+      additionalProperties: false
+      type: object
+      required:
+      - source
+      - within_range
+      - weeks
+      title: ForecastTrack
+      description: '`live`: issued before the week happened. `replay`: today''s model
+        run again on past weeks.'
     ForecastFeedbackInput:
       additionalProperties: false
       properties:
