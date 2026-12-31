@@ -1,0 +1,453 @@
+{
+  "version": "personal-v3.0.0",
+  "data": "real bank accounts and simulated people never used before",
+  "opened": 1,
+  "frozen_commit": "0625c64890b73307d4640f278c9aa3fa2b6d9d98",
+  "model_sha256": "6161e926e807182321cfc8e41023075deb6cc8d27c2dcf1d89d6e53e1df95f4d",
+  "gate": {
+    "real": "lower WAPE than the usual week and v2, with short and with full history",
+    "simulated_extra_wape_max": 0.02,
+    "coverage_min": 0.7,
+    "coverage_max": 0.9
+  },
+  "checks": {
+    "real_early_beats_usual_week": true,
+    "real_early_beats_v2": true,
+    "real_early_coverage": true,
+    "real_full_beats_usual_week": true,
+    "real_full_beats_v2": true,
+    "real_full_coverage": true,
+    "simulated_early_not_worse_than_v2": true,
+    "simulated_early_coverage": true,
+    "simulated_full_not_worse_than_v2": true,
+    "simulated_full_coverage": true
+  },
+  "passed": true,
+  "real_early": {
+    "rows": 10102,
+    "users": 885,
+    "usual_week": {
+      "wape": 1.7098,
+      "bias": 0.4115,
+      "median_user_wape": 1.7308,
+      "users_better_than_usual_week": 0.0
+    },
+    "average_90_days": {
+      "wape": 1.7098,
+      "bias": 0.4115,
+      "median_user_wape": 1.7308,
+      "users_better_than_usual_week": 0.0
+    },
+    "v2": {
+      "wape": 3.1081,
+      "bias": 2.0486,
+      "median_user_wape": 3.3384,
+      "users_better_than_usual_week": 0.0215
+    },
+    "v3": {
+      "wape": 1.0064,
+      "bias": -0.8484,
+      "median_user_wape": 0.9987,
+      "users_better_than_usual_week": 0.9198
+    },
+    "interval_coverage": 0.7821,
+    "interval_width": 5.007
+  },
+  "real_full": {
+    "rows": 19165,
+    "users": 889,
+    "usual_week": {
+      "wape": 1.2335,
+      "bias": 0.0038,
+      "median_user_wape": 1.274,
+      "users_better_than_usual_week": 0.0
+    },
+    "average_90_days": {
+      "wape": 1.1983,
+      "bias": -0.0001,
+      "median_user_wape": 1.2384,
+      "users_better_than_usual_week": 0.667
+    },
+    "v2": {
+      "wape": 1.7303,
+      "bias": 0.98,
+      "median_user_wape": 1.9083,
+      "users_better_than_usual_week": 0.171
+    },
+    "v3": {
+      "wape": 0.7474,
+      "bias": -0.513,
+      "median_user_wape": 0.6963,
+      "users_better_than_usual_week": 0.9393
+    },
+    "interval_coverage": 0.813,
+    "interval_width": 1.776
+  },
+  "simulated_early": {
+    "rows": 3192,
+    "users": 200,
+    "usual_week": {
+      "wape": 0.8417,
+      "bias": 0.0219,
+      "median_user_wape": 0.7689,
+      "users_better_than_usual_week": 0.0
+    },
+    "average_90_days": {
+      "wape": 0.8417,
+      "bias": 0.0219,
+      "median_user_wape": 0.7689,
+      "users_better_than_usual_week": 0.0
+    },
+    "v2": {
+      "wape": 0.6358,
+      "bias": -0.219,
+      "median_user_wape": 0.6196,
+      "users_better_than_usual_week": 0.78
+    },
+    "v3": {
+      "wape": 0.6268,
+      "bias": -0.3738,
+      "median_user_wape": 0.6026,
+      "users_better_than_usual_week": 0.83
+    },
+    "interval_coverage": 0.7957,
+    "interval_width": 2.6537
+  },
+  "simulated_full": {
+    "rows": 3430,
+    "users": 200,
+    "usual_week": {
+      "wape": 0.6366,
+      "bias": 0.0048,
+      "median_user_wape": 0.6123,
+      "users_better_than_usual_week": 0.0
+    },
+    "average_90_days": {
+      "wape": 0.6206,
+      "bias": 0.006,
+      "median_user_wape": 0.5864,
+      "users_better_than_usual_week": 0.715
+    },
+    "v2": {
+      "wape": 0.4121,
+      "bias": -0.0817,
+      "median_user_wape": 0.4187,
+      "users_better_than_usual_week": 0.755
+    },
+    "v3": {
+      "wape": 0.3942,
+      "bias": -0.0936,
+      "median_user_wape": 0.4006,
+      "users_better_than_usual_week": 0.81
+    },
+    "interval_coverage": 0.7962,
+    "interval_width": 1.7473
+  },
+  "by_history_length": {
+    "real_7_days": {
+      "rows": 4158,
+      "users": 876,
+      "usual_week": {
+        "wape": 1.9543,
+        "bias": 0.7297,
+        "median_user_wape": 1.9055,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 1.9543,
+        "bias": 0.7297,
+        "median_user_wape": 1.9055,
+        "users_better_than_usual_week": 0.0
+      },
+      "v2": {
+        "wape": 4.0874,
+        "bias": 3.1335,
+        "median_user_wape": 4.2438,
+        "users_better_than_usual_week": 0.0377
+      },
+      "v3": {
+        "wape": 1.0286,
+        "bias": -0.7946,
+        "median_user_wape": 0.9994,
+        "users_better_than_usual_week": 0.895
+      },
+      "interval_coverage": 0.7727,
+      "interval_width": 6.9429
+    },
+    "real_14_days": {
+      "rows": 5944,
+      "users": 885,
+      "usual_week": {
+        "wape": 1.54,
+        "bias": 0.1905,
+        "median_user_wape": 1.5734,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 1.54,
+        "bias": 0.1905,
+        "median_user_wape": 1.5734,
+        "users_better_than_usual_week": 0.0
+      },
+      "v2": {
+        "wape": 2.4277,
+        "bias": 1.295,
+        "median_user_wape": 2.6275,
+        "users_better_than_usual_week": 0.0678
+      },
+      "v3": {
+        "wape": 0.991,
+        "bias": -0.8858,
+        "median_user_wape": 0.9972,
+        "users_better_than_usual_week": 0.8983
+      },
+      "interval_coverage": 0.7887,
+      "interval_width": 3.6623
+    },
+    "real_28_days": {
+      "rows": 6909,
+      "users": 889,
+      "usual_week": {
+        "wape": 1.2337,
+        "bias": -0.0007,
+        "median_user_wape": 1.2697,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 1.2337,
+        "bias": -0.0007,
+        "median_user_wape": 1.2697,
+        "users_better_than_usual_week": 0.0
+      },
+      "v2": {
+        "wape": 1.7322,
+        "bias": 0.9309,
+        "median_user_wape": 1.9026,
+        "users_better_than_usual_week": 0.1564
+      },
+      "v3": {
+        "wape": 0.8006,
+        "bias": -0.5889,
+        "median_user_wape": 0.7696,
+        "users_better_than_usual_week": 0.9089
+      },
+      "interval_coverage": 0.8199,
+      "interval_width": 1.9613
+    },
+    "real_60_days": {
+      "rows": 6667,
+      "users": 889,
+      "usual_week": {
+        "wape": 1.2401,
+        "bias": 0.0148,
+        "median_user_wape": 1.2835,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 1.1862,
+        "bias": 0.005,
+        "median_user_wape": 1.204,
+        "users_better_than_usual_week": 0.6963
+      },
+      "v2": {
+        "wape": 1.7312,
+        "bias": 1.0104,
+        "median_user_wape": 1.9086,
+        "users_better_than_usual_week": 0.1744
+      },
+      "v3": {
+        "wape": 0.7328,
+        "bias": -0.475,
+        "median_user_wape": 0.6624,
+        "users_better_than_usual_week": 0.9381
+      },
+      "interval_coverage": 0.8073,
+      "interval_width": 1.6745
+    },
+    "real_190_days": {
+      "rows": 5589,
+      "users": 886,
+      "usual_week": {
+        "wape": 1.2253,
+        "bias": -0.0036,
+        "median_user_wape": 1.2736,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 1.1691,
+        "bias": -0.0054,
+        "median_user_wape": 1.2157,
+        "users_better_than_usual_week": 0.6456
+      },
+      "v2": {
+        "wape": 1.7267,
+        "bias": 1.0045,
+        "median_user_wape": 1.9058,
+        "users_better_than_usual_week": 0.1817
+      },
+      "v3": {
+        "wape": 0.699,
+        "bias": -0.4642,
+        "median_user_wape": 0.6105,
+        "users_better_than_usual_week": 0.9323
+      },
+      "interval_coverage": 0.8112,
+      "interval_width": 1.6675
+    },
+    "simulated_7_days": {
+      "rows": 1592,
+      "users": 200,
+      "usual_week": {
+        "wape": 0.9024,
+        "bias": 0.0429,
+        "median_user_wape": 0.8419,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 0.9024,
+        "bias": 0.0429,
+        "median_user_wape": 0.8419,
+        "users_better_than_usual_week": 0.0
+      },
+      "v2": {
+        "wape": 0.6696,
+        "bias": -0.179,
+        "median_user_wape": 0.6512,
+        "users_better_than_usual_week": 0.77
+      },
+      "v3": {
+        "wape": 0.6497,
+        "bias": -0.3847,
+        "median_user_wape": 0.6183,
+        "users_better_than_usual_week": 0.8
+      },
+      "interval_coverage": 0.8084,
+      "interval_width": 2.9293
+    },
+    "simulated_14_days": {
+      "rows": 1600,
+      "users": 200,
+      "usual_week": {
+        "wape": 0.7813,
+        "bias": 0.001,
+        "median_user_wape": 0.6965,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 0.7813,
+        "bias": 0.001,
+        "median_user_wape": 0.6965,
+        "users_better_than_usual_week": 0.0
+      },
+      "v2": {
+        "wape": 0.6022,
+        "bias": -0.2588,
+        "median_user_wape": 0.5972,
+        "users_better_than_usual_week": 0.76
+      },
+      "v3": {
+        "wape": 0.6041,
+        "bias": -0.363,
+        "median_user_wape": 0.5752,
+        "users_better_than_usual_week": 0.785
+      },
+      "interval_coverage": 0.7831,
+      "interval_width": 2.3791
+    },
+    "simulated_28_days": {
+      "rows": 1600,
+      "users": 200,
+      "usual_week": {
+        "wape": 0.639,
+        "bias": 0.0063,
+        "median_user_wape": 0.6133,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 0.639,
+        "bias": 0.0063,
+        "median_user_wape": 0.6133,
+        "users_better_than_usual_week": 0.0
+      },
+      "v2": {
+        "wape": 0.4291,
+        "bias": -0.1335,
+        "median_user_wape": 0.4416,
+        "users_better_than_usual_week": 0.765
+      },
+      "v3": {
+        "wape": 0.4217,
+        "bias": -0.1488,
+        "median_user_wape": 0.4287,
+        "users_better_than_usual_week": 0.78
+      },
+      "interval_coverage": 0.8044,
+      "interval_width": 1.9484
+    },
+    "simulated_60_days": {
+      "rows": 1373,
+      "users": 200,
+      "usual_week": {
+        "wape": 0.6347,
+        "bias": -0.0062,
+        "median_user_wape": 0.6191,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 0.6033,
+        "bias": -0.0033,
+        "median_user_wape": 0.5592,
+        "users_better_than_usual_week": 0.7
+      },
+      "v2": {
+        "wape": 0.3861,
+        "bias": -0.0503,
+        "median_user_wape": 0.3853,
+        "users_better_than_usual_week": 0.755
+      },
+      "v3": {
+        "wape": 0.3662,
+        "bias": -0.0608,
+        "median_user_wape": 0.3698,
+        "users_better_than_usual_week": 0.76
+      },
+      "interval_coverage": 0.7983,
+      "interval_width": 1.5949
+    },
+    "simulated_190_days": {
+      "rows": 457,
+      "users": 193,
+      "usual_week": {
+        "wape": 0.6339,
+        "bias": 0.0346,
+        "median_user_wape": 0.6069,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 0.6093,
+        "bias": 0.0348,
+        "median_user_wape": 0.5785,
+        "users_better_than_usual_week": 0.5907
+      },
+      "v2": {
+        "wape": 0.434,
+        "bias": 0.0052,
+        "median_user_wape": 0.4131,
+        "users_better_than_usual_week": 0.6477
+      },
+      "v3": {
+        "wape": 0.3842,
+        "bias": 0.0013,
+        "median_user_wape": 0.3731,
+        "users_better_than_usual_week": 0.6943
+      },
+      "interval_coverage": 0.7615,
+      "interval_width": 1.5061
+    }
+  },
+  "bill_rule": {
+    "accounts": 890,
+    "precision": 0.9898,
+    "recall": 0.9441
+  }
+}
