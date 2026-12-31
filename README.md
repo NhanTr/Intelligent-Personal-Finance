@@ -23,7 +23,7 @@ import. Lệnh tái lập snapshot ra thư mục mới nằm trong hợp đồng
 
 ## Ứng dụng Sổ Mây bằng Flutter
 
-Mở bản tích hợp Flutter Web hoặc Android theo [hướng dẫn chạy Flutter](mobile/README.md). Flutter gọi FastAPI để thực hiện F1–F5 trên SQLite và model hiện hành. Kết quả D1 được lưu tại [hồ sơ wireframe](frontend/README.md).
+Mở bản tích hợp Flutter Web hoặc Android theo [hướng dẫn chạy Flutter](mobile/README.md). Flutter gọi FastAPI để thực hiện F1–F5 trên SQLite và model hiện hành. Flutter là frontend duy nhất; xem [hồ sơ chuyển frontend](docs/flutter-migration.md) để tra cứu các bản trước.
 
 ## Backend local K2 — SQLite, đăng nhập, CRUD, SePay, thống kê và ngân sách
 
@@ -256,7 +256,7 @@ tiêu đều là giả định hợp lệ. Lưu budget không tạo giao dịch,
 thống kê một kỳ thành giả định tháng. UI tiếp tục tính ba kịch bản theo F5.
 
 Bộ đối soát cố định [CSV canonical mẫu Duy](contracts/samples/http_stats_duy.csv)
-là bản quy đổi bảy dòng từ `frontend/data/giao-dich-hop-le.csv`; chuyển nội bộ
+dùng cùng bộ bảy giao dịch với `qa/fixtures/manual_transactions.json`; chuyển nội bộ
 được lưu `type=expense`, `category=transfer`, cờ true. Fixture dùng DB tạm riêng
 và được kiểm chứng qua HTTP trong `tests/test_api_stats_budget.py`:
 

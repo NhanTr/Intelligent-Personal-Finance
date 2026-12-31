@@ -17,7 +17,6 @@ from finance_api.app import create_app
 from finance_api.db import Database, SCHEMA_VERSION
 from finance_api.models import SeedTransaction
 from finance_api.seed import seed_demo
-from frontend.core import savings
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -289,7 +288,7 @@ def test_all_new_operations_require_live_session(client, headers, clock, method,
     assert response.headers["www-authenticate"] == "Bearer"
 
 
-def test_budget_round_trip_replace_restart_metadata_and_f5(client, headers, db, clock):
+def test_budget_round_trip_replace_restart_and_metadata(client, headers, db, clock):
     load_duy(db)
     metadata = client.get("/auth/me", headers=headers).json()
     before = get_stats(client, headers)
@@ -304,10 +303,6 @@ def test_budget_round_trip_replace_restart_metadata_and_f5(client, headers, db, 
     assert saved.json() == expected
     read = client.get("/budget", headers=headers)
     assert read.json() == expected and read.headers["cache-control"] == "no-store"
-    values = read.json()["budget"]
-    scenarios = savings(values["target_vnd"], values["current_savings_vnd"], values["monthly_income_vnd"],
-                        values["essential_expense_vnd"], values["discretionary_expense_vnd"])
-    assert [row["months"] for row in scenarios] == [10, 8, 7]
     assert get_stats(client, headers) == before
     assert client.get("/auth/me", headers=headers).json() == metadata
     clock.instant += timedelta(seconds=1)
@@ -420,7 +415,7 @@ def test_stats_uses_one_read_snapshot_for_range_and_aggregates(client, headers, 
 
 def test_http_manual_crud_changes_reconcile_statistics_and_budget(client, headers):
     import json
-    rows = json.loads((ROOT / "frontend/fixtures/manual_transactions.json").read_text(encoding="utf-8"))
+    rows = json.loads((ROOT / "qa/fixtures/manual_transactions.json").read_text(encoding="utf-8"))
     for row in rows:
         assert client.post('/transactions',headers=headers,json=row).status_code == 201
     assert get_stats(client, headers)["totals"] == dict(income_vnd=8_000_000, expense_vnd=750_000, balance_vnd=7_250_000)

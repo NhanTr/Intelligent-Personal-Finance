@@ -24,7 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 REQUIRED_STAGES = (
-    "python-tests", "legacy-tests", "flutter-analyze", "flutter-tests",
+    "python-tests", "flutter-analyze", "flutter-tests",
     "flutter-build", "f1-f5", "flutter-regression", "sepay",
 )
 FLUTTER_REVISION = "7ba05ddf9b7af365a5d690bd7c42718d74a17a75"
@@ -238,7 +238,6 @@ def run_auto(directory: Path, report: dict, prebuilt: Path | None = None) -> Pat
         return target
 
     stage("python-tests", [sys.executable, "-m", "pytest", "tests", "-v", "-o", "addopts="], pytest=True)
-    stage("legacy-tests", [sys.executable, "-m", "pytest", "-v", "-o", "addopts="], cwd=ROOT / "frontend", pytest=True)
     flutter = flutter_executable()
     setup = command([flutter, "--suppress-analytics", "--no-version-check", "pub", "get", "--enforce-lockfile"],
                     ROOT / "mobile", directory / "flutter-dependencies.log")

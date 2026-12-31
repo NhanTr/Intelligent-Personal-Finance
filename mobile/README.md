@@ -69,4 +69,4 @@ uv run --no-sync python -m playwright install chromium
 uv run --no-sync python scripts/ci/run_flutter_acceptance.py --output .cache/flutter-acceptance
 ```
 
-Thêm `--record` để quay video F1–F5. Bộ fixture trong `assets/demo/` phục vụ kiểm thử giao diện cô lập. Lượt chạy ứng dụng thông thường dùng backend. CI chạy bộ test Streamlit lưu trữ riêng trong job `legacy-frontend-tests`.
+Thêm `--record` để quay video F1–F5. Bộ fixture trong `assets/demo/` phục vụ kiểm thử giao diện cô lập. Lượt chạy ứng dụng thông thường dùng backend. CI chỉ chạy kiểm thử backend/ML và Flutter, cùng bộ E2E tích hợp.

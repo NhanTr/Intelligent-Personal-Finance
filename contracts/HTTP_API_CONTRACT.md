@@ -9,9 +9,10 @@ K2/K3 tiếp theo; việc có đặc tả không có nghĩa các endpoint đã �
 
 ## 1. Phạm vi, căn cứ và điểm còn chờ
 
-Ứng dụng demo local dùng **Streamlit → FastAPI → SQLite**, backend tại
-`src/finance_api`; FastAPI gọi package `finance_ml` hiện có. Không bổ sung kết nối
-ngân hàng, thanh toán, OCR, chatbot, cloud hoặc quản lý nhiều ví.
+Ứng dụng hiện hành dùng **Flutter → FastAPI → SQLite**, backend tại
+`src/finance_api`; FastAPI gọi package `finance_ml` hiện có. Bản 0.3.0 bổ sung ví
+và đồng bộ ngân hàng qua SePay theo hướng dẫn đầu tài liệu. Các phần bàn giao
+0.2.0 bên dưới giữ để truy vết; không có chức năng khởi tạo thanh toán, OCR hoặc chatbot.
 
 | Chức năng | Bàn giao cần có | Chủ trì / phối hợp |
 |---|---|---|
@@ -37,7 +38,7 @@ issue mở đến khi đủ mục nghiệm thu. Không ghi nhận thay xác nh�
 ## 2. Quy ước HTTP và xác thực
 
 - Base URL local: `http://127.0.0.1:8000`, không thêm prefix ngầm. JSON UTF-8.
-  Streamlit gọi HTTP qua adapter thật; `MockApiClient` không phải HTTP client.
+  Flutter gọi HTTP qua `ApiRepository`; fixture trong widget test không phải HTTP client.
 - Ngoại trừ `GET /health` và `POST /auth/login`, tất cả endpoint yêu cầu
   `Authorization: Bearer <access_token>`. Không đặt token trong URL hoặc log.
 - Tài khoản demo chuẩn: `user_001`, `user_002`, `user_003`; mật khẩu demo `demo`.
@@ -353,8 +354,8 @@ User không seed demo có `demo_context=null`. UI lấy ngày từ metadata này
 `GET /forecast?as_of_date=2026-08-21` khi chạy demo; không hardcode một ngày khác.
 Không truyền ngày thì API vẫn dùng hôm nay Việt Nam, ngoài khoảng đầy đủ sẽ trả
 `insufficient_data`. Nhân review nguồn/manifest tại #10, Duy nối adapter tại #21.
-`frontend/ml_demo.py` được nhắc trong review chưa có trong nhánh PR #3 remote đã
-kiểm tra; việc sửa script local/adapter của Duy cần bàn giao tiếp, chưa coi đã tích hợp.
+Flutter tích hợp suy luận qua `mobile/lib/src/app_repository.dart`; xem các luồng
+hiện hành trong [hướng dẫn Flutter](../mobile/README.md).
 
 ### Snapshot và lưu feedback F4
 

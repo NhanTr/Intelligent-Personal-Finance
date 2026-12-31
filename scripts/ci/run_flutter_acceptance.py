@@ -25,7 +25,7 @@ from finance_api.seed import seed_demo
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "data/demo/k1_demo_manifest.json"
-MANUAL_TRANSACTIONS = ROOT / "frontend/fixtures/manual_transactions.json"
+MANUAL_TRANSACTIONS = ROOT / "qa/fixtures/manual_transactions.json"
 
 
 @contextmanager

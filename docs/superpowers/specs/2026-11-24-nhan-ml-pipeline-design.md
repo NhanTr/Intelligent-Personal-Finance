@@ -1,5 +1,9 @@
 # Design Document: Hệ thống Dữ liệu & Học máy cho Quản lý Tài chính Cá nhân (Phần của Nhân — N1–N4)
 
+> Thiết kế lịch sử ngày 24/11/2026. Frontend hiện hành đã chuyển hoàn toàn sang Flutter;
+> các mô tả Streamlit bên dưới phản ánh thời điểm lập thiết kế, không phải hướng dẫn chạy hiện tại.
+> Xem [hồ sơ chuyển frontend](../../flutter-migration.md).
+
 - **Ngày lập:** 2026-11-24
 - **Phụ trách:** Nhân (Chủ trì Dữ liệu & Độ đo, F3 Dự báo chi tiêu 7 ngày, F4 Phát hiện bất thường, đồng phối hợp triển khai & theo dõi mô hình với Khoa)
 - **Căn cứ:** `Ke_hoach_Phan_cong_PTHTTM_Khoa_Nhan_Duy_25_ngay.docx` và các file kế hoạch trong `plans/`

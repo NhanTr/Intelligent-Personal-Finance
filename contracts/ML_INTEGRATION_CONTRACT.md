@@ -1,6 +1,6 @@
 # Hợp đồng Tích hợp Học máy (ML Integration Contract — K3 & D3)
 
-Tài liệu này khóa giao diện giữa package `finance_ml` (Nhân), backend `FastAPI` (Khoa — `K2/K3`) và giao diện `Streamlit` (Duy — `D2/D3`).
+Tài liệu này khóa giao diện giữa package `finance_ml` (Nhân), backend `FastAPI` (Khoa — `K2/K3`) và giao diện `Flutter` (Duy — `D2/D3`).
 
 ---
 
