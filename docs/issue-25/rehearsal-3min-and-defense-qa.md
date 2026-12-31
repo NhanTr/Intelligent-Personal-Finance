@@ -1,5 +1,7 @@
 # Kịch bản Diễn tập Phần ML 3 Phút (`05:00–08:00`) và Cẩm nang Hỏi – Đáp Phản biện — `N4-03` (#25)
 
+> **Mô tả mô hình v1.** Bản đang dùng cho tài khoản cá nhân là dự báo v3. Kịch bản và câu trả lời mới nằm ở [hồ sơ bảo vệ](../issue-29/README.md); trang này giữ để trả lời câu hỏi về v1.
+
 > **Cập nhật phương pháp 15/12/2026:** mô tả rà 60 mẫu là hai lượt AI theo ủy quyền, không phải hai người đánh giá độc lập. Khi hỏi kết quả test, chỉ dùng audit/metrics đã được chốt; test đã đánh giá đúng một lần, `unlock_count=1`; nguồn final-test. Kết luận khả năng áp dụng ngoài dữ liệu mô phỏng cần đánh giá riêng.
 
 Tài liệu này phục vụ diễn tập cá nhân của **Nhân (`@NhanTr`)** và tổng duyệt 10 phút cùng **Khoa** và **Duy** (khớp trực tiếp khung giờ `05:00–08:00` trong [`docs/issue-27/kich-ban-10-phut.md`](../issue-27/kich-ban-10-phut.md)).
