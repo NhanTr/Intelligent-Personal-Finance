@@ -492,7 +492,7 @@ def shown_alert(batch):
 
 
 def alert_group(page, name):
-    page.get_by_text(re.compile(rf"^{name} \(\d+\)$")).first.click(force=True)
+    page.get_by_role("checkbox", name=re.compile(rf"^{name} \(\d+\)$")).click(force=True)
 
 
 def feedback_row(db, tx_id):
@@ -545,6 +545,14 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         assert exported[0]["transaction_id"] == tx_id and exported[0]["user_id"] == "user_001"
         assert exported[0]["model_version"] == version and exported[0]["is_confirmed_anomaly"].lower() == "false"
         text(page, "Đã sao chép CSV phản hồi.")
+        with client(base, token) as api:
+            bills = api.get("/recurring").json()["items"]
+        alert_group(page, "Định kỳ")
+        page.screenshot(path=evidence / "monthly-bills.png")
+        response(page, "PUT", "/recurring/" + bills[0]["transaction_id"],
+                 lambda: page.get_by_role("button", name="Đúng, hằng tháng", exact=True).first.click(force=True), 200)
+        text(page, "Bạn đã xác nhận")
+        assert sql(demo_db, "SELECT user_id, confirmed FROM recurring_decisions") == [("user_001", 1)]
     with serve_flutter(web_dir, demo_db, evidence / "api.log") as restarted:
         second = make_page()
         login(second, restarted)
