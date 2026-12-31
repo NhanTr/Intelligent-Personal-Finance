@@ -11,7 +11,8 @@ Chạy ứng dụng theo [hướng dẫn Flutter](../mobile/README.md), ngân h�
 chỉ phục vụ chúng không còn trong dependency graph. CI bỏ job
 `legacy-frontend-tests`; runner E2E bỏ stage `legacy-tests`. Các check hiện hành
 là `branch-policy`, `python-tests`, `frontend-tests` (Flutter) và
-`integrated-acceptance`; API HTTP 0.3.0 và schema SQLite không thay đổi.
+`integrated-acceptance` (ba bộ E2E chạy song song, xem
+[E2E hiện hành](../acceptance/README.md)); API HTTP 0.3.0 và schema SQLite không thay đổi.
 
 Fixture bảy giao dịch dùng chung chuyển nguyên nội dung sang
 `qa/fixtures/manual_transactions.json`. API kiểm tra ngân sách lưu/đọc;
