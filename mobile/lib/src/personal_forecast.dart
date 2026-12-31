@@ -264,7 +264,7 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
       title: title,
       message:
           'Ngân sách còn lại cho 7 ngày này là ${_about(budget)}. '
-          'Nên chi tối đa khoảng ${_about(limit)} mỗi ngày.',
+          'Chi thường ngày nên tối đa khoảng ${_about(limit)} mỗi ngày.',
       icon: warning ? Icons.warning_amber_rounded : Icons.check_circle_outline,
       warning: warning,
     );

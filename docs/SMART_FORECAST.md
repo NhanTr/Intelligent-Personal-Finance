@@ -41,7 +41,7 @@ Chia theo **người**, không chia theo ngày, nên không ai có mặt ở hai
 | C3: trải nghiệm giảm thiểu sai sót | Khoảng thấp–cao, mức tin cậy, lý do, từ chối đưa số khi thiếu dữ liệu | Màn Dự báo |
 | C3: tạo dữ liệu để phát triển | Mỗi dự báo lưu ngữ cảnh, kết quả thật và phản hồi của người dùng | Bảng `forecast_log` |
 | C3: đánh giá ngoại tuyến và trực tuyến | Ngoại tuyến: tập kiểm tra cuối. Trực tuyến: sai số thật sau mỗi 7 ngày | Mục "Dự báo trước so với thực tế" |
-| C1: hỗ trợ ra quyết định | Mức chi tối đa mỗi ngày để không vượt ngân sách tháng | Màn Dự báo |
+| C1: hỗ trợ ra quyết định | Mức chi thường ngày tối đa để không vượt ngân sách tháng, sau khi trừ khoản định kỳ chưa trả | Màn Dự báo |
 | C4: lưu tri thức, kiểm tra, vận hành | Mô hình có phiên bản và mã băm; thiếu mô hình thì dùng mức chi trung bình và ghi rõ | `artifacts/forecast/` |
 
 ## Người dùng nhận được gì

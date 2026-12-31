@@ -18,8 +18,10 @@ import pandas as pd
 
 from finance_ml.data.cleaning import clean_transactions
 from finance_ml.data.daily import aggregate_daily_spending
-from finance_ml.models.personal_forecast import FULL_DAYS, HORIZON, MIN_DAYS, PersonalForecaster, tier
-from finance_ml.recurring import Decision, Payment
+from finance_ml.models.personal_forecast import (
+    FULL_DAYS, HORIZON, MIN_DAYS, PersonalForecaster, bills_due, known_bills, tier,
+)
+from finance_ml.recurring import MAX_GAP, Decision, Payment
 from finance_ml.schema import (
     VN_TZ, ForecastAccuracy, ForecastBill, ForecastBudget, ForecastEffect, ForecastFeedback, ForecastPeriod, ForecastResult,
     PersonalForecast, ProfileWindow,
@@ -174,21 +176,29 @@ def accuracy(periods: list[Period], source: str) -> ForecastAccuracy | None:
 
 
 def compare_budget(history: History, as_of: date, predicted: float, high: float | None) -> ForecastBudget | None:
-    """Compare with what is left of this month's budget, spread over its remaining days."""
+    """Compare with what is left of this month's budget: bills on their own day, the rest spread evenly.
+
+    `daily_limit_vnd` is for everyday spending only, the same way the "left per day" on the overview works.
+    """
     if history.monthly_budget <= 0:
         return None
     first = as_of + timedelta(days=1)
-    limits = {}
+    due = bills_due(known_bills(history.daily, as_of, history.payments, history.decisions), as_of, MAX_GAP)
+    limits, left = {}, 0.0
     for month in {(first + timedelta(days=i)).replace(day=1) for i in range(HORIZON)}:
         length = calendar.monthrange(month.year, month.month)[1]
         begin, end = max(month, history.start), month.replace(day=length)
         days = history.daily["date"]
         spent = float(history.daily.loc[days >= begin, "total_expense_vnd"].sum()) if begin <= as_of else 0.0
         available = history.monthly_budget * ((end - begin).days + 1) / length - spent
-        limits[month] = max(0.0, available) / ((end - max(first, begin)).days + 1)
-    total = sum(limits[(first + timedelta(days=i)).replace(day=1)] for i in range(HORIZON))
+        # A bill expected earlier than this month comes back in it.
+        committed = sum(bill.last.amount for bill, day in due if day <= end)
+        limits[month] = max(0.0, available - committed) / ((end - max(first, begin)).days + 1)
+        left += max(0.0, available)
+    everyday = sum(limits[(first + timedelta(days=i)).replace(day=1)] for i in range(HORIZON))
+    total = min(left, everyday + sum(bill.last.amount for bill, day in due if day <= as_of + WEEK))
     status = "over" if predicted > total else "at_risk" if high is not None and high > total else "within"
-    return ForecastBudget(status=status, period_budget_vnd=round(total), daily_limit_vnd=round(total / HORIZON))
+    return ForecastBudget(status=status, period_budget_vnd=round(total), daily_limit_vnd=round(everyday / HORIZON))
 
 
 def _confidence(stage: str, source: str, live: list[Period]) -> str:
