@@ -186,8 +186,17 @@ class ProfileWindow(BaseModel):
 class ForecastEffect(BaseModel):
     """How much one group of signals moved this forecast, measured on the model itself."""
 
-    factor: Literal["trend", "calendar", "large_expense"]
+    factor: Literal["trend", "calendar", "large_expense", "bills"]
     effect_vnd: float
+
+
+class ForecastBill(BaseModel):
+    """A monthly bill expected in the forecast week, with the amount paid last time."""
+
+    label: str
+    category: str
+    amount_vnd: float = Field(gt=0)
+    due_date: date
 
 
 class ForecastPeriod(BaseModel):
@@ -232,6 +241,7 @@ class PersonalForecast(BaseModel):
     high_vnd: float | None = None
     usual_week_vnd: float | None = None
     effects: list[ForecastEffect] = Field(default_factory=list)
+    bills: list[ForecastBill] = Field(default_factory=list)
     method: Literal["model", "usual_week"] | None = None
     correction_factor: float = 1.0
     live_accuracy: ForecastAccuracy | None = None

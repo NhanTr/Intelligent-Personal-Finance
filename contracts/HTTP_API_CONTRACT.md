@@ -317,6 +317,10 @@ gốc của mô hình.
 nhận cho cùng nội dung (`source: memory`), rồi mô hình SVM. Ba lần gần nhất phải giống nhau thì hệ thống mới tự
 gán; khác nhau thì hỏi lại. Nội dung chỉ gần giống được đưa lên đầu gợi ý, không tự gán.
 
+**Cập nhật 0.10.0 — dự báo v3:** `personal.bills` liệt kê khoản định kỳ dự kiến đến hạn trong 7 ngày tới, với số
+tiền của lần trả trước; `effects` có thêm `factor: bills`, so với tuần trung bình của chính người dùng. Khoản
+người dùng trả lời "không phải" không được tính.
+
 **Không tự xác nhận ngày không giao dịch là ngày chi 0.** Khoảng lịch sử đầy đủ
 start/end phải được xác nhận trong metadata seed demo (từ manifest/profile window
 của Nhân), không suy từ min/max giao dịch hay ngày tạo tài khoản. Chỉ forecast khi

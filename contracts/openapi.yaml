@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.9.0
+  version: 0.10.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.9.0
+                contract_version: 0.10.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -725,7 +725,7 @@ paths:
                     predicted_total_vnd: 620000.0
                     unit: VND
                     model_name: personal_model
-                    model_version: personal-v2.0.0
+                    model_version: personal-v3.0.0
                     days_available: 18
                     min_days_required: 7
                     limitations_note: Dự báo là ước lượng, không phải cam kết.
@@ -3778,9 +3778,9 @@ components:
           type: string
         contract_version:
           type: string
-          const: 0.9.0
+          const: 0.10.0
           title: Contract Version
-          default: 0.9.0
+          default: 0.10.0
       title: Health
       type: object
       required: []
@@ -3844,16 +3844,17 @@ components:
       description: How much one group of signals moved this forecast, measured on the
         model itself.
       properties:
+        effect_vnd:
+          title: Effect Vnd
+          type: number
         factor:
           enum:
           - trend
           - calendar
           - large_expense
+          - bills
           title: Factor
           type: string
-        effect_vnd:
-          title: Effect Vnd
-          type: number
       required:
       - factor
       - effect_vnd
@@ -3912,17 +3913,54 @@ components:
     PersonalForecast:
       description: Extra detail for personal accounts; absent for the fixed demo accounts.
       properties:
-        stage:
-          enum:
-          - collecting
-          - early
-          - full
-          title: Stage
-          type: string
+        bills:
+          items:
+            $ref: '#/components/schemas/ForecastBill'
+          title: Bills
+          type: array
+        budget:
+          anyOf:
+          - $ref: '#/components/schemas/ForecastBudget'
+          - type: 'null'
+          default: null
+        can_give_feedback:
+          default: false
+          title: Can Give Feedback
+          type: boolean
+        confidence:
+          anyOf:
+          - enum:
+            - low
+            - medium
+            - high
+            type: string
+          - type: 'null'
+          default: null
+          title: Confidence
+        correction_factor:
+          default: 1.0
+          title: Correction Factor
+          type: number
+        effects:
+          items:
+            $ref: '#/components/schemas/ForecastEffect'
+          title: Effects
+          type: array
+        feedback:
+          anyOf:
+          - $ref: '#/components/schemas/ForecastFeedback'
+          - type: 'null'
+          default: null
         full_days_required:
           default: 28
           title: Full Days Required
           type: integer
+        high_vnd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: High Vnd
         history_source:
           anyOf:
           - enum:
@@ -3939,6 +3977,26 @@ components:
           - type: 'null'
           default: null
           title: History Start Date
+        live_accuracy:
+          anyOf:
+          - $ref: '#/components/schemas/ForecastAccuracy'
+          - type: 'null'
+          default: null
+        low_vnd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Low Vnd
+        method:
+          anyOf:
+          - enum:
+            - model
+            - usual_week
+            type: string
+          - type: 'null'
+          default: null
+          title: Method
         next_step:
           anyOf:
           - enum:
@@ -3950,76 +4008,24 @@ components:
           - type: 'null'
           default: null
           title: Next Step
-        confidence:
+        replay_accuracy:
           anyOf:
-          - enum:
-            - low
-            - medium
-            - high
-            type: string
+          - $ref: '#/components/schemas/ForecastAccuracy'
           - type: 'null'
           default: null
-          title: Confidence
-        low_vnd:
-          anyOf:
-          - type: number
-          - type: 'null'
-          default: null
-          title: Low Vnd
-        high_vnd:
-          anyOf:
-          - type: number
-          - type: 'null'
-          default: null
-          title: High Vnd
+        stage:
+          enum:
+          - collecting
+          - early
+          - full
+          title: Stage
+          type: string
         usual_week_vnd:
           anyOf:
           - type: number
           - type: 'null'
           default: null
           title: Usual Week Vnd
-        effects:
-          items:
-            $ref: '#/components/schemas/ForecastEffect'
-          title: Effects
-          type: array
-        method:
-          anyOf:
-          - enum:
-            - model
-            - usual_week
-            type: string
-          - type: 'null'
-          default: null
-          title: Method
-        correction_factor:
-          default: 1.0
-          title: Correction Factor
-          type: number
-        live_accuracy:
-          anyOf:
-          - $ref: '#/components/schemas/ForecastAccuracy'
-          - type: 'null'
-          default: null
-        replay_accuracy:
-          anyOf:
-          - $ref: '#/components/schemas/ForecastAccuracy'
-          - type: 'null'
-          default: null
-        budget:
-          anyOf:
-          - $ref: '#/components/schemas/ForecastBudget'
-          - type: 'null'
-          default: null
-        can_give_feedback:
-          default: false
-          title: Can Give Feedback
-          type: boolean
-        feedback:
-          anyOf:
-          - $ref: '#/components/schemas/ForecastFeedback'
-          - type: 'null'
-          default: null
       required:
       - stage
       title: PersonalForecast
@@ -4118,6 +4124,31 @@ components:
       required:
       - status
       title: RecurringDecision
+    ForecastBill:
+      description: A monthly bill expected in the forecast week, with the amount paid
+        last time.
+      properties:
+        amount_vnd:
+          exclusiveMinimum: 0
+          title: Amount Vnd
+          type: number
+        category:
+          title: Category
+          type: string
+        due_date:
+          format: date
+          title: Due Date
+          type: string
+        label:
+          title: Label
+          type: string
+      required:
+      - label
+      - category
+      - amount_vnd
+      - due_date
+      title: ForecastBill
+      type: object
     ForecastFeedbackInput:
       additionalProperties: false
       properties:

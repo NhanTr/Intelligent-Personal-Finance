@@ -169,6 +169,9 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
     final low = _detail.low;
     final high = _detail.high;
     final early = _detail.stage == 'early';
+    final bills = _detail.bills;
+    final everyday =
+        total - bills.fold(BigInt.zero, (sum, bill) => sum + bill.amount);
     final confidence = switch (_detail.confidence) {
       'high' => 'Cao',
       'medium' => 'Trung bình',
@@ -192,6 +195,34 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
               'Có thể từ ${_about(low)} đến ${_about(high)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
+          ],
+          if (bills.isNotEmpty) ...[
+            const SizedBox(height: SomayGap.field),
+            const Text('Khoản định kỳ sắp đến hạn'),
+            for (final bill in bills)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${bill.title} · khoảng ${shortDate(bill.due)}',
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _about(bill.amount),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+            if (everyday > BigInt.zero)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('Chi thường ngày: khoảng ${_about(everyday)}'),
+              ),
           ],
           const SizedBox(height: SomayGap.field),
           Text(
@@ -259,6 +290,11 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
   Widget _why(BuildContext context) {
     final usual = _detail.usualWeek;
     String effect(String factor, BigInt value) {
+      if (factor == 'bills') {
+        return value.isNegative
+            ? 'Tuần này ít khoản định kỳ đến hạn hơn mọi khi, dự báo giảm khoảng ${_about(value.abs())}.'
+            : 'Có khoản định kỳ đến hạn làm dự báo tăng khoảng ${_about(value)}.';
+      }
       final name = switch (factor) {
         'trend' => 'Nhịp chi gần đây',
         'calendar' => 'Thời điểm trong tuần, trong tháng',
