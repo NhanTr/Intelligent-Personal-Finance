@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
 import 'classification_suggestions.dart';
+import 'design.dart';
 
 const categoryIcons = <String, IconData>{
   'category': Icons.category_outlined,
@@ -105,7 +106,7 @@ class _CategoryPickerState extends State<_CategoryPicker> {
       _SheetHeader('Chọn danh mục'),
       if (widget.transactionId != null && widget.content.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, SomayGap.control),
           child: ClassificationSuggestions(
             repository: widget.repo,
             kind: widget.kind,
@@ -115,7 +116,7 @@ class _CategoryPickerState extends State<_CategoryPicker> {
           ),
         ),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, SomayGap.control),
         child: TextField(
           autofocus: false,
           decoration: const InputDecoration(
@@ -126,10 +127,10 @@ class _CategoryPickerState extends State<_CategoryPicker> {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, SomayGap.control),
         child: Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
             icon: const Icon(Icons.add),
             label: const Text('Tạo danh mục'),
             onPressed: () async {
@@ -179,7 +180,7 @@ class _CategoryPickerState extends State<_CategoryPicker> {
                 child: Text('Không tìm thấy danh mục. Bạn có thể tạo mới.'),
               );
             return ListView.builder(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 24),
               itemCount: options.length,
               itemBuilder: (context, i) {
                 final c = options[i];
@@ -282,7 +283,7 @@ class _CategoryFormState extends State<_CategoryForm> {
         ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
             child: Form(
               key: _form,
               child: Column(
@@ -338,8 +339,8 @@ class _CategoryFormState extends State<_CategoryForm> {
                   const Text('Biểu tượng'),
                   const SizedBox(height: 8),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                    spacing: SomayGap.control,
+                    runSpacing: SomayGap.control,
                     children: [
                       for (final c in categoryIcons.entries)
                         ChoiceChip(
@@ -354,8 +355,10 @@ class _CategoryFormState extends State<_CategoryForm> {
                   ),
                   const SizedBox(height: 20),
                   const Text('Màu sắc'),
+                  const SizedBox(height: SomayGap.control),
                   Wrap(
-                    spacing: 8,
+                    spacing: SomayGap.control,
+                    runSpacing: SomayGap.control,
                     children: [
                       for (final c in categoryColors.entries)
                         ChoiceChip(
@@ -384,7 +387,7 @@ class _CategoryFormState extends State<_CategoryForm> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
           child: SizedBox(
             width: double.infinity,
             child: FilledButton(
@@ -488,7 +491,7 @@ class _RuleFormState extends State<_RuleForm> {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             children: [
               const Text(
                 'Chỉ áp dụng cho giao dịch ngân hàng nhận mới. Lịch sử đã lưu không thay đổi.',
@@ -552,7 +555,7 @@ class _RuleFormState extends State<_RuleForm> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
           child: SizedBox(
             width: double.infinity,
             child: FilledButton(
@@ -623,58 +626,74 @@ class _CategoryManagementState extends State<_CategoryManagement> {
     child: Column(
       children: [
         _SheetHeader('Danh mục & quy tắc', busy: _busy),
-        Wrap(
-          spacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('Danh mục riêng'),
-              selected: !_rulesTab,
-              onSelected: (_) => setState(() => _rulesTab = false),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: SomayGap.control,
+              runSpacing: SomayGap.control,
+              children: [
+                ChoiceChip(
+                  label: const Text('Danh mục riêng'),
+                  selected: !_rulesTab,
+                  onSelected: (_) => setState(() => _rulesTab = false),
+                ),
+                ChoiceChip(
+                  label: const Text('Quy tắc tự động'),
+                  selected: _rulesTab,
+                  onSelected: (_) => setState(() => _rulesTab = true),
+                ),
+              ],
             ),
-            ChoiceChip(
-              label: const Text('Quy tắc tự động'),
-              selected: _rulesTab,
-              onSelected: (_) => setState(() => _rulesTab = true),
-            ),
-          ],
+          ),
         ),
         Padding(
-          padding: const EdgeInsets.all(12),
-          child: FilledButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(_rulesTab ? 'Thêm quy tắc' : 'Tạo danh mục'),
-            onPressed: _busy
-                ? null
-                : () async {
-                    if (_rulesTab) {
-                      await editCategoryRule(context, widget.repo);
-                    } else {
-                      await editCustomCategory(context, widget.repo);
-                    }
-                    await _load();
-                  },
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              icon: const Icon(Icons.add),
+              label: Text(_rulesTab ? 'Thêm quy tắc' : 'Tạo danh mục'),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      if (_rulesTab) {
+                        await editCategoryRule(context, widget.repo);
+                      } else {
+                        await editCustomCategory(context, widget.repo);
+                      }
+                      await _load();
+                    },
+            ),
           ),
         ),
         if (_error != null)
-          Padding(padding: const EdgeInsets.all(12), child: Text(_error!)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+            child: Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
         Expanded(
           child: _custom == null || _rules == null
               ? _error == null
                     ? const Center(child: CircularProgressIndicator())
                     : _LoadError(_error, _load)
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 24),
                   children: [
                     if ((_rulesTab ? _rules! : _custom!).isEmpty)
                       const Padding(
-                        padding: EdgeInsets.all(20),
+                        padding: EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           'Chưa có mục nào. Bấm nút phía trên để bắt đầu.',
                         ),
                       ),
                     if (_rulesTab) ...[
                       const Padding(
-                        padding: EdgeInsets.all(12),
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: Text(
                           'Quy tắc chỉ áp dụng cho giao dịch nhận mới. Danh mục đã lưu trữ sẽ ngừng áp dụng.',
                         ),
@@ -805,7 +824,7 @@ class _SheetHeader extends StatelessWidget {
   final bool busy;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 12, 8, 12),
+    padding: const EdgeInsets.fromLTRB(24, 12, 8, 12),
     child: Row(
       children: [
         Expanded(
@@ -837,7 +856,8 @@ class _LoadError extends StatelessWidget {
                 ? (error as RequestFailure).message
                 : 'Không tải được danh mục.',
           ),
-          TextButton(onPressed: retry, child: const Text('Thử lại')),
+          const SizedBox(height: SomayGap.field),
+          OutlinedButton(onPressed: retry, child: const Text('Thử lại')),
         ],
       ),
     ),

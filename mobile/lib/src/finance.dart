@@ -97,6 +97,14 @@ String digitsVnd(Object amount) => amount.toString().replaceAllMapped(
 
 String money(Object amount) => '${digitsVnd(amount)} ₫';
 
+/// Đọc số VND có hoặc không có dấu chấm phân cách nghìn.
+int? parseGroupedVnd(String text) {
+  final value = text.trim();
+  return RegExp(r'^\d{1,3}(\.\d{3})+$').hasMatch(value)
+      ? parseVnd(value.replaceAll('.', ''))
+      : parseVnd(value);
+}
+
 DateTime utcDay(DateTime date) => DateTime.utc(date.year, date.month, date.day);
 
 DateTime weekStart(DateTime date) =>
@@ -277,4 +285,13 @@ List<SavingsScenario> savings({
         return SavingsScenario(discount, cost, monthly, months);
       })
       .toList(growable: false);
+}
+
+/// Thời điểm theo giờ Việt Nam, ví dụ 31/12/2026 · 21:08.
+String friendlyTime(Object? value, {String missing = 'Chưa cập nhật'}) {
+  final date = DateTime.tryParse(
+    value?.toString() ?? '',
+  )?.toUtc().add(const Duration(hours: 7));
+  if (date == null) return missing;
+  return '${dateLabel(date)} · ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 }

@@ -70,7 +70,9 @@ def test_guided_bank_setup_resume_refresh_sync_and_responsive(browser, tmp_path,
             button('Tôi đã liên kết trên SePay')
             fill(page, 'Mã kết nối SePay — API token', 'incorrect-test-token')
             button('Kiểm tra và tiếp tục')
-            expect(page.get_by_text(re.compile('Mã kết nối không hợp lệ'))).to_be_visible()
+            # Flutter chèn thêm bản sao tạm thời của lỗi cho trình đọc màn hình ở ngoài cây này.
+            content = page.locator('flt-semantics-host')
+            expect(content.get_by_text(re.compile('Mã kết nối không hợp lệ'))).to_be_visible()
             fill(page, 'Mã kết nối SePay — API token', 'guided-test-token')
             button('Kiểm tra và tiếp tục')
             expect(page.get_by_text('Chọn tài khoản để tạo ví', exact=True)).to_be_visible()

@@ -9,13 +9,7 @@ import 'finance.dart';
 
 enum BankLinkStep { prepare, connect, accounts, balance, verify }
 
-int? parseBankAmount(String text) {
-  final value = text.trim();
-  if (RegExp(r'^\d{1,3}(\.\d{3})+$').hasMatch(value)) {
-    return parseVnd(value.replaceAll('.', ''));
-  }
-  return parseVnd(value);
-}
+int? parseBankAmount(String text) => parseGroupedVnd(text);
 
 bool bankSetupComplete(Map<String, dynamic>? connection) {
   final accounts = (connection?['accounts'] as List? ?? [])
@@ -34,13 +28,7 @@ bool bankSetupComplete(Map<String, dynamic>? connection) {
       );
 }
 
-String bankTime(Object? value) {
-  final d = DateTime.tryParse(
-    value?.toString() ?? '',
-  )?.toUtc().add(const Duration(hours: 7));
-  if (d == null) return 'Chưa kiểm tra';
-  return '${dateLabel(d)} · ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-}
+String bankTime(Object? value) => friendlyTime(value, missing: 'Chưa kiểm tra');
 
 /// The same resumable flow is used by onboarding and by the wallet screen.
 /// Only server-owned data determines readiness. Secrets never enter local storage.
@@ -388,6 +376,7 @@ class _BankLinkFlowState extends State<BankLinkFlow>
         icon: const Icon(Icons.open_in_new),
         label: const Text('Mở SePay để liên kết'),
       ),
+      const SizedBox(height: SomayGap.control),
       TextButton(
         onPressed: () => _open(
           _mb
@@ -487,7 +476,7 @@ class _BankLinkFlowState extends State<BankLinkFlow>
         ),
       for (final a in _accounts)
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.only(bottom: SomayGap.control),
           child: Container(
             decoration: BoxDecoration(
               color: _selected.contains(a['id'])
@@ -531,13 +520,18 @@ class _BankLinkFlowState extends State<BankLinkFlow>
         icon: const Icon(Icons.refresh),
         label: const Text('Làm mới danh sách'),
       ),
-      TextButton(
-        onPressed: () => _open('https://my.sepay.vn/bankaccount'),
-        child: const Text('Thêm ngân hàng trên SePay'),
-      ),
-      TextButton(
-        onPressed: _busy ? null : () => _go(BankLinkStep.connect),
-        child: const Text('Đổi mã kết nối'),
+      const SizedBox(height: SomayGap.control),
+      ActionRow(
+        secondary: [
+          TextButton(
+            onPressed: () => _open('https://my.sepay.vn/bankaccount'),
+            child: const Text('Thêm ngân hàng trên SePay'),
+          ),
+          TextButton(
+            onPressed: _busy ? null : () => _go(BankLinkStep.connect),
+            child: const Text('Đổi mã kết nối'),
+          ),
+        ],
       ),
     ],
   );
@@ -691,13 +685,18 @@ class _BankLinkFlowState extends State<BankLinkFlow>
           icon: const Icon(Icons.refresh),
           label: const Text('Kiểm tra giao dịch mới'),
         ),
-        TextButton(
-          onPressed: _busy ? null : () => _go(BankLinkStep.accounts),
-          child: const Text('Thêm tài khoản theo dõi'),
-        ),
-        TextButton(
-          onPressed: _busy ? null : () => _go(BankLinkStep.connect),
-          child: const Text('Cập nhật mã kết nối'),
+        const SizedBox(height: SomayGap.control),
+        ActionRow(
+          secondary: [
+            TextButton(
+              onPressed: _busy ? null : () => _go(BankLinkStep.accounts),
+              child: const Text('Thêm tài khoản theo dõi'),
+            ),
+            TextButton(
+              onPressed: _busy ? null : () => _go(BankLinkStep.connect),
+              child: const Text('Cập nhật mã kết nối'),
+            ),
+          ],
         ),
         BankTroubleshooting(
           onOpenSepay: () => _open('https://my.sepay.vn/transactions'),
@@ -739,7 +738,7 @@ class _BankLinkFlowState extends State<BankLinkFlow>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.error_outline, color: SomayColor.of(context).rose),
-                const SizedBox(width: 10),
+                const SizedBox(width: SomayGap.field),
                 Expanded(child: Text(error.message)),
               ],
             ),

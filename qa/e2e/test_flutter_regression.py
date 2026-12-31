@@ -511,6 +511,7 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         text(page, category)
         text(page, amount)
         text(page, instant.strftime("%d/%m/%Y · %H:%M (UTC+7)"))
+        page.get_by_role("button", name="Chi tiết kỹ thuật", exact=True).click(force=True)
         text(page, "Điểm " + f"{alert['anomaly_score']:.5f}".replace(".", ","))
         text(page, "Ngưỡng " + f"{alert['threshold']:.5f}".replace(".", ","))
         assert alert["reasons"]

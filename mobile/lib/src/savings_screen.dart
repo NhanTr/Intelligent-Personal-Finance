@@ -23,13 +23,18 @@ class _SavingsScreenState extends State<SavingsScreen> {
     'Chi tùy chọn mỗi tháng',
   ];
   late final _inputs = _example
-      .map((amount) => TextEditingController(text: amount.toString()))
+      .map((amount) => TextEditingController(text: digitsVnd(amount)))
       .toList(growable: false);
 
   List<int>? _saved;
   bool _busy = true;
   bool _loadFailed = false;
+  bool _saveFailed = false;
   String? _message;
+
+  late final _focus = [
+    for (final input in _inputs) FocusNode()..addListener(() => _group(input)),
+  ];
 
   @override
   void initState() {
@@ -37,9 +42,18 @@ class _SavingsScreenState extends State<SavingsScreen> {
     _fetch();
   }
 
+  /// Thêm dấu chấm phân cách nghìn khi rời ô, không đổi chữ lúc đang gõ.
+  void _group(TextEditingController input) {
+    if (_focus[_inputs.indexOf(input)].hasFocus) return;
+    final amount = parseGroupedVnd(input.text);
+    if (amount != null && input.text != digitsVnd(amount)) {
+      input.text = digitsVnd(amount);
+    }
+  }
+
   void _setInputs(List<int> values) {
     for (var i = 0; i < _inputs.length; i++) {
-      _inputs[i].text = values[i].toString();
+      _inputs[i].text = digitsVnd(values[i]);
     }
   }
 
@@ -68,6 +82,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
     if (_busy || _loadFailed) return;
     setState(() {
       _busy = true;
+      _saveFailed = false;
       _message = null;
     });
     try {
@@ -77,7 +92,10 @@ class _SavingsScreenState extends State<SavingsScreen> {
       _setInputs(saved);
       _message = 'Đã lưu giả định.';
     } on RequestFailure catch (error) {
-      if (mounted) _message = error.message;
+      if (mounted) {
+        _saveFailed = true;
+        _message = error.message;
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -88,21 +106,20 @@ class _SavingsScreenState extends State<SavingsScreen> {
     for (final input in _inputs) {
       input.dispose();
     }
+    for (final node in _focus) {
+      node.dispose();
+    }
     super.dispose();
   }
 
   void _reset() {
-    setState(() {
-      for (var i = 0; i < _inputs.length; i++) {
-        _inputs[i].text = _example[i].toString();
-      }
-    });
+    setState(() => _setInputs(_example));
   }
 
   @override
   Widget build(BuildContext context) {
     final amounts = _inputs
-        .map((input) => parseVnd(input.text))
+        .map((input) => parseGroupedVnd(input.text))
         .toList(growable: false);
     final valid = amounts.every((amount) => amount != null);
     final current = widget.repository.sample && valid
@@ -139,6 +156,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: TextFormField(
                         controller: _inputs[i],
+                        focusNode: _focus[i],
                         enabled: !_busy,
                         keyboardType: TextInputType.number,
                         onChanged: (_) => setState(() {}),
@@ -146,34 +164,47 @@ class _SavingsScreenState extends State<SavingsScreen> {
                           labelText: _labels[i],
                           suffixText: 'VND',
                         ),
-                        validator: (value) => parseVnd(value ?? '') == null
+                        validator: (value) =>
+                            parseGroupedVnd(value ?? '') == null
                             ? 'Nhập số nguyên VND từ 0 trở lên.'
                             : null,
                       ),
                     ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _busy ? null : _reset,
-                      icon: const Icon(Icons.restart_alt),
-                      label: const Text('Khôi phục mẫu'),
-                    ),
+                  const SizedBox(height: SomayGap.line),
+                  ActionRow(
+                    primary: widget.repository.sample
+                        ? null
+                        : FilledButton(
+                            onPressed: !_busy && valid && !_loadFailed
+                                ? () => _save(amounts.cast<int>())
+                                : null,
+                            child: Text(
+                              _busy ? 'Đang xử lý…' : 'Lưu và so sánh kịch bản',
+                            ),
+                          ),
+                    secondary: [
+                      if (_loadFailed)
+                        OutlinedButton(
+                          onPressed: _fetch,
+                          child: const Text('Tải lại'),
+                        ),
+                      TextButton.icon(
+                        onPressed: _busy ? null : _reset,
+                        icon: const Icon(Icons.restart_alt),
+                        label: const Text('Khôi phục mẫu'),
+                      ),
+                    ],
                   ),
-                  if (!widget.repository.sample) ...[
-                    FilledButton(
-                      onPressed: !_busy && valid && !_loadFailed
-                          ? () => _save(amounts.cast<int>())
-                          : null,
-                      child: Text(
-                        _busy ? 'Đang xử lý…' : 'Lưu và so sánh kịch bản',
+                  if (_message case final message?) ...[
+                    const SizedBox(height: SomayGap.field),
+                    Text(
+                      message,
+                      style: TextStyle(
+                        color: _saveFailed || _loadFailed
+                            ? SomayColor.of(context).rose
+                            : SomayColor.of(context).positive,
                       ),
                     ),
-                    if (_loadFailed)
-                      TextButton(
-                        onPressed: _fetch,
-                        child: const Text('Tải lại'),
-                      ),
-                    if (_message case final message?) Text(message),
                   ],
                 ],
               ),
@@ -184,18 +215,22 @@ class _SavingsScreenState extends State<SavingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (!widget.repository.sample &&
-                        !listEquals(_saved, amounts))
-                      const Text('Đang hiển thị kết quả của giả định đã lưu.'),
+                        !listEquals(_saved, amounts)) ...[
+                      const Text(
+                        'Bạn đã đổi số liệu. Bấm “Lưu và so sánh kịch bản” để cập nhật kết quả.',
+                      ),
+                      const SizedBox(height: SomayGap.control),
+                    ],
                     _Comparison(scenarios: scenarios),
                   ],
                 )
               : const InformationPanel(
                   title: 'Chưa thể tính kịch bản',
-                  message: 'Điền và lưu đủ năm khoản tiền bằng số nguyên VND từ 0 trở lên.',
+                  message:
+                      'Điền đủ năm khoản tiền rồi bấm “Lưu và so sánh kịch bản”.',
                   warning: true,
                 ),
         ),
-        const SizedBox(height: 16),
         const DetailPanel(
           title: 'Cách tính',
           child: Column(
@@ -242,7 +277,8 @@ class _Comparison extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final scenario in scenarios) ...[
-            if (scenario.discount != 0) const Divider(height: 26),
+            if (scenario.discount != 0)
+              const Divider(height: SomayGap.section + 8),
             _ScenarioResult(scenario: scenario, baseline: baseline, max: max),
           ],
         ],
@@ -290,7 +326,7 @@ class _ScenarioResult extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: SomayGap.line),
         Text(
           'Chi ${money(scenario.cost)}/tháng · Tiết kiệm ${money(scenario.monthly)}/tháng',
           style: TextStyle(color: SomayColor.of(context).muted),
@@ -301,7 +337,7 @@ class _ScenarioResult extends StatelessWidget {
             style: TextStyle(color: SomayColor.of(context).positive),
           ),
         if (months != null && max > BigInt.zero) ...[
-          const SizedBox(height: 9),
+          const SizedBox(height: SomayGap.control),
           LinearProgressIndicator(
             value: months.toDouble() / max.toDouble(),
             minHeight: 5,

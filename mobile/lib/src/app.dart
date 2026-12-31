@@ -47,11 +47,7 @@ class _DemoAppState extends State<DemoApp> {
   void _expired() {
     if (!mounted || _account == null) return;
     setState(() => _account = null);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Phiên đã hết hạn. Vui lòng đăng nhập lại.'),
-      ),
-    );
+    showNotice(context, 'Phiên đã hết hạn. Vui lòng đăng nhập lại.');
   }
 
   Future<void> _logout(AppRepository repository) async {
@@ -61,9 +57,7 @@ class _DemoAppState extends State<DemoApp> {
       await repository.signOut();
     } on RequestFailure catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        showNotice(context, error.message);
       }
     } finally {
       _closing = false;
@@ -141,7 +135,7 @@ class _LoginState extends State<_Login> {
       _error =
           'Đăng nhập Google chưa hoàn tất. Thử lại hoặc liên kết Google từ tài khoản cũ.';
     if (result == 'cancelled')
-      _error = 'Đã hủy đăng nhập Google. Anh có thể thử lại.';
+      _error = 'Đã hủy đăng nhập Google. Bạn có thể thử lại.';
   }
 
   DemoAccount _account = DemoAccount.u001;
@@ -199,6 +193,7 @@ class _LoginState extends State<_Login> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 900),
                   child: ResponsivePair(
+                    sameHeight: true,
                     first: const _Welcome(),
                     second: Panel(
                       title: 'Chào mừng đến Sổ Mây',
@@ -225,19 +220,25 @@ class _LoginState extends State<_Login> {
                                     : null,
                                 label: const Text('Đăng nhập với Google'),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: SomayGap.control),
                               Text(
                                 (widget.repository as ApiRepository)
                                             .authConfig['google_enabled'] ==
                                         true
                                     ? 'Lần đầu đăng nhập sẽ tạo không gian tài chính riêng của bạn.'
-                                    : 'Google Login chưa được cấu hình trên máy chủ.',
+                                    : 'Hiện chưa dùng được Google. Bạn vẫn đăng nhập được bằng tài khoản hiện có.',
+                                style: TextStyle(
+                                  color: SomayColor.of(context).muted,
+                                ),
                               ),
-                              TextButton(
+                              const SizedBox(height: SomayGap.block),
+                              OutlinedButton(
                                 onPressed: () =>
                                     setState(() => _legacy = !_legacy),
                                 child: const Text('Dùng tài khoản hiện có'),
                               ),
+                              if (_legacy)
+                                const SizedBox(height: SomayGap.section),
                             ],
                             if (_legacy) ...[
                               if (_personal)
@@ -305,7 +306,7 @@ class _LoginState extends State<_Login> {
                                     ? 'Nhập mật khẩu.'
                                     : null,
                               ),
-                              const SizedBox(height: 18),
+                              const SizedBox(height: SomayGap.block),
                               if (_error case final error?) ...[
                                 Text(
                                   error,
@@ -324,16 +325,24 @@ class _LoginState extends State<_Login> {
                                 ),
                               ),
                             ],
-                            if (!_legacy && _error != null) Text(_error!),
-                            const SizedBox(height: 10),
-                            Text(
-                              widget.repository.sample
-                                  ? 'Bản mô phỏng dùng dữ liệu mẫu trong phiên.'
-                                  : 'Bản Flutter kết nối máy chủ Sổ Mây.',
-                              style: TextStyle(
-                                color: SomayColor.of(context).muted,
+                            if (!_legacy && _error != null) ...[
+                              const SizedBox(height: SomayGap.field),
+                              Text(
+                                _error!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
                               ),
-                            ),
+                            ],
+                            if (widget.repository.sample) ...[
+                              const SizedBox(height: SomayGap.field),
+                              Text(
+                                'Bản mô phỏng dùng dữ liệu mẫu trong phiên.',
+                                style: TextStyle(
+                                  color: SomayColor.of(context).muted,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -359,7 +368,7 @@ class _Welcome extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Brand(onAccent: true),
-        const SizedBox(height: 22),
+        const SizedBox(height: SomayGap.section),
         Text(
           'Quản lý thu chi cá nhân',
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -709,6 +718,9 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                       !_setup &&
                       !_accountSettings)
                     MaterialBanner(
+                      padding: const EdgeInsets.all(SomayGap.block),
+                      backgroundColor: palette.surface,
+                      dividerColor: palette.line,
                       content: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -716,10 +728,10 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                             'Bắt đầu với Sổ Mây',
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: SomayGap.control),
                           Wrap(
-                            spacing: 12,
-                            runSpacing: 6,
+                            spacing: SomayGap.block,
+                            runSpacing: SomayGap.line,
                             children: [
                               for (final step
                                   in ((widget.repository as ApiRepository)
@@ -804,7 +816,7 @@ class _Sidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = SomayColor.of(context);
     return Container(
-      width: 232,
+      width: 256,
       margin: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: palette.surface.withValues(alpha: .72),
@@ -812,7 +824,7 @@ class _Sidebar extends StatelessWidget {
         border: Border.all(color: palette.line),
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 22, 14, 14),
+        padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 8),
@@ -823,43 +835,26 @@ class _Sidebar extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: SomayGap.block),
           const Divider(height: 1),
-          const SizedBox(height: 14),
+          const SizedBox(height: SomayGap.field),
           for (final item in _Destination.values)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Material(
-                type: MaterialType.transparency,
-                child: ListTile(
-                  minTileHeight: 48,
-                  horizontalTitleGap: 12,
-                  selected: page == item,
-                  textColor: palette.muted,
-                  iconColor: palette.muted,
-                  selectedColor: palette.onWash,
-                  selectedTileColor: palette.wash,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(SomayRadius.control),
-                  ),
-                  leading: Icon(item.icon, size: 21),
-                  title: Text(
-                    item.label,
-                    style: TextStyle(
-                      fontWeight: page == item
-                          ? FontWeight.w800
-                          : FontWeight.w600,
-                    ),
-                  ),
-                  onTap: () => select(item),
-                ),
+              child: _SidebarItem(
+                icon: item.icon,
+                label: item.label,
+                selected: page == item,
+                onTap: () => select(item),
               ),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: SomayGap.field),
           const Divider(height: 1),
-          const SizedBox(height: 8),
+          const SizedBox(height: SomayGap.control),
           ListTile(
-            horizontalTitleGap: 10,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: SomayGap.control,
+            ),
             title: Text(
               accountLabel,
               style: const TextStyle(fontWeight: FontWeight.w700),
@@ -868,30 +863,68 @@ class _Sidebar extends StatelessWidget {
             leading: const IconTile(Icons.person_outline),
           ),
           if (settings != null)
-            ListTile(
-              horizontalTitleGap: 12,
-              title: Text(guide == null ? 'Kiểm thử demo' : 'Cài đặt'),
-              leading: Icon(
-                guide == null
-                    ? Icons.science_outlined
-                    : Icons.settings_outlined,
-                size: 21,
-              ),
+            _SidebarItem(
+              icon: guide == null
+                  ? Icons.science_outlined
+                  : Icons.settings_outlined,
+              label: guide == null ? 'Kiểm thử demo' : 'Cài đặt',
               onTap: settings,
             ),
           if (guide != null)
-            ListTile(
-              leading: const Icon(Icons.help_outline),
-              title: const Text('Hướng dẫn bắt đầu'),
+            _SidebarItem(
+              icon: Icons.help_outline,
+              label: 'Hướng dẫn bắt đầu',
               onTap: guide,
             ),
-          ListTile(
-            horizontalTitleGap: 12,
-            title: const Text('Đổi tài khoản'),
-            leading: const Icon(Icons.logout, size: 21),
+          _SidebarItem(
+            icon: Icons.logout,
+            label: 'Đổi tài khoản',
             onTap: logout,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SidebarItem extends StatelessWidget {
+  const _SidebarItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = SomayColor.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        minTileHeight: 48,
+        contentPadding: const EdgeInsets.symmetric(horizontal: SomayGap.field),
+        selected: selected,
+        textColor: palette.muted,
+        iconColor: palette.muted,
+        selectedColor: palette.onWash,
+        selectedTileColor: palette.wash,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SomayRadius.control),
+        ),
+        leading: Icon(icon, size: 22),
+        title: Text(
+          label,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+          ),
+        ),
+        onTap: onTap,
       ),
     );
   }

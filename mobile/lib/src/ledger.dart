@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
 import 'design.dart';
+import 'entry_amount.dart';
 import 'finance.dart';
 import 'ledger_browser.dart';
 import 'classification_suggestions.dart';
@@ -92,10 +93,7 @@ class LedgerScreenState extends State<LedgerScreen> {
           return;
         }
       } on RequestFailure catch (error) {
-        if (mounted)
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(error.message)));
+        if (mounted) showNotice(context, error.message);
         return;
       }
     }
@@ -195,11 +193,7 @@ class LedgerScreenState extends State<LedgerScreen> {
     }
   }
 
-  void _notify(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
+  void _notify(String message) => showNotice(context, message);
 
   void _clearFilters() {
     _period = null;
@@ -237,17 +231,12 @@ class LedgerScreenState extends State<LedgerScreen> {
     return ScreenContent(
       title: 'Thu chi',
       description: 'Tiền mặt nhập tay · Ngân hàng tự cập nhật qua SePay.',
-      actions: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          FilledButton.icon(
-            onPressed: _writing ? null : addEntry,
-            icon: const Icon(Icons.add),
-            label: const Text('Thêm giao dịch'),
-          ),
-        ],
+      actions: ActionRow(
+        primary: FilledButton.icon(
+          onPressed: _writing ? null : addEntry,
+          icon: const Icon(Icons.add),
+          label: const Text('Thêm giao dịch'),
+        ),
       ),
       children: [
         if (widget.entries.isNotEmpty)
@@ -335,7 +324,6 @@ class LedgerScreenState extends State<LedgerScreen> {
               },
             ),
           ),
-        if (widget.entries.isNotEmpty) const SizedBox(height: 16),
         if (filtered.isEmpty)
           InformationPanel(
             title: widget.entries.isEmpty
@@ -419,17 +407,17 @@ class _EntryRow extends StatelessWidget {
       dateLabel(entry.day),
       entry.kind.label,
     ].join(' · ');
-    final (sign, color, icon) = switch (entry.kind) {
-      EntryKind.income => ('+', palette.positive, Icons.south_west),
-      EntryKind.expense => ('−', palette.rose, Icons.north_east),
-      EntryKind.transfer => ('', palette.muted, Icons.swap_horiz),
+    final icon = switch (entry.kind) {
+      EntryKind.income => Icons.south_west,
+      EntryKind.expense => Icons.north_east,
+      EntryKind.transfer => Icons.swap_horiz,
     };
     return Column(
       children: [
         Row(
           children: [
             IconTile(icon),
-            const SizedBox(width: 9),
+            const SizedBox(width: SomayGap.field),
             Expanded(
               flex: 4,
               child: Padding(
@@ -471,10 +459,9 @@ class _EntryRow extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               flex: 3,
-              child: Text(
-                '$sign${money(entry.amount)}',
-                textAlign: TextAlign.right,
-                style: numberStyle(context, color: color, size: 14),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: EntryAmount(entry),
               ),
             ),
             const SizedBox(width: 8),
@@ -700,6 +687,7 @@ class _EntryEditorState extends State<_EntryEditor> {
                 ),
               ),
               if (_live) ...[
+                const SizedBox(height: SomayGap.line),
                 ValueListenableBuilder(
                   valueListenable: _timestamp,
                   builder: (context, value, child) {
@@ -732,6 +720,7 @@ class _EntryEditorState extends State<_EntryEditor> {
                     icon: Icon(
                       _advancedTime ? Icons.expand_less : Icons.expand_more,
                     ),
+                    iconAlignment: IconAlignment.end,
                     label: Text(
                       _advancedTime
                           ? 'Ẩn thời điểm nâng cao'
@@ -739,7 +728,8 @@ class _EntryEditorState extends State<_EntryEditor> {
                     ),
                   ),
                 ),
-                if (_advancedTime)
+                if (_advancedTime) ...[
+                  const SizedBox(height: SomayGap.line),
                   TextFormField(
                     controller: _timestamp,
                     readOnly: _bank,
@@ -752,8 +742,9 @@ class _EntryEditorState extends State<_EntryEditor> {
                         ? 'Nhập đầy đủ ngày, giờ và múi giờ giao dịch.'
                         : null,
                   ),
+                ],
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: SomayGap.field),
               DropdownButtonFormField<EntryKind>(
                 initialValue: _kind,
                 isExpanded: true,
@@ -823,6 +814,7 @@ class _EntryEditorState extends State<_EntryEditor> {
               ),
               if (_live && _kind == EntryKind.transfer)
                 SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
                   title: const Text('Tiền chuyển vào'),
                   value: _incoming,
                   onChanged: _bank

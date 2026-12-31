@@ -95,7 +95,6 @@ class _ForecastScreenState extends State<ForecastScreen> {
             title: (mode) => mode.label,
             onChanged: _reload,
           ),
-        if (widget.repository.sample) const SizedBox(height: 16),
         if (forecast.personal case final detail?) ...[
           PersonalForecastView(
             forecast: forecast,
@@ -136,7 +135,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   Text(
                     '${dateLabel(forecast.start)} – ${dateLabel(forecast.end)}',
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: SomayGap.field),
                   Text(
                     'Khoảng ${money((total + horizon ~/ BigInt.two) ~/ horizon)} mỗi ngày',
                     style: TextStyle(color: SomayColor.of(context).muted),
@@ -158,11 +157,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
               ),
             ),
           ),
-          if (pastTotal > BigInt.zero) ...[
-            const SizedBox(height: 16),
+          if (pastTotal > BigInt.zero)
             _ForecastHistory(daily: daily, total: pastTotal, prediction: total),
-          ],
-          const SizedBox(height: 16),
           InformationPanel(
             title: 'Cách đọc dự báo',
             message: forecast.explanation,
@@ -283,9 +279,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
     }
   }
 
-  void _message(String text) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+  void _message(String text) => showNotice(context, text);
 
   Future<void> _answer(AlertBatch batch, String id, bool value) async {
     if (_saving || _needsReload) return;
@@ -356,10 +350,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
           'Xem lý do giao dịch được đánh dấu và ghi lại đánh giá của bạn.',
       actions: widget.repository.sample
           ? null
-          : Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
+          : ActionRow(
+              secondary: [
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _reload(_mode),
                   icon: const Icon(Icons.refresh, size: 18),
@@ -381,11 +373,11 @@ class _AlertsScreenState extends State<AlertsScreen> {
             title: (mode) => mode.label,
             onChanged: _reload,
           ),
-        if (widget.repository.sample) const SizedBox(height: 16),
         if (batch.unavailable)
           const InformationPanel(
             title: 'Mô hình chưa sẵn sàng',
-            message: 'Hiện chưa thể đánh giá giao dịch. Bạn vẫn có thể sử dụng các luồng thu chi.',
+            message:
+                'Hiện chưa thể đánh giá giao dịch. Bạn vẫn có thể sử dụng các luồng thu chi.',
             icon: Icons.model_training_outlined,
             warning: true,
           )
@@ -397,9 +389,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
           )
         else ...[
           Text(
-            '${alerts.length} cảnh báo / ${batch.evaluated} giao dịch được chấm · ${batch.version}',
+            'Có ${alerts.length} giao dịch nên xem lại trong ${batch.evaluated} giao dịch đã kiểm tra.',
           ),
-          const SizedBox(height: 12),
           ResponsivePair(
             firstFlex: 2,
             secondFlex: 3,
@@ -430,29 +421,39 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     )
                   : Material(
                       type: MaterialType.transparency,
-                      child: Column(
-                        children: [
-                          for (final item in alerts)
-                            ListTile(
-                              selected: item.id == selected.id,
-                              selectedTileColor: SomayColor.of(context).wash,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  SomayRadius.control,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 560),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              for (final item in alerts)
+                                ListTile(
+                                  selected: item.id == selected.id,
+                                  selectedTileColor: SomayColor.of(
+                                    context,
+                                  ).wash,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      SomayRadius.control,
+                                    ),
+                                  ),
+                                  leading: IconTile(
+                                    Icons.flag_outlined,
+                                    foreground: SomayColor.of(context).amber,
+                                    background: SomayColor.of(
+                                      context,
+                                    ).amberWash,
+                                  ),
+                                  title: Text(item.category),
+                                  subtitle: Text(
+                                    '${money(item.amount)} · ${_reviewLabel(item.id, batch.version)}',
+                                  ),
+                                  onTap: () =>
+                                      setState(() => _selection = item.id),
                                 ),
-                              ),
-                              leading: IconTile(
-                                Icons.flag_outlined,
-                                foreground: SomayColor.of(context).amber,
-                                background: SomayColor.of(context).amberWash,
-                              ),
-                              title: Text(item.category),
-                              subtitle: Text(
-                                '${money(item.amount)} · ${_reviewLabel(item.id, batch.version)}',
-                              ),
-                              onTap: () => setState(() => _selection = item.id),
-                            ),
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
             ),
@@ -470,37 +471,30 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     selected.timeLabel,
                     style: TextStyle(color: SomayColor.of(context).muted),
                   ),
-                  const SizedBox(height: 18),
-                  _ScoreGauge(
-                    score: selected.score,
-                    threshold: selected.threshold,
-                  ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: SomayGap.block),
                   const Text(
                     'Vì sao bị đánh dấu?',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                   for (final reason in selected.reasons)
                     Padding(
-                      padding: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: SomayGap.control),
                       child: Text('• $reason'),
                     ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: SomayGap.section),
                   Text(
                     _reviewLabel(selected.id, batch.version),
                     style: TextStyle(color: SomayColor.of(context).muted),
                   ),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilledButton(
-                        onPressed: _saving || _needsReload
-                            ? null
-                            : () => _answer(batch, selected.id, true),
-                        child: const Text('Đúng · cần xem xét'),
-                      ),
+                  ActionRow(
+                    primary: FilledButton(
+                      onPressed: _saving || _needsReload
+                          ? null
+                          : () => _answer(batch, selected.id, true),
+                      child: const Text('Đúng · cần xem xét'),
+                    ),
+                    secondary: [
                       OutlinedButton(
                         onPressed: _saving || _needsReload
                             ? null
@@ -519,11 +513,31 @@ class _AlertsScreenState extends State<AlertsScreen> {
                         ),
                     ],
                   ),
+                  const SizedBox(height: SomayGap.control),
+                  ExpansionTile(
+                    key: ValueKey(('technical', selected.id)),
+                    tilePadding: EdgeInsets.zero,
+                    childrenPadding: const EdgeInsets.only(
+                      bottom: SomayGap.control,
+                    ),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                    title: const Text('Chi tiết kỹ thuật'),
+                    children: [
+                      _ScoreGauge(
+                        score: selected.score,
+                        threshold: selected.threshold,
+                      ),
+                      const SizedBox(height: SomayGap.control),
+                      Text(
+                        'Điểm vượt ngưỡng thì giao dịch được đánh dấu. Mô hình ${batch.version}.',
+                        style: TextStyle(color: SomayColor.of(context).muted),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 16),
           InformationPanel(
             title: 'Cách đọc cảnh báo',
             message: batch.disclaimer,
