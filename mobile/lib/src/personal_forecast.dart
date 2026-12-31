@@ -5,6 +5,10 @@ import 'demo_repository.dart';
 import 'design.dart';
 import 'finance.dart';
 
+/// Estimates are shown to the nearest thousand; exact digits would suggest false precision.
+String _about(BigInt value) =>
+    money((value + BigInt.from(500)) ~/ BigInt.from(1000) * BigInt.from(1000));
+
 /// Forecast details for personal accounts: progress, range, reasons, budget,
 /// past results and feedback.
 class PersonalForecastView extends StatefulWidget {
@@ -178,7 +182,7 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            money(total),
+            _about(total),
             style: numberStyle(context, size: 36, color: palette.accent),
           ),
           const SizedBox(height: 6),
@@ -186,7 +190,7 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
           if (low != null && high != null) ...[
             const SizedBox(height: 14),
             Text(
-              'Có thể từ ${money(low)} đến ${money(high)}',
+              'Có thể từ ${_about(low)} đến ${_about(high)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ],
@@ -228,8 +232,8 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
     return InformationPanel(
       title: title,
       message:
-          'Ngân sách còn lại cho 7 ngày này là ${money(budget)}. '
-          'Nên chi tối đa khoảng ${money(limit)} mỗi ngày.',
+          'Ngân sách còn lại cho 7 ngày này là ${_about(budget)}. '
+          'Nên chi tối đa khoảng ${_about(limit)} mỗi ngày.',
       icon: warning ? Icons.warning_amber_rounded : Icons.check_circle_outline,
       warning: warning,
     );
@@ -260,12 +264,12 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
         'calendar' => 'Thời điểm trong tuần, trong tháng',
         _ => 'Các khoản lớn và mức dao động',
       };
-      return '$name làm dự báo ${value.isNegative ? 'giảm' : 'tăng'} khoảng ${money(value.abs())}.';
+      return '$name làm dự báo ${value.isNegative ? 'giảm' : 'tăng'} khoảng ${_about(value.abs())}.';
     }
 
     final change = ((_detail.correction - 1) * 100).round();
     final lines = [
-      if (usual != null) 'Bạn thường chi khoảng ${money(usual)} trong 7 ngày.',
+      if (usual != null) 'Bạn thường chi khoảng ${_about(usual)} trong 7 ngày.',
       for (final row in _detail.effects.entries) effect(row.key, row.value),
       if (_detail.averageMethod)
         'Đang dùng mức chi trung bình của bạn thay cho mô hình.',
@@ -318,7 +322,7 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
             const SizedBox(height: 8),
             Text(
               '${shown.withinRange}/${shown.periods} tuần nằm trong khoảng dự báo · '
-              'lệch trung bình ${money(shown.error)}',
+              'lệch trung bình ${_about(shown.error)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
@@ -343,7 +347,7 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
                       child: Text(
                         '${shortDate(row.asOf.add(const Duration(days: 1)))} – '
                         '${shortDate(row.asOf.add(const Duration(days: 7)))}: '
-                        'dự báo ${money(row.predicted)}, thực tế ${money(row.actual)}',
+                        'dự báo ${_about(row.predicted)}, thực tế ${money(row.actual)}',
                       ),
                     ),
                   ],

@@ -111,7 +111,7 @@ void main() {
     testWidgets('early forecast shows range, reasons and feedback at $width', (
       tester,
     ) async {
-      final requests = await open(tester, forecast(total: 620000), width: width);
+      final requests = await open(tester, forecast(total: 620401), width: width);
       expect(tester.takeException(), isNull);
       // A personal account always asks for today, not for a stale confirmed date.
       expect(
@@ -216,6 +216,6 @@ void main() {
     expect(find.textContaining('chưa phải kết quả dự báo thật'), findsOneWidget);
     expect(find.textContaining('24/12 – 30/12'), findsOneWidget);
     expect(find.text('Dự kiến vượt ngân sách'), findsOneWidget);
-    expect(find.textContaining('57.143 ₫ mỗi ngày'), findsOneWidget);
+    expect(find.textContaining('57.000 ₫ mỗi ngày'), findsOneWidget);
   });
 }

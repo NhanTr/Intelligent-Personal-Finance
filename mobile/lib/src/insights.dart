@@ -104,10 +104,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
             onOpenWallets: widget.onOpenWallets,
             onChanged: () => _reload(_mode),
           ),
-          if (total != null && pastTotal > BigInt.zero) ...[
-            const SizedBox(height: 16),
+          if (total != null && pastTotal > BigInt.zero)
             _ForecastHistory(daily: daily, total: pastTotal, prediction: total),
-          ],
         ] else if (forecast.insufficient || total == null)
           InformationPanel(
             title: 'Chưa đủ lịch sử để dự báo',
