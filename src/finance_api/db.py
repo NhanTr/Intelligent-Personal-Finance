@@ -6,7 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 # Presence is required even for nullable columns used by auth/seed/storage.
 REQUIRED_COLUMNS = {
     "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
@@ -244,6 +244,17 @@ REQUIRED_COLUMNS['forecast_log'] = {'user_id','as_of_date','model_version','stag
     'rating','reason','feedback_at','created_at'}
 
 
+MIGRATION_7 = (
+    # The owner's answer to "is this a monthly bill?", kept by wording and rough amount.
+    """CREATE TABLE recurring_decisions (
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        bill_key TEXT NOT NULL, amount_vnd INTEGER NOT NULL CHECK(amount_vnd>0),
+        confirmed INTEGER NOT NULL CHECK(confirmed IN (0,1)), decided_at TEXT NOT NULL,
+        PRIMARY KEY(user_id,bill_key,amount_vnd))""",
+)
+REQUIRED_COLUMNS['recurring_decisions'] = {'user_id','bill_key','amount_vnd','confirmed','decided_at'}
+
+
 class Database:
     def __init__(self, path: Path):
         self.path = Path(path)
@@ -300,6 +311,9 @@ class Database:
                     conn.execute(statement)
             if version < 6:
                 for statement in MIGRATION_6:
+                    conn.execute(statement)
+            if version < 7:
+                for statement in MIGRATION_7:
                     conn.execute(statement)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.commit()

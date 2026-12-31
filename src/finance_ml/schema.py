@@ -267,6 +267,8 @@ class AnomalyItem(BaseModel):
     threshold: float
     is_anomaly: bool
     reasons: list[str] = Field(default_factory=list)
+    # Where the app shows a flagged expense. The model's own verdict above never changes.
+    review_group: Literal["review", "recurring", "known"] = "review"
 
 
 class AnomalyBatchResult(BaseModel):

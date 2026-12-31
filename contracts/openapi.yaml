@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.8.0
+  version: 0.9.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.8.0
+                contract_version: 0.9.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -873,8 +873,8 @@ paths:
                       threshold: 0.04215
                       is_anomaly: true
                       reasons:
-                      - Số tiền gấp 6.8 lần mức chi tiêu trung vị lịch sử của bạn
-                      - Cao gấp 5.2 lần mức thường chi cho danh mục 'shopping'
+                      - Gấp 6,8 lần một khoản chi thông thường của bạn
+                      - Gấp 5,2 lần mức bạn thường chi cho danh mục 'shopping'
                     - transaction_id: syn_user_001_00413
                       timestamp: '2026-09-15T12:15:00+07:00'
                       amount_vnd: 55000.0
@@ -917,8 +917,8 @@ paths:
                       threshold: 0.04215
                       is_anomaly: true
                       reasons:
-                      - Số tiền gấp 6.8 lần mức chi tiêu trung vị lịch sử của bạn
-                      - Cao gấp 5.2 lần mức thường chi cho danh mục 'shopping'
+                      - Gấp 6,8 lần một khoản chi thông thường của bạn
+                      - Gấp 5,2 lần mức bạn thường chi cho danh mục 'shopping'
           headers:
             Transaction-Fingerprint:
               description: Only present for status=ok with exactly one requested and
@@ -1014,6 +1014,66 @@ paths:
         feedback. STALE_TRANSACTION takes precedence over NOT_AN_ALERT when the record
         changed. A mismatch writes nothing. Keep the five-field FeedbackRecord/export
         schema unchanged.
+  /recurring:
+    get:
+      operationId: listRecurringBills
+      summary: Monthly bills found in the ledger, with the next due date
+      tags:
+      - ML
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringResult'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /recurring/{transaction_id}:
+    put:
+      operationId: decideRecurringBill
+      summary: Confirm or dismiss the bill that contains this payment
+      tags:
+      - ML
+      parameters:
+      - name: transaction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurringDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringResult'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '404':
+          $ref: '#/components/responses/Error404'
   /feedback/export:
     get:
       operationId: exportFeedback
@@ -3717,9 +3777,9 @@ components:
           type: string
         contract_version:
           type: string
-          const: 0.8.0
+          const: 0.9.0
           title: Contract Version
-          default: 0.8.0
+          default: 0.9.0
       title: Health
       type: object
       required: []
@@ -3963,6 +4023,100 @@ components:
       - stage
       title: PersonalForecast
       type: object
+    RecurringBill:
+      properties:
+        transaction_id:
+          type: string
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+          description: Latest payment; use it to confirm or dismiss the bill.
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        label:
+          type: string
+          title: Label
+        amount_vnd:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Amount Vnd
+        payments:
+          type: integer
+          minimum: 1.0
+          title: Payments
+        last_date:
+          type: string
+          format: date
+          title: Last Date
+        next_date:
+          type: string
+          format: date
+          title: Next Date
+        status:
+          type: string
+          enum:
+          - confirmed
+          - detected
+          - suggested
+          - dismissed
+          title: Status
+      additionalProperties: false
+      type: object
+      required:
+      - transaction_id
+      - category
+      - label
+      - amount_vnd
+      - payments
+      - last_date
+      - next_date
+      - status
+      title: RecurringBill
+    RecurringResult:
+      properties:
+        as_of_date:
+          type: string
+          format: date
+          title: As Of Date
+        items:
+          items:
+            $ref: '#/components/schemas/RecurringBill'
+          type: array
+          title: Items
+      additionalProperties: false
+      type: object
+      required:
+      - as_of_date
+      - items
+      title: RecurringResult
+    RecurringDecision:
+      properties:
+        status:
+          type: string
+          enum:
+          - confirmed
+          - dismissed
+          title: Status
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      title: RecurringDecision
     ForecastFeedbackInput:
       additionalProperties: false
       properties:
@@ -4075,33 +4229,42 @@ components:
     AnomalyItem:
       properties:
         transaction_id:
-          title: Transaction Id
           type: string
+          title: Transaction Id
         timestamp:
+          type: string
           format: date-time
           title: Timestamp
-          type: string
         amount_vnd:
+          type: number
           exclusiveMinimum: 0.0
           title: Amount Vnd
-          type: number
         category:
-          title: Category
           type: string
+          title: Category
         anomaly_score:
+          type: number
           title: Anomaly Score
-          type: number
         threshold:
-          title: Threshold
           type: number
+          title: Threshold
         is_anomaly:
-          title: Is Anomaly
           type: boolean
+          title: Is Anomaly
         reasons:
           items:
             type: string
-          title: Reasons
           type: array
+          title: Reasons
+        review_group:
+          type: string
+          enum:
+          - review
+          - recurring
+          - known
+          title: Review Group
+          default: review
+      type: object
       required:
       - transaction_id
       - timestamp
@@ -4111,7 +4274,6 @@ components:
       - threshold
       - is_anomaly
       title: AnomalyItem
-      type: object
     AnomalyBatchResult:
       properties:
         status:

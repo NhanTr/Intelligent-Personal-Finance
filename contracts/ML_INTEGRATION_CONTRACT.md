@@ -78,6 +78,9 @@ batch = detect_anomalies(
 payload_dict = batch.model_dump(mode="json")
 ```
 
+`detect_anomalies` luôn trả `review_group="review"`. Lớp HTTP mới xếp nhóm, vì cần câu trả lời đã lưu của người
+dùng và khoản định kỳ từ `finance_ml.recurring.find_bills` (quy tắc thuần, không có mô hình cần huấn luyện).
+
 **Các trạng thái `status` trả về:**
 - `"ok"`: Trả danh sách `items`, mỗi phần tử gồm `anomaly_score`, `threshold`, `is_anomaly` và `reasons: list[str]` (tiếng Việt giải thích lý do để UI hiển thị kèm nút xác nhận **Đúng / Sai**).
 - `"model_unavailable"`: File model chưa sẵn sàng; trả danh sách rỗng an toàn, không làm lỗi luồng thêm giao dịch.

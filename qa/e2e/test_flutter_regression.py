@@ -486,6 +486,16 @@ def test_T23_T40_model_fallback(make_page, web_dir, demo_db, evidence, tmp_path,
         expect(page.get_by_role("button", name=re.compile("^Thu chi vẫn dùng khi model lỗi "))).to_be_attached()
 
 
+def shown_alert(batch):
+    """The app opens on the newest alert that is not a monthly bill."""
+    waiting = [item for item in batch["items"] if item["is_anomaly"] and item["review_group"] == "review"]
+    return max(waiting, key=lambda item: datetime.fromisoformat(item["timestamp"]))
+
+
+def alert_group(page, name):
+    press(page.get_by_role("checkbox", name=re.compile(rf"^{name} \(\d+\)$")))
+
+
 def feedback_row(db, tx_id):
     return sql(db, "SELECT is_confirmed_anomaly, created_at, model_version FROM anomaly_feedback "
                    "WHERE user_id='user_001' AND transaction_id=?", (tx_id,))
@@ -496,7 +506,7 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         page = make_page()
         token, batch = login_with_response(page, base, "/anomalies")
         nav(page, "Cảnh báo")
-        alert = next(item for item in batch["items"] if item["is_anomaly"])
+        alert = shown_alert(batch)
         tx_id, version = alert["transaction_id"], batch["model_version"]
         path = f"/anomalies/{tx_id}/feedback"
         with client(base, token) as api:
@@ -528,6 +538,7 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         text(page, "Đã đánh giá bình thường")
         changed = feedback_row(demo_db, tx_id)
         assert len(changed) == 1 and changed[0][0] == 0 and changed[0][2] == version
+        alert_group(page, "Đã xem")
         payload = response(page, "GET", "/feedback/export",
                            lambda: button(page, "Sao chép CSV phản hồi"), 200, raw=True)
         exported = list(csv.DictReader(io.StringIO(payload.decode("utf-8"))))
@@ -535,10 +546,19 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         assert exported[0]["transaction_id"] == tx_id and exported[0]["user_id"] == "user_001"
         assert exported[0]["model_version"] == version and exported[0]["is_confirmed_anomaly"].lower() == "false"
         text(page, "Đã sao chép CSV phản hồi.")
+        with client(base, token) as api:
+            bills = api.get("/recurring").json()["items"]
+        alert_group(page, "Định kỳ")
+        page.screenshot(path=evidence / "monthly-bills.png")
+        response(page, "PUT", "/recurring/" + bills[0]["transaction_id"],
+                 lambda: press(page.get_by_role("button", name="Đúng, hằng tháng", exact=True).first), 200)
+        text(page, "Bạn đã xác nhận")
+        assert sql(demo_db, "SELECT user_id, confirmed FROM recurring_decisions") == [("user_001", 1)]
     with serve_flutter(web_dir, demo_db, evidence / "api.log") as restarted:
         second = make_page()
         login(second, restarted)
         nav(second, "Cảnh báo")
+        alert_group(second, "Đã xem")
         text(second, "Đã đánh giá bình thường")
         assert feedback_row(demo_db, tx_id) == changed
 
@@ -556,7 +576,7 @@ def test_T26_T30_reject_stale_and_offline_feedback(make_page, base, demo_db, evi
     page = make_page()
     token, batch = login_with_response(page, base, "/anomalies")
     nav(page, "Cảnh báo")
-    first = next(item for item in batch["items"] if item["is_anomaly"])
+    first = shown_alert(batch)
     tx_id = first["transaction_id"]
     with client(base, token) as api:
         assert api.patch("/transactions/" + tx_id, json={"amount_vnd": int(first["amount_vnd"]) + 1}).status_code == 200
