@@ -967,11 +967,13 @@ class _BankingScreenState extends State<BankingScreen>
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Webhook nâng cao (không bắt buộc)'),
-                      subtitle: const Text(
-                        'Nhận giao dịch ngay khi SePay báo, không cần chờ lần kiểm tra kế tiếp.',
-                      ),
                       value: _advanced,
                       onChanged: (value) => setState(() => _advanced = value),
+                    ),
+                  if (!widget.setup)
+                    Text(
+                      'Nhận giao dịch ngay khi SePay báo, không cần chờ lần kiểm tra kế tiếp.',
+                      style: TextStyle(color: SomayColor.of(context).muted),
                     ),
                   if (_advanced) ...[
                     TextField(
