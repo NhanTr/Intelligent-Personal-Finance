@@ -68,10 +68,19 @@ giữ phân loại, đối soát và chuyển nội bộ một phía/hai phía. 
 HTTP và yêu cầu SePay đã chấp nhận. Các ca nhập CSV cũ ngừng áp dụng vì tính năng
 đã loại bỏ; kiểm tra không còn nhập CSV thay thế chúng, CSV feedback/seed giữ lại.
 
-CI `integrated-acceptance` dùng cùng runner `auto` và bundle có provenance từ job
-Flutter; lưu artifact theo SHA. Có thể chạy workflow thủ công. Khi tích hợp vào
-develop phải chạy lại theo SHA develop; kết quả nhánh công việc không tự chuyển
-thành nghiệm thu develop.
+CI chia lệnh `auto` thành các job để không chạy trùng: `python-tests` và
+`frontend-tests` chạy test Python, analyze, test và build Flutter;
+`integrated-acceptance` chạy ba bộ trình duyệt song song trên ba máy, mỗi máy một
+lệnh `run_e2e.py --lane <f1-f5|flutter-regression|sepay> --web-dir <bundle>`. Mỗi
+bộ vẫn kiểm tra provenance của bundle, đủ ca bắt buộc và lưu artifact theo SHA.
+Báo cáo của một bộ ghi `auto: partial`, không resume được và không thay cho
+`--mode auto`/`--mode full` ở máy.
+
+E2E chạy trên mọi PR, trên `main` và khi chạy workflow thủ công. Push vào `develop`
+chỉ chạy `python-tests` và `frontend-tests`, vì `develop` chỉ nhận PR đã cập nhật
+theo bản mới nhất. Kết quả nhánh công việc không tự chuyển thành nghiệm thu
+develop: khi cần minh chứng E2E cho một SHA develop, chạy workflow thủ công trên
+`develop`.
 
 ## Dữ liệu kiểm thử và lịch sử
 

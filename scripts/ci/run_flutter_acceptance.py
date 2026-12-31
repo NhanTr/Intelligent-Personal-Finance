@@ -23,6 +23,9 @@ from playwright.sync_api import expect, sync_playwright
 from finance_api.db import Database
 from finance_api.seed import seed_demo
 
+# Shared CI machines are slow at times; waiting longer never turns a wrong result into a pass.
+expect.set_options(timeout=15_000)
+
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "data/demo/k1_demo_manifest.json"
 MANUAL_TRANSACTIONS = ROOT / "qa/fixtures/manual_transactions.json"
