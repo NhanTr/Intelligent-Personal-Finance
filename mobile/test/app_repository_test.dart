@@ -26,6 +26,7 @@ void main() {
         if (request.url.path == '/categories') {
           return http.Response('{"items":[]}', 200);
         }
+        if (request.url.path == '/onboarding') return http.Response('{}', 200);
         writes.add(request);
         throw http.ClientException(
           'Connection lost after request',
@@ -71,6 +72,7 @@ void main() {
       if (request.url.path == '/categories') {
         return http.Response('{"items":[]}', 200);
       }
+      if (request.url.path == '/onboarding') return http.Response('{}', 200);
       protectedRequests++;
       expect(request.headers['Authorization'], 'Bearer test-session');
       return http.Response(
