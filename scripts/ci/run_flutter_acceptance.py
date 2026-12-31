@@ -253,7 +253,7 @@ def exercise(page, base, db, output, record):
     fill(page, "Ghi chú", "QA Flutter")
     entry = response(page, "POST", "/transactions", lambda: button(page, "Lưu"), 201)
     entry_id = entry["transaction_id"]
-    assert entry["timestamp"] == "2026-11-14T12:34:00+07:00"
+    assert entry["timestamp"] == "2026-11-14T12:34:00.000000+07:00", entry["timestamp"]
     fill(page, "Tìm giao dịch", "QA Flutter")
     expect(page.get_by_text(re.compile(r"^QA Flutter(?:\s|$)")).first).to_be_attached()
     press(page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first)
