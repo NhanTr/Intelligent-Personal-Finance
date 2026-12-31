@@ -719,6 +719,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                       !_accountSettings)
                     MaterialBanner(
                       padding: const EdgeInsets.all(SomayGap.block),
+                      backgroundColor: palette.surface,
                       dividerColor: palette.line,
                       content: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
