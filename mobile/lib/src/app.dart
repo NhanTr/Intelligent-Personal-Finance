@@ -702,7 +702,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                 themeButton: widget.themeButton,
                 accountLabel: accountLabel,
                 accountDescription: accountDescription,
-                page: _page,
+                page: _accountSettings || _setup ? null : _page,
                 select: _select,
                 settings: widget.repository.sample
                     ? _settings
@@ -820,7 +820,7 @@ class _Sidebar extends StatelessWidget {
 
   final String accountLabel;
   final String accountDescription;
-  final _Destination page;
+  final _Destination? page;
   final ValueChanged<_Destination> select;
   final VoidCallback? settings;
   final VoidCallback? guide;

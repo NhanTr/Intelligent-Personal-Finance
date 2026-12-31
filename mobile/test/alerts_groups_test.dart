@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:so_may/src/app_repository.dart';
 import 'package:so_may/src/demo_repository.dart';
 import 'package:so_may/src/design.dart';
+import 'package:so_may/src/finance.dart';
 import 'package:so_may/src/insights.dart';
 
 class AlertsRepository extends ApiRepository {
@@ -91,7 +92,19 @@ void main() {
           theme: somayTheme(),
           home: Scaffold(
             body: SingleChildScrollView(
-              child: AlertsScreen(repository: repo, entries: const []),
+              child: AlertsScreen(
+                repository: repo,
+                entries: [
+                  Entry(
+                    id: 'new',
+                    day: DateTime.utc(2026, 8, 10),
+                    kind: EntryKind.expense,
+                    amount: 1500000,
+                    category: 'Mua sắm',
+                    note: 'Mua tủ lạnh',
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -101,6 +114,7 @@ void main() {
       expect(find.text('Định kỳ (1)'), findsOneWidget);
       expect(find.text('Đã xem (1)'), findsOneWidget);
       expect(find.text('• Lý do new'), findsOneWidget);
+      expect(find.text('Mua tủ lạnh'), findsWidgets);
       expect(find.text('Sao chép CSV phản hồi'), findsNothing);
 
       await tester.tap(find.text('Sai · bình thường'));

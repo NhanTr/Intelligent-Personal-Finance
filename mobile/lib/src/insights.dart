@@ -346,6 +346,16 @@ class _AlertsScreenState extends State<AlertsScreen> {
     },
   );
 
+  /// What the person or the bank wrote for this transaction.
+  String? _wording(AlertSample item) {
+    final entry = widget.entries.where((e) => e.id == item.id).firstOrNull;
+    final text = [
+      entry?.note,
+      entry?.providerContent,
+    ].whereType<String>().where((text) => text.trim().isNotEmpty).firstOrNull;
+    return text?.trim();
+  }
+
   Widget _result(BuildContext context, AlertBatch batch) {
     final all = batch.items.toList()
       ..sort((a, b) => b.instant.compareTo(a.instant));
@@ -494,9 +504,9 @@ class _AlertsScreenState extends State<AlertsScreen> {
                                       context,
                                     ).amberWash,
                                   ),
-                                  title: Text(item.category),
+                                  title: Text(_wording(item) ?? item.category),
                                   subtitle: Text(
-                                    '${item.timeLabel.split(' · ').first} · ${money(item.amount)}\n${_reviewLabel(item, batch.version)}',
+                                    '${item.timeLabel.split(' · ').first} · ${money(item.amount)}\n${_wording(item) == null ? '' : '${item.category} · '}${_reviewLabel(item, batch.version)}',
                                   ),
                                   onTap: () =>
                                       setState(() => _selection = item.id),
@@ -517,6 +527,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     money(selected.amount),
                     style: numberStyle(context, size: 30),
                   ),
+                  if (_wording(selected) case final wording?) Text(wording),
                   Text(
                     selected.timeLabel,
                     style: TextStyle(color: SomayColor.of(context).muted),
@@ -598,16 +609,16 @@ class _AlertsScreenState extends State<AlertsScreen> {
     );
   }
 
-  String _reviewLabel(AlertSample item, String version) =>
-      switch (widget.repository.feedback(item.id, version)) {
-        true => 'Đã xác nhận cần xem xét',
-        false => 'Đã đánh giá bình thường',
-        null when item.group == 'known' =>
-          'Giống khoản bạn đã đánh dấu bình thường',
-        null when item.group == 'recurring' => 'Khoản định kỳ',
-        null =>
-          _deferred.contains(item.id) ? 'Đã để xem sau' : 'Chờ bạn xem xét',
-      };
+  String _reviewLabel(AlertSample item, String version) => switch (widget
+      .repository
+      .feedback(item.id, version)) {
+    true => 'Đã xác nhận cần xem xét',
+    false => 'Đã đánh giá bình thường',
+    null when item.group == 'known' =>
+      'Giống khoản bạn đã đánh dấu bình thường',
+    null when item.group == 'recurring' => 'Khoản định kỳ',
+    null => _deferred.contains(item.id) ? 'Đã để xem sau' : 'Chờ bạn xem xét',
+  };
 }
 
 class _ScoreGauge extends StatelessWidget {

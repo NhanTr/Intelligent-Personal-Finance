@@ -129,7 +129,7 @@ class _LearningPanelState extends State<LearningPanel> {
               : data!['method'] == 'usual_week'
               ? 'Đang dùng mức chi trung bình, vì với bạn cách này sát hơn mô hình.'
               : factor == 1
-              ? 'Dự báo đang đủ sát, chưa cần điều chỉnh riêng.'
+              ? 'Chưa thấy độ lệch đều đặn nên dự báo chưa cần điều chỉnh riêng.'
               : 'Đang ${factor > 1 ? 'tăng' : 'giảm'} dự báo ${_percent((factor - 1).abs() * 100)} theo các tuần trước của bạn.',
         ),
     ];
@@ -190,7 +190,8 @@ String monthLabel(String day) {
 }
 
 String _percent(num value) => '${value.round()}%';
-String _vnd(Object? value) => money(BigInt.from((value as num).round()));
+String _vnd(Object? value) =>
+    money(BigInt.from(((value as num) / 1000).round() * 1000));
 
 class _Heading extends StatelessWidget {
   const _Heading(this.text);

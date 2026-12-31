@@ -515,6 +515,12 @@ class _OptionCard extends StatelessWidget {
                 ? 'Chi ${money(cost)}/tháng · Vượt thu nhập ${money(-monthly)}/tháng'
                 : 'Chi ${money(cost)}/tháng · Để dành ${money(monthly)}/tháng',
           ),
+          if (recommended)
+            Text(
+              option.key == 'balanced'
+                  ? 'Đề xuất vì bạn chỉ cần giảm một nửa so với tháng tiết kiệm nhất của mình.'
+                  : 'Đề xuất vì đây là mức duy nhất giúp bạn để dành được mỗi tháng.',
+            ),
           for (final change in option.changes)
             Padding(
               padding: const EdgeInsets.only(top: SomayGap.line),
