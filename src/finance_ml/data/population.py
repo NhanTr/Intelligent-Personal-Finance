@@ -1,4 +1,4 @@
-"""Diverse simulated spenders for the personal forecast (F3 v2).
+"""Diverse simulated spenders for the personal forecast (F3 v2 and v3).
 
 The eight v1 archetypes all pay rent on day 2 and spend very regularly. A model trained on
 them alone would expect a rent payment from everybody. This generator randomizes the things
@@ -14,18 +14,24 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
+from finance_ml.recurring import Payment
 from finance_ml.schema import ESSENTIAL_CATEGORIES
 
+CONTENT = {"housing": "tien nha", "utilities": "dien nuoc", "food": "an uong", "transport": "di lai",
+           "shopping": "mua sam", "entertainment": "giai tri", "health": "thuoc"}
 DAILY_COLUMNS = ["user_id", "date", "total_expense_vnd", "tx_count", "essential_expense_vnd"]
 
 
-def simulate_population(seed: int, n_users: int, n_days: int, start: date) -> pd.DataFrame:
-    """Return complete daily spending rows (zero-spend days included) for each user."""
+def simulate_payments(seed: int, n_users: int, n_days: int, start: date) -> tuple[pd.DataFrame, dict[str, list[Payment]]]:
+    """Complete daily spending rows (zero-spend days included) and the single payments behind them."""
     if n_users < 1 or n_days < 42:
         raise ValueError("Need at least one user and 42 days")
     rows: list[dict[str, object]] = []
+    payments: dict[str, list[Payment]] = {}
     for index, child in enumerate(np.random.SeedSequence(seed).spawn(n_users)):
         rng = np.random.default_rng(child)
+        user_id = f"sim_{seed}_{index:03d}"
+        own = payments[user_id] = []
         everyday = float(np.exp(rng.uniform(np.log(20_000), np.log(300_000))))
         active = float(rng.uniform(0.35, 0.95))
         noise = float(rng.uniform(0.2, 0.9))
@@ -54,7 +60,13 @@ def simulate_population(seed: int, n_users: int, n_days: int, start: date) -> pd
                 if day.day == min(due, last):
                     amounts.append((amount * float(rng.uniform(0.9, 1.1)), category))
             values = [(max(1_000.0, round(value, -3)), category) for value, category in amounts]
-            rows.append({"user_id": f"sim_{seed}_{index:03d}", "date": day,
+            own += [Payment(f"{offset:04d}-{i}", day, value, category, CONTENT[category])
+                    for i, (value, category) in enumerate(values)]
+            rows.append({"user_id": user_id, "date": day,
                          "total_expense_vnd": float(sum(v for v, _ in values)), "tx_count": len(values),
                          "essential_expense_vnd": float(sum(v for v, c in values if c in ESSENTIAL_CATEGORIES))})
-    return pd.DataFrame(rows, columns=DAILY_COLUMNS)
+    return pd.DataFrame(rows, columns=DAILY_COLUMNS), payments
+
+
+def simulate_population(seed: int, n_users: int, n_days: int, start: date) -> pd.DataFrame:
+    return simulate_payments(seed, n_users, n_days, start)[0]

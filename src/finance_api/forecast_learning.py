@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import calendar
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 import logging
 import math
@@ -19,10 +19,13 @@ import pandas as pd
 from finance_ml.data.cleaning import clean_transactions
 from finance_ml.data.daily import aggregate_daily_spending
 from finance_ml.models.personal_forecast import FULL_DAYS, HORIZON, MIN_DAYS, PersonalForecaster, tier
+from finance_ml.recurring import Decision, Payment
 from finance_ml.schema import (
-    VN_TZ, ForecastAccuracy, ForecastBudget, ForecastEffect, ForecastFeedback, ForecastPeriod, ForecastResult,
+    VN_TZ, ForecastAccuracy, ForecastBill, ForecastBudget, ForecastEffect, ForecastFeedback, ForecastPeriod, ForecastResult,
     PersonalForecast, ProfileWindow,
 )
+
+from .recurring import read_decisions, read_payments
 
 logger = logging.getLogger(__name__)
 WEEK = timedelta(days=HORIZON)
@@ -41,6 +44,8 @@ class History:
     daily: pd.DataFrame | None
     log: list[dict]
     monthly_budget: int
+    payments: list[Payment] = field(default_factory=list)
+    decisions: list[Decision] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -79,7 +84,7 @@ def read_history(conn: sqlite3.Connection, user_id: str, window, as_of: date, to
     budget = conn.execute("SELECT essential_expense_vnd+discretionary_expense_vnd FROM budgets WHERE user_id=?",
                           (user_id,)).fetchone()
     log = [dict(row) for row in conn.execute("SELECT * FROM forecast_log WHERE user_id=? ORDER BY as_of_date", (user_id,))]
-    daily = known_until = None
+    daily, known_until, payments, decisions = None, None, [], []
     if start is not None and start <= as_of <= today:
         # A past origin may only learn from what was already known on that day.
         known_until = min(last, as_of)
@@ -87,7 +92,8 @@ def read_history(conn: sqlite3.Connection, user_id: str, window, as_of: date, to
         clean, _ = clean_transactions(read_frame(conn, user_id, (first, as_of)))
         daily = aggregate_daily_spending(clean, {user_id: ProfileWindow(
             user_id=user_id, tracking_start_date=first, tracking_end_date=as_of)})
-    return History(today, start, source, known_until, daily, log, budget[0] if budget else 0)
+        payments, decisions = read_payments(conn, user_id, as_of), read_decisions(conn, user_id)
+    return History(today, start, source, known_until, daily, log, budget[0] if budget else 0, payments, decisions)
 
 
 def actual_week(history: History, origin: date) -> float | None:
@@ -118,7 +124,7 @@ def replay_periods(history: History, forecaster: PersonalForecaster) -> list[Per
     while len(result) < 8 and origin >= history.daily["date"].iloc[0] + timedelta(days=MIN_DAYS - 1):
         past = history.daily[history.daily["date"] <= origin]
         if past["total_expense_vnd"].tail(FULL_DAYS).sum() > 0:
-            answer = forecaster.predict(past, origin)
+            answer = forecaster.predict(past, origin, history.payments, history.decisions)
             result.append(Period(origin, answer["prediction"], answer["usual_week"], answer["prediction"],
                                  answer["low"], answer["high"], actual_week(history, origin)))
         origin -= WEEK
@@ -222,7 +228,7 @@ def personal_forecast(db, user_id: str, as_of: date, history: History, forecaste
                 next_step="confirm_history" if history.source == "estimated" else None,
                 budget=compare_budget(history, as_of, usual, None), **known), **common)
 
-    answer = forecaster.predict(history.daily, as_of)
+    answer = forecaster.predict(history.daily, as_of, history.payments, history.decisions)
     live = live_periods(history, version)
     method, factor = personalize(live)
     base = answer["prediction"] if method == "model" else answer["usual_week"]
@@ -245,6 +251,8 @@ def personal_forecast(db, user_id: str, as_of: date, history: History, forecaste
         model_name="personal_model" if method == "model" else "usual_week", model_version=version, limitations_note=note,
         personal=PersonalForecast(stage=stage, confidence=_confidence(stage, history.source, live), low_vnd=round(low),
             high_vnd=round(high), usual_week_vnd=round(answer["usual_week"]), effects=effects, method=method,
+            bills=[ForecastBill(label=bill.last.content.strip(), category=bill.last.category, amount_vnd=bill.last.amount,
+                                due_date=due) for bill, due in answer["bills"]],
             correction_factor=round(factor, 3), live_accuracy=accuracy(live, "live"),
             replay_accuracy=accuracy(replay_periods(history, forecaster), "replay"),
             next_step="confirm_history" if history.source == "estimated" else None,

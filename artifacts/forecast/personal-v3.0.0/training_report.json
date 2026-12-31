@@ -1,0 +1,263 @@
+{
+  "version": "personal-v3.0.0",
+  "chosen": "quantile_55",
+  "gate": {
+    "real": "lower WAPE than the usual week and v2, with short and with full history",
+    "simulated_extra_wape_max": 0.02,
+    "coverage_min": 0.7,
+    "coverage_max": 0.9
+  },
+  "data": {
+    "real": {
+      "source": "https://raw.githubusercontent.com/ldaniel/fgv-exploratory-data-analysis/06f32ce72b1d/data/trans.asc",
+      "sha256": "111c70dc6626411d1d6547245c318b507e0c2892093f092d579468b71619bd3e",
+      "split_by_last_digit": {
+        "train": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "tune": [
+          0,
+          1
+        ],
+        "test": [
+          8,
+          9
+        ]
+      }
+    },
+    "simulated": {
+      "train": {
+        "seed": 20270101,
+        "n_users": 300,
+        "n_days": 260,
+        "start": "2025-05-01"
+      },
+      "tune": {
+        "seed": 51207,
+        "n_users": 200,
+        "n_days": 260,
+        "start": "2025-07-01"
+      },
+      "test": {
+        "seed": 90413,
+        "n_users": 200,
+        "n_days": 260,
+        "start": "2025-09-01"
+      }
+    }
+  },
+  "history_lengths": [
+    7,
+    14,
+    28,
+    60,
+    190
+  ],
+  "training_rows": 100125,
+  "range_high_shift": {
+    "early_regular": 0.036082769865797726,
+    "early_sparse": -0.0034667933598503398,
+    "full_regular": 0.06321114289001284,
+    "full_sparse": -0.07080126944194043
+  },
+  "tuning_people": {
+    "real_early": {
+      "rows": 10226,
+      "users": 888,
+      "usual_week": {
+        "wape": 1.6999,
+        "bias": 0.371,
+        "median_user_wape": 1.7299,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 1.6999,
+        "bias": 0.371,
+        "median_user_wape": 1.7299,
+        "users_better_than_usual_week": 0.0
+      },
+      "v2": {
+        "wape": 3.1659,
+        "bias": 2.0933,
+        "median_user_wape": 3.5179,
+        "users_better_than_usual_week": 0.0191
+      },
+      "quantile_50": {
+        "wape": 0.9944,
+        "bias": -0.8938,
+        "median_user_wape": 0.9961,
+        "users_better_than_usual_week": 0.9167
+      },
+      "quantile_55": {
+        "wape": 0.999,
+        "bias": -0.8517,
+        "median_user_wape": 0.996,
+        "users_better_than_usual_week": 0.9234
+      },
+      "quantile_60": {
+        "wape": 1.0065,
+        "bias": -0.8141,
+        "median_user_wape": 0.9972,
+        "users_better_than_usual_week": 0.9291
+      },
+      "quantile_65": {
+        "wape": 1.0184,
+        "bias": -0.7537,
+        "median_user_wape": 0.9986,
+        "users_better_than_usual_week": 0.9313
+      },
+      "interval_coverage": 0.7777,
+      "interval_width": 4.8516
+    },
+    "real_full": {
+      "rows": 19391,
+      "users": 892,
+      "usual_week": {
+        "wape": 1.2768,
+        "bias": 0.0415,
+        "median_user_wape": 1.3097,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 1.2321,
+        "bias": 0.0418,
+        "median_user_wape": 1.2748,
+        "users_better_than_usual_week": 0.6726
+      },
+      "v2": {
+        "wape": 1.8636,
+        "bias": 1.1174,
+        "median_user_wape": 2.1056,
+        "users_better_than_usual_week": 0.148
+      },
+      "quantile_50": {
+        "wape": 0.7409,
+        "bias": -0.5496,
+        "median_user_wape": 0.6878,
+        "users_better_than_usual_week": 0.9529
+      },
+      "quantile_55": {
+        "wape": 0.726,
+        "bias": -0.4773,
+        "median_user_wape": 0.658,
+        "users_better_than_usual_week": 0.9496
+      },
+      "quantile_60": {
+        "wape": 0.7242,
+        "bias": -0.4185,
+        "median_user_wape": 0.6546,
+        "users_better_than_usual_week": 0.9428
+      },
+      "quantile_65": {
+        "wape": 0.7318,
+        "bias": -0.3349,
+        "median_user_wape": 0.6524,
+        "users_better_than_usual_week": 0.935
+      },
+      "interval_coverage": 0.818,
+      "interval_width": 1.839
+    },
+    "simulated_early": {
+      "rows": 3198,
+      "users": 200,
+      "usual_week": {
+        "wape": 0.8646,
+        "bias": 0.0033,
+        "median_user_wape": 0.7902,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 0.8646,
+        "bias": 0.0033,
+        "median_user_wape": 0.7902,
+        "users_better_than_usual_week": 0.0
+      },
+      "v2": {
+        "wape": 0.6446,
+        "bias": -0.22,
+        "median_user_wape": 0.6125,
+        "users_better_than_usual_week": 0.795
+      },
+      "quantile_50": {
+        "wape": 0.6475,
+        "bias": -0.43,
+        "median_user_wape": 0.6291,
+        "users_better_than_usual_week": 0.805
+      },
+      "quantile_55": {
+        "wape": 0.6431,
+        "bias": -0.372,
+        "median_user_wape": 0.6171,
+        "users_better_than_usual_week": 0.815
+      },
+      "quantile_60": {
+        "wape": 0.6442,
+        "bias": -0.2895,
+        "median_user_wape": 0.6118,
+        "users_better_than_usual_week": 0.815
+      },
+      "quantile_65": {
+        "wape": 0.6483,
+        "bias": -0.2244,
+        "median_user_wape": 0.6311,
+        "users_better_than_usual_week": 0.79
+      },
+      "interval_coverage": 0.7917,
+      "interval_width": 2.68
+    },
+    "simulated_full": {
+      "rows": 3430,
+      "users": 200,
+      "usual_week": {
+        "wape": 0.6742,
+        "bias": -0.0011,
+        "median_user_wape": 0.6316,
+        "users_better_than_usual_week": 0.0
+      },
+      "average_90_days": {
+        "wape": 0.6508,
+        "bias": 0.0,
+        "median_user_wape": 0.6073,
+        "users_better_than_usual_week": 0.75
+      },
+      "v2": {
+        "wape": 0.4248,
+        "bias": -0.0941,
+        "median_user_wape": 0.4178,
+        "users_better_than_usual_week": 0.785
+      },
+      "quantile_50": {
+        "wape": 0.4182,
+        "bias": -0.1592,
+        "median_user_wape": 0.4084,
+        "users_better_than_usual_week": 0.825
+      },
+      "quantile_55": {
+        "wape": 0.418,
+        "bias": -0.1068,
+        "median_user_wape": 0.4071,
+        "users_better_than_usual_week": 0.82
+      },
+      "quantile_60": {
+        "wape": 0.4175,
+        "bias": -0.059,
+        "median_user_wape": 0.4224,
+        "users_better_than_usual_week": 0.805
+      },
+      "quantile_65": {
+        "wape": 0.4263,
+        "bias": -0.0054,
+        "median_user_wape": 0.4285,
+        "users_better_than_usual_week": 0.8
+      },
+      "interval_coverage": 0.7907,
+      "interval_width": 1.7295
+    }
+  },
+  "model_sha256": "6161e926e807182321cfc8e41023075deb6cc8d27c2dcf1d89d6e53e1df95f4d"
+}

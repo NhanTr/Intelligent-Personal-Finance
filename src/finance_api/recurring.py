@@ -43,10 +43,13 @@ def read_payments(conn, user_id: str, until: date | None = None) -> list[Payment
     return [p for p in payments if until is None or p.day <= until]
 
 
-def read_bills(conn, user_id: str, until: date | None = None) -> list[Bill]:
-    decisions = [Decision(row["bill_key"], row["amount_vnd"], bool(row["confirmed"])) for row in conn.execute(
+def read_decisions(conn, user_id: str) -> list[Decision]:
+    return [Decision(row["bill_key"], row["amount_vnd"], bool(row["confirmed"])) for row in conn.execute(
         "SELECT * FROM recurring_decisions WHERE user_id=? ORDER BY decided_at", (user_id,))]
-    return find_bills(read_payments(conn, user_id, until), decisions)
+
+
+def read_bills(conn, user_id: str, until: date | None = None) -> list[Bill]:
+    return find_bills(read_payments(conn, user_id, until), read_decisions(conn, user_id))
 
 
 def today_for(user, now: datetime) -> date:
