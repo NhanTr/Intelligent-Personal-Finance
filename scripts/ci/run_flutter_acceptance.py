@@ -79,7 +79,17 @@ def serve_flutter(web, db, logs, *, model_pointer=ROOT / "artifacts/models/activ
 
 
 def button(page, name):
-    page.get_by_role("button", name=name, exact=True).click(force=True)
+    target = page.get_by_role("button", name=name, exact=True)
+    # A forced click skips Playwright's own stability check, so a control that is
+    # still moving (dialog opening, message appearing) would be missed.
+    until, previous = time.monotonic() + 5, None
+    while time.monotonic() < until:
+        box = target.bounding_box()
+        if box is not None and box == previous:
+            break
+        previous = box
+        page.wait_for_timeout(100)
+    target.click(force=True)
 
 
 def nav(page, label):
