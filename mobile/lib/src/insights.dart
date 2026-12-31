@@ -9,15 +9,18 @@ import 'app_repository.dart';
 import 'demo_repository.dart';
 import 'design.dart';
 import 'finance.dart';
+import 'personal_forecast.dart';
 
 class ForecastScreen extends StatefulWidget {
   const ForecastScreen({
     required this.repository,
     required this.entries,
+    this.onOpenWallets,
     super.key,
   });
   final AppRepository repository;
   final List<Entry> entries;
+  final VoidCallback? onOpenWallets;
 
   @override
   State<ForecastScreen> createState() => _ForecastScreenState();
@@ -44,7 +47,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
   Widget build(BuildContext context) => FutureBuilder<ForecastSample?>(
     future: _request,
     builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done) {
+      // Keep the current result visible while a background refresh runs.
+      if (snapshot.connectionState != ConnectionState.done &&
+          !snapshot.hasData) {
         return const Center(child: CircularProgressIndicator());
       }
       final forecast = snapshot.data;
@@ -91,7 +96,19 @@ class _ForecastScreenState extends State<ForecastScreen> {
             onChanged: _reload,
           ),
         if (widget.repository.sample) const SizedBox(height: 16),
-        if (forecast.insufficient || total == null)
+        if (forecast.personal case final detail?) ...[
+          PersonalForecastView(
+            forecast: forecast,
+            detail: detail,
+            repository: widget.repository as ApiRepository,
+            onOpenWallets: widget.onOpenWallets,
+            onChanged: () => _reload(_mode),
+          ),
+          if (total != null && pastTotal > BigInt.zero) ...[
+            const SizedBox(height: 16),
+            _ForecastHistory(daily: daily, total: pastTotal, prediction: total),
+          ],
+        ] else if (forecast.insufficient || total == null)
           InformationPanel(
             title: 'Chưa đủ lịch sử để dự báo',
             message:

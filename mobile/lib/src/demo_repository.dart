@@ -35,6 +35,87 @@ enum AlertMode {
   final String label;
 }
 
+class ForecastPeriod {
+  ForecastPeriod.fromJson(Map<String, dynamic> data)
+    : asOf = parseDay(data['as_of_date'] as String)!,
+      predicted = _vnd(data['predicted_total_vnd'])!,
+      actual = _vnd(data['actual_total_vnd'])!,
+      withinRange = data['within_range'] as bool;
+  final DateTime asOf;
+  final BigInt predicted;
+  final BigInt actual;
+  final bool withinRange;
+}
+
+class ForecastAccuracy {
+  ForecastAccuracy.fromJson(Map<String, dynamic> data)
+    : periods = data['periods'] as int,
+      error = _vnd(data['mean_absolute_error_vnd'])!,
+      withinRange = data['within_range_count'] as int,
+      recent = [
+        for (final row in (data['recent'] as List).cast<Map<String, dynamic>>())
+          ForecastPeriod.fromJson(row),
+      ];
+  final int periods;
+  final BigInt error;
+  final int withinRange;
+  final List<ForecastPeriod> recent;
+}
+
+class PersonalForecast {
+  PersonalForecast.fromJson(Map<String, dynamic> data)
+    : stage = data['stage'] as String,
+      fullDays = data['full_days_required'] as int,
+      estimated = data['history_source'] == 'estimated',
+      historyStart = parseDay(data['history_start_date'] as String? ?? ''),
+      nextStep = data['next_step'] as String?,
+      confidence = data['confidence'] as String?,
+      low = _vnd(data['low_vnd']),
+      high = _vnd(data['high_vnd']),
+      usualWeek = _vnd(data['usual_week_vnd']),
+      averageMethod = data['method'] == 'usual_week',
+      correction = (data['correction_factor'] as num).toDouble(),
+      effects = {
+        for (final row in (data['effects'] as List).cast<Map>())
+          row['factor'] as String: _vnd(row['effect_vnd'])!,
+      },
+      live = _accuracy(data['live_accuracy']),
+      replay = _accuracy(data['replay_accuracy']),
+      budgetStatus = (data['budget'] as Map?)?['status'] as String?,
+      periodBudget = _vnd((data['budget'] as Map?)?['period_budget_vnd']),
+      dailyLimit = _vnd((data['budget'] as Map?)?['daily_limit_vnd']),
+      canRate = data['can_give_feedback'] as bool,
+      rating = (data['feedback'] as Map?)?['rating'] as String?,
+      reason = (data['feedback'] as Map?)?['reason'] as String?;
+
+  static ForecastAccuracy? _accuracy(Object? data) =>
+      data is Map<String, dynamic> ? ForecastAccuracy.fromJson(data) : null;
+
+  final String stage;
+  final int fullDays;
+  final bool estimated;
+  final DateTime? historyStart;
+  final String? nextStep;
+  final String? confidence;
+  final BigInt? low;
+  final BigInt? high;
+  final BigInt? usualWeek;
+  final bool averageMethod;
+  final double correction;
+  final Map<String, BigInt> effects;
+  final ForecastAccuracy? live;
+  final ForecastAccuracy? replay;
+  final String? budgetStatus;
+  final BigInt? periodBudget;
+  final BigInt? dailyLimit;
+  final bool canRate;
+  final String? rating;
+  final String? reason;
+}
+
+BigInt? _vnd(Object? value) =>
+    value == null ? null : BigInt.from((value as num).round());
+
 class ForecastSample {
   const ForecastSample({
     required this.status,
@@ -48,6 +129,7 @@ class ForecastSample {
     required this.model,
     required this.version,
     required this.explanation,
+    this.personal,
   });
 
   factory ForecastSample.fromJson(Map<String, dynamic> data) {
@@ -64,6 +146,10 @@ class ForecastSample {
       model: data['model_name'] as String,
       version: data['model_version'] as String,
       explanation: data['limitations_note'] as String,
+      personal: switch (data['personal']) {
+        final Map<String, dynamic> detail => PersonalForecast.fromJson(detail),
+        _ => null,
+      },
     );
   }
 
@@ -78,6 +164,9 @@ class ForecastSample {
   final String model;
   final String version;
   final String explanation;
+
+  /// Present only for personal accounts.
+  final PersonalForecast? personal;
 
   bool get baseline => status == 'fallback_baseline';
   bool get insufficient => status == 'insufficient_data';

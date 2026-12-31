@@ -291,7 +291,9 @@ def test_rules_ambiguity_opening_boundary_tracking_and_bank_projection(env):
     rows = client.get('/transactions', headers=headers).json()['items']
     assert next(r for r in rows if r['provider_transaction_id']==str(UUID(int=10)))['category'] == 'food'
     assert next(r for r in rows if r['provider_transaction_id']==str(UUID(int=11)))['needs_review'] is True
-    assert client.get('/forecast', headers=headers).json()['status'] == 'insufficient_data'
+    # Twelve full days since the opening balance: an early forecast, marked as estimated history.
+    forecast = client.get('/forecast', headers=headers).json()
+    assert (forecast['days_available'], forecast['personal']['stage'], forecast['personal']['history_source']) == (12, 'early', 'estimated')
     assert client.put('/tracking-window', headers=headers,json={'start_date':'2026-12-01','end_date':'2026-12-12','confirmed':True}).status_code == 200
     assert client.get('/forecast', headers=headers).status_code == 200
     for amount in (True, -1, 9007199254740992):
@@ -313,7 +315,7 @@ def test_migration_v1_backup_and_legacy_preservation(tmp_path):
     with db.connect() as conn:
         assert conn.execute('SELECT amount_vnd FROM transactions').fetchone()[0] == 100
         assert conn.execute('SELECT count(*) FROM wallets').fetchone()[0] == 0
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 5
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 6
     backup = next(tmp_path.glob('*.bak'))
     with sqlite3.connect(backup) as conn:
         assert conn.execute('PRAGMA user_version').fetchone()[0] == 1

@@ -121,7 +121,7 @@ def test_v4_backup_preserves_history(tmp_path):
         c.execute('PRAGMA user_version=4')
     Database(path).initialize()
     with Database(path).connect() as c:
-        assert c.execute('PRAGMA user_version').fetchone()[0]==5
+        assert c.execute('PRAGMA user_version').fetchone()[0]==6
         assert tuple(c.execute('SELECT amount_vnd,category,note FROM transactions').fetchone())==(123,'food','note')
         assert c.execute('SELECT COUNT(*) FROM classification_predictions').fetchone()[0]==0
     assert list(tmp_path.glob('*.v4-*.bak'))

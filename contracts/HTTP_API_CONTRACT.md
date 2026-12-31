@@ -299,6 +299,14 @@ không vẽ 0. Không thêm trường `generated_at` vào contract ML; HTTP `Dat
 gian phản hồi, `as_of_date` là mốc dữ liệu. Anomaly giữ nguyên `AnomalyBatchResult`,
 `ok/model_unavailable`, ngưỡng, lý do và disclaimer; điểm không là xác suất gian lận.
 
+**Cập nhật 0.8.0 — tài khoản cá nhân:** phần trên và đoạn kế tiếp vẫn áp dụng cho ba tài
+khoản demo. Tài khoản cá nhân có thêm đối tượng `personal` (giai đoạn, khoảng thấp/cao, độ tin
+cậy, lý do, đối chiếu, ngân sách) và `min_days_required=7`. Nếu chưa có khoảng xác nhận,
+lịch sử bắt đầu từ ngày trọn vẹn đầu tiên sau số dư đầu kỳ muộn nhất của ví đang dùng và
+mang nhãn `estimated`; vẫn không suy từ min/max giao dịch. `GET /forecast` cho hôm nay lưu
+một dòng `forecast_log`; `PUT /forecast/feedback` lưu ý kiến của chính chủ, 404 nếu không có
+dự báo đó. Xem [SMART_FORECAST](../docs/SMART_FORECAST.md).
+
 **Không tự xác nhận ngày không giao dịch là ngày chi 0.** Khoảng lịch sử đầy đủ
 start/end phải được xác nhận trong metadata seed demo (từ manifest/profile window
 của Nhân), không suy từ min/max giao dịch hay ngày tạo tài khoản. Chỉ forecast khi

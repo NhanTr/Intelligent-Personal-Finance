@@ -61,6 +61,9 @@ kết thúc đã xác nhận. Hợp đồng HTTP 0.2.0 quy định việc kiểm
 - `"fallback_baseline"`: Đang trả dự báo bằng tổng chi 7 ngày gần nhất (`baseline_last_7d`) do chưa có file model hoặc mô hình ML không vượt baseline.
 - `"insufficient_data"`: Người dùng có `< 28` ngày lịch sử (`predicted_total_vnd = null`, kèm `days_available` và `min_days_required = 28`). UI hiển thị rõ thông báo chưa đủ lịch sử thay vì vẽ số `0`.
 
+**Tài khoản cá nhân (0.8.0):** HTTP adapter dùng mô hình v2 với tối thiểu 7 ngày và trả thêm `personal`;
+hàm `predict_next_7d` cùng ba trạng thái trên giữ nguyên cho tài khoản demo. Chi tiết: [SMART_FORECAST](../docs/SMART_FORECAST.md).
+
 ### 2.2. F4 — Chấm điểm bất thường giao dịch & Giải thích ngữ cảnh
 
 ```python

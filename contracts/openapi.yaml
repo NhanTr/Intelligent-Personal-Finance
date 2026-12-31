@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.7.0
+  version: 0.8.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.7.0
+                contract_version: 0.8.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -686,13 +686,13 @@ paths:
   /forecast:
     get:
       operationId: getForecast
-      summary: Next-seven-day expense total from confirmed complete history
+      summary: Next-seven-day expense total for the signed-in user
       tags:
       - ML
       responses:
         '200':
-          description: ML contract unchanged. Insufficient history is a 200 result
-            with a null prediction.
+          description: Insufficient history is a 200 result with a null prediction.
+            The personal object is present only for non-demo accounts.
           content:
             application/json:
               schema:
@@ -714,6 +714,44 @@ paths:
                     min_days_required: 28
                     limitations_note: Dự báo 7 ngày tới dựa trên hành vi lịch sử (đơn
                       vị VND); không tự quy đổi thành dự báo tháng.
+                personal_early:
+                  value:
+                    status: ok
+                    user_id: personal_user
+                    as_of_date: '2026-12-31'
+                    horizon_days: 7
+                    forecast_start_date: '2027-01-01'
+                    forecast_end_date: '2027-01-07'
+                    predicted_total_vnd: 620000.0
+                    unit: VND
+                    model_name: personal_model
+                    model_version: personal-v2.0.0
+                    days_available: 18
+                    min_days_required: 7
+                    limitations_note: Dự báo là ước lượng, không phải cam kết.
+                    personal:
+                      stage: early
+                      full_days_required: 28
+                      history_source: estimated
+                      history_start_date: '2026-12-14'
+                      next_step: confirm_history
+                      confidence: low
+                      low_vnd: 310000.0
+                      high_vnd: 1400000.0
+                      usual_week_vnd: 700000.0
+                      effects:
+                      - factor: trend
+                        effect_vnd: -60000.0
+                      method: model
+                      correction_factor: 1.0
+                      live_accuracy: null
+                      replay_accuracy: null
+                      budget:
+                        status: at_risk
+                        period_budget_vnd: 900000.0
+                        daily_limit_vnd: 128571.0
+                      can_give_feedback: true
+                      feedback: null
                 insufficient:
                   value:
                     status: insufficient_data
@@ -758,15 +796,48 @@ paths:
       - name: as_of_date
         in: query
         required: false
-        description: Defaults to today's Vietnam date; must fall in the user's confirmed
-          history to predict.
+        description: Defaults to today's Vietnam date. A demo account needs a date inside its
+          confirmed history; a personal account needs at least seven full tracked days.
         schema:
           type: string
           format: date
       description: Demo UI reads forecast_as_of_date from the authenticated user demo_context
         and passes it explicitly. If omitted, the Vietnam current date still applies;
-        dates outside confirmed history return insufficient_data. Response examples
-        illustrate the ML shape, not measured results of the demo snapshot.
+        for demo accounts, dates outside confirmed history return insufficient_data.
+        Personal history starts at the confirmed window or, if none, the first full
+        day after the latest opening balance; it is never inferred from transactions.
+        A personal forecast for today is stored so it can later be compared with real
+        spending. Response examples illustrate the shape, not measured results.
+  /forecast/feedback:
+    put:
+      operationId: saveForecastFeedback
+      summary: Save the owner's opinion about one issued personal forecast
+      description: Stored for analysis only; it never changes the model by itself.
+      tags:
+      - ML
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForecastFeedbackInput'
+      responses:
+        '200':
+          description: Saved opinion.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForecastFeedback'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
   /anomalies:
     get:
       operationId: getAnomalies
@@ -3646,12 +3717,288 @@ components:
           type: string
         contract_version:
           type: string
-          const: 0.7.0
+          const: 0.8.0
           title: Contract Version
-          default: 0.7.0
+          default: 0.8.0
       title: Health
       type: object
       required: []
+    ForecastAccuracy:
+      properties:
+        source:
+          enum:
+          - live
+          - replay
+          title: Source
+          type: string
+        periods:
+          minimum: 1
+          title: Periods
+          type: integer
+        mean_absolute_error_vnd:
+          minimum: 0
+          title: Mean Absolute Error Vnd
+          type: number
+        within_range_count:
+          minimum: 0
+          title: Within Range Count
+          type: integer
+        recent:
+          items:
+            $ref: '#/components/schemas/ForecastPeriod'
+          title: Recent
+          type: array
+      required:
+      - source
+      - periods
+      - mean_absolute_error_vnd
+      - within_range_count
+      - recent
+      title: ForecastAccuracy
+      type: object
+    ForecastBudget:
+      properties:
+        status:
+          enum:
+          - within
+          - at_risk
+          - over
+          title: Status
+          type: string
+        period_budget_vnd:
+          minimum: 0
+          title: Period Budget Vnd
+          type: number
+        daily_limit_vnd:
+          minimum: 0
+          title: Daily Limit Vnd
+          type: number
+      required:
+      - status
+      - period_budget_vnd
+      - daily_limit_vnd
+      title: ForecastBudget
+      type: object
+    ForecastEffect:
+      description: How much one group of signals moved this forecast, measured on the
+        model itself.
+      properties:
+        factor:
+          enum:
+          - trend
+          - calendar
+          - large_expense
+          title: Factor
+          type: string
+        effect_vnd:
+          title: Effect Vnd
+          type: number
+      required:
+      - factor
+      - effect_vnd
+      title: ForecastEffect
+      type: object
+    ForecastFeedback:
+      properties:
+        rating:
+          enum:
+          - reasonable
+          - too_high
+          - too_low
+          title: Rating
+          type: string
+        reason:
+          anyOf:
+          - enum:
+            - one_off_expense
+            - missing_transactions
+            - habit_changed
+            - other
+            type: string
+          - type: 'null'
+          default: null
+          title: Reason
+      required:
+      - rating
+      title: ForecastFeedback
+      type: object
+    ForecastPeriod:
+      description: 'One finished seven-day period: what was predicted and what was really
+        spent.'
+      properties:
+        as_of_date:
+          format: date
+          title: As Of Date
+          type: string
+        predicted_total_vnd:
+          minimum: 0
+          title: Predicted Total Vnd
+          type: number
+        actual_total_vnd:
+          minimum: 0
+          title: Actual Total Vnd
+          type: number
+        within_range:
+          title: Within Range
+          type: boolean
+      required:
+      - as_of_date
+      - predicted_total_vnd
+      - actual_total_vnd
+      - within_range
+      title: ForecastPeriod
+      type: object
+    PersonalForecast:
+      description: Extra detail for personal accounts; absent for the fixed demo accounts.
+      properties:
+        stage:
+          enum:
+          - collecting
+          - early
+          - full
+          title: Stage
+          type: string
+        full_days_required:
+          default: 28
+          title: Full Days Required
+          type: integer
+        history_source:
+          anyOf:
+          - enum:
+            - confirmed
+            - estimated
+            type: string
+          - type: 'null'
+          default: null
+          title: History Source
+        history_start_date:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: History Start Date
+        next_step:
+          anyOf:
+          - enum:
+            - set_opening_balance
+            - keep_recording
+            - record_spending
+            - confirm_history
+            type: string
+          - type: 'null'
+          default: null
+          title: Next Step
+        confidence:
+          anyOf:
+          - enum:
+            - low
+            - medium
+            - high
+            type: string
+          - type: 'null'
+          default: null
+          title: Confidence
+        low_vnd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Low Vnd
+        high_vnd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: High Vnd
+        usual_week_vnd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Usual Week Vnd
+        effects:
+          items:
+            $ref: '#/components/schemas/ForecastEffect'
+          title: Effects
+          type: array
+        method:
+          anyOf:
+          - enum:
+            - model
+            - usual_week
+            type: string
+          - type: 'null'
+          default: null
+          title: Method
+        correction_factor:
+          default: 1.0
+          title: Correction Factor
+          type: number
+        live_accuracy:
+          anyOf:
+          - $ref: '#/components/schemas/ForecastAccuracy'
+          - type: 'null'
+          default: null
+        replay_accuracy:
+          anyOf:
+          - $ref: '#/components/schemas/ForecastAccuracy'
+          - type: 'null'
+          default: null
+        budget:
+          anyOf:
+          - $ref: '#/components/schemas/ForecastBudget'
+          - type: 'null'
+          default: null
+        can_give_feedback:
+          default: false
+          title: Can Give Feedback
+          type: boolean
+        feedback:
+          anyOf:
+          - $ref: '#/components/schemas/ForecastFeedback'
+          - type: 'null'
+          default: null
+      required:
+      - stage
+      title: PersonalForecast
+      type: object
+    ForecastFeedbackInput:
+      additionalProperties: false
+      properties:
+        as_of_date:
+          format: date
+          title: As Of Date
+          type: string
+        model_version:
+          maxLength: 128
+          minLength: 1
+          title: Model Version
+          type: string
+        rating:
+          enum:
+          - reasonable
+          - too_high
+          - too_low
+          title: Rating
+          type: string
+        reason:
+          anyOf:
+          - enum:
+            - one_off_expense
+            - missing_transactions
+            - habit_changed
+            - other
+            type: string
+          - type: 'null'
+          default: null
+          title: Reason
+      required:
+      - as_of_date
+      - model_version
+      - rating
+      title: ForecastFeedbackInput
+      type: object
     ForecastResult:
       properties:
         status:
@@ -3708,6 +4055,11 @@ components:
         limitations_note:
           title: Limitations Note
           type: string
+        personal:
+          anyOf:
+          - $ref: '#/components/schemas/PersonalForecast'
+          - type: 'null'
+          default: null
       required:
       - status
       - user_id
