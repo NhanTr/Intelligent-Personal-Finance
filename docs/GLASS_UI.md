@@ -14,7 +14,7 @@ GET /onboarding bổ sung has_wallets và steps gồm id/complete cho choose_mod
 
 ## Thiết kế và khả năng tiếp cận
 
-Thành phần GlassSurface dùng nền bán trong suốt với chữ navy, viền và bóng nhẹ; blur chỉ dành cho thẻ nổi bật. Không blur theo từng dòng danh sách. Cài đặt Giảm hiệu ứng lưu trên thiết bị. Nút và ô nhập giữ kích thước dễ thao tác, trạng thái lỗi dùng văn bản. Mốc số dư hiển thị theo giờ Việt Nam, phần ISO nằm trong Thời điểm nâng cao. Dialog nhập số dư không đóng khi bấm ngoài.
+Thành phần GlassSurface dùng nền bán trong suốt với chữ navy, viền và bóng nhẹ; blur chỉ dành cho thẻ nổi bật. Không blur theo từng dòng danh sách. Cài đặt Giảm hiệu ứng lưu trên thiết bị. Nút và ô nhập giữ kích thước dễ thao tác, trạng thái lỗi dùng văn bản. Ngày và giờ gõ được dạng 31/12/2026 và 21:05 theo giờ Việt Nam. Dialog nhập số dư không đóng khi bấm ngoài.
 
 ### Khoảng cách và nút
 

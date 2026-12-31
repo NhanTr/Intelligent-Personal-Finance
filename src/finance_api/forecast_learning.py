@@ -64,11 +64,11 @@ def first_full_day(opening_at: str) -> date:
     return moment.date() if moment.time() == time.min else moment.date() + timedelta(days=1)
 
 
-def read_history(conn: sqlite3.Connection, user_id: str, window, as_of: date, today: date,
-                 read_frame: Callable) -> History:
-    """Read one snapshot. The start is the confirmed window, else the last opening balance entered.
+def tracking(conn: sqlite3.Connection, user_id: str, window, as_of: date, today: date) -> tuple[date | None, str | None, date]:
+    """First fully tracked day, how it is known, and the last finished day.
 
-    It is never guessed from the first or last transaction.
+    The start is the confirmed window, else the last opening balance entered. It is never
+    guessed from the first or last transaction.
     """
     opened = [first_full_day(row["opening_at"]) for row in conn.execute(
         "SELECT opening_at FROM wallets WHERE user_id=? AND active=1 AND opening_at IS NOT NULL", (user_id,))]
@@ -81,6 +81,13 @@ def read_history(conn: sqlite3.Connection, user_id: str, window, as_of: date, to
             last = min(last, window.end_date)
     elif continues and as_of > window.end_date:
         start = window.start_date
+    return start, source, last
+
+
+def read_history(conn: sqlite3.Connection, user_id: str, window, as_of: date, today: date,
+                 read_frame: Callable) -> History:
+    """Read one snapshot of everything a forecast may use."""
+    start, source, last = tracking(conn, user_id, window, as_of, today)
     budget = conn.execute("SELECT essential_expense_vnd+discretionary_expense_vnd FROM budgets WHERE user_id=?",
                           (user_id,)).fetchone()
     log = [dict(row) for row in conn.execute("SELECT * FROM forecast_log WHERE user_id=? ORDER BY as_of_date", (user_id,))]

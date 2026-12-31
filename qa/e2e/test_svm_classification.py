@@ -1,6 +1,5 @@
 """SVM UI on an isolated database; no real banking writes."""
 from pathlib import Path
-from datetime import datetime
 import re
 from playwright.sync_api import expect
 from qa.e2e.test_google_browser import google_server
@@ -26,9 +25,6 @@ def test_svm_preview_save_and_review(browser, tmp_path, monkeypatch):
             button('Thiết lập sau')
             button('Thu chi')
             button('Thêm giao dịch')
-            button('Thời điểm nâng cao')
-            fill(page,'Thời điểm (ISO-8601)',datetime.now().strftime('%Y-%m-%d')+'T10:00:00+07:00')
-            button('Ẩn thời điểm nâng cao')
             fill(page,'Số tiền (VND)','120000')
             fill(page,'Ghi chú','khám bệnh tại phòng khám')
             expect(page.get_by_text(re.compile('^Danh mục đề xuất:'))).to_be_visible()
@@ -42,9 +38,6 @@ def test_svm_preview_save_and_review(browser, tmp_path, monkeypatch):
             assert len(items)==1 and items[0]['classification_source']=='svm'
             assert items[0]['category']=='health' and not items[0]['needs_review']
             button('Thêm giao dịch')
-            button('Thời điểm nâng cao')
-            fill(page,'Thời điểm (ISO-8601)',datetime.now().strftime('%Y-%m-%d')+'T10:00:00+07:00')
-            button('Ẩn thời điểm nâng cao')
             fill(page,'Số tiền (VND)','50000')
             fill(page,'Ghi chú','Nguyen Van A chuyen tien')
             expect(page.get_by_text('Cần bạn xác nhận danh mục',exact=True)).to_be_visible()

@@ -128,8 +128,6 @@ def main():
                 page.keyboard.insert_text('1')
                 expect(field).to_have_value(before)
             def fill(name,value):
-                if name == 'Mốc số dư (có múi giờ)' and page.get_by_label(name,exact=True).count() == 0:
-                    page.get_by_text('Thời điểm nâng cao',exact=True).click(force=True)
                 field=page.get_by_label(name,exact=True)
                 for attempt in range(3):
                     field.click(force=True)
@@ -163,11 +161,13 @@ def main():
                 response('POST','/wallets',lambda:button('Tạo ví tiền mặt'))
                 with httpx.Client(base_url=base,headers=headers) as http:
                     cash=http.get('/wallets').json()['items'][0]
-                    opening=(datetime.now(timezone.utc)-timedelta(days=1)).isoformat()
+                    opened=datetime.now(timezone(timedelta(hours=7)))-timedelta(days=1)
+                    opening=opened.isoformat()
                     # The actual cash checkpoint form is exercised in the browser.
                     button('Xác nhận số dư')
                     fill('Số dư (VND)','500000')
-                    fill('Mốc số dư (có múi giờ)',opening)
+                    fill('Ngày',opened.strftime('%d/%m/%Y'))
+                    fill('Giờ',opened.strftime('%H:%M'))
                     response('PUT',f"/wallets/{cash['wallet_id']}/opening-balance",lambda:button('Xác nhận'))
                     fill('API token SePay',DEMO_TOKEN)
                     connected=response('PUT','/integrations/sepay',lambda:button('Kiểm tra và lưu kết nối'))
@@ -216,9 +216,9 @@ def main():
                     expect(page.get_by_role('menuitem',name='Hủy liên kết chuyển nội bộ',exact=True)).to_be_attached()
                     page.get_by_role('menuitem',name='Sửa',exact=True).click(force=True)
                     locked_field('Số tiền (VND)')
-                    expect(page.get_by_role('button',name='Chọn ngày và giờ',exact=True)).to_be_disabled()
-                    button('Thời điểm nâng cao')
-                    locked_field('Thời điểm (ISO-8601)')
+                    expect(page.get_by_role('button',name='Chọn ngày',exact=True)).to_be_disabled()
+                    locked_field('Ngày')
+                    locked_field('Giờ')
                     fill('Ghi chú','Ghi chú ngân hàng sau tích hợp giao diện')
                     with page.expect_response(lambda r:r.request.method=='PATCH' and r.url.startswith(base+'/transactions/sepay-')) as edited:
                         button('Lưu')

@@ -321,6 +321,11 @@ gán; khác nhau thì hỏi lại. Nội dung chỉ gần giống được đưa
 tiền của lần trả trước; `effects` có thêm `factor: bills`, so với tuần trung bình của chính người dùng. Khoản
 người dùng trả lời "không phải" không được tính.
 
+**Cập nhật 0.11.0 — gợi ý:** `GET /advice/today` trả số còn được tiêu mỗi ngày = (ngân sách tháng − đã chi − khoản
+định kỳ chưa trả) / số ngày còn lại kể cả hôm nay, khoản đến hạn trong 7 ngày và số việc cần xem. Tháng mới ghi từ giữa
+chừng thì ngân sách tính theo tỷ lệ ngày. `GET /advice/savings` trả ba phương án chi linh hoạt (giữ nguyên, vừa sức, bằng tháng
+thấp nhất, không cắt quá một nửa) từ ba tháng gần nhất đã ghi đủ; dưới ba tháng trả `short_history`. Cả hai chỉ đọc, không tự đổi ngân sách.
+
 **Không tự xác nhận ngày không giao dịch là ngày chi 0.** Khoảng lịch sử đầy đủ
 start/end phải được xác nhận trong metadata seed demo (từ manifest/profile window
 của Nhân), không suy từ min/max giao dịch hay ngày tạo tài khoản. Chỉ forecast khi

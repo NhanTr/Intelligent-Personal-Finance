@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.10.0
+  version: 0.11.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.10.0
+                contract_version: 0.11.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -619,6 +619,44 @@ paths:
         schema:
           type: string
           format: date
+  /advice/today:
+    get:
+      operationId: getTodayAdvice
+      summary: Còn được tiêu mỗi ngày, khoản sắp đến hạn và việc cần xem của chính người dùng
+      tags:
+      - ML
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodayAdvice'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /advice/savings:
+    get:
+      operationId: getSavingsAdvice
+      summary: Ba phương án tiết kiệm tính từ các tháng đã ghi đủ của chính người dùng
+      tags:
+      - ML
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavingsAdvice'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
   /budget:
     get:
       operationId: getBudget
@@ -3778,9 +3816,9 @@ components:
           type: string
         contract_version:
           type: string
-          const: 0.10.0
+          const: 0.11.0
           title: Contract Version
-          default: 0.10.0
+          default: 0.11.0
       title: Health
       type: object
       required: []
@@ -4149,6 +4187,240 @@ components:
       - due_date
       title: ForecastBill
       type: object
+    SpendingRoom:
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - over
+          - not_configured
+          title: Status
+        days_left:
+          type: integer
+          minimum: 1.0
+          title: Days Left
+        budget_vnd:
+          type: integer
+          minimum: 0.0
+          title: Budget Vnd
+          default: 0
+        spent_vnd:
+          type: integer
+          minimum: 0.0
+          title: Spent Vnd
+          default: 0
+        bills_vnd:
+          type: integer
+          minimum: 0.0
+          title: Bills Vnd
+          default: 0
+        left_vnd:
+          type: integer
+          title: Left Vnd
+          default: 0
+        per_day_vnd:
+          type: integer
+          minimum: 0.0
+          title: Per Day Vnd
+          default: 0
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - days_left
+      title: SpendingRoom
+      description: What is left of this month's budget after the bills that are still
+        to come.
+    UpcomingBill:
+      properties:
+        label:
+          type: string
+          title: Label
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        amount_vnd:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Amount Vnd
+        due_date:
+          type: string
+          format: date
+          title: Due Date
+      additionalProperties: false
+      type: object
+      required:
+      - label
+      - category
+      - amount_vnd
+      - due_date
+      title: UpcomingBill
+    TodayAdvice:
+      properties:
+        as_of_date:
+          type: string
+          format: date
+          title: As Of Date
+        room:
+          $ref: '#/components/schemas/SpendingRoom'
+        bills:
+          items:
+            $ref: '#/components/schemas/UpcomingBill'
+          type: array
+          title: Bills
+        uncategorized:
+          type: integer
+          minimum: 0.0
+          title: Uncategorized
+        alerts:
+          type: integer
+          minimum: 0.0
+          title: Alerts
+        bill_questions:
+          type: integer
+          minimum: 0.0
+          title: Bill Questions
+      additionalProperties: false
+      type: object
+      required:
+      - as_of_date
+      - room
+      - bills
+      - uncategorized
+      - alerts
+      - bill_questions
+      title: TodayAdvice
+    CategoryPlan:
+      properties:
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        usual_vnd:
+          type: integer
+          minimum: 0.0
+          title: Usual Vnd
+        planned_vnd:
+          type: integer
+          minimum: 0.0
+          title: Planned Vnd
+      additionalProperties: false
+      type: object
+      required:
+      - category
+      - usual_vnd
+      - planned_vnd
+      title: CategoryPlan
+    SavingsOption:
+      properties:
+        key:
+          type: string
+          enum:
+          - keep
+          - balanced
+          - thrifty
+          title: Key
+        essential_vnd:
+          type: integer
+          minimum: 0.0
+          title: Essential Vnd
+        optional_vnd:
+          type: integer
+          minimum: 0.0
+          title: Optional Vnd
+        categories:
+          items:
+            $ref: '#/components/schemas/CategoryPlan'
+          type: array
+          title: Categories
+      additionalProperties: false
+      type: object
+      required:
+      - key
+      - essential_vnd
+      - optional_vnd
+      - categories
+      title: SavingsOption
+    SavingsAdvice:
+      properties:
+        status:
+          type: string
+          enum:
+          - ready
+          - short_history
+          - no_income
+          title: Status
+        months_used:
+          type: integer
+          minimum: 0.0
+          title: Months Used
+        months_required:
+          type: integer
+          title: Months Required
+          default: 3
+        first_month:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: First Month
+        last_month:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Last Month
+        income_vnd:
+          type: integer
+          minimum: 0.0
+          title: Income Vnd
+          default: 0
+        options:
+          items:
+            $ref: '#/components/schemas/SavingsOption'
+          type: array
+          title: Options
+        recommended:
+          anyOf:
+          - type: string
+            enum:
+            - keep
+            - balanced
+            - thrifty
+          - type: 'null'
+          title: Recommended
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - months_used
+      title: SavingsAdvice
     ForecastFeedbackInput:
       additionalProperties: false
       properties:

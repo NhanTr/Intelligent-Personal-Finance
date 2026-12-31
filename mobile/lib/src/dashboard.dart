@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 
+import 'advice.dart';
 import 'app_repository.dart';
 import 'banking_screen.dart';
 import 'column_chart.dart';
@@ -15,6 +16,8 @@ class DashboardScreen extends StatefulWidget {
     required this.repository,
     required this.openLedger,
     required this.addEntry,
+    this.openAlerts,
+    this.openSavings,
     super.key,
   });
 
@@ -22,6 +25,8 @@ class DashboardScreen extends StatefulWidget {
   final AppRepository repository;
   final VoidCallback openLedger;
   final VoidCallback addEntry;
+  final VoidCallback? openAlerts;
+  final VoidCallback? openSavings;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -31,6 +36,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Period? _selected;
   Future<LedgerSummary?>? _stats;
   Future<Map<String, dynamic>>? _balances;
+  Future<TodayAdvice>? _today;
   Period get _period => _selected ?? _defaultPeriod;
 
   void _loadStats() {
@@ -38,6 +44,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final repository = widget.repository;
     if (repository is ApiRepository) {
       _balances = repository.bankingRequest('GET', '/balances');
+      _today = loadTodayAdvice(repository);
     }
   }
 
@@ -59,7 +66,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   });
 
   Period get _defaultPeriod {
-    final latest = utcDay(widget.entries.firstOrNull?.day ?? DateTime.now());
+    final latest = utcDay(
+      widget.entries.firstOrNull?.day ??
+          DateTime.now().toUtc().add(const Duration(hours: 7)),
+    );
     return Period(latest.subtract(const Duration(days: 30)), latest);
   }
 
@@ -107,6 +117,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       children: [
+        if (_today != null)
+          FutureBuilder<TodayAdvice>(
+            future: _today,
+            builder: (context, snapshot) {
+              final advice = snapshot.data;
+              if (advice != null) {
+                return TodayCard(
+                  advice: advice,
+                  openLedger: widget.openLedger,
+                  openAlerts: widget.openAlerts ?? () {},
+                  openSavings: widget.openSavings ?? () {},
+                );
+              }
+              return snapshot.hasError
+                  ? RetryPanel(retry: () => setState(_loadStats))
+                  : const LinearProgressIndicator();
+            },
+          ),
         if (widget.repository.sample)
           _Overview(
             totals: LedgerSummary(current),

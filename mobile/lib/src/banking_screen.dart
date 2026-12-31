@@ -10,6 +10,7 @@ import 'app_repository.dart';
 import 'bank_link_flow.dart';
 import 'design.dart';
 import 'finance.dart';
+import 'moment_field.dart';
 
 enum WalletSection {
   tracking,
@@ -334,9 +335,7 @@ class _BankingScreenState extends State<BankingScreen>
 
   Future<void> _opening(Map wallet) async {
     final amount = TextEditingController();
-    final date = TextEditingController(
-      text: DateTime.now().toUtc().toIso8601String(),
-    );
+    final date = TextEditingController(text: currentTimestamp());
     final reason = TextEditingController(text: 'Xác nhận số dư');
     final form = GlobalKey<FormState>();
     final value = await showDialog<Map<String, Object?>>(
@@ -363,61 +362,12 @@ class _BankingScreenState extends State<BankingScreen>
                       ? 'Nhập số nguyên VND từ 0.'
                       : null,
                 ),
-                TextButton.icon(
-                  icon: const Icon(Icons.calendar_month),
-                  label: const Text('Chọn ngày và giờ (Việt Nam)'),
-                  onPressed: () async {
-                    final now = DateTime.now().toUtc().add(
-                      const Duration(hours: 7),
-                    );
-                    final day = await showDatePicker(
-                      context: context,
-                      initialDate: now,
-                      firstDate: DateTime(2000),
-                      lastDate: now,
-                    );
-                    if (day == null || !context.mounted) return;
-                    final time = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay(
-                        hour: now.hour,
-                        minute: now.minute,
-                      ),
-                    );
-                    if (time == null) return;
-                    String two(int n) => n.toString().padLeft(2, '0');
-                    date.text =
-                        '${day.year}-${two(day.month)}-${two(day.day)}T${two(time.hour)}:${two(time.minute)}:00+07:00';
-                  },
+                const SizedBox(height: SomayGap.field),
+                MomentField(
+                  timestamp: date,
+                  lastDay: DateTime.now().toUtc().add(const Duration(hours: 7)),
                 ),
-                ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: date,
-                  builder: (context, value, _) {
-                    final d = DateTime.tryParse(
-                      value.text,
-                    )?.toUtc().add(const Duration(hours: 7));
-                    return Text(
-                      d == null
-                          ? 'Chọn mốc số dư'
-                          : '${d.day}/${d.month}/${d.year} · ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')} (Việt Nam)',
-                    );
-                  },
-                ),
-                ExpansionTile(
-                  title: const Text('Thời điểm nâng cao'),
-                  children: [
-                    TextFormField(
-                      controller: date,
-                      decoration: const InputDecoration(
-                        labelText: 'Mốc số dư (có múi giờ)',
-                      ),
-                      validator: (v) =>
-                          parseTransactionTimestamp(v ?? '') == null
-                          ? 'Nhập thời điểm ISO-8601 có múi giờ.'
-                          : null,
-                    ),
-                  ],
-                ),
+                const SizedBox(height: SomayGap.field),
                 TextFormField(
                   controller: reason,
                   decoration: const InputDecoration(

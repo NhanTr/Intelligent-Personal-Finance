@@ -105,11 +105,14 @@ def make_page(browser, evidence):
 
 
 def fill(page, name, value):
-    if name == 'Mốc số dư (có múi giờ)' and page.get_by_label(name, exact=True).count() == 0:
-        page.get_by_text('Thời điểm nâng cao', exact=True).click(force=True)
-    if name == 'Thời điểm (ISO-8601)' and page.get_by_label(name, exact=True).count() == 0:
-        button(page, 'Thời điểm nâng cao')
     stable_fill(page, name, value)
+
+
+def fill_moment(page, stamp):
+    """Type an ISO timestamp the way a person does: day, then hour and minute in Vietnam."""
+    moment = datetime.fromisoformat(stamp).astimezone(timezone(timedelta(hours=7)))
+    fill(page, 'Ngày', moment.strftime('%d/%m/%Y'))
+    fill(page, 'Giờ', moment.strftime('%H:%M'))
 
 
 def nav(page, destination):
@@ -226,7 +229,7 @@ def user_count(db, user="user_001"):
 def create_manual(page, *, amount=100, note='E2E tiền mặt'):
     button(page, 'Bỏ lọc')
     button(page, 'Thêm giao dịch')
-    fill(page, 'Thời điểm (ISO-8601)', STAMP)
+    fill_moment(page, STAMP)
     select_menu(page, '^Danh mục', 'Ăn uống', last=True)
     fill(page, 'Số tiền (VND)', str(amount))
     fill(page, 'Ghi chú', note)
@@ -266,7 +269,7 @@ def test_invalid_transaction_form(make_page, base, demo_db, amount, category, me
     page.on("request", lambda request: requests.append(request.url)
             if request.method == "POST" and urlsplit(request.url).path == "/transactions" else None)
     button(page, "Thêm giao dịch")
-    fill(page, "Thời điểm (ISO-8601)", STAMP)
+    fill_moment(page, STAMP)
     if category:
         select_menu(page, "^Danh mục", "Ăn uống", last=True)
     fill(page, "Số tiền (VND)", amount)
@@ -413,9 +416,10 @@ def test_savings_boundaries(make_page, base, changes, label, count):
     page = make_page()
     token = login(page, base)
     nav(page, "Tiết kiệm")
-    expect(page.get_by_role("button", name=SAVE_BUDGET, exact=True)).to_be_enabled()
+    page.get_by_text("Tự nhập", exact=True).click(force=True)
     for field, amount in zip(BUDGET_LABELS, changes, strict=True):
         fill(page, field, str(amount))
+    expect(page.get_by_role("button", name=SAVE_BUDGET, exact=True)).to_be_enabled()
     saved = response(page, "PUT", "/budget", lambda: button(page, SAVE_BUDGET), 200)
     assert tuple(saved["budget"][field] for field in BUDGET_FIELDS) == changes
     expect(page.get_by_text(label, exact=True)).to_have_count(count)
