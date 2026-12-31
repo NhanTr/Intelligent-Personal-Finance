@@ -8,7 +8,7 @@ Dành cho ba thành viên nhóm khi chuẩn bị và trình bày trước hội 
 | Trả lời "hệ thống thông minh ở chỗ nào?" | [Bảng tiêu chí](bang-tieu-chi.md) |
 | Tập trình bày 10 phút hoặc 3 phút, và khi mất mạng | [Kịch bản](kich-ban.md) |
 | Chuẩn bị câu hỏi phản biện | [Hỏi và đáp](hoi-dap.md) |
-| Làm slide | [Nội dung từng slide](noi-dung-slide.md) |
+| Làm slide | [Nội dung từng slide](noi-dung-slide.md), [ảnh và video sáu bước](demo/) |
 | Viết báo cáo | [Chương hệ thống thông minh](chuong-he-thong-thong-minh.md) |
 | Đo phân loại trên nhãn độc lập (Nhân, Duy) | [Hướng dẫn gán nhãn](gan-nhan.md) |
 
@@ -17,7 +17,7 @@ Dành cho ba thành viên nhóm khi chuẩn bị và trình bày trước hội 
 | Người | Phần trình bày | Việc cần xong trước ngày thi |
 |---|---|---|
 | Khoa | Bài toán, kiến trúc, dự báo, kết luận | Chạy thử trọn kịch bản trên máy trình chiếu |
-| Duy | Thao tác trên ứng dụng | Slide, video dự phòng mới, 100 nhãn |
+| Duy | Thao tác trên ứng dụng | Slide, 100 nhãn, tập đủ sáu bước trong 5 phút |
 | Nhân | Số đo và giới hạn | Đọc lại số liệu v1 và v3, 100 nhãn |
 
 ## Ba quy tắc khi nói số liệu

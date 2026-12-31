@@ -1,6 +1,6 @@
 # Nội dung slide (9 slide, 10 phút)
 
-Dành cho Duy làm slide. Mỗi slide một ý, chữ to, tối đa 25 từ ngoài bảng và ảnh. Ảnh chụp từ tài khoản trình diễn, luôn để lộ tên
+Dành cho Duy làm slide. Mỗi slide một ý, chữ to, tối đa 25 từ ngoài bảng và ảnh. Dùng [ảnh có sẵn](demo/) hoặc chụp lại từ tài khoản trình diễn, luôn để lộ tên
 "Dữ liệu mô phỏng". Lời nói nằm trong [kịch bản](kich-ban.md).
 
 | # | Tiêu đề (là một câu kết luận) | Nội dung trên slide | Hình |

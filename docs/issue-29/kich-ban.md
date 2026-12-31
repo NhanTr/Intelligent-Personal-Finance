@@ -34,7 +34,7 @@ Câu mở đầu: "Đây là một người dùng mô phỏng đã ghi chi tiêu
 | Bước | Thời gian | Thao tác | Nói gì |
 |---:|---|---|---|
 | 1 | 40 giây | Dừng ở **Tổng quan**, chỉ thẻ **Hôm nay bạn nên biết** | "Ứng dụng nói ngay việc cần làm: khoản sắp đến hạn (tiền thuê nhà 3/1), hai giao dịch cần chọn danh mục, một khoản chi khác thói quen." |
-| 2 | 60 giây | **Thêm giao dịch** → nội dung `Bánh mì`, số tiền `25000` → chờ gợi ý → **Lưu** | "Người này từng sửa 'Bánh mì' thành Ăn uống. Từ đó hệ thống tự chọn và ghi rõ lý do. Lựa chọn của người dùng luôn thắng mô hình." |
+| 2 | 60 giây | **Thu chi → Thêm giao dịch** → số tiền `25000`, ghi chú `Bánh mì` → chờ gợi ý → **Lưu** | "Người này từng sửa 'Bánh mì' thành Ăn uống. Từ đó hệ thống tự chọn và ghi rõ lý do. Lựa chọn của người dùng luôn thắng mô hình." |
 | 3 | 60 giây | **Phân tích → Dự báo** | "Dự báo 7 ngày tới (4,5 triệu), có khoảng thấp–cao, tách tiền nhà khỏi chi thường ngày, và giải thích vì sao. Độ tin cậy ghi Thấp vì lịch sử chưa được người dùng xác nhận." |
 | 4 | 50 giây | **Cảnh báo** → đọc lý do của khoản sửa xe → **Đúng · cần xem xét** → mở **Định kỳ** | "Khoản này gấp nhiều lần mức thường chi nên được đánh dấu. Tiền nhà cũng lớn, nhưng hệ thống biết đó là khoản hằng tháng nên không làm phiền." |
 | 5 | 60 giây | **Tiết kiệm** → mục tiêu `20000000` → chỉ ba phương án → **Áp dụng “Vừa sức”** | "Giữ nguyên cách chi thì mất 30 tháng. Phương án vừa sức chỉ yêu cầu đi nửa đường tới tháng tiết kiệm nhất của chính họ, và còn 9 tháng." |
@@ -73,9 +73,10 @@ Nói hai giới hạn trước khi bị hỏi: dự báo còn thấp hơn thực
 | Trang trắng hoặc không vào được | Tải lại trang. Vẫn lỗi thì mở lại máy chủ: `uv run python scripts/seed_showcase.py --serve` (dùng lại dữ liệu cũ, vài giây). |
 | Cổng 8508 bị chiếm | Thêm `--port 8518`, mở `http://localhost:8518`. |
 | Máy hỏng | Dùng máy thứ hai đã dựng sẵn dữ liệu và chạy thử. |
-| Không chạy được gì | Chiếu video dự phòng hoặc sáu ảnh trong slide, vẫn nói theo cột "Nói gì". |
+| Không chạy được gì | Chiếu [video sáu bước](demo/sau-buoc.webm) (hơn một phút, có chú thích) hoặc các [ảnh từng bước](demo/), vẫn nói theo cột "Nói gì". |
 
-Video cũ `docs/issue-27/demo/so-may-f1-f5.webm` quay giao diện và mô hình trước đây. Cần quay lại theo sáu bước trên.
+Không dùng video cũ `docs/issue-27/demo/so-may-f1-f5.webm`: nó quay giao diện và mô hình trước đây.
+Sáu bước đã được chạy thử trọn vẹn khi chặn toàn bộ kết nối ra ngoài máy.
 
 ## Không làm trong buổi demo
 
