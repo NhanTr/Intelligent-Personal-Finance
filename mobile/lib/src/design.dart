@@ -91,6 +91,24 @@ abstract final class SomayRadius {
   static const dialog = 24.0;
 }
 
+/// Khoảng cách dùng chung cho mọi màn hình (xem docs/GLASS_UI.md).
+abstract final class SomayGap {
+  /// Dòng phụ đi liền dòng chính.
+  static const line = 4.0;
+
+  /// Giữa các nút, chip trong cùng một nhóm.
+  static const control = 8.0;
+
+  /// Giữa các ô nhập, giữa tiêu đề và nội dung.
+  static const field = 12.0;
+
+  /// Giữa các khối.
+  static const block = 16.0;
+
+  /// Giữa các phần trong một khối lớn.
+  static const section = 24.0;
+}
+
 ThemeData somayTheme({Brightness brightness = Brightness.light}) {
   final palette = brightness == Brightness.dark
       ? SomayColor.dark
@@ -118,6 +136,17 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
 
   const shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(SomayRadius.control)),
+  );
+  const buttonText = TextStyle(
+    fontFamily: 'Inter',
+    fontSize: 14,
+    height: 1.35,
+    letterSpacing: 0,
+    fontWeight: FontWeight.w700,
+  );
+  const buttonPadding = EdgeInsets.symmetric(
+    horizontal: SomayGap.block,
+    vertical: SomayGap.control,
   );
   final inputBorder = OutlineInputBorder(
     borderRadius: const BorderRadius.all(Radius.circular(SomayRadius.control)),
@@ -149,7 +178,8 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
         shape: shape,
         minimumSize: const Size(48, 48),
         visualDensity: VisualDensity.standard,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: buttonPadding,
+        textStyle: buttonText,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -157,10 +187,58 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
         shape: shape,
         minimumSize: const Size(48, 48),
         visualDensity: VisualDensity.standard,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: buttonPadding,
+        textStyle: buttonText,
         backgroundColor: palette.surface,
         side: BorderSide(color: palette.line),
       ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        shape: shape,
+        minimumSize: const Size(48, 48),
+        visualDensity: VisualDensity.standard,
+        padding: const EdgeInsets.symmetric(
+          horizontal: SomayGap.field,
+          vertical: SomayGap.control,
+        ),
+        textStyle: buttonText,
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: palette.surface,
+      selectedColor: palette.wash,
+      checkmarkColor: palette.onWash,
+      side: BorderSide(color: palette.line),
+      shape: shape,
+      labelStyle: buttonText.copyWith(
+        color: palette.ink,
+        fontWeight: FontWeight.w600,
+      ),
+      secondaryLabelStyle: buttonText.copyWith(color: palette.onWash),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: palette.muted,
+      horizontalTitleGap: SomayGap.field,
+      minVerticalPadding: SomayGap.control,
+      contentPadding: const EdgeInsets.symmetric(horizontal: SomayGap.block),
+    ),
+    expansionTileTheme: const ExpansionTileThemeData(
+      shape: Border(),
+      collapsedShape: Border(),
+      expandedAlignment: Alignment.centerLeft,
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: SomayColor.light.accentPanel,
+      contentTextStyle: buttonText.copyWith(
+        color: Colors.white,
+        fontWeight: FontWeight.w500,
+      ),
+      actionTextColor: SomayColor.dark.accent,
+      closeIconColor: Colors.white,
+      shape: shape,
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
@@ -168,6 +246,7 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
         side: BorderSide(color: palette.line),
         selectedBackgroundColor: palette.wash,
         selectedForegroundColor: palette.onWash,
+        textStyle: buttonText,
       ),
     ),
     dialogTheme: DialogThemeData(
@@ -175,6 +254,14 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(SomayRadius.dialog)),
+      ),
+      actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      titleTextStyle: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 20,
+        height: 1.35,
+        fontWeight: FontWeight.w800,
+        color: palette.ink,
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
@@ -214,12 +301,35 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
   );
   return theme.copyWith(
     textTheme: text.copyWith(
-      bodyLarge: text.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-      bodyMedium: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-      bodySmall: text.bodySmall?.copyWith(fontWeight: FontWeight.w500),
-      titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-      titleSmall: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-      labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+      bodyLarge: text.bodyLarge?.copyWith(
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0,
+        height: 1.5,
+      ),
+      bodyMedium: text.bodyMedium?.copyWith(
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0,
+        height: 1.5,
+      ),
+      bodySmall: text.bodySmall?.copyWith(
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0,
+        height: 1.45,
+      ),
+      titleMedium: text.titleMedium?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+      ),
+      titleSmall: text.titleSmall?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+      ),
+      labelLarge: text.labelLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+      ),
+      labelMedium: text.labelMedium?.copyWith(letterSpacing: 0),
+      labelSmall: text.labelSmall?.copyWith(letterSpacing: 0),
     ),
   );
 }
@@ -356,7 +466,7 @@ class ScreenContent extends StatelessWidget {
             ),
           ),
           if (description case final description?) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: SomayGap.line),
             Text(
               description,
               style: TextStyle(color: SomayColor.of(context).muted),
@@ -372,7 +482,7 @@ class ScreenContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (wide && actions != null)
+                if (bounds.maxWidth >= 840 && actions != null)
                   Row(
                     children: [
                       Expanded(child: heading),
@@ -388,14 +498,14 @@ class ScreenContent extends StatelessWidget {
                 else ...[
                   heading,
                   if (actions != null) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: SomayGap.block),
                     actions!,
                   ],
                 ],
-                const SizedBox(height: 16),
+                const SizedBox(height: SomayGap.block),
                 for (final child in children) ...[
                   child,
-                  const SizedBox(height: 16),
+                  const SizedBox(height: SomayGap.block),
                 ],
               ],
             ),
@@ -423,38 +533,48 @@ class Panel extends StatelessWidget {
   final bool blur;
 
   @override
-  Widget build(BuildContext context) => GlassSurface(
-    blur: blur,
-    padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 18 : 24),
-    child: title == null
-        ? child
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  if (icon case final icon?) ...[
-                    IconTile(icon),
-                    const SizedBox(width: 10),
-                  ],
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title!,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    // Chữ phóng lớn trên điện thoại: nút xuống dòng để không tràn.
+    final below =
+        trailing != null &&
+        narrow &&
+        MediaQuery.textScalerOf(context).scale(14) > 14 * 1.4;
+    return GlassSurface(
+      blur: blur,
+      padding: EdgeInsets.all(narrow ? 16 : 24),
+      child: title == null
+          ? child
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    if (icon case final icon?) ...[
+                      IconTile(icon),
+                      const SizedBox(width: SomayGap.field),
+                    ],
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title!,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
                       ),
                     ),
-                  ),
-                  if (trailing case final trailing?) trailing,
-                ],
-              ),
-              const SizedBox(height: 14),
-              child,
-            ],
-          ),
-  );
+                    if (!below) ?trailing,
+                  ],
+                ),
+                if (below)
+                  Align(alignment: Alignment.centerLeft, child: trailing),
+                const SizedBox(height: SomayGap.block),
+                child,
+              ],
+            ),
+    );
+  }
 }
 
 class InformationPanel extends StatelessWidget {
@@ -496,7 +616,7 @@ class InformationPanel extends StatelessWidget {
                   title,
                   style: TextStyle(color: color, fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: SomayGap.line),
                 Text(message, style: TextStyle(color: color)),
                 if (action != null) ...[const SizedBox(height: 12), action!],
               ],
@@ -514,6 +634,7 @@ class ResponsivePair extends StatelessWidget {
     required this.second,
     this.firstFlex = 1,
     this.secondFlex = 1,
+    this.sameHeight = false,
     super.key,
   });
 
@@ -522,22 +643,144 @@ class ResponsivePair extends StatelessWidget {
   final int firstFlex;
   final int secondFlex;
 
+  /// Kéo hai thẻ cao bằng nhau. Không dùng khi bên trong có LayoutBuilder.
+  final bool sameHeight;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, bounds) => bounds.maxWidth >= 620
-        ? Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: firstFlex, child: first),
-              const SizedBox(width: 16),
-              Expanded(flex: secondFlex, child: second),
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [first, const SizedBox(height: 16), second],
-          ),
+    builder: (context, bounds) {
+      if (bounds.maxWidth < 620) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            first,
+            const SizedBox(height: SomayGap.block),
+            second,
+          ],
+        );
+      }
+      final row = Row(
+        crossAxisAlignment: sameHeight
+            ? CrossAxisAlignment.stretch
+            : CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: firstFlex, child: first),
+          const SizedBox(width: SomayGap.block),
+          Expanded(flex: secondFlex, child: second),
+        ],
+      );
+      return sameHeight ? IntrinsicHeight(child: row) : row;
+    },
   );
+}
+
+/// Một nhóm nút. Màn rộng: các nút nằm cùng hàng, rộng theo chữ.
+/// Màn hẹp: nút chính trải hết chiều ngang, các nút phụ xếp bên dưới.
+class ActionRow extends StatelessWidget {
+  const ActionRow({this.primary, this.secondary = const [], super.key});
+
+  final Widget? primary;
+  final List<Widget> secondary;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget group(List<Widget> buttons) => Wrap(
+      spacing: SomayGap.control,
+      runSpacing: SomayGap.control,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: buttons,
+    );
+    if (primary == null || MediaQuery.sizeOf(context).width >= 600) {
+      return group([?primary, ...secondary]);
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        primary!,
+        if (secondary.isNotEmpty) ...[
+          const SizedBox(height: SomayGap.control),
+          group(secondary),
+        ],
+      ],
+    );
+  }
+}
+
+/// Các số tổng: xếp cột khi đủ rộng, mỗi số một dòng trên điện thoại.
+class AmountSummary extends StatelessWidget {
+  const AmountSummary({required this.items, super.key});
+
+  final List<({String label, String value, Color? color})> items;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      final muted = TextStyle(color: SomayColor.of(context).muted);
+      if (bounds.maxWidth < 520) {
+        return Column(
+          children: [
+            for (final (index, item) in items.indexed) ...[
+              if (index > 0) const SizedBox(height: SomayGap.control),
+              Row(
+                children: [
+                  Expanded(flex: 2, child: Text(item.label, style: muted)),
+                  const SizedBox(width: SomayGap.field),
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      item.value,
+                      textAlign: TextAlign.end,
+                      style: numberStyle(context, size: 18, color: item.color),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final item in items)
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.label, style: muted),
+                  const SizedBox(height: SomayGap.line),
+                  Text(
+                    item.value,
+                    style: numberStyle(context, size: 20, color: item.color),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// Thông báo nổi, không trải hết màn hình rộng.
+void showNotice(
+  BuildContext context,
+  String message, {
+  SnackBarAction? action,
+  Duration duration = const Duration(seconds: 4),
+}) {
+  final width = MediaQuery.sizeOf(context).width;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: action,
+        duration: duration,
+        width: width < 600 ? null : 480,
+      ),
+    );
 }
 
 TextStyle numberStyle(BuildContext context, {double size = 24, Color? color}) =>
@@ -655,7 +898,7 @@ class DetailPanel extends StatelessWidget {
     padding: EdgeInsets.zero,
     child: ExpansionTile(
       title: Text(title),
-      childrenPadding: const EdgeInsets.all(20),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [child],
     ),
   );

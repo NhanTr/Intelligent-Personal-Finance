@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'app_repository.dart';
 import 'category_manager.dart';
 import 'design.dart';
+import 'entry_amount.dart';
 import 'finance.dart';
 
 class LedgerFilter {
@@ -58,12 +59,7 @@ Period ledgerMonth(DateTime day) => Period(
   DateTime.utc(day.year, day.month),
   DateTime.utc(day.year, day.month + 1, 0),
 );
-int? ledgerAmount(String text) {
-  final value = text.trim();
-  if (!RegExp(r'^(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+)$').hasMatch(value))
-    return null;
-  return parseVnd(value.replaceAll('.', ''));
-}
+int? ledgerAmount(String text) => parseGroupedVnd(text);
 
 class LedgerBrowser extends StatefulWidget {
   const LedgerBrowser({
@@ -215,9 +211,8 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
     _load();
   }
 
-  void _notify(String message) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  void _notify(String message) => showNotice(context, message);
+
   Future<void> _classify(Entry entry) async {
     if (_writing) return;
     if (entry.transferId != null) {
@@ -248,22 +243,21 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
       await _metadata();
       await _load();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Đã cập nhật phân loại.'),
-          duration: const Duration(seconds: 8),
-          action: !entry.bank
-              ? null
-              : SnackBarAction(
-                  label: 'Ghi nhớ',
-                  onPressed: () => editCategoryRule(
-                    context,
-                    widget.repository,
-                    selection: selected,
-                    kind: kind,
-                  ),
+      showNotice(
+        context,
+        'Đã cập nhật phân loại.',
+        duration: const Duration(seconds: 8),
+        action: !entry.bank
+            ? null
+            : SnackBarAction(
+                label: 'Ghi nhớ',
+                onPressed: () => editCategoryRule(
+                  context,
+                  widget.repository,
+                  selection: selected,
+                  kind: kind,
                 ),
-        ),
+              ),
       );
     } on RequestFailure catch (e) {
       if (mounted) _notify(e.message);
@@ -372,10 +366,15 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
     Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(24, 12, 8, 0),
           child: Row(
             children: [
-              const Expanded(child: Text('Chi tiết giao dịch')),
+              Expanded(
+                child: Text(
+                  'Chi tiết giao dịch',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
               IconButton(
                 tooltip: 'Đóng',
                 onPressed: () => Navigator.pop(context),
@@ -388,26 +387,45 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text(
-                money(e.amount),
-                style: Theme.of(context).textTheme.headlineMedium,
+              Align(
+                alignment: Alignment.centerLeft,
+                child: EntryAmount(e, size: 28),
               ),
-              const SizedBox(height: 20),
-              Text(e.displayCategory),
-              Text(_walletName(e.walletId)),
-              Text(e.timestamp ?? dateLabel(e.day)),
-              const SizedBox(height: 20),
-              if (e.note.isNotEmpty) Text('Ghi chú: ${e.note}'),
-              if (e.providerContent != null)
-                SelectableText('Nội dung ngân hàng: ${e.providerContent}'),
-              const SizedBox(height: 12),
-              SelectableText('Mã giao dịch: ${e.id}'),
-              if (e.bank)
-                const Padding(
-                  padding: EdgeInsets.only(top: 20),
-                  child: Text(
-                    'Số tiền, thời gian và chiều giao dịch được giữ nguyên theo ngân hàng.',
+              const SizedBox(height: SomayGap.block),
+              for (final (label, value) in [
+                ('Danh mục', e.displayCategory),
+                ('Ví', _walletName(e.walletId)),
+                (
+                  'Thời gian',
+                  e.timestamp == null
+                      ? dateLabel(e.day)
+                      : friendlyTime(e.timestamp),
+                ),
+                if (e.note.isNotEmpty) ('Ghi chú', e.note),
+                if (e.providerContent != null)
+                  ('Nội dung ngân hàng', e.providerContent!),
+                ('Mã giao dịch', e.id),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: SomayGap.field),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: SomayColor.of(context).muted,
+                          fontSize: 13,
+                        ),
+                      ),
+                      SelectableText(value),
+                    ],
                   ),
+                ),
+              if (e.bank)
+                Text(
+                  'Số tiền, thời gian và chiều giao dịch được giữ nguyên theo ngân hàng.',
+                  style: TextStyle(color: SomayColor.of(context).muted),
                 ),
             ],
           ),
@@ -422,117 +440,132 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
         : e.providerContent?.isNotEmpty == true
         ? e.providerContent!
         : e.displayCategory;
+    final source = e.bank
+        ? 'Ngân hàng'
+        : e.source == 'cash'
+        ? 'Tiền mặt'
+        : 'Dữ liệu cũ';
+    // Chỉ nói tới phân loại khi người dùng có việc cần xem.
     final status = e.needsReview
         ? 'Cần phân loại'
         : e.classificationSource == 'svm'
         ? 'Tự phân loại bằng mô hình'
         : e.classificationSource == 'rule'
         ? 'Tự động phân loại'
-        : 'Bạn đã chọn';
-    final sign = e.kind == EntryKind.income
-        ? '+'
-        : e.kind == EntryKind.expense
-        ? '−'
-        : '';
+        : null;
+    final description = InkWell(
+      onTap: () => _details(e),
+      borderRadius: BorderRadius.circular(SomayRadius.control),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: SomayGap.control),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: SomayGap.line),
+            Text(
+              {_walletName(e.walletId), source}.join(' · '),
+              style: TextStyle(color: palette.muted, fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    );
+    final category = ActionChip(
+      avatar: Icon(
+        e.needsReview
+            ? Icons.help_outline
+            : categoryIcons[e.customCategoryIcon] ?? Icons.category_outlined,
+        size: 18,
+        color: categoryColors[e.customCategoryColor],
+      ),
+      label: Text(e.displayCategory),
+      tooltip: 'Phân loại giao dịch',
+      onPressed: _writing ? null : () => _classify(e),
+    );
+    final note = status == null
+        ? null
+        : Text(
+            status,
+            style: TextStyle(
+              fontSize: 13,
+              color: e.needsReview ? palette.amber : palette.muted,
+            ),
+          );
+    final menu = PopupMenuButton<String>(
+      tooltip: 'Thao tác với ${e.category}',
+      onSelected: (value) async {
+        if (value == 'edit') await widget.edit(e);
+        if (value == 'delete') await widget.remove(e);
+        if (value == 'unlink') await widget.unlink(e);
+        if (mounted) _load();
+      },
+      itemBuilder: (_) => [
+        const PopupMenuItem(value: 'edit', child: Text('Sửa')),
+        if (!e.bank) const PopupMenuItem(value: 'delete', child: Text('Xóa')),
+        if (e.transferId != null)
+          const PopupMenuItem(
+            value: 'unlink',
+            child: Text('Hủy liên kết chuyển nội bộ'),
+          ),
+      ],
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: () => _details(e),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${_walletName(e.walletId)} · ${e.bank
-                              ? 'Ngân hàng'
-                              : e.source == 'cash'
-                              ? 'Tiền mặt'
-                              : 'Dữ liệu cũ'}',
-                          style: TextStyle(color: palette.muted, fontSize: 12),
-                        ),
-                      ],
-                    ),
+      padding: const EdgeInsets.symmetric(vertical: SomayGap.control),
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          if (bounds.maxWidth >= 640 * scale) {
+            return Row(
+              children: [
+                Expanded(child: description),
+                const SizedBox(width: SomayGap.block),
+                SizedBox(
+                  width: 210 * scale,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [category, ?note],
                   ),
                 ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: 'Thao tác với ${e.category}',
-                onSelected: (value) async {
-                  if (value == 'edit') await widget.edit(e);
-                  if (value == 'delete') await widget.remove(e);
-                  if (value == 'unlink') await widget.unlink(e);
-                  if (mounted) _load();
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: Text('Sửa')),
-                  if (!e.bank)
-                    const PopupMenuItem(value: 'delete', child: Text('Xóa')),
-                  if (e.transferId != null)
-                    const PopupMenuItem(
-                      value: 'unlink',
-                      child: Text('Hủy liên kết chuyển nội bộ'),
-                    ),
+                const SizedBox(width: SomayGap.block),
+                SizedBox(width: 150 * scale, child: EntryAmount(e)),
+                const SizedBox(width: SomayGap.control),
+                menu,
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: description),
+                  menu,
                 ],
               ),
-            ],
-          ),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ActionChip(
-                avatar: Icon(
-                  e.needsReview
-                      ? Icons.help_outline
-                      : categoryIcons[e.customCategoryIcon] ??
-                            Icons.category_outlined,
-                  size: 18,
-                  color: categoryColors[e.customCategoryColor],
-                ),
-                label: Text(e.displayCategory),
-                tooltip: 'Phân loại giao dịch',
-                onPressed: _writing ? null : () => _classify(e),
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: category,
+                    ),
+                  ),
+                  const SizedBox(width: SomayGap.field),
+                  Expanded(child: EntryAmount(e)),
+                  const SizedBox(width: SomayGap.field),
+                ],
               ),
-              Text(
-                '$sign${money(e.amount)}',
-                style: numberStyle(
-                  context,
-                  color: e.kind == EntryKind.income
-                      ? palette.positive
-                      : e.kind == EntryKind.expense
-                      ? palette.rose
-                      : palette.muted,
-                  size: 16,
-                ),
-              ),
+              ?note,
             ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              status,
-              style: TextStyle(fontSize: 12, color: palette.muted),
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -540,12 +573,14 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
   @override
   Widget build(BuildContext context) => ScreenContent(
     title: 'Thu chi',
-    description:
-        'Tìm khoản thu chi, chọn danh mục và hiểu tiền của bạn đi đâu.',
-    actions: Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
+    description: 'Tìm giao dịch, chọn danh mục và xem tiền của bạn đi đâu.',
+    actions: ActionRow(
+      primary: FilledButton.icon(
+        onPressed: _writing ? null : widget.add,
+        icon: const Icon(Icons.add),
+        label: const Text('Thêm giao dịch'),
+      ),
+      secondary: [
         OutlinedButton.icon(
           onPressed: () async {
             await openCategoryManagement(context, widget.repository);
@@ -557,11 +592,6 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
           },
           icon: const Icon(Icons.category_outlined),
           label: const Text('Danh mục & quy tắc'),
-        ),
-        FilledButton.icon(
-          onPressed: _writing ? null : widget.add,
-          icon: const Icon(Icons.add),
-          label: const Text('Thêm giao dịch'),
         ),
       ],
     ),
@@ -594,11 +624,25 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
                     }.entries)
                       PopupMenuItem(value: p.key, child: Text(p.value)),
                   ],
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      '$_periodLabel ▾',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.all(SomayGap.control),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              _periodLabel,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: SomayGap.line),
+                          const Icon(Icons.arrow_drop_down, size: 20),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -643,7 +687,7 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
                 _debounce = Timer(const Duration(milliseconds: 300), _changed);
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SomayGap.field),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -678,8 +722,9 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: SomayGap.control,
+                  runSpacing: SomayGap.control,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     if (_filter.period != null)
                       _chip(_periodLabel, () => _filter.period = null),
@@ -740,7 +785,6 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
           onPressed: _metadata,
           child: const Text('Chưa tải được ví/danh mục. Bấm để thử lại.'),
         ),
-      const SizedBox(height: 16),
       if (_loading)
         const Padding(
           padding: EdgeInsets.all(24),
@@ -752,7 +796,8 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
             child: Column(
               children: [
                 Text(_error!),
-                TextButton(
+                const SizedBox(height: SomayGap.field),
+                OutlinedButton(
                   onPressed: () => _load(),
                   child: const Text('Thử lại'),
                 ),
@@ -761,42 +806,49 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
           ),
         if (_error == null)
           Panel(
-            child: Wrap(
-              spacing: 28,
-              runSpacing: 16,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final item in const {
-                  'income_vnd': 'Tổng thu',
-                  'expense_vnd': 'Tổng chi',
-                  'net_vnd': 'Chênh lệch',
-                }.entries)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item.value),
-                      const SizedBox(height: 6),
-                      Text(
-                        money(BigInt.parse('${_summary[item.key] ?? 0}')),
-                        style: numberStyle(context, size: 20),
+                AmountSummary(
+                  items: [
+                    for (final (key, label, color) in [
+                      (
+                        'income_vnd',
+                        'Tổng thu',
+                        SomayColor.of(context).positive,
                       ),
-                    ],
-                  ),
+                      ('expense_vnd', 'Tổng chi', SomayColor.of(context).rose),
+                      ('net_vnd', 'Chênh lệch', null),
+                    ])
+                      (
+                        label: label,
+                        value: money(BigInt.parse('${_summary[key] ?? 0}')),
+                        color: color,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: SomayGap.field),
                 Text(
                   '$_total giao dịch · Không tính chuyển nội bộ vào thu/chi',
+                  style: TextStyle(color: SomayColor.of(context).muted),
                 ),
               ],
             ),
           ),
-        const SizedBox(height: 16),
         if (_rows.isEmpty && _error == null)
           Panel(
             child: Column(
               children: [
                 const Icon(Icons.receipt_long_outlined, size: 36),
                 const SizedBox(height: 12),
-                const Text('Không có giao dịch phù hợp'),
+                Text(
+                  'Không có giao dịch phù hợp',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: SomayGap.line),
                 const Text('Thử đổi thời gian hoặc bỏ bớt bộ lọc.'),
-                TextButton(
+                const SizedBox(height: SomayGap.field),
+                OutlinedButton(
                   onPressed: _reset,
                   child: const Text('Xem tất cả giao dịch'),
                 ),
@@ -811,17 +863,25 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
                 for (var i = 0; i < _rows.length; i++) ...[
                   if (i == 0 || _rows[i].day != _rows[i - 1].day)
                     Padding(
-                      padding: const EdgeInsets.only(top: 16, bottom: 8),
+                      padding: EdgeInsets.only(
+                        top: i == 0 ? 0 : SomayGap.section,
+                        bottom: SomayGap.control,
+                      ),
                       child: Text(
                         dateLabel(_rows[i].day),
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: TextStyle(
+                          color: SomayColor.of(context).muted,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   _row(_rows[i]),
-                  const Divider(height: 1),
+                  if (i + 1 < _rows.length && _rows[i].day == _rows[i + 1].day)
+                    const Divider(height: 1),
                 ],
-                if (_cursor != null)
-                  TextButton(
+                if (_cursor != null) ...[
+                  const SizedBox(height: SomayGap.field),
+                  OutlinedButton(
                     onPressed: _more ? null : () => _load(more: true),
                     child: Text(
                       _more
@@ -829,6 +889,7 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
                           : 'Xem thêm · Đang hiển thị ${_rows.length}/$_total',
                     ),
                   ),
+                ],
               ],
             ),
           ),
@@ -968,10 +1029,10 @@ class _FilterSheetState extends State<_FilterSheet> {
                   'Danh mục · Có thể chọn nhiều',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: SomayGap.control),
                 Wrap(
-                  spacing: 6,
-                  runSpacing: 8,
+                  spacing: SomayGap.control,
+                  runSpacing: SomayGap.control,
                   children: [
                     for (final c in widget.categories.entries)
                       FilterChip(
@@ -990,10 +1051,10 @@ class _FilterSheetState extends State<_FilterSheet> {
                 if (widget.custom.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   const Text('Danh mục riêng'),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: SomayGap.control),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 8,
+                    spacing: SomayGap.control,
+                    runSpacing: SomayGap.control,
                     children: [
                       for (final c in widget.custom)
                         FilterChip(
@@ -1021,8 +1082,8 @@ class _FilterSheetState extends State<_FilterSheet> {
       Padding(
         padding: const EdgeInsets.all(20),
         child: Wrap(
-          spacing: 12,
-          runSpacing: 8,
+          spacing: SomayGap.control,
+          runSpacing: SomayGap.control,
           alignment: WrapAlignment.end,
           children: [
             TextButton(

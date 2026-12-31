@@ -61,9 +61,7 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+    showNotice(context, text);
   }
 
   Future<void> _rate(String rating, String? reason) => _send(
@@ -151,7 +149,8 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
       ),
       'record_spending' => const InformationPanel(
         title: 'Chưa có khoản chi để dự báo',
-        message: 'Ghi các khoản chi hằng ngày để ứng dụng học nhịp chi tiêu của bạn.',
+        message:
+            'Ghi các khoản chi hằng ngày để ứng dụng học nhịp chi tiêu của bạn.',
         icon: Icons.receipt_long_outlined,
       ),
       _ => InformationPanel(
@@ -188,13 +187,13 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
           const SizedBox(height: 6),
           Text('${dateLabel(_forecast.start)} – ${dateLabel(_forecast.end)}'),
           if (low != null && high != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: SomayGap.field),
             Text(
               'Có thể từ ${_about(low)} đến ${_about(high)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: SomayGap.field),
           Text(
             early
                 ? 'Dự báo sớm · ${_forecast.availableDays}/${_detail.fullDays} ngày lịch sử'
@@ -216,7 +215,8 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
     if (budget == null || limit == null) {
       return InformationPanel(
         title: 'Chưa có ngân sách để so sánh',
-        message: 'Nhập mức chi hằng tháng để biết tuần tới có vượt ngân sách không.',
+        message:
+            'Nhập mức chi hằng tháng để biết tuần tới có vượt ngân sách không.',
         icon: Icons.savings_outlined,
         action: OutlinedButton(
           onPressed: () => DefaultTabController.maybeOf(context)?.animateTo(2),
@@ -378,7 +378,7 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
           ],
         ),
         if (_detail.rating != null && _detail.rating != 'reasonable') ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: SomayGap.field),
           const Text('Lý do là gì?'),
           const SizedBox(height: 8),
           Wrap(

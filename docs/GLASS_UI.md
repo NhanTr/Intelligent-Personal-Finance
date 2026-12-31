@@ -16,6 +16,26 @@ GET /onboarding bổ sung has_wallets và steps gồm id/complete cho choose_mod
 
 Thành phần GlassSurface dùng nền bán trong suốt với chữ navy, viền và bóng nhẹ; blur chỉ dành cho thẻ nổi bật. Không blur theo từng dòng danh sách. Cài đặt Giảm hiệu ứng lưu trên thiết bị. Nút và ô nhập giữ kích thước dễ thao tác, trạng thái lỗi dùng văn bản. Mốc số dư hiển thị theo giờ Việt Nam, phần ISO nằm trong Thời điểm nâng cao. Dialog nhập số dư không đóng khi bấm ngoài.
 
+### Khoảng cách và nút
+
+Các hằng số nằm trong `SomayGap` (`mobile/lib/src/design.dart`); màn hình mới dùng lại, không tự đặt số khác.
+
+| Hằng số | Giá trị | Dùng cho |
+|---|---|---|
+| `line` | 4px | Dòng phụ đi liền dòng chính |
+| `control` | 8px | Giữa các nút, chip trong một nhóm |
+| `field` | 12px | Giữa các ô nhập |
+| `block` | 16px | Giữa các khối, giữa tiêu đề và nội dung |
+| `section` | 24px | Giữa các phần trong một khối lớn |
+
+- `ScreenContent` đã tự cách 16px giữa các khối. Không chèn thêm `SizedBox` vào `children`.
+- Mọi nút cao tối thiểu 48px. Mỗi nhóm có tối đa một nút tô màu, là việc chính của khối đó. Việc phụ dùng nút viền hoặc nút chữ. Việc khó hoàn tác như ngắt kết nối dùng chữ đỏ.
+- Nhóm nút dùng `ActionRow`: máy tính nằm cùng hàng và rộng theo chữ, điện thoại thì nút chính trải hết chiều ngang.
+- Số tiền giao dịch dùng `EntryAmount`: có dấu, có màu, canh phải để dễ so sánh. Nhóm số tổng dùng `AmountSummary`.
+- Thông báo dùng `showNotice`, rộng tối đa 480px trên máy tính.
+- Thời gian hiển thị qua `friendlyTime`, không đưa chuỗi ISO ra giao diện.
+- Điểm và phiên bản mô hình nằm trong phần Chi tiết kỹ thuật thu gọn.
+
 ## Kiểm tra thủ công
 
 - Đăng nhập Google khi có cấu hình; hoặc dùng tài khoản thử qa_a / 123456789123 trên database thử.

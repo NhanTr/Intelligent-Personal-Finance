@@ -6,6 +6,7 @@ import 'app_repository.dart';
 import 'banking_screen.dart';
 import 'column_chart.dart';
 import 'design.dart';
+import 'entry_amount.dart';
 import 'finance.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -86,58 +87,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final previousTotals = LedgerSummary(previous);
     return ScreenContent(
       title: 'Tổng quan tài chính',
-      actions: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          OutlinedButton.icon(
-            onPressed: () => _choosePeriod(period),
-            icon: const Icon(Icons.date_range_outlined, size: 18),
-            label: Text(period.label),
-          ),
-          FilledButton.icon(
-            onPressed: widget.addEntry,
-            icon: const Icon(Icons.add, size: 20),
-            label: const Text('Thêm giao dịch'),
-          ),
+      actions: ActionRow(
+        primary: FilledButton.icon(
+          onPressed: widget.addEntry,
+          icon: const Icon(Icons.add, size: 20),
+          label: const Text('Thêm giao dịch'),
+        ),
+        secondary: [
           if (_selected != null)
             TextButton(
               onPressed: () => _changePeriod(null),
               child: const Text('Về kỳ mặc định'),
             ),
+          OutlinedButton.icon(
+            onPressed: () => _choosePeriod(period),
+            icon: const Icon(Icons.date_range_outlined, size: 18),
+            label: Text(period.label),
+          ),
         ],
       ),
       children: [
-        if (widget.entries.isNotEmpty)
-          Panel(
-            title: 'Giao dịch gần đây',
-            trailing: TextButton(
-              onPressed: widget.openLedger,
-              child: const Text('Xem tất cả'),
-            ),
-            child: Column(
-              children: [
-                for (final entry
-                    in (widget.entries.toList()
-                          ..sort((a, b) => b.day.compareTo(a.day)))
-                        .take(3))
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      entry.kind == EntryKind.expense
-                          ? Icons.arrow_upward
-                          : Icons.arrow_downward,
-                    ),
-                    title: Text(
-                      widget.repository.categories[entry.category] ??
-                          entry.category,
-                    ),
-                    subtitle: Text(dateLabel(entry.day)),
-                    trailing: Text(money(entry.amount)),
-                  ),
-              ],
-            ),
+        if (widget.repository.sample)
+          _Overview(
+            totals: LedgerSummary(current),
+            hasEntries: current.isNotEmpty,
+          )
+        else
+          FutureBuilder<LedgerSummary?>(
+            future: _stats,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final totals = snapshot.data;
+              return totals == null
+                  ? RetryPanel(retry: () => setState(_loadStats))
+                  : _Overview(totals: totals, hasEntries: current.isNotEmpty);
+            },
           ),
         if (_balances != null)
           FutureBuilder<Map<String, dynamic>>(
@@ -148,8 +134,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ? const LinearProgressIndicator()
                 : BalancePanel(data: snapshot.data!),
           ),
+        if (widget.entries.isNotEmpty) _recent(),
         if (widget.repository.sample)
-          ..._summary(
+          _details(
             period,
             current,
             previous,
@@ -160,21 +147,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           FutureBuilder<LedgerSummary?>(
             future: _stats,
             builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
               final totals = snapshot.data;
-              if (totals == null)
-                return RetryPanel(retry: () => setState(_loadStats));
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _summary(
-                  period,
-                  current,
-                  previous,
-                  totals,
-                  previousTotals,
-                ),
+              if (snapshot.connectionState != ConnectionState.done ||
+                  totals == null) {
+                return const SizedBox.shrink();
+              }
+              return _details(
+                period,
+                current,
+                previous,
+                totals,
+                previousTotals,
               );
             },
           ),
@@ -182,7 +165,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  List<Widget> _summary(
+  Widget _recent() {
+    final recent =
+        (widget.entries.toList()..sort((a, b) => b.day.compareTo(a.day)))
+            .take(5)
+            .toList();
+    return Panel(
+      title: 'Giao dịch gần đây',
+      icon: Icons.receipt_long_outlined,
+      trailing: TextButton(
+        onPressed: widget.openLedger,
+        child: const Text('Xem tất cả'),
+      ),
+      child: Column(
+        children: [
+          for (final (index, entry) in recent.indexed) ...[
+            if (index > 0) const Divider(height: 1),
+            _RecentEntry(
+              entry: entry,
+              category:
+                  entry.customCategoryName ??
+                  widget.repository.categories[entry.category] ??
+                  entry.category,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _details(
     Period period,
     List<Entry> current,
     List<Entry> previous,
@@ -209,9 +221,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
     );
 
-    return [
-      _Overview(totals: totals, hasEntries: current.isNotEmpty),
-      const SizedBox(height: 16),
+    final sections = <Widget>[
       if (current.isEmpty)
         InformationPanel(
           title: 'Chưa có dữ liệu trong kỳ',
@@ -231,8 +241,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           second: shares,
         ),
       if (widget.entries.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        if (current.isEmpty) ...[shares, const SizedBox(height: 16)],
+        if (current.isEmpty) shares,
         ResponsivePair(
           first: _CalendarComparison(
             entries: widget.entries,
@@ -247,6 +256,64 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       ],
     ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, section) in sections.indexed) ...[
+          if (index > 0) const SizedBox(height: SomayGap.block),
+          section,
+        ],
+      ],
+    );
+  }
+}
+
+class _RecentEntry extends StatelessWidget {
+  const _RecentEntry({required this.entry, required this.category});
+
+  final Entry entry;
+  final String category;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = SomayColor.of(context);
+    final (icon, color, background) = switch (entry.kind) {
+      EntryKind.income => (
+        Icons.south_west,
+        palette.positive,
+        palette.positiveWash,
+      ),
+      EntryKind.expense => (Icons.north_east, palette.rose, palette.roseWash),
+      EntryKind.transfer => (Icons.swap_horiz, palette.accent, palette.wash),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: SomayGap.field),
+      child: Row(
+        children: [
+          IconTile(icon, foreground: color, background: background),
+          const SizedBox(width: SomayGap.field),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  category,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  dateLabel(entry.day),
+                  style: TextStyle(color: palette.muted, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: SomayGap.field),
+          Expanded(child: EntryAmount(entry)),
+        ],
+      ),
+    );
   }
 }
 
@@ -292,7 +359,7 @@ class _Overview extends StatelessWidget {
               background: SomayColor.of(context).positiveWash,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: SomayGap.block),
           Expanded(
             child: _Metric(
               label: 'Tổng chi',
@@ -313,7 +380,7 @@ class _Overview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(flex: 5, child: balance),
-                const SizedBox(width: 12),
+                const SizedBox(width: SomayGap.block),
                 Expanded(flex: 6, child: metrics),
               ],
             ),
@@ -321,7 +388,11 @@ class _Overview extends StatelessWidget {
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [balance, const SizedBox(height: 10), metrics],
+          children: [
+            balance,
+            const SizedBox(height: SomayGap.block),
+            metrics,
+          ],
         );
       },
     );
@@ -352,7 +423,7 @@ class _Metric extends StatelessWidget {
         Row(
           children: [
             IconTile(icon, foreground: color, background: background, size: 30),
-            const SizedBox(width: 8),
+            const SizedBox(width: SomayGap.control),
             Expanded(
               child: Text(
                 label,
@@ -380,7 +451,7 @@ class _CategoryShare extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.only(bottom: SomayGap.block),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -446,7 +517,7 @@ class _PeriodComparison extends StatelessWidget {
             previousPeriod.label,
             style: TextStyle(color: SomayColor.of(context).muted),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: SomayGap.field),
           if (!hasPrevious)
             const Text('Chưa có giao dịch trong kỳ trước để đối chiếu.')
           else ...[
@@ -568,7 +639,7 @@ class _ComparisonAmounts extends StatelessWidget {
               values[index],
               textAlign: index == 0 ? TextAlign.start : TextAlign.end,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 13,
                 color: header
                     ? SomayColor.of(context).muted
                     : SomayColor.of(context).ink,

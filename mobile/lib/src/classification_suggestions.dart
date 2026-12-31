@@ -140,7 +140,7 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
             const Text('Nội dung chưa đủ rõ. Hãy chọn danh mục phù hợp.'),
           Wrap(
             spacing: 8,
-            runSpacing: 4,
+            runSpacing: 8,
             children: [
               for (final item in options)
                 ActionChip(
