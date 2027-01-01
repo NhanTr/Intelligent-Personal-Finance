@@ -10,6 +10,7 @@ from __future__ import annotations
 import calendar
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from functools import cached_property
 import logging
 import sqlite3
 from typing import Literal
@@ -146,9 +147,15 @@ class MonthView:
     payments: list[Payment]  # All expenses up to today.
     months: list[date]
     seen: MonthSoFar | None
-    rest: np.ndarray | None  # Points of what will still be spent after today, in VND.
     forecaster: MonthForecaster | None
     warned_before: bool = False  # The last thing the app said earlier this month was a warning.
+
+    @cached_property
+    def rest(self) -> np.ndarray | None:
+        """Points of what will still be spent after today, in VND. First used after the ledger was read and closed."""
+        if self.seen is None or self.forecaster is None:
+            return None
+        return self.forecaster.rest(pd.DataFrame([self.seen.features]))[0] * self.seen.usual
 
     def chance_over(self, purchase: float = 0) -> float | None:
         """Chance that the month ends above the budget, optionally after one more purchase today."""
@@ -189,11 +196,10 @@ def read_view(conn: sqlite3.Connection, user: User, now: datetime, forecaster: M
                          sum(bill.last.amount for bill, _ in due))
     months = full_months(start, today) if start else []
     seen = month_so_far(payments, bills, months, today) if months else None
-    rest = forecaster.rest(pd.DataFrame([seen.features]))[0] * seen.usual if seen and forecaster else None
     said = conn.execute("SELECT level FROM month_outlook_log WHERE user_id=? AND as_of_date>=? AND as_of_date<? "
                         "ORDER BY as_of_date DESC LIMIT 1",
                         (user.user_id, today.replace(day=1).isoformat(), today.isoformat())).fetchone()
-    return MonthView(today, start, room, bills, payments, months, seen, rest, forecaster, bool(said and said[0] in WARNINGS))
+    return MonthView(today, start, room, bills, payments, months, seen, forecaster, bool(said and said[0] in WARNINGS))
 
 
 def read_log(conn: sqlite3.Connection, user_id: str) -> list[dict]:

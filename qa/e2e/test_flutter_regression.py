@@ -487,9 +487,13 @@ def test_month_outlook_warns_before_the_budget_is_exceeded(make_page, base, evid
         text(page, dong((outlook["expected"]["predicted_vnd"] + 500) // 1000 * 1000))
         page.screenshot(path=evidence / "likely.png")
 
-        nav(page, "Thu chi")
-        create_manual(page, amount=budget - spent + 1000, note="Khoản làm vượt ngân sách")
+        # A demo account stays on its own day, so the payment must be on that day.
+        payment = transaction("txn_month_over", note="Khoản làm vượt ngân sách", amount=budget - spent + 1000,
+                              date=outlook["as_of_date"])
+        assert api.post("/transactions", json=payment).status_code == 201
         assert api.get("/forecast/month").json()["expected"]["level"] == "over"
+        page.reload()
+        text(page, "Tổng quan tài chính")
         nav(page, "Dự báo")
         text(page, "Đã vượt ngân sách tháng này")
         page.screenshot(path=evidence / "over.png")

@@ -135,7 +135,9 @@ def test_missing_model_still_shows_sums(env):  # noqa: F811
 def view_of(spent, budget, rest, gives_chance=True):
     forecaster = MonthForecaster({"version": "t", "models": [], "warn_at": 0.6, "gives_chance": gives_chance})
     today = date(2026, 6, 10)
-    return MonthView(today, None, spending_room(today, None, budget, spent, 0), [], [], [], None, np.array(rest, dtype=float), forecaster)
+    view = MonthView(today, None, spending_room(today, None, budget, spent, 0), [], [], [], None, forecaster)
+    view.__dict__["rest"] = np.array(rest, dtype=float)  # What the model would say.
+    return view
 
 
 def test_levels_and_a_model_that_failed_its_test():
