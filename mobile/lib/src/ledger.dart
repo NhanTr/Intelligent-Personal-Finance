@@ -27,13 +27,43 @@ class LedgerScreen extends StatefulWidget {
 enum _EntryAction { edit, remove, unlink }
 
 class LedgerScreenState extends State<LedgerScreen> {
-  static const _pageSize = 30;
+  static const _pageSize = 12;
+  static const double _loadMoreThreshold = 240;
+  final _browser = GlobalKey<LedgerBrowserState>();
+  LedgerFilter? _pendingFilter;
   EntryKind? _kind;
   String? _category;
   Period? _period;
   bool _writing = false;
   Map<String, String> _walletNames = {};
   int _visible = _pageSize;
+
+  void applyFilter({Period? period, bool clearPeriod = false, String? review}) {
+    if (widget.repository is ApiRepository) {
+      final browser = _browser.currentState;
+      if (browser != null) {
+        browser.applyFilter(
+          period: period,
+          clearPeriod: clearPeriod,
+          review: review,
+        );
+      } else {
+        setState(() {
+          _pendingFilter = LedgerFilter(
+            period: clearPeriod ? null : period,
+            review: review,
+          );
+        });
+      }
+      return;
+    }
+    setState(() {
+      _kind = null;
+      _category = null;
+      _period = clearPeriod ? null : period;
+      _visible = _pageSize;
+    });
+  }
 
   @override
   void initState() {
@@ -227,7 +257,17 @@ class LedgerScreenState extends State<LedgerScreen> {
   Widget build(BuildContext context) {
     final repo = widget.repository;
     if (repo is ApiRepository) {
+      final initialFilter = _pendingFilter;
+      if (initialFilter != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && identical(_pendingFilter, initialFilter)) {
+            _pendingFilter = null;
+          }
+        });
+      }
       return LedgerBrowser(
+        key: _browser,
+        initialFilter: initialFilter,
         repository: repo,
         entries: widget.entries,
         onChange: widget.onChange,
@@ -249,7 +289,32 @@ class LedgerScreenState extends State<LedgerScreen> {
         )
         .toList();
     final summary = LedgerSummary(filtered);
-    return ScreenContent(
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.depth != 0 ||
+            notification.metrics.axis != Axis.vertical ||
+            _visible >= filtered.length) {
+          return false;
+        }
+        final metrics = notification.metrics;
+        final nearBottom =
+            metrics.maxScrollExtent > 0 &&
+            metrics.extentAfter <= _loadMoreThreshold;
+        final scrollingDown =
+            (notification is ScrollUpdateNotification &&
+                (notification.scrollDelta ?? 0) > 0 &&
+                nearBottom) ||
+            (notification is OverscrollNotification &&
+                notification.overscroll > 0) ||
+            (notification is ScrollEndNotification && nearBottom);
+        if (scrollingDown) {
+          setState(
+            () => _visible = (_visible + _pageSize).clamp(0, filtered.length),
+          );
+        }
+        return false;
+      },
+      child: ScreenContent(
       title: 'Thu chi',
       description: 'Tiền mặt nhập tay · Ngân hàng tự cập nhật qua SePay.',
       actions: ActionRow(
@@ -400,6 +465,7 @@ class LedgerScreenState extends State<LedgerScreen> {
             ),
           ),
       ],
+      ),
     );
   }
 }
