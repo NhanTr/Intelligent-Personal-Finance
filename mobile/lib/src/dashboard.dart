@@ -8,6 +8,7 @@ import 'design.dart';
 import 'entry_amount.dart';
 import 'finance.dart';
 import 'risk_alerts.dart';
+import 'spending_drivers_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -447,6 +448,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         first: spendingCard,
         second: categoryCard,
       ),
+      if (displayEntries.isNotEmpty)
+        SpendingDriversCard(
+          repository: widget.repository,
+          entries: displayEntries,
+          through: _selected == null ? null : period.end,
+        ),
       if (recentCard != null)
         ResponsivePair(first: summaryCard, second: recentCard)
       else

@@ -1,0 +1,55 @@
+[
+  {
+    "id": "a",
+    "date": "2026-01-01",
+    "amount": 100000,
+    "note": "chuyển tiền"
+  },
+  {
+    "id": "b",
+    "date": "2026-02-01",
+    "amount": 95000,
+    "note": "chuyển tiền"
+  },
+  {
+    "id": "c",
+    "date": "2026-03-01",
+    "amount": 102000,
+    "note": "chuyển tiền"
+  },
+  {
+    "id": "d",
+    "date": "2026-04-01",
+    "amount": 97000,
+    "note": "chuyển tiền"
+  },
+  {
+    "id": "e",
+    "date": "2026-05-01",
+    "amount": 105000,
+    "note": "chuyển tiền"
+  },
+  {
+    "id": "f",
+    "date": "2026-06-01",
+    "amount": 60000,
+    "note": "GrabFood"
+  },
+  {
+    "id": "g",
+    "date": "2026-07-01",
+    "amount": 305000,
+    "note": "GrabFood"
+  },
+  {
+    "id": "i",
+    "date": "2026-07-02",
+    "amount": 60000
+  },
+  {
+    "id": "h",
+    "date": "2026-07-06",
+    "amount": 999000,
+    "note": "chuyển tiền"
+  }
+]

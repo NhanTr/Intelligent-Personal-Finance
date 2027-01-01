@@ -354,6 +354,7 @@ class ApiRepository implements AppRepository {
           );
           cursor = page['next_cursor'] as String?;
         } while (cursor != null);
+        _revisions[result] = revision;
         return result;
       } on RequestFailure catch (error) {
         if (error.status != 409 || attempt == 2) rethrow;
@@ -361,6 +362,13 @@ class ApiRepository implements AppRepository {
     }
     throw const RequestFailure('Danh sách đang thay đổi. Hãy tải lại.');
   }
+
+  final _revisions = Expando<String>();
+  String? revisionOf(List<Entry> entries) => _revisions[entries];
+
+  Future<Map<String, dynamic>> spendingDrivers(DateTime? through) async =>
+      _json(await _request('GET', '/stats/spending-drivers',
+          query: {if (through != null) 'as_of_date': apiDay(through)}));
 
   Future<Map<String, dynamic>> ledgerPage(Map<String, dynamic> query) async =>
       _json(await _request('GET', '/transactions', query: query));

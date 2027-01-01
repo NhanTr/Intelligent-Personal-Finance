@@ -88,6 +88,32 @@ def add(db, ident="tx", day="2026-11-09", amount=100, kind="expense", category="
             record.amount_vnd, record.category, int(record.is_internal_transfer), record.note))
 
 
+def test_month_drivers_snapshot_and_auth(db, client, headers):
+    url = "/stats/spending-drivers"
+    assert client.get(url).status_code == 401
+    for invalid in ("user_id=user_002", "as_of_date=2026-02-30", "as_of_date=0001-01-01"):
+        assert client.get(url + "?" + invalid, headers=headers).status_code == 422
+    add(db, "a", "2026-07-21", 100)
+    add(db, "b", "2026-08-21", 170)
+    add(db, "c", "2026-08-20", 45, category="shopping")
+    add(db, "old", "2026-07-22")
+    add(db, "other", "2026-08-21", user="user_002")
+    add(db, "income", "2026-08-21", kind="income", category="salary")
+    add(db, "transfer", "2026-08-21", transfer=True, category="transfer")
+    response = client.get(url+"?as_of_date=2027-01-01", headers=headers)
+    assert response.status_code == 200, response.text
+    schema(response, "SpendingDrivers")
+    assert response.headers["cache-control"] == "no-store"
+    body = response.json()
+    assert body["as_of_date"] == "2026-08-21"
+    assert body["summary"]["delta_vnd"] == sum(d["delta_vnd"] for d in body["drivers"]) == 115
+    assert sum(body["daily_totals"]["current"]) == 215
+    assert body["drivers"][0]["evidence"] == [{"service":None, "previous_ids":["a"], "current_ids":["b"]}]
+    assert body["revision"] == client.get("/transactions",headers=headers).json()["revision"]
+    add(db, "new", "2026-08-01", 10)
+    assert body["revision"] != client.get(url,headers=headers).json()["revision"]
+
+
 def load_duy(db):
     with (ROOT / "contracts/samples/http_stats_duy.csv").open(encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream):

@@ -30,6 +30,7 @@ from .models import (Category, CategoryList, ErrorResponse, Health, ID_PATTERN, 
                      LoginResult, Transaction, TransactionCreate, TransactionFilters,
                      TransactionPage, TransactionPatch, User)
 from .rate_limit import LoginLimiter
+from .spending_drivers import DriverFilters, SpendingDrivers, spending_drivers
 from .reporting import InvalidStatsPeriod, OwnedReports
 from .reporting_models import BudgetInput, BudgetResult, StatsFilters, StatsResult
 from .repository import CurrentUser, DuplicateTransaction, OwnedTransactions, public_user
@@ -309,6 +310,17 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
                            details=[{"field": "start_date", "message": str(exc)}]) from None
         response.headers["Cache-Control"] = "no-store"
         return result
+
+    @app.get("/stats/spending-drivers", response_model=SpendingDrivers, operation_id="getSpendingDrivers",
+             tags=["Statistics"], responses=input_errors, dependencies=[Depends(bearer)])
+    def explain_spending(owner: Annotated[CurrentUser, Depends(current_user)],
+                         filters: Annotated[DriverFilters, Query()], response: Response) -> SpendingDrivers:
+        response.headers["Cache-Control"] = "no-store"
+        try:
+            return spending_drivers(db, owner, app.state.clock.now(), filters.as_of_date)
+        except InvalidStatsPeriod as exc:
+            raise ApiError(422, "VALIDATION_ERROR", "Dữ liệu không hợp lệ.",
+                           details=[{"field": "as_of_date", "message": str(exc)}]) from None
 
     @app.get("/budget", response_model=BudgetResult, operation_id="getBudget", tags=["Budget"],
              responses=auth_errors, dependencies=[Depends(bearer)])
