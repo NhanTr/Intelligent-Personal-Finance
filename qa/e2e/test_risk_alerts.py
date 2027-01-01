@@ -81,17 +81,22 @@ def test_owner_reports_a_payment_and_gets_the_protection_steps(browser, demo, sh
     base, _ = demo
     page = sign_in(browser, base, width, height, theme)
     before = api(page, "/risk-alerts/summary")
-    assert before["critical_count"] == 1 and before["pending_confirmation_count"] == 2 and before["unread_count"] == 3
+    assert before["critical_count"] == 1 and before["pending_confirmation_count"] == 2 and before["unread_count"] == 4
+    # 20 million at night, the last late meal, the fifth payment in a row, and an ordinary dinner on the third day
+    # of the ledger: model v1.1.0 questions that one because it still knows little about this person.
+    unread = api(page, "/risk-alerts?status=UNREAD&limit=100")["items"]
+    assert sorted((item["amount_vnd"], item["risk_level"]) for item in unread) == [
+        (60_000, "MEDIUM"), (139_000, "MEDIUM"), (465_000, "HIGH"), (20_000_000, "CRITICAL")]
     page.wait_for_timeout(800)
     page.screenshot(path=shots / f"1-dashboard-{width}.png")
-    expect(page.get_by_role("tab" if width < 900 else "button", name=re.compile("3 cảnh báo chưa đọc"))).to_be_attached()
+    expect(page.get_by_role("tab" if width < 900 else "button", name=re.compile("4 cảnh báo chưa đọc"))).to_be_attached()
 
     button(page, "Xem chi tiết")
     expect(page.get_by_text(re.compile("Điểm rủi ro 70/100")).first).to_be_attached()
     expect(page.get_by_text(re.compile("trong khung giờ 00:00–05:00")).first).to_be_attached()
     page.wait_for_timeout(500)
     page.screenshot(path=shots / f"2-detail-{width}.png")
-    assert api(page, "/risk-alerts/summary")["unread_count"] == 2
+    assert api(page, "/risk-alerts/summary")["unread_count"] == 3
 
     button(page, "Không phải tôi")
     expect(page.get_by_text(re.compile("Sổ Mây không thể khóa tài khoản thay bạn")).first).to_be_attached()

@@ -83,6 +83,8 @@ khoản tăng đột biến cũng bị sót thật.
 - **"Khoản thật bị hỏi lại" không hẳn là báo nhầm:** người thật cũng có lúc chi bất thường, nhưng không có nhãn để biết.
 - Sự kiện được cài thêm theo định nghĩa của nhóm. 89% không phải là "độ chính xác trên người Việt".
 - Năm khoản chi đầu tiên của người mới không bao giờ bị hỏi, vì chưa biết thói quen.
+- Sổ mới mở dễ bị hỏi nhầm hơn: trên nhóm Sber dùng để phát triển, 8,5% khoản thật trong tuần đầu bị hỏi, so với 5,8% sau 60 ngày.
+  Bản demo F4.1 có một ví dụ: bữa tối 139.000 ₫ ở ngày thứ ba. Ba cách sửa đã thử không giảm tỷ lệ chung (vẫn 6,0%) nên chưa áp dụng.
 - KSMS không có giờ giao dịch, nên mô hình không dùng giờ. Một khoản nhỏ lúc 3 giờ sáng sẽ không bị hỏi.
 - `scripts/retrain.py` chưa huấn luyện lại được mô hình này từ phản hồi. Nó không còn tự thay mô hình đang dùng nếu mô hình đó học từ
   bộ dữ liệu khác.
