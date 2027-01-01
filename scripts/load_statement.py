@@ -305,8 +305,9 @@ def replay(target: Path, statement: Statement, lines, holder: str, labels, passw
         learning = person.call("GET", "/learning").json()
         person.call("DELETE", "/integrations/sepay", 204)
         # No bank is linked any more. An empty cash wallet keeps the app usable without asking to link one again.
+        # It opens with the statement: the app counts history from the latest opening of any wallet in use.
         cash = person.call("POST", "/wallets", json={"name": "Tiền mặt"}).json()["wallet_id"]
-        person.call("PUT", f"/wallets/{cash}/opening-balance", json={"amount_vnd": 0, "as_of": clock.value.isoformat()})
+        person.call("PUT", f"/wallets/{cash}/opening-balance", json={"amount_vnd": 0, "as_of": opened.isoformat()})
         person.call("PUT", "/onboarding", json={"tracking_mode": "cash", "dismissed": True})
     with db.connect() as conn:
         kept = {row[0]: row[1] for row in conn.execute("SELECT type,SUM(amount_vnd) FROM transactions GROUP BY type")}

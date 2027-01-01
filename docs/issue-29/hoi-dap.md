@@ -57,6 +57,7 @@ Trên sao kê thật, máy tự phân loại 45% khoản chi với đúng nội 
 Tỷ lệ đúng chỉ nói khi chủ sao kê đã điền nhãn: chạy `scripts/load_statement.py <sao kê> --measure` và đọc dòng "Tiền ra, báo cáo".
 **Nếu hỏi tiếp:** mở tài khoản minh chứng đã che tên, đối chiếu ngày, số tiền, mã giao dịch và số dư cuối với file sao kê gốc.
 **Lưu ý:** nạp ví được xếp vào Chuyển nội bộ theo quy ước nên không tính vào tỷ lệ đúng.
+**Nếu hỏi vì sao dự báo trên tài khoản này sai rất xa:** đúng là sai khoảng 19 lần. Sao kê có vài khoản chuyển lớn một lần, còn tiền tiêu qua ví không được theo dõi nên mấy tháng sau gần như không có chi tiêu để so. Dự báo cần sổ ghi đủ các nguồn tiền; tài khoản này chỉ dùng để kiểm phân loại.
 
 ### 11. Người dùng sửa nhầm thì sao?
 

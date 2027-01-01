@@ -118,6 +118,9 @@ def test_replay_learns_by_payee_and_ends_with_the_statement_balance(tmp_path, st
         saved = dict(conn.execute("SELECT amount_vnd,category FROM transactions WHERE type='expense'").fetchall())
         assert saved[70_000] == "housing" and saved[200_000] == saved[100_000] == "transfer"
         assert conn.execute("SELECT status,token_cipher FROM sepay_connections").fetchone() == ("disconnected", None)
+        # A wallet opened later would hide the whole statement from forecasts and their history.
+        opened = [row[0] for row in conn.execute("SELECT opening_at FROM wallets WHERE active=1")]
+        assert opened and max(opened) < conn.execute("SELECT MIN(timestamp) FROM transactions").fetchone()[0]
         everything = "\n".join(conn.iterdump())
     conn.close()
     assert loader.replaceable(target, loader.USER) and not re.search("BICH|TUAN|MAU|0900000001", everything)
