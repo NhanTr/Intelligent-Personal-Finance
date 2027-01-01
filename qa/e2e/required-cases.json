@@ -24,6 +24,7 @@
     "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[missing]",
     "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[corrupt]",
     "qa/e2e/test_flutter_regression.py::test_T24_T25_T27_T41_alert_details_and_feedback",
+    "qa/e2e/test_flutter_regression.py::test_spending_drivers_open_both_source_transactions",
     "qa/e2e/test_flutter_regression.py::test_T41_empty_alerts",
     "qa/e2e/test_flutter_regression.py::test_T26_T30_reject_stale_and_offline_feedback",
     "qa/e2e/test_flutter_regression.py::test_T28_missing_seed_csv",
