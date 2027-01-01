@@ -285,7 +285,7 @@ def replay(target: Path, statement: Statement, lines, holder: str, labels, passw
     from fastapi.testclient import TestClient
     from finance_api.app import create_app
     from finance_api.db import Database
-    from finance_api.ml_service import record_daily_forecasts
+    from finance_api.month_outlook import record_daily_outlooks
     from finance_api.security import hash_password
 
     db, clock, rows = Database(target), Clock(), statement.rows
@@ -321,7 +321,7 @@ def replay(target: Path, statement: Statement, lines, holder: str, labels, passw
                     if saved["needs_review"] or saved["category"] != category:
                         person.call("PATCH", path, json={"category": category, "is_internal_transfer": category == "transfer"})
             if day > days[-1] - timedelta(days=forecast_days):
-                record_daily_forecasts(db, app.state.ml_bundle, app.state.forecaster, clock.value, app.state.month_forecaster)
+                record_daily_outlooks(db, app.state.month_forecaster, clock.value)
         balance = person.call("GET", "/balances").json()["bank_vnd"]
         learning = person.call("GET", "/learning").json()
         person.call("DELETE", "/integrations/sepay", 204)
