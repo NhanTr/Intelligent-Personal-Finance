@@ -244,12 +244,12 @@ class _ForecastHistory extends StatelessWidget {
   }
 }
 
-enum _AlertGroup {
+enum AlertGroup {
   review('Cần xem'),
   monthly('Định kỳ'),
   done('Đã xem');
 
-  const _AlertGroup(this.label);
+  const AlertGroup(this.label);
   final String label;
 }
 
@@ -263,17 +263,24 @@ class AlertsScreen extends StatefulWidget {
   final List<Entry> entries;
 
   @override
-  State<AlertsScreen> createState() => _AlertsScreenState();
+  State<AlertsScreen> createState() => AlertsScreenState();
 }
 
-class _AlertsScreenState extends State<AlertsScreen> {
+class AlertsScreenState extends State<AlertsScreen> {
   AlertMode _mode = AlertMode.account;
   late Future<AlertBatch?> _request = widget.repository.alerts(_mode);
-  _AlertGroup _group = _AlertGroup.review;
+  AlertGroup _group = AlertGroup.review;
   String? _selection;
   bool _saving = false;
   bool _needsReload = false;
   final _deferred = <String>{};
+
+  void openGroup(AlertGroup group) {
+    setState(() {
+      _group = group;
+      _selection = null;
+    });
+  }
 
   void _reload(AlertMode mode) => setState(() {
     _mode = mode;
@@ -293,13 +300,13 @@ class _AlertsScreenState extends State<AlertsScreen> {
 
   void _message(String text) => showNotice(context, text);
 
-  _AlertGroup _groupOf(AlertSample item, String version) =>
+  AlertGroup _groupOf(AlertSample item, String version) =>
       widget.repository.feedback(item.id, version) != null ||
           item.group == 'known'
-      ? _AlertGroup.done
+      ? AlertGroup.done
       : item.group == 'recurring'
-      ? _AlertGroup.monthly
-      : _AlertGroup.review;
+      ? AlertGroup.monthly
+      : AlertGroup.review;
 
   Future<void> _answer(AlertBatch batch, String id, bool value) async {
     if (_saving || _needsReload) return;
@@ -363,7 +370,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
     final all = batch.items.toList()
       ..sort((a, b) => b.instant.compareTo(a.instant));
     final counts = {
-      for (final group in _AlertGroup.values)
+      for (final group in AlertGroup.values)
         group: all
             .where((item) => _groupOf(item, batch.version) == group)
             .length,
@@ -380,7 +387,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
         alerts.firstOrNull;
     final repository = widget.repository;
     final monthly =
-        _group == _AlertGroup.monthly && repository is ApiRepository;
+        _group == AlertGroup.monthly && repository is ApiRepository;
     return ScreenContent(
       title: 'Cảnh báo bất thường',
       description:
@@ -417,7 +424,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
             spacing: SomayGap.control,
             runSpacing: SomayGap.control,
             children: [
-              for (final group in _AlertGroup.values)
+              for (final group in AlertGroup.values)
                 ChoiceChip(
                   label: Text('${group.label} (${counts[group]})'),
                   selected: _group == group,
@@ -429,11 +436,12 @@ class _AlertsScreenState extends State<AlertsScreen> {
             ],
           ),
           Text(switch (_group) {
-            _AlertGroup.review =>
+            AlertGroup.review =>
               '${counts[_group]} giao dịch khác thói quen của bạn, trong ${batch.evaluated} giao dịch đã kiểm tra.',
-            _AlertGroup.monthly =>
+            AlertGroup.monthly =>
               '${counts[_group]} lần trả định kỳ có số tiền lớn nhưng đều đặn hằng tháng, nên không cần xem từng lần.',
-            _AlertGroup.done => 'Giao dịch bạn đã đánh giá, và giao dịch giống khoản bạn từng đánh dấu bình thường.',
+            AlertGroup.done =>
+              'Giao dịch bạn đã đánh giá, và giao dịch giống khoản bạn từng đánh dấu bình thường.',
           }),
           if (monthly)
             MonthlyBillsPanel(
@@ -446,7 +454,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
         if (!batch.unavailable && !monthly && selected == null)
           InformationPanel(
             title: 'Không có cảnh báo để xem',
-            message: _group == _AlertGroup.review
+            message: _group == AlertGroup.review
                 ? 'Không có giao dịch nào đang chờ bạn xem lại.'
                 : 'Nhóm này chưa có giao dịch nào.',
             icon: Icons.notifications_none_outlined,

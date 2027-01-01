@@ -71,6 +71,7 @@ class LedgerBrowser extends StatefulWidget {
     required this.edit,
     required this.remove,
     required this.unlink,
+    this.initialFilter,
     super.key,
   });
   final ApiRepository repository;
@@ -78,13 +79,30 @@ class LedgerBrowser extends StatefulWidget {
   final VoidCallback onChange;
   final Future<void> Function() add;
   final Future<void> Function(Entry) edit, remove, unlink;
+  final LedgerFilter? initialFilter;
   @override
-  State<LedgerBrowser> createState() => _LedgerBrowserState();
+  State<LedgerBrowser> createState() => LedgerBrowserState();
 }
 
-class _LedgerBrowserState extends State<LedgerBrowser> {
+class LedgerBrowserState extends State<LedgerBrowser> {
+  static const int _pageSize = 12;
+  static const double _loadMoreThreshold = 240;
   final _search = TextEditingController();
-  LedgerFilter _filter = LedgerFilter(period: ledgerMonth(ledgerToday()));
+  late LedgerFilter _filter =
+      widget.initialFilter?.copy() ??
+      LedgerFilter(period: ledgerMonth(ledgerToday()));
+
+  void applyFilter({Period? period, bool clearPeriod = false, String? review}) {
+    _debounce?.cancel();
+    _search.clear();
+    setState(() {
+      _filter = LedgerFilter(
+        period: clearPeriod ? null : period,
+        review: review,
+      );
+    });
+    _load();
+  }
   List<Entry> _rows = [];
   List<Map<String, dynamic>> _wallets = [], _custom = [];
   Map<String, dynamic> _summary = {};
@@ -167,7 +185,7 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
     try {
       final page = await widget.repository.ledgerPage({
         ...query,
-        'limit': '30',
+        'limit': '$_pageSize',
         if (more) 'cursor': _cursor,
         if (more) 'revision': _revision,
       });
@@ -436,6 +454,30 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
       ],
     ),
   );
+  bool _handleScroll(ScrollNotification notification) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    if (_cursor == null || _more || _loading || _error != null) {
+      return false;
+    }
+    final metrics = notification.metrics;
+    final nearBottom =
+        metrics.maxScrollExtent > 0 &&
+        metrics.extentAfter <= _loadMoreThreshold;
+    final scrollingDown =
+        (notification is ScrollUpdateNotification &&
+            (notification.scrollDelta ?? 0) > 0 &&
+            nearBottom) ||
+        (notification is OverscrollNotification &&
+            notification.overscroll > 0) ||
+        (notification is ScrollEndNotification && nearBottom);
+    if (scrollingDown) {
+      unawaited(_load(more: true));
+    }
+    return false;
+  }
+
   Widget _row(Entry e) {
     final palette = SomayColor.of(context);
     final label = e.note.isNotEmpty
@@ -462,7 +504,7 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
       onTap: () => _details(e),
       borderRadius: BorderRadius.circular(SomayRadius.control),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: SomayGap.control),
+        padding: const EdgeInsets.symmetric(vertical: 2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -474,7 +516,13 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
             ),
             const SizedBox(height: SomayGap.line),
             Text(
-              {_walletName(e.walletId), source}.join(' · '),
+              {
+                _walletName(e.walletId),
+                source,
+                if (!e.needsReview && status != null) status,
+              }.join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(color: palette.muted, fontSize: 13),
             ),
           ],
@@ -482,6 +530,7 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
       ),
     );
     final category = ActionChip(
+      visualDensity: VisualDensity.compact,
       avatar: Icon(
         e.needsReview
             ? Icons.help_outline
@@ -493,13 +542,13 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
       tooltip: 'Phân loại giao dịch',
       onPressed: _writing ? null : () => _classify(e),
     );
-    final note = status == null
+    final note = status == null || !e.needsReview
         ? null
         : Text(
             status,
             style: TextStyle(
               fontSize: 13,
-              color: e.needsReview ? palette.amber : palette.muted,
+              color: palette.amber,
             ),
           );
     final menu = PopupMenuButton<String>(
@@ -521,7 +570,7 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
       ],
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: SomayGap.control),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: LayoutBuilder(
         builder: (context, bounds) {
           final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -576,7 +625,9 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
   }
 
   @override
-  Widget build(BuildContext context) => ScreenContent(
+  Widget build(BuildContext context) => NotificationListener<ScrollNotification>(
+    onNotification: _handleScroll,
+    child: ScreenContent(
     title: 'Thu chi',
     description: 'Tìm giao dịch, chọn danh mục và xem tiền của bạn đi đâu.',
     actions: ActionRow(
@@ -869,8 +920,8 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
                   if (i == 0 || _rows[i].day != _rows[i - 1].day)
                     Padding(
                       padding: EdgeInsets.only(
-                        top: i == 0 ? 0 : SomayGap.section,
-                        bottom: SomayGap.control,
+                        top: i == 0 ? 0 : 14,
+                        bottom: 4,
                       ),
                       child: Text(
                         dateLabel(_rows[i].day),
@@ -886,12 +937,51 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
                 ],
                 if (_cursor != null) ...[
                   const SizedBox(height: SomayGap.field),
-                  OutlinedButton(
-                    onPressed: _more ? null : () => _load(more: true),
-                    child: Text(
-                      _more
-                          ? 'Đang tải…'
-                          : 'Xem thêm · Đang hiển thị ${_rows.length}/$_total',
+                  if (_more)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          SizedBox(width: 10),
+                          Text('Đang tải thêm…'),
+                        ],
+                      ),
+                    )
+                  else
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Cuộn xuống để tự tải thêm',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: SomayColor.of(context).muted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: SomayGap.control),
+                        OutlinedButton(
+                          onPressed: () => _load(more: true),
+                          child: Text(
+                            'Xem thêm · Đang hiển thị ${_rows.length}/$_total',
+                          ),
+                        ),
+                      ],
+                    ),
+                ] else if (_rows.length > _pageSize) ...[
+                  const SizedBox(height: SomayGap.field),
+                  Text(
+                    'Đã hiển thị tất cả $_total giao dịch',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: SomayColor.of(context).muted,
+                      fontSize: 12,
                     ),
                   ),
                 ],
@@ -900,6 +990,7 @@ class _LedgerBrowserState extends State<LedgerBrowser> {
           ),
       ],
     ],
+    ),
   );
 }
 

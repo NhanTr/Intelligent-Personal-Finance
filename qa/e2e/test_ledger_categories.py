@@ -42,8 +42,16 @@ def test_search_filter_classify_custom_category_and_rules(browser, tmp_path, mon
             expect(page.get_by_text('1.750.000 ₫',exact=True)).to_be_attached()
             fill(page,'Tìm giao dịch','ca phe')
             expect(page.get_by_text('35 giao dịch · Không tính chuyển nội bộ vào thu/chi',exact=True)).to_be_attached()
-            button('Xem thêm · Đang hiển thị 30/35')
-            expect(page.get_by_text(re.compile('^Cà phê sáng 034'))).to_be_attached()
+            expect(page.get_by_text('Xem thêm · Đang hiển thị 12/35',exact=True)).to_be_attached()
+            page.mouse.move(680, 500)
+            for _ in range(30):
+                if page.get_by_text('Đã hiển thị tất cả 35 giao dịch',exact=True).count():
+                    break
+                page.mouse.wheel(0, 900)
+                page.wait_for_timeout(300)
+            expect(page.get_by_text('Đã hiển thị tất cả 35 giao dịch',exact=True)).to_be_attached()
+            for i in range(35):
+                expect(page.get_by_text(re.compile(f'^Cà phê sáng {i:03}'))).to_have_count(1)
             button('Bộ lọc')
             fill(page,'Số tiền từ (VND)','60.000')
             fill(page,'Số tiền đến (VND)','50.000')
