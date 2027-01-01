@@ -45,12 +45,15 @@ def test_svm_preview_save_and_review(browser, tmp_path, monkeypatch):
             unknown=next(row for row in items if row['note']=='Nguyen Van A chuyen tien')
             assert unknown['needs_review']
             press(page.get_by_role('checkbox',name='Phân loại giao dịch Khác',exact=True))
-            candidate=page.get_by_role('checkbox',name='Sức khỏe',exact=True)
+            # Whatever the model offers for an unclear note, the offered choice must be the one that is saved.
+            offered=context.request.get(base+'/transactions/'+unknown['transaction_id']+'/classification').json()['candidates'][0]['category']
+            names={c['code']:c['label'] for c in context.request.get(base+'/categories').json()['items']}
+            candidate=page.get_by_role('checkbox',name=names[offered],exact=True)
             expect(candidate).to_be_visible()
             press(candidate)
             expect(page.get_by_text('Đã cập nhật phân loại.',exact=True).first).to_be_attached()
             confirmed=context.request.get(base+'/transactions/'+unknown['transaction_id']).json()
-            assert confirmed['classification_source']=='manual' and not confirmed['needs_review']
+            assert confirmed['category']==offered and confirmed['classification_source']=='manual' and not confirmed['needs_review']
             assert 'user_confirmed' in context.request.get(base+'/classification/feedback/export').text()
             assert not errors,errors
         except Exception:

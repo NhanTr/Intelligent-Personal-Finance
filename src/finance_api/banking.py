@@ -297,11 +297,13 @@ class Banking:
                         if prior:
                             raise BankingError(409, "SEPAY_TRANSACTION_CHANGED", "Giao dịch gốc SePay đã đổi mốc thời gian; cần đối soát.")
             # Batch the text inference before taking the SQLite write lock.
-            from .classification import decide, save_prediction
+            from .classification import decide, owner_names, save_prediction, understand
             model_results = {}
             if self.db.classifier:
+                with self.db.connect() as conn:
+                    names = owner_names(conn,connection['user_id'])
                 for kind in ('income','expense'):
-                    batch = [(i, item[3]) for i,item in enumerate(records) if item[2].type == kind]
+                    batch = [(i, understand(item[3],kind,names).model_text) for i,item in enumerate(records) if item[2].type == kind]
                     try:
                         predicted = self.db.classifier.predict_many([text for _,text in batch],kind)
                         model_results.update({i:r for (i,_),r in zip(batch,predicted)})
@@ -322,7 +324,8 @@ class Banking:
                         if any(existing[k] != getattr(tx, k) for k in ("timestamp", "type", "amount_vnd")):
                             raise BankingError(409, "SEPAY_TRANSACTION_CHANGED", "Giao dịch gốc SePay đã thay đổi; cần đối soát trước khi cập nhật.")
                         continue
-                    decision = decide(conn,connection['user_id'],content,tx.type,model_results.get(record_index))
+                    decision = decide(conn,connection['user_id'],content,tx.type,model_results.get(record_index),
+                                      names=owner_names(conn,connection['user_id']))
                     category, source, review, custom_id = (decision[k] for k in ('category','source','needs_review','custom_category_id'))
                     conn.execute("INSERT INTO transactions VALUES (?,?,?,?,?,?,?,?)", (connection["user_id"], tx.transaction_id, tx.timestamp, tx.type, tx.amount_vnd, category, int(category == "transfer"), None))
                     conn.execute("""INSERT INTO transaction_details(user_id,transaction_id,source,wallet_id,provider_transaction_id,

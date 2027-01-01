@@ -70,6 +70,7 @@ Future<Map<String, dynamic>?> chooseLedgerCategory(
   String kind, {
   String? transactionId,
   String content = '',
+  bool bank = false,
 }) => showLedgerSheet<Map<String, dynamic>>(
   context,
   _CategoryPicker(
@@ -77,6 +78,7 @@ Future<Map<String, dynamic>?> chooseLedgerCategory(
     kind: kind,
     transactionId: transactionId,
     content: content,
+    bank: bank,
   ),
 );
 
@@ -86,11 +88,15 @@ class _CategoryPicker extends StatefulWidget {
     required this.kind,
     this.transactionId,
     this.content = '',
+    this.bank = false,
   });
   final ApiRepository repo;
   final String kind;
   final String? transactionId;
   final String content;
+
+  /// Only a bank line can be the owner's own money moving; cash transfers link two wallets.
+  final bool bank;
   @override
   State<_CategoryPicker> createState() => _CategoryPickerState();
 }
@@ -162,7 +168,8 @@ class _CategoryPickerState extends State<_CategoryPicker> {
                         if (c['type'] == widget.kind && c['archived'] != true)
                           c,
                       for (final c in widget.repo.categories.entries)
-                        if (categoryMatches(c.key, widget.kind))
+                        if (categoryMatches(c.key, widget.kind) ||
+                            widget.bank && c.key == 'transfer')
                           <String, dynamic>{
                             'name': c.value,
                             'category': c.key,

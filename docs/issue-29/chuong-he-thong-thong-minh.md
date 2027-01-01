@@ -18,7 +18,8 @@ cắt giảm ở đâu để đạt mục tiêu tiết kiệm. Đây là bài to
 |---|---|---|---|
 | [Berka/PKDD'99](https://relational.fel.cvut.cz/dataset/Financial), ngân hàng Séc 1993–1998, ẩn danh | F3, đánh giá khoản định kỳ | 4.500 tài khoản, hơn một triệu giao dịch | Khác thời đại và quốc gia; không có nội dung giao dịch |
 | Người dùng mô phỏng | F3, F4 | F3: 700 người, gồm 200 người chỉ dùng để kiểm tra | Đều đặn hơn đời thật |
-| Câu giao dịch tiếng Việt do nhóm biên soạn | F1 | 1.440 câu từ 240 câu gốc | Chưa có người gán nhãn độc lập |
+| Câu giao dịch tiếng Việt do nhóm biên soạn | F1 | 2.220 câu từ 370 câu gốc | Chưa có người gán nhãn độc lập |
+| Một sao kê MB thật của thành viên, chỉ ở trên máy người đó | Kiểm tra F1, không huấn luyện | 543 giao dịch, chín tháng | Một người dùng; đã được xem khi thiết kế |
 
 Dữ liệu của người dùng ứng dụng không được dùng để huấn luyện mô hình chung. Bản sao Berka không ghi giấy phép, nên kho mã chỉ lưu nguồn, mã băm và kết quả tổng hợp.
 
@@ -27,8 +28,9 @@ Dữ liệu của người dùng ứng dụng không được dùng để huấn
 **Nhận diện khoản định kỳ.** Hai lần chi được nối thành một khoản khi cùng danh mục và nội dung, cách nhau 26–35 ngày và số tiền lệch không quá 25%. Ba lần, hoặc
 hai lần gần như bằng nhau, là đủ để tự nhận; ít hơn thì hỏi người dùng. Kết quả dùng chung cho tổng quan, dự báo, cảnh báo và tiết kiệm.
 
-**F1 – Phân loại.** Hệ thống xét theo thứ tự: quy tắc người dùng đặt, lựa chọn trước đây của họ cho cùng nội dung, rồi mới tới SVM. SVM chỉ tự gán khi vượt ngưỡng có
-độ chính xác từ 95% trên tập tinh chỉnh; ngược lại đưa ba gợi ý. Nếu những lần chọn trước mâu thuẫn, hệ thống hỏi lại.
+**F1 – Phân loại.** Hệ thống xét theo thứ tự: quy tắc người dùng đặt, lựa chọn trước đây của họ cho cùng người nhận hoặc cùng nội dung, dòng ngân hàng có mẫu cố định
+(nạp ví, rút tiền, phí), rồi mới tới SVM. SVM chỉ tự gán khi vượt ngưỡng có độ chính xác từ 95% lúc tinh chỉnh; ngược lại đưa ba gợi ý. Nếu những lần chọn trước mâu thuẫn, hoặc
+nội dung chỉ ghi "chuyển tiền", hệ thống hỏi lại.
 
 **F3 – Dự báo.** Gradient boosting theo phân vị, với 25 đặc trưng tính tương đối so với mức chi của chính người dùng, nhờ vậy một mô hình dùng được cho người chi ít lẫn
 người chi nhiều. Khoản định kỳ sắp đến hạn được tách riêng. Hai mô hình phân vị 10% và 90% tạo khoảng dự báo.
@@ -44,7 +46,7 @@ kỳ chưa trả, chia cho số ngày còn lại. Kế hoạch tiết kiệm đi
 
 | | Hệ thống lưu | Lần sau thay đổi |
 |---|---|---|
-| F1 | Gợi ý đã đưa ra và danh mục người dùng chọn | Tự chọn cho cùng nội dung |
+| F1 | Gợi ý đã đưa ra và danh mục người dùng chọn | Tự chọn cho cùng người nhận hoặc cùng nội dung |
 | F3 | Dự báo trước tuần đó và tổng chi thật sau 7 ngày | Từ 4 tuần: chọn cách sai ít hơn, thêm hệ số 0,6–1,6 nếu nó có ích |
 | F4 | "Cần xem xét" hoặc "bình thường"; "hằng tháng" hoặc "không phải" | Không hỏi lại khoản tương tự |
 
@@ -75,17 +77,21 @@ Từ 28 ngày, bản 3 tốt hơn cách lấy trung bình ở 94% số tài kho�
 
 ### 5.3. Phân loại
 
-Trên tập kiểm tra tự biên soạn (36 nhóm câu Chi), SVM đạt Macro-F1 0,69 so với 0,35 của quy tắc từ khóa; đáp án đúng nằm trong ba gợi ý ở 89% số câu. Mô hình chung chỉ tự gán 14%
-số câu Chi. Phần còn lại dựa vào trí nhớ của từng người.
+Trên tập kiểm tra tự biên soạn (61 nhóm câu Chi), SVM đạt Macro-F1 0,77 so với 0,32 của quy tắc từ khóa; đáp án đúng nằm trong ba gợi ý ở 92% số câu. Mô hình tự gán 51% số câu Chi
+và đúng 90% trong phần đó, thấp hơn mốc 95% đã nhắm khi tinh chỉnh. Bản trước chỉ tự gán 12%.
+
+Trên một sao kê ngân hàng thật gồm 363 khoản chi, bản trước chỉ tự phân loại được một khoản, và khoản đó sai. Bản này tự phân loại 45% với đúng nội dung SePay gửi, và 51% nếu có thêm
+tên người nhận. Phần lớn nhờ nhận ra mẫu nạp ví. Khoảng một nửa số khoản chi chỉ ghi "chuyển tiền" nên hệ thống hỏi thay vì đoán. Tỷ lệ đúng chưa công bố vì chưa có nhãn của chủ sao kê.
 
 ### 5.4. Tài khoản trình diễn
 
-Một người dùng mô phỏng ghi chi tiêu bốn tháng qua đúng API của ứng dụng. Tính tới 01/01/2027, tỷ lệ tự chọn danh mục là 79%, 97%, 94% và 92% theo từng tháng. Dự báo đưa ra trước mỗi
-tuần lệch 42%, lấy trung bình lệch 51%, và 9/12 tuần nằm trong khoảng. Người này dùng lời lẽ lặp lại, nên các số trên minh họa cơ chế học, không phải độ chính xác thực tế.
+Một người dùng mô phỏng ghi chi tiêu bốn tháng qua đúng API của ứng dụng. Tính tới 01/01/2027, tỷ lệ tự chọn danh mục là 96%, 94%, 97% và 98% theo từng tháng,
+với 6 lần phải sửa lại. Mô hình mới đã biết sẵn các câu phổ biến nên tỷ lệ gần như không tăng theo thời gian; phần học riêng thấy ở chỗ 21 lựa chọn của người này được dùng lại 58 lần.
+Dự báo đưa ra trước mỗi tuần lệch 35%, lấy trung bình lệch 41%, và 10/12 tuần nằm trong khoảng. Người này dùng lời lẽ lặp lại, nên các số trên minh họa cơ chế học, không phải độ chính xác thực tế.
 
 ### 5.5. Kiểm thử phần mềm
 
-Bản này có 652 test Python và 68 test Flutter, cùng các bài kiểm tra trên trình duyệt cho cả năm chức năng ở màn hình máy tính và điện thoại.
+Bản này có 873 test Python và 104 test Flutter, cùng các bài kiểm tra trên trình duyệt cho cả năm chức năng ở màn hình máy tính và điện thoại.
 
 Thời gian trả lời đo trên tài khoản trình diễn (430 giao dịch, 30 lần mỗi chức năng, một máy Windows): 95% số lần gợi ý danh mục dưới 32 ms, cảnh báo dưới 109 ms, dự báo dưới 298 ms.
 Số này chưa gồm thời gian vẽ màn hình.
@@ -115,7 +121,7 @@ không tự chuyển tiền, chặn hay xóa giao dịch.
 
 1. Trên tài khoản thật, tổng dự báo thấp hơn thực tế 51% do vài tuần chi rất lớn. Với 7–14 ngày lịch sử, dự báo chưa hơn việc đoán 0 đồng.
 2. Dữ liệu thật không phải của người Việt. Cần nhóm người dùng thử trong vài tháng để đo.
-3. F1 cần tập nhãn độc lập và nhiều câu giao dịch thật hơn.
+3. F1 cần tập nhãn độc lập và nhiều câu giao dịch thật hơn. SePay không gửi tên người nhận, nên khoảng một nửa khoản chi vẫn phải hỏi ở lần đầu.
 4. Khoản hằng tuần và hằng quý chưa được nhận diện.
 
 ## Nguồn

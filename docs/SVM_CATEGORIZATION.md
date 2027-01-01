@@ -1,57 +1,98 @@
-# Phân loại thu/chi bằng SVM — bản demo local
+# Phân loại thu/chi tự động
 
-## Kế hoạch và phạm vi đã triển khai
+Bản hiện tại: mô hình `svm-demo-v2`, bộ đọc nội dung ngân hàng `src/finance_ml/bank_text.py`, cập nhật 01/01/2027.
 
-Branch được tạo từ develop và tích hợp phiên bản danh mục 7a6d110 trước khi sửa mã.
-Hai bộ TF-IDF (word 1–2, char 3–5) + LinearSVC phân loại riêng Thu và Chi.
-Chọn C trong 0.1/1/10 bằng Macro-F1 validation. Mô hình F3/F4 giữ nguyên.
-Lựa chọn thủ công > quy tắc cá nhân > SVM. Quy tắc cá nhân mâu thuẫn cần xác nhận.
-Nếu thiếu/hỏng mô hình, dùng bộ quy tắc cũ; lỗi mô hình không chặn đồng bộ.
-Chỉ giao dịch mới tự được phân loại. Không tự cập nhật lịch sử hoặc chuyển nội bộ.
+## Cách quyết định
 
-Nhập tay: lựa chọn Tự phân loại, preview sau 400ms, bỏ kết quả đến muộn; server tính lại
-trên nội dung cuối cùng. Người dùng có thể chọn danh mục cụ thể bất cứ lúc nào.
-Thu chi: bấm danh mục để xem tối đa ba gợi ý và xác nhận/sửa. Danh mục cá nhân được
-hỗ trợ qua quy tắc và thao tác chọn của người dùng, không phải nhãn SVM mới.
+Với mỗi giao dịch mới, máy xét lần lượt và dừng ở bước đầu tiên có câu trả lời:
 
-## Dữ liệu và giới hạn
+| Bước | Căn cứ | Ví dụ |
+|---:|---|---|
+| 1 | Quy tắc người dùng đặt | Nội dung có `HIGHLANDS` → Ăn uống |
+| 2 | Lựa chọn cũ của họ cho **cùng người nhận** hoặc cùng nội dung; ba lần gần nhất phải giống nhau | Lần trước trả quán này là Ăn uống |
+| 3 | Dòng ngân hàng có mẫu cố định | Nạp ví, rút từ ví về, rút tiền mặt → Chuyển nội bộ; phí, lãi → Khác |
+| 4 | Mô hình SVM chung, chỉ khi vượt ngưỡng | `PHO SANG` → Ăn uống |
+| 5 | Hỏi người dùng, kèm tối đa ba gợi ý | `CHUYEN TIEN` tới một người lạ |
 
-`data/classification/demo.csv`: 1.440 biến thể từ 240 nội dung gốc biên soạn;
-120 hàng cho mỗi cặp chiều/danh mục (9 Chi, 3 Thu). Sáu biến thể cùng nhóm được
-giữ cùng train/validation/test 60/20/20, kiểm tra trùng văn bản đã chuẩn hóa.
-Đây là **dữ liệu mô phỏng được tác giả gán nhãn**, không phải 1.440 giao dịch thật
-độc lập hoặc một bộ sao kê được người dùng xác nhận. Không có đánh giá độc lập của
-người gán nhãn thứ hai. Các biến thể cùng nhóm tương quan; cần nêu số nhóm khi báo cáo.
+- Nội dung chỉ ghi "chuyển tiền" **không bao giờ** được tự áp dụng từ lần trước. Trước bản này, xác nhận một khoản "NGUYEN VAN A chuyen tien" là Ăn uống
+  làm mọi khoản cùng lời nhưng khác người nhận cũng tự thành Ăn uống.
+- Nạp ví và rút tiền mặt là tiền của chính người dùng đổi chỗ, chưa phải chi tiêu. Đây là quyết định của nhóm; ai muốn khác thì sửa một lần, lần sau máy theo.
+- Người nhận trùng tên chủ tài khoản chỉ được **gợi ý** Chuyển nội bộ và phải xác nhận lần đầu: trùng tên không chứng minh cùng chủ.
+- Cổng thanh toán (MoMo, VNPay, ZaloPay…) không được coi là một người nhận, vì sau một cổng có nhiều cửa hàng.
+- Tên người không được đưa cho mô hình. Bỏ dấu thì tên "Thương" giống hệt chữ "thưởng".
+- Khoản **tự nhập tay** không bao giờ bị tự xếp vào Chuyển nội bộ.
 
-Điều kiện tự gán theo nhãn: ít nhất 20 hàng validation được chấp nhận, precision >=95%,
-đồng thời vượt ngưỡng margin và gap đã chọn. Khác/nội dung thiếu luôn cần xác nhận.
-Điểm SVM là margin, không phải xác suất. Ngưỡng không được điều chỉnh từ kết quả test.
+Lựa chọn thủ công luôn thắng. Nếu thiếu hoặc hỏng mô hình, app dùng bộ quy tắc từ khóa cũ; lỗi mô hình không chặn đồng bộ. Chỉ giao dịch mới được tự phân loại, lịch sử giữ nguyên.
 
-Kết quả test giữ riêng (216 Chi/36 nhóm, 72 Thu/12 nhóm):
+Nhập tay: có lựa chọn Tự phân loại, xem trước sau 400 ms, bỏ kết quả đến muộn; máy chủ tính lại trên nội dung cuối cùng.
+Thu chi: bấm danh mục để xem lý do, tối đa ba gợi ý, rồi xác nhận hoặc sửa.
 
-| Chỉ số | Chi | Thu |
+**SePay không gửi tên người nhận.** [API v2](https://developer.sepay.vn/vi/sepay-api/v2/giao-dich/danh-sach) và
+[webhook](https://developer.sepay.vn/vi/sepay-webhooks/tich-hop-webhook) không có trường này; chỉ bản sao kê tải từ ngân hàng có. Vì vậy với SePay, bước 2
+chỉ giúp được khi tên nằm sẵn trong nội dung.
+
+## Mô hình chung: dữ liệu và kết quả
+
+Hai bộ TF-IDF (từ 1–2, ký tự 3–5) + LinearSVC phân loại riêng Thu và Chi; C chọn trong 0,1/1/10 bằng Macro-F1 trên validation.
+
+`data/classification/demo.csv`: 2.220 biến thể từ 370 nội dung gốc do nhóm soạn. So với v1 có thêm 130 tên cửa hàng kiểu Việt Nam (quán cơm, nhà thuốc, cây xăng…).
+Sáu biến thể cùng nhóm nằm chung một phần train/validation/test (60/20/20). Đây là **dữ liệu soạn và do tác giả gán nhãn**, không phải giao dịch thật. Không câu nào chép từ sao kê.
+
+Điều kiện tự gán theo nhãn: ít nhất 20 dòng và 8 nhóm câu được chấp nhận, đúng từ 95% trở lên, margin không âm. Ngưỡng chọn trên điểm chấm chéo theo nhóm của phần train cộng validation.
+Điểm SVM là margin, không phải xác suất. Tập test được chấm **một lần** sau khi chốt, không chỉnh lại theo kết quả.
+
+| Tập test (giữ riêng) | Chi v1 | Chi v2 | Thu v2 |
+|---|---:|---:|---:|
+| Số dòng / nhóm câu | 366 / 61 | 366 / 61 | 72 / 12 |
+| Macro-F1, câu người dùng gõ (216 dòng) | 0,694 | **0,809** | – |
+| Macro-F1, tên cửa hàng (150 dòng) | 0,532 | **0,734** | – |
+| Macro-F1 chung | – | 0,774 | 1,000 |
+| Đúng trong ba gợi ý | – | 92,3% | 100% |
+| Tự phân loại | 43/366 = 12% | **186/366 = 51%** | 41/72 |
+| Đúng trong phần tự phân loại | 43/43 | **167/186 = 89,8%** | 41/41 |
+
+**Phải nói rõ:** ngưỡng nhắm 95% nhưng trên test khoản chi chỉ đạt 89,8%, và v1 tuy ít tự làm hơn nhưng không sai trong phần nó tự làm. V2 tự làm được gấp bốn, đổi lại khoảng một phần mười bị sai.
+Ba gợi ý của Thu gồm đủ ba nhãn nên không có ý nghĩa phân biệt. Báo cáo đầy đủ: `artifacts/categorization/svm-demo-v2/report.json`.
+
+## Thử trên một sao kê thật
+
+Một sao kê MB chín tháng, 543 giao dịch (363 ra, 180 vào) của một thành viên, phát lại từng ngày qua đúng luồng đồng bộ. Sao kê chỉ nằm trên máy của người đó; kho mã chỉ có số tổng hợp dưới đây.
+
+| Khoản tiền ra được tự phân loại | Nội dung như SePay gửi | Thêm cột người nhận của sao kê |
 |---|---:|---:|
-| Macro-F1 SVM | 0,6943 | 1,0000 |
-| Macro-F1 quy tắc cũ | 0,3537 | 0,4127 |
-| Đúng trong top 3 | 88,89% | 100% |
-| Số hàng tự phân loại | 30/216 | 5/72 |
-| Precision trong phần tự phân loại | 30/30 | 5/5 |
+| Bản trước | 1/363 (và dòng đó sai) | 0/363 |
+| **Bản này, khi người dùng chưa dạy gì** | **162/363 = 45%** | **185/363 = 51%** |
+| Trong đó từ tháng 10 trở đi | 65/143 = 45% | 78/143 = 55% |
 
-Top 3 của Thu gồm đủ ba nhãn nên không phải thước đo phân biệt hữu ích cho riêng Thu.
-Coverage tự động còn thấp: 13,89% Chi và 6,94% Thu; phần còn lại cần xác nhận.
-100% trên tập con nhỏ này không phải bảo đảm chính xác thực tế. Báo cáo đầy đủ gồm
-precision/recall từng nhóm và confusion matrix ở `artifacts/categorization/svm-demo-v1/report.json`.
+- **Chưa có tỷ lệ đúng.** Cần chủ sao kê điền nhãn trước. Bảng trên chỉ cho biết máy tự làm bao nhiêu, không cho biết đúng bao nhiêu.
+- 162 dòng ở cột đầu đều nhờ mẫu cố định: 153 nạp ví, 5 rút tiền mặt, 4 phí. Chúng đúng theo quy ước đã chọn, nên phép đo **tách riêng** và không tính vào độ đúng.
+- Khoảng một nửa số khoản chi chỉ ghi "chuyển tiền". Không có người nhận thì không máy nào biết khoản đó là gì, nên app hỏi.
+- Lỗi đã biết: hai khoản ở một cửa hàng bán lẻ bị xếp nhầm vào Ăn uống. Nhóm không chỉnh mô hình theo riêng lỗi này.
+- Người thiết kế đã xem toàn bộ sao kê khi viết bộ đọc nội dung, và đây là một người dùng duy nhất. Kết quả này không thay cho [nhãn độc lập](issue-29/gan-nhan.md).
+
+### Dựng tài khoản minh chứng
+
+```powershell
+uv run python scripts/load_statement.py <SAO_KE.xlsx> --make-labels    # tạo data/private/nhan-sao-ke.csv để điền
+uv run python scripts/load_statement.py <SAO_KE.xlsx> --measure        # in số tổng hợp, không lưu gì
+uv run python scripts/load_statement.py <SAO_KE.xlsx> --reset --serve  # http://localhost:8510, minhchung / minhchung
+```
+
+Script dừng nếu tổng tiền hoặc bất kỳ số dư nào trên sao kê không khớp. Mặc định tên người hiện thành `CA NHAN 07` (cùng người cùng số), lời nhắn riêng bị bỏ,
+không nạp số điện thoại, số tài khoản, địa chỉ. Ngày giờ, số tiền, mã giao dịch và tên cửa hàng giữ nguyên để đối chiếu. `--show-names` hiện tên thật, không dùng khi trình bày.
+Nhãn đã điền được áp vào cuối mỗi ngày, như người dùng sửa buổi tối, nên lần dựng sau sẽ cho thấy máy học dần. Tài khoản này đã ngắt kết nối ngân hàng và có thêm một ví tiền mặt 0đ.
+Sao kê, tệp nhãn và cơ sở dữ liệu đều nằm trong thư mục Git bỏ qua.
 
 ## Chạy và cập nhật mô hình
 
 Model local được nạp một lần khi khởi động; không gọi LLM hay dịch vụ AI.
 `FINANCE_CLASSIFIER_ENABLED=0` tắt SVM; `FINANCE_CLASSIFIER_POINTER` chỉ định pointer
 do người vận hành quản lý. Không nạp joblib từ upload của người dùng.
-Bundle public demo v1 được commit để máy mới chạy được; thay phiên bản cần restart backend.
+Bundle public demo v1 và v2 được commit để máy mới chạy được; thay phiên bản cần restart backend.
 
 ```powershell
 .venv/Scripts/python.exe scripts/build_classification_corpus.py
-.venv/Scripts/python.exe scripts/train_categorization.py --version svm-demo-v2 --promote
+.venv/Scripts/python.exe scripts/train_categorization.py --version svm-demo-v3 --promote
 ```
 
 Chỉ thêm `--evaluate-test` cho lượt đánh giá đã chốt. Không ghi đè một phiên bản cũ.
@@ -68,6 +109,8 @@ và classification_feedback tham chiếu chủ tài khoản/giao dịch, cascade
 
 - POST `/classification/preview`: type income/expense, content tối đa 2.000 ký tự.
   Trả category/source/needs_review/model_version/dataset_kind/reason/candidates.
+  `reason` nói vì sao: past_choice, past_choice_party, different_past_choices, similar_past_choice, wallet_topup,
+  wallet_cashout, cash, bank_fee, bank_interest, own_name, unclear_purpose, personal_rule, conflicting_rules.
 - POST `/transactions`: classification_mode mặc định manual giữ client cũ; auto bỏ
   category, không gửi custom_category_id hoặc bật is_internal_transfer.
 - Transaction thêm classification_model_version; classification_source có svm;
