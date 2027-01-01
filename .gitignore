@@ -61,3 +61,4 @@ docs/.eda_sections.json
 artifacts/categorization/*
 !artifacts/categorization/active.json
 !artifacts/categorization/svm-demo-v1/
+!artifacts/categorization/svm-demo-v2/

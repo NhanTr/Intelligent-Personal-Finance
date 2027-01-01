@@ -247,6 +247,7 @@ class LedgerBrowserState extends State<LedgerBrowser> {
       kind,
       transactionId: entry.id,
       content: entry.bank ? (entry.providerContent ?? '') : entry.note,
+      bank: entry.bank,
     );
     if (selected == null || !mounted) return;
     setState(() => _writing = true);
@@ -266,7 +267,8 @@ class LedgerBrowserState extends State<LedgerBrowser> {
         context,
         'Đã cập nhật phân loại.',
         duration: const Duration(seconds: 8),
-        action: !entry.bank
+        // A rule files spending and income; moved money is remembered by itself.
+        action: !entry.bank || selected['category'] == 'transfer'
             ? null
             : SnackBarAction(
                 label: 'Ghi nhớ',

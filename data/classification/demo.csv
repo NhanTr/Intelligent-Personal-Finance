@@ -1439,3 +1439,783 @@ income_other-19-2,income_other-19,income,thu khoan con thieu,other,train,authore
 income_other-19-3,income_other-19,income,GD 123456789 thu khoản còn thiếu,other,train,authored_demo
 income_other-19-4,income_other-19,income,Nội dung: thu khoản còn thiếu,other,train,authored_demo
 income_other-19-5,income_other-19,income,thu khoản còn thiếu theo hóa đơn 987654321,other,train,authored_demo
+food-shop-00-0,food-shop-00,expense,Quán cơm Bình Dân,food,train,authored_demo
+food-shop-00-1,food-shop-00,expense,QUÁN CƠM BÌNH DÂN,food,train,authored_demo
+food-shop-00-2,food-shop-00,expense,quan com binh dan,food,train,authored_demo
+food-shop-00-3,food-shop-00,expense,quan com binh dan chi nhanh quan,food,train,authored_demo
+food-shop-00-4,food-shop-00,expense,Quán cơm Bình Dân 102,food,train,authored_demo
+food-shop-00-5,food-shop-00,expense,don hang quan com binh dan,food,train,authored_demo
+food-shop-01-0,food-shop-01,expense,Cơm niêu Sài Gòn,food,validation,authored_demo
+food-shop-01-1,food-shop-01,expense,CƠM NIÊU SÀI GÒN,food,validation,authored_demo
+food-shop-01-2,food-shop-01,expense,com nieu sai gon,food,validation,authored_demo
+food-shop-01-3,food-shop-01,expense,com nieu sai gon chi nhanh quan,food,validation,authored_demo
+food-shop-01-4,food-shop-01,expense,Cơm niêu Sài Gòn 102,food,validation,authored_demo
+food-shop-01-5,food-shop-01,expense,don hang com nieu sai gon,food,validation,authored_demo
+food-shop-02-0,food-shop-02,expense,Cơm gà xối mỡ Hai Lúa,food,train,authored_demo
+food-shop-02-1,food-shop-02,expense,CƠM GÀ XỐI MỠ HAI LÚA,food,train,authored_demo
+food-shop-02-2,food-shop-02,expense,com ga xoi mo hai lua,food,train,authored_demo
+food-shop-02-3,food-shop-02,expense,com ga xoi mo hai lua chi nhanh quan,food,train,authored_demo
+food-shop-02-4,food-shop-02,expense,Cơm gà xối mỡ Hai Lúa 102,food,train,authored_demo
+food-shop-02-5,food-shop-02,expense,don hang com ga xoi mo hai lua,food,train,authored_demo
+food-shop-03-0,food-shop-03,expense,Cơm chay An Lạc,food,train,authored_demo
+food-shop-03-1,food-shop-03,expense,CƠM CHAY AN LẠC,food,train,authored_demo
+food-shop-03-2,food-shop-03,expense,com chay an lac,food,train,authored_demo
+food-shop-03-3,food-shop-03,expense,com chay an lac chi nhanh quan,food,train,authored_demo
+food-shop-03-4,food-shop-03,expense,Cơm chay An Lạc 102,food,train,authored_demo
+food-shop-03-5,food-shop-03,expense,don hang com chay an lac,food,train,authored_demo
+food-shop-04-0,food-shop-04,expense,Phở Gia Truyền,food,test,authored_demo
+food-shop-04-1,food-shop-04,expense,PHỞ GIA TRUYỀN,food,test,authored_demo
+food-shop-04-2,food-shop-04,expense,pho gia truyen,food,test,authored_demo
+food-shop-04-3,food-shop-04,expense,pho gia truyen chi nhanh quan,food,test,authored_demo
+food-shop-04-4,food-shop-04,expense,Phở Gia Truyền 102,food,test,authored_demo
+food-shop-04-5,food-shop-04,expense,don hang pho gia truyen,food,test,authored_demo
+food-shop-05-0,food-shop-05,expense,Phở bò Nam Định,food,test,authored_demo
+food-shop-05-1,food-shop-05,expense,PHỞ BÒ NAM ĐỊNH,food,test,authored_demo
+food-shop-05-2,food-shop-05,expense,pho bo nam dinh,food,test,authored_demo
+food-shop-05-3,food-shop-05,expense,pho bo nam dinh chi nhanh quan,food,test,authored_demo
+food-shop-05-4,food-shop-05,expense,Phở bò Nam Định 102,food,test,authored_demo
+food-shop-05-5,food-shop-05,expense,don hang pho bo nam dinh,food,test,authored_demo
+food-shop-06-0,food-shop-06,expense,Bún bò Huế O Hoa,food,train,authored_demo
+food-shop-06-1,food-shop-06,expense,BÚN BÒ HUẾ O HOA,food,train,authored_demo
+food-shop-06-2,food-shop-06,expense,bun bo hue o hoa,food,train,authored_demo
+food-shop-06-3,food-shop-06,expense,bun bo hue o hoa chi nhanh quan,food,train,authored_demo
+food-shop-06-4,food-shop-06,expense,Bún bò Huế O Hoa 102,food,train,authored_demo
+food-shop-06-5,food-shop-06,expense,don hang bun bo hue o hoa,food,train,authored_demo
+food-shop-07-0,food-shop-07,expense,Bún đậu mắm tôm,food,test,authored_demo
+food-shop-07-1,food-shop-07,expense,BÚN ĐẬU MẮM TÔM,food,test,authored_demo
+food-shop-07-2,food-shop-07,expense,bun dau mam tom,food,test,authored_demo
+food-shop-07-3,food-shop-07,expense,bun dau mam tom chi nhanh quan,food,test,authored_demo
+food-shop-07-4,food-shop-07,expense,Bún đậu mắm tôm 102,food,test,authored_demo
+food-shop-07-5,food-shop-07,expense,don hang bun dau mam tom,food,test,authored_demo
+food-shop-08-0,food-shop-08,expense,Bánh mì Hòa Bình,food,test,authored_demo
+food-shop-08-1,food-shop-08,expense,BÁNH MÌ HÒA BÌNH,food,test,authored_demo
+food-shop-08-2,food-shop-08,expense,banh mi hoa binh,food,test,authored_demo
+food-shop-08-3,food-shop-08,expense,banh mi hoa binh chi nhanh quan,food,test,authored_demo
+food-shop-08-4,food-shop-08,expense,Bánh mì Hòa Bình 102,food,test,authored_demo
+food-shop-08-5,food-shop-08,expense,don hang banh mi hoa binh,food,test,authored_demo
+food-shop-09-0,food-shop-09,expense,Bánh ngọt ABC Bakery,food,train,authored_demo
+food-shop-09-1,food-shop-09,expense,BÁNH NGỌT ABC BAKERY,food,train,authored_demo
+food-shop-09-2,food-shop-09,expense,banh ngot abc bakery,food,train,authored_demo
+food-shop-09-3,food-shop-09,expense,banh ngot abc bakery chi nhanh quan,food,train,authored_demo
+food-shop-09-4,food-shop-09,expense,Bánh ngọt ABC Bakery 102,food,train,authored_demo
+food-shop-09-5,food-shop-09,expense,don hang banh ngot abc bakery,food,train,authored_demo
+food-shop-10-0,food-shop-10,expense,Bánh xèo miền Tây,food,validation,authored_demo
+food-shop-10-1,food-shop-10,expense,BÁNH XÈO MIỀN TÂY,food,validation,authored_demo
+food-shop-10-2,food-shop-10,expense,banh xeo mien tay,food,validation,authored_demo
+food-shop-10-3,food-shop-10,expense,banh xeo mien tay chi nhanh quan,food,validation,authored_demo
+food-shop-10-4,food-shop-10,expense,Bánh xèo miền Tây 102,food,validation,authored_demo
+food-shop-10-5,food-shop-10,expense,don hang banh xeo mien tay,food,validation,authored_demo
+food-shop-11-0,food-shop-11,expense,Bánh tráng trộn,food,train,authored_demo
+food-shop-11-1,food-shop-11,expense,BÁNH TRÁNG TRỘN,food,train,authored_demo
+food-shop-11-2,food-shop-11,expense,banh trang tron,food,train,authored_demo
+food-shop-11-3,food-shop-11,expense,banh trang tron chi nhanh quan,food,train,authored_demo
+food-shop-11-4,food-shop-11,expense,Bánh tráng trộn 102,food,train,authored_demo
+food-shop-11-5,food-shop-11,expense,don hang banh trang tron,food,train,authored_demo
+food-shop-12-0,food-shop-12,expense,Mì cay Hàn Quốc,food,test,authored_demo
+food-shop-12-1,food-shop-12,expense,MÌ CAY HÀN QUỐC,food,test,authored_demo
+food-shop-12-2,food-shop-12,expense,mi cay han quoc,food,test,authored_demo
+food-shop-12-3,food-shop-12,expense,mi cay han quoc chi nhanh quan,food,test,authored_demo
+food-shop-12-4,food-shop-12,expense,Mì cay Hàn Quốc 102,food,test,authored_demo
+food-shop-12-5,food-shop-12,expense,don hang mi cay han quoc,food,test,authored_demo
+food-shop-13-0,food-shop-13,expense,Mì Quảng Hội An,food,train,authored_demo
+food-shop-13-1,food-shop-13,expense,MÌ QUẢNG HỘI AN,food,train,authored_demo
+food-shop-13-2,food-shop-13,expense,mi quang hoi an,food,train,authored_demo
+food-shop-13-3,food-shop-13,expense,mi quang hoi an chi nhanh quan,food,train,authored_demo
+food-shop-13-4,food-shop-13,expense,Mì Quảng Hội An 102,food,train,authored_demo
+food-shop-13-5,food-shop-13,expense,don hang mi quang hoi an,food,train,authored_demo
+food-shop-14-0,food-shop-14,expense,Hủ tiếu Nam Vang,food,train,authored_demo
+food-shop-14-1,food-shop-14,expense,HỦ TIẾU NAM VANG,food,train,authored_demo
+food-shop-14-2,food-shop-14,expense,hu tieu nam vang,food,train,authored_demo
+food-shop-14-3,food-shop-14,expense,hu tieu nam vang chi nhanh quan,food,train,authored_demo
+food-shop-14-4,food-shop-14,expense,Hủ tiếu Nam Vang 102,food,train,authored_demo
+food-shop-14-5,food-shop-14,expense,don hang hu tieu nam vang,food,train,authored_demo
+food-shop-15-0,food-shop-15,expense,Lẩu nướng Hoàng Gia,food,train,authored_demo
+food-shop-15-1,food-shop-15,expense,LẨU NƯỚNG HOÀNG GIA,food,train,authored_demo
+food-shop-15-2,food-shop-15,expense,lau nuong hoang gia,food,train,authored_demo
+food-shop-15-3,food-shop-15,expense,lau nuong hoang gia chi nhanh quan,food,train,authored_demo
+food-shop-15-4,food-shop-15,expense,Lẩu nướng Hoàng Gia 102,food,train,authored_demo
+food-shop-15-5,food-shop-15,expense,don hang lau nuong hoang gia,food,train,authored_demo
+food-shop-16-0,food-shop-16,expense,Highlands Coffee,food,train,authored_demo
+food-shop-16-1,food-shop-16,expense,HIGHLANDS COFFEE,food,train,authored_demo
+food-shop-16-2,food-shop-16,expense,highlands coffee,food,train,authored_demo
+food-shop-16-3,food-shop-16,expense,highlands coffee chi nhanh quan,food,train,authored_demo
+food-shop-16-4,food-shop-16,expense,Highlands Coffee 102,food,train,authored_demo
+food-shop-16-5,food-shop-16,expense,don hang highlands coffee,food,train,authored_demo
+food-shop-17-0,food-shop-17,expense,The Coffee House,food,train,authored_demo
+food-shop-17-1,food-shop-17,expense,THE COFFEE HOUSE,food,train,authored_demo
+food-shop-17-2,food-shop-17,expense,the coffee house,food,train,authored_demo
+food-shop-17-3,food-shop-17,expense,the coffee house chi nhanh quan,food,train,authored_demo
+food-shop-17-4,food-shop-17,expense,The Coffee House 102,food,train,authored_demo
+food-shop-17-5,food-shop-17,expense,don hang the coffee house,food,train,authored_demo
+food-shop-18-0,food-shop-18,expense,Cà phê Muối,food,train,authored_demo
+food-shop-18-1,food-shop-18,expense,CÀ PHÊ MUỐI,food,train,authored_demo
+food-shop-18-2,food-shop-18,expense,ca phe muoi,food,train,authored_demo
+food-shop-18-3,food-shop-18,expense,ca phe muoi chi nhanh quan,food,train,authored_demo
+food-shop-18-4,food-shop-18,expense,Cà phê Muối 102,food,train,authored_demo
+food-shop-18-5,food-shop-18,expense,don hang ca phe muoi,food,train,authored_demo
+food-shop-19-0,food-shop-19,expense,Trà sữa Gong Cha,food,train,authored_demo
+food-shop-19-1,food-shop-19,expense,TRÀ SỮA GONG CHA,food,train,authored_demo
+food-shop-19-2,food-shop-19,expense,tra sua gong cha,food,train,authored_demo
+food-shop-19-3,food-shop-19,expense,tra sua gong cha chi nhanh quan,food,train,authored_demo
+food-shop-19-4,food-shop-19,expense,Trà sữa Gong Cha 102,food,train,authored_demo
+food-shop-19-5,food-shop-19,expense,don hang tra sua gong cha,food,train,authored_demo
+food-shop-20-0,food-shop-20,expense,Trà chanh Bụi Phố,food,validation,authored_demo
+food-shop-20-1,food-shop-20,expense,TRÀ CHANH BỤI PHỐ,food,validation,authored_demo
+food-shop-20-2,food-shop-20,expense,tra chanh bui pho,food,validation,authored_demo
+food-shop-20-3,food-shop-20,expense,tra chanh bui pho chi nhanh quan,food,validation,authored_demo
+food-shop-20-4,food-shop-20,expense,Trà chanh Bụi Phố 102,food,validation,authored_demo
+food-shop-20-5,food-shop-20,expense,don hang tra chanh bui pho,food,validation,authored_demo
+food-shop-21-0,food-shop-21,expense,Siêu thị Co.opmart,food,train,authored_demo
+food-shop-21-1,food-shop-21,expense,SIÊU THỊ CO.OPMART,food,train,authored_demo
+food-shop-21-2,food-shop-21,expense,sieu thi co opmart,food,train,authored_demo
+food-shop-21-3,food-shop-21,expense,sieu thi co opmart chi nhanh quan,food,train,authored_demo
+food-shop-21-4,food-shop-21,expense,Siêu thị Co.opmart 102,food,train,authored_demo
+food-shop-21-5,food-shop-21,expense,don hang sieu thi co opmart,food,train,authored_demo
+food-shop-22-0,food-shop-22,expense,Bách hóa thực phẩm sạch,food,train,authored_demo
+food-shop-22-1,food-shop-22,expense,BÁCH HÓA THỰC PHẨM SẠCH,food,train,authored_demo
+food-shop-22-2,food-shop-22,expense,bach hoa thuc pham sach,food,train,authored_demo
+food-shop-22-3,food-shop-22,expense,bach hoa thuc pham sach chi nhanh quan,food,train,authored_demo
+food-shop-22-4,food-shop-22,expense,Bách hóa thực phẩm sạch 102,food,train,authored_demo
+food-shop-22-5,food-shop-22,expense,don hang bach hoa thuc pham sach,food,train,authored_demo
+food-shop-23-0,food-shop-23,expense,WinMart siêu thị,food,validation,authored_demo
+food-shop-23-1,food-shop-23,expense,WINMART SIÊU THỊ,food,validation,authored_demo
+food-shop-23-2,food-shop-23,expense,winmart sieu thi,food,validation,authored_demo
+food-shop-23-3,food-shop-23,expense,winmart sieu thi chi nhanh quan,food,validation,authored_demo
+food-shop-23-4,food-shop-23,expense,WinMart siêu thị 102,food,validation,authored_demo
+food-shop-23-5,food-shop-23,expense,don hang winmart sieu thi,food,validation,authored_demo
+food-shop-24-0,food-shop-24,expense,Chè Thái Sầu Riêng,food,test,authored_demo
+food-shop-24-1,food-shop-24,expense,CHÈ THÁI SẦU RIÊNG,food,test,authored_demo
+food-shop-24-2,food-shop-24,expense,che thai sau rieng,food,test,authored_demo
+food-shop-24-3,food-shop-24,expense,che thai sau rieng chi nhanh quan,food,test,authored_demo
+food-shop-24-4,food-shop-24,expense,Chè Thái Sầu Riêng 102,food,test,authored_demo
+food-shop-24-5,food-shop-24,expense,don hang che thai sau rieng,food,test,authored_demo
+food-shop-25-0,food-shop-25,expense,Xôi gà Bà Chiểu,food,train,authored_demo
+food-shop-25-1,food-shop-25,expense,XÔI GÀ BÀ CHIỂU,food,train,authored_demo
+food-shop-25-2,food-shop-25,expense,xoi ga ba chieu,food,train,authored_demo
+food-shop-25-3,food-shop-25,expense,xoi ga ba chieu chi nhanh quan,food,train,authored_demo
+food-shop-25-4,food-shop-25,expense,Xôi gà Bà Chiểu 102,food,train,authored_demo
+food-shop-25-5,food-shop-25,expense,don hang xoi ga ba chieu,food,train,authored_demo
+food-shop-26-0,food-shop-26,expense,Ốc đêm Vĩnh Khánh,food,train,authored_demo
+food-shop-26-1,food-shop-26,expense,ỐC ĐÊM VĨNH KHÁNH,food,train,authored_demo
+food-shop-26-2,food-shop-26,expense,oc dem vinh khanh,food,train,authored_demo
+food-shop-26-3,food-shop-26,expense,oc dem vinh khanh chi nhanh quan,food,train,authored_demo
+food-shop-26-4,food-shop-26,expense,Ốc đêm Vĩnh Khánh 102,food,train,authored_demo
+food-shop-26-5,food-shop-26,expense,don hang oc dem vinh khanh,food,train,authored_demo
+food-shop-27-0,food-shop-27,expense,KFC gà rán,food,validation,authored_demo
+food-shop-27-1,food-shop-27,expense,KFC GÀ RÁN,food,validation,authored_demo
+food-shop-27-2,food-shop-27,expense,kfc ga ran,food,validation,authored_demo
+food-shop-27-3,food-shop-27,expense,kfc ga ran chi nhanh quan,food,validation,authored_demo
+food-shop-27-4,food-shop-27,expense,KFC gà rán 102,food,validation,authored_demo
+food-shop-27-5,food-shop-27,expense,don hang kfc ga ran,food,validation,authored_demo
+food-shop-28-0,food-shop-28,expense,Nhà hàng Hải Sản Biển Đông,food,train,authored_demo
+food-shop-28-1,food-shop-28,expense,NHÀ HÀNG HẢI SẢN BIỂN ĐÔNG,food,train,authored_demo
+food-shop-28-2,food-shop-28,expense,nha hang hai san bien dong,food,train,authored_demo
+food-shop-28-3,food-shop-28,expense,nha hang hai san bien dong chi nhanh quan,food,train,authored_demo
+food-shop-28-4,food-shop-28,expense,Nhà hàng Hải Sản Biển Đông 102,food,train,authored_demo
+food-shop-28-5,food-shop-28,expense,don hang nha hang hai san bien dong,food,train,authored_demo
+food-shop-29-0,food-shop-29,expense,Tiệm trà Coffee and Tea,food,train,authored_demo
+food-shop-29-1,food-shop-29,expense,TIỆM TRÀ COFFEE AND TEA,food,train,authored_demo
+food-shop-29-2,food-shop-29,expense,tiem tra coffee and tea,food,train,authored_demo
+food-shop-29-3,food-shop-29,expense,tiem tra coffee and tea chi nhanh quan,food,train,authored_demo
+food-shop-29-4,food-shop-29,expense,Tiệm trà Coffee and Tea 102,food,train,authored_demo
+food-shop-29-5,food-shop-29,expense,don hang tiem tra coffee and tea,food,train,authored_demo
+food-shop-30-0,food-shop-30,expense,Kem Tràng Tiền,food,train,authored_demo
+food-shop-30-1,food-shop-30,expense,KEM TRÀNG TIỀN,food,train,authored_demo
+food-shop-30-2,food-shop-30,expense,kem trang tien,food,train,authored_demo
+food-shop-30-3,food-shop-30,expense,kem trang tien chi nhanh quan,food,train,authored_demo
+food-shop-30-4,food-shop-30,expense,Kem Tràng Tiền 102,food,train,authored_demo
+food-shop-30-5,food-shop-30,expense,don hang kem trang tien,food,train,authored_demo
+food-shop-31-0,food-shop-31,expense,Gà nướng lu,food,test,authored_demo
+food-shop-31-1,food-shop-31,expense,GÀ NƯỚNG LU,food,test,authored_demo
+food-shop-31-2,food-shop-31,expense,ga nuong lu,food,test,authored_demo
+food-shop-31-3,food-shop-31,expense,ga nuong lu chi nhanh quan,food,test,authored_demo
+food-shop-31-4,food-shop-31,expense,Gà nướng lu 102,food,test,authored_demo
+food-shop-31-5,food-shop-31,expense,don hang ga nuong lu,food,test,authored_demo
+food-shop-32-0,food-shop-32,expense,Sinh tố nước ép trái cây,food,validation,authored_demo
+food-shop-32-1,food-shop-32,expense,SINH TỐ NƯỚC ÉP TRÁI CÂY,food,validation,authored_demo
+food-shop-32-2,food-shop-32,expense,sinh to nuoc ep trai cay,food,validation,authored_demo
+food-shop-32-3,food-shop-32,expense,sinh to nuoc ep trai cay chi nhanh quan,food,validation,authored_demo
+food-shop-32-4,food-shop-32,expense,Sinh tố nước ép trái cây 102,food,validation,authored_demo
+food-shop-32-5,food-shop-32,expense,don hang sinh to nuoc ep trai cay,food,validation,authored_demo
+food-shop-33-0,food-shop-33,expense,Cháo lòng Bà Út,food,validation,authored_demo
+food-shop-33-1,food-shop-33,expense,CHÁO LÒNG BÀ ÚT,food,validation,authored_demo
+food-shop-33-2,food-shop-33,expense,chao long ba ut,food,validation,authored_demo
+food-shop-33-3,food-shop-33,expense,chao long ba ut chi nhanh quan,food,validation,authored_demo
+food-shop-33-4,food-shop-33,expense,Cháo lòng Bà Út 102,food,validation,authored_demo
+food-shop-33-5,food-shop-33,expense,don hang chao long ba ut,food,validation,authored_demo
+transport-shop-00-0,transport-shop-00,expense,Petrolimex cửa hàng xăng dầu,transport,validation,authored_demo
+transport-shop-00-1,transport-shop-00,expense,PETROLIMEX CỬA HÀNG XĂNG DẦU,transport,validation,authored_demo
+transport-shop-00-2,transport-shop-00,expense,petrolimex cua hang xang dau,transport,validation,authored_demo
+transport-shop-00-3,transport-shop-00,expense,petrolimex cua hang xang dau chi nhanh quan,transport,validation,authored_demo
+transport-shop-00-4,transport-shop-00,expense,Petrolimex cửa hàng xăng dầu 102,transport,validation,authored_demo
+transport-shop-00-5,transport-shop-00,expense,don hang petrolimex cua hang xang dau,transport,validation,authored_demo
+transport-shop-01-0,transport-shop-01,expense,Xăng dầu PVOIL,transport,train,authored_demo
+transport-shop-01-1,transport-shop-01,expense,XĂNG DẦU PVOIL,transport,train,authored_demo
+transport-shop-01-2,transport-shop-01,expense,xang dau pvoil,transport,train,authored_demo
+transport-shop-01-3,transport-shop-01,expense,xang dau pvoil chi nhanh quan,transport,train,authored_demo
+transport-shop-01-4,transport-shop-01,expense,Xăng dầu PVOIL 102,transport,train,authored_demo
+transport-shop-01-5,transport-shop-01,expense,don hang xang dau pvoil,transport,train,authored_demo
+transport-shop-02-0,transport-shop-02,expense,Trạm xăng Comeco,transport,train,authored_demo
+transport-shop-02-1,transport-shop-02,expense,TRẠM XĂNG COMECO,transport,train,authored_demo
+transport-shop-02-2,transport-shop-02,expense,tram xang comeco,transport,train,authored_demo
+transport-shop-02-3,transport-shop-02,expense,tram xang comeco chi nhanh quan,transport,train,authored_demo
+transport-shop-02-4,transport-shop-02,expense,Trạm xăng Comeco 102,transport,train,authored_demo
+transport-shop-02-5,transport-shop-02,expense,don hang tram xang comeco,transport,train,authored_demo
+transport-shop-03-0,transport-shop-03,expense,Bến xe Miền Đông,transport,validation,authored_demo
+transport-shop-03-1,transport-shop-03,expense,BẾN XE MIỀN ĐÔNG,transport,validation,authored_demo
+transport-shop-03-2,transport-shop-03,expense,ben xe mien dong,transport,validation,authored_demo
+transport-shop-03-3,transport-shop-03,expense,ben xe mien dong chi nhanh quan,transport,validation,authored_demo
+transport-shop-03-4,transport-shop-03,expense,Bến xe Miền Đông 102,transport,validation,authored_demo
+transport-shop-03-5,transport-shop-03,expense,don hang ben xe mien dong,transport,validation,authored_demo
+transport-shop-04-0,transport-shop-04,expense,Garage ô tô Thành Đạt,transport,train,authored_demo
+transport-shop-04-1,transport-shop-04,expense,GARAGE Ô TÔ THÀNH ĐẠT,transport,train,authored_demo
+transport-shop-04-2,transport-shop-04,expense,garage o to thanh dat,transport,train,authored_demo
+transport-shop-04-3,transport-shop-04,expense,garage o to thanh dat chi nhanh quan,transport,train,authored_demo
+transport-shop-04-4,transport-shop-04,expense,Garage ô tô Thành Đạt 102,transport,train,authored_demo
+transport-shop-04-5,transport-shop-04,expense,don hang garage o to thanh dat,transport,train,authored_demo
+transport-shop-05-0,transport-shop-05,expense,Sửa xe máy Honda Head,transport,train,authored_demo
+transport-shop-05-1,transport-shop-05,expense,SỬA XE MÁY HONDA HEAD,transport,train,authored_demo
+transport-shop-05-2,transport-shop-05,expense,sua xe may honda head,transport,train,authored_demo
+transport-shop-05-3,transport-shop-05,expense,sua xe may honda head chi nhanh quan,transport,train,authored_demo
+transport-shop-05-4,transport-shop-05,expense,Sửa xe máy Honda Head 102,transport,train,authored_demo
+transport-shop-05-5,transport-shop-05,expense,don hang sua xe may honda head,transport,train,authored_demo
+transport-shop-06-0,transport-shop-06,expense,Bãi giữ xe Bến Thành,transport,validation,authored_demo
+transport-shop-06-1,transport-shop-06,expense,BÃI GIỮ XE BẾN THÀNH,transport,validation,authored_demo
+transport-shop-06-2,transport-shop-06,expense,bai giu xe ben thanh,transport,validation,authored_demo
+transport-shop-06-3,transport-shop-06,expense,bai giu xe ben thanh chi nhanh quan,transport,validation,authored_demo
+transport-shop-06-4,transport-shop-06,expense,Bãi giữ xe Bến Thành 102,transport,validation,authored_demo
+transport-shop-06-5,transport-shop-06,expense,don hang bai giu xe ben thanh,transport,validation,authored_demo
+transport-shop-07-0,transport-shop-07,expense,Grab chuyến xe,transport,train,authored_demo
+transport-shop-07-1,transport-shop-07,expense,GRAB CHUYẾN XE,transport,train,authored_demo
+transport-shop-07-2,transport-shop-07,expense,grab chuyen xe,transport,train,authored_demo
+transport-shop-07-3,transport-shop-07,expense,grab chuyen xe chi nhanh quan,transport,train,authored_demo
+transport-shop-07-4,transport-shop-07,expense,Grab chuyến xe 102,transport,train,authored_demo
+transport-shop-07-5,transport-shop-07,expense,don hang grab chuyen xe,transport,train,authored_demo
+transport-shop-08-0,transport-shop-08,expense,Be Group chuyến xe,transport,test,authored_demo
+transport-shop-08-1,transport-shop-08,expense,BE GROUP CHUYẾN XE,transport,test,authored_demo
+transport-shop-08-2,transport-shop-08,expense,be group chuyen xe,transport,test,authored_demo
+transport-shop-08-3,transport-shop-08,expense,be group chuyen xe chi nhanh quan,transport,test,authored_demo
+transport-shop-08-4,transport-shop-08,expense,Be Group chuyến xe 102,transport,test,authored_demo
+transport-shop-08-5,transport-shop-08,expense,don hang be group chuyen xe,transport,test,authored_demo
+transport-shop-09-0,transport-shop-09,expense,Taxi Mai Linh,transport,test,authored_demo
+transport-shop-09-1,transport-shop-09,expense,TAXI MAI LINH,transport,test,authored_demo
+transport-shop-09-2,transport-shop-09,expense,taxi mai linh,transport,test,authored_demo
+transport-shop-09-3,transport-shop-09,expense,taxi mai linh chi nhanh quan,transport,test,authored_demo
+transport-shop-09-4,transport-shop-09,expense,Taxi Mai Linh 102,transport,test,authored_demo
+transport-shop-09-5,transport-shop-09,expense,don hang taxi mai linh,transport,test,authored_demo
+transport-shop-10-0,transport-shop-10,expense,Taxi Vinasun,transport,train,authored_demo
+transport-shop-10-1,transport-shop-10,expense,TAXI VINASUN,transport,train,authored_demo
+transport-shop-10-2,transport-shop-10,expense,taxi vinasun,transport,train,authored_demo
+transport-shop-10-3,transport-shop-10,expense,taxi vinasun chi nhanh quan,transport,train,authored_demo
+transport-shop-10-4,transport-shop-10,expense,Taxi Vinasun 102,transport,train,authored_demo
+transport-shop-10-5,transport-shop-10,expense,don hang taxi vinasun,transport,train,authored_demo
+transport-shop-11-0,transport-shop-11,expense,Xe khách Phương Trang Futa,transport,train,authored_demo
+transport-shop-11-1,transport-shop-11,expense,XE KHÁCH PHƯƠNG TRANG FUTA,transport,train,authored_demo
+transport-shop-11-2,transport-shop-11,expense,xe khach phuong trang futa,transport,train,authored_demo
+transport-shop-11-3,transport-shop-11,expense,xe khach phuong trang futa chi nhanh quan,transport,train,authored_demo
+transport-shop-11-4,transport-shop-11,expense,Xe khách Phương Trang Futa 102,transport,train,authored_demo
+transport-shop-11-5,transport-shop-11,expense,don hang xe khach phuong trang futa,transport,train,authored_demo
+transport-shop-12-0,transport-shop-12,expense,Đường sắt Việt Nam vé tàu,transport,train,authored_demo
+transport-shop-12-1,transport-shop-12,expense,ĐƯỜNG SẮT VIỆT NAM VÉ TÀU,transport,train,authored_demo
+transport-shop-12-2,transport-shop-12,expense,duong sat viet nam ve tau,transport,train,authored_demo
+transport-shop-12-3,transport-shop-12,expense,duong sat viet nam ve tau chi nhanh quan,transport,train,authored_demo
+transport-shop-12-4,transport-shop-12,expense,Đường sắt Việt Nam vé tàu 102,transport,train,authored_demo
+transport-shop-12-5,transport-shop-12,expense,don hang duong sat viet nam ve tau,transport,train,authored_demo
+transport-shop-13-0,transport-shop-13,expense,Vietjet Air vé máy bay,transport,test,authored_demo
+transport-shop-13-1,transport-shop-13,expense,VIETJET AIR VÉ MÁY BAY,transport,test,authored_demo
+transport-shop-13-2,transport-shop-13,expense,vietjet air ve may bay,transport,test,authored_demo
+transport-shop-13-3,transport-shop-13,expense,vietjet air ve may bay chi nhanh quan,transport,test,authored_demo
+transport-shop-13-4,transport-shop-13,expense,Vietjet Air vé máy bay 102,transport,test,authored_demo
+transport-shop-13-5,transport-shop-13,expense,don hang vietjet air ve may bay,transport,test,authored_demo
+transport-shop-14-0,transport-shop-14,expense,Trạm thu phí VETC,transport,train,authored_demo
+transport-shop-14-1,transport-shop-14,expense,TRẠM THU PHÍ VETC,transport,train,authored_demo
+transport-shop-14-2,transport-shop-14,expense,tram thu phi vetc,transport,train,authored_demo
+transport-shop-14-3,transport-shop-14,expense,tram thu phi vetc chi nhanh quan,transport,train,authored_demo
+transport-shop-14-4,transport-shop-14,expense,Trạm thu phí VETC 102,transport,train,authored_demo
+transport-shop-14-5,transport-shop-14,expense,don hang tram thu phi vetc,transport,train,authored_demo
+transport-shop-15-0,transport-shop-15,expense,Rửa xe Minh Phát,transport,train,authored_demo
+transport-shop-15-1,transport-shop-15,expense,RỬA XE MINH PHÁT,transport,train,authored_demo
+transport-shop-15-2,transport-shop-15,expense,rua xe minh phat,transport,train,authored_demo
+transport-shop-15-3,transport-shop-15,expense,rua xe minh phat chi nhanh quan,transport,train,authored_demo
+transport-shop-15-4,transport-shop-15,expense,Rửa xe Minh Phát 102,transport,train,authored_demo
+transport-shop-15-5,transport-shop-15,expense,don hang rua xe minh phat,transport,train,authored_demo
+housing-shop-00-0,housing-shop-00,expense,Nhà trọ Hòa Bình,housing,train,authored_demo
+housing-shop-00-1,housing-shop-00,expense,NHÀ TRỌ HÒA BÌNH,housing,train,authored_demo
+housing-shop-00-2,housing-shop-00,expense,nha tro hoa binh,housing,train,authored_demo
+housing-shop-00-3,housing-shop-00,expense,nha tro hoa binh chi nhanh quan,housing,train,authored_demo
+housing-shop-00-4,housing-shop-00,expense,Nhà trọ Hòa Bình 102,housing,train,authored_demo
+housing-shop-00-5,housing-shop-00,expense,don hang nha tro hoa binh,housing,train,authored_demo
+housing-shop-01-0,housing-shop-01,expense,Ban quản lý chung cư,housing,train,authored_demo
+housing-shop-01-1,housing-shop-01,expense,BAN QUẢN LÝ CHUNG CƯ,housing,train,authored_demo
+housing-shop-01-2,housing-shop-01,expense,ban quan ly chung cu,housing,train,authored_demo
+housing-shop-01-3,housing-shop-01,expense,ban quan ly chung cu chi nhanh quan,housing,train,authored_demo
+housing-shop-01-4,housing-shop-01,expense,Ban quản lý chung cư 102,housing,train,authored_demo
+housing-shop-01-5,housing-shop-01,expense,don hang ban quan ly chung cu,housing,train,authored_demo
+housing-shop-02-0,housing-shop-02,expense,Ký túc xá Đại học Quốc gia,housing,train,authored_demo
+housing-shop-02-1,housing-shop-02,expense,KÝ TÚC XÁ ĐẠI HỌC QUỐC GIA,housing,train,authored_demo
+housing-shop-02-2,housing-shop-02,expense,ky tuc xa dai hoc quoc gia,housing,train,authored_demo
+housing-shop-02-3,housing-shop-02,expense,ky tuc xa dai hoc quoc gia chi nhanh quan,housing,train,authored_demo
+housing-shop-02-4,housing-shop-02,expense,Ký túc xá Đại học Quốc gia 102,housing,train,authored_demo
+housing-shop-02-5,housing-shop-02,expense,don hang ky tuc xa dai hoc quoc gia,housing,train,authored_demo
+housing-shop-03-0,housing-shop-03,expense,Căn hộ dịch vụ cho thuê,housing,validation,authored_demo
+housing-shop-03-1,housing-shop-03,expense,CĂN HỘ DỊCH VỤ CHO THUÊ,housing,validation,authored_demo
+housing-shop-03-2,housing-shop-03,expense,can ho dich vu cho thue,housing,validation,authored_demo
+housing-shop-03-3,housing-shop-03,expense,can ho dich vu cho thue chi nhanh quan,housing,validation,authored_demo
+housing-shop-03-4,housing-shop-03,expense,Căn hộ dịch vụ cho thuê 102,housing,validation,authored_demo
+housing-shop-03-5,housing-shop-03,expense,don hang can ho dich vu cho thue,housing,validation,authored_demo
+housing-shop-04-0,housing-shop-04,expense,Vật liệu xây dựng Tân Phú,housing,validation,authored_demo
+housing-shop-04-1,housing-shop-04,expense,VẬT LIỆU XÂY DỰNG TÂN PHÚ,housing,validation,authored_demo
+housing-shop-04-2,housing-shop-04,expense,vat lieu xay dung tan phu,housing,validation,authored_demo
+housing-shop-04-3,housing-shop-04,expense,vat lieu xay dung tan phu chi nhanh quan,housing,validation,authored_demo
+housing-shop-04-4,housing-shop-04,expense,Vật liệu xây dựng Tân Phú 102,housing,validation,authored_demo
+housing-shop-04-5,housing-shop-04,expense,don hang vat lieu xay dung tan phu,housing,validation,authored_demo
+housing-shop-05-0,housing-shop-05,expense,Sửa chữa điện nước nhà ở,housing,train,authored_demo
+housing-shop-05-1,housing-shop-05,expense,SỬA CHỮA ĐIỆN NƯỚC NHÀ Ở,housing,train,authored_demo
+housing-shop-05-2,housing-shop-05,expense,sua chua dien nuoc nha o,housing,train,authored_demo
+housing-shop-05-3,housing-shop-05,expense,sua chua dien nuoc nha o chi nhanh quan,housing,train,authored_demo
+housing-shop-05-4,housing-shop-05,expense,Sửa chữa điện nước nhà ở 102,housing,train,authored_demo
+housing-shop-05-5,housing-shop-05,expense,don hang sua chua dien nuoc nha o,housing,train,authored_demo
+housing-shop-06-0,housing-shop-06,expense,Phòng trọ sinh viên,housing,test,authored_demo
+housing-shop-06-1,housing-shop-06,expense,PHÒNG TRỌ SINH VIÊN,housing,test,authored_demo
+housing-shop-06-2,housing-shop-06,expense,phong tro sinh vien,housing,test,authored_demo
+housing-shop-06-3,housing-shop-06,expense,phong tro sinh vien chi nhanh quan,housing,test,authored_demo
+housing-shop-06-4,housing-shop-06,expense,Phòng trọ sinh viên 102,housing,test,authored_demo
+housing-shop-06-5,housing-shop-06,expense,don hang phong tro sinh vien,housing,test,authored_demo
+housing-shop-07-0,housing-shop-07,expense,Quản lý tòa nhà Savills,housing,test,authored_demo
+housing-shop-07-1,housing-shop-07,expense,QUẢN LÝ TÒA NHÀ SAVILLS,housing,test,authored_demo
+housing-shop-07-2,housing-shop-07,expense,quan ly toa nha savills,housing,test,authored_demo
+housing-shop-07-3,housing-shop-07,expense,quan ly toa nha savills chi nhanh quan,housing,test,authored_demo
+housing-shop-07-4,housing-shop-07,expense,Quản lý tòa nhà Savills 102,housing,test,authored_demo
+housing-shop-07-5,housing-shop-07,expense,don hang quan ly toa nha savills,housing,test,authored_demo
+utilities-shop-00-0,utilities-shop-00,expense,Điện lực EVN HCMC,utilities,train,authored_demo
+utilities-shop-00-1,utilities-shop-00,expense,ĐIỆN LỰC EVN HCMC,utilities,train,authored_demo
+utilities-shop-00-2,utilities-shop-00,expense,dien luc evn hcmc,utilities,train,authored_demo
+utilities-shop-00-3,utilities-shop-00,expense,dien luc evn hcmc chi nhanh quan,utilities,train,authored_demo
+utilities-shop-00-4,utilities-shop-00,expense,Điện lực EVN HCMC 102,utilities,train,authored_demo
+utilities-shop-00-5,utilities-shop-00,expense,don hang dien luc evn hcmc,utilities,train,authored_demo
+utilities-shop-01-0,utilities-shop-01,expense,Cấp nước Sawaco,utilities,train,authored_demo
+utilities-shop-01-1,utilities-shop-01,expense,CẤP NƯỚC SAWACO,utilities,train,authored_demo
+utilities-shop-01-2,utilities-shop-01,expense,cap nuoc sawaco,utilities,train,authored_demo
+utilities-shop-01-3,utilities-shop-01,expense,cap nuoc sawaco chi nhanh quan,utilities,train,authored_demo
+utilities-shop-01-4,utilities-shop-01,expense,Cấp nước Sawaco 102,utilities,train,authored_demo
+utilities-shop-01-5,utilities-shop-01,expense,don hang cap nuoc sawaco,utilities,train,authored_demo
+utilities-shop-02-0,utilities-shop-02,expense,Viễn thông FPT Telecom internet,utilities,train,authored_demo
+utilities-shop-02-1,utilities-shop-02,expense,VIỄN THÔNG FPT TELECOM INTERNET,utilities,train,authored_demo
+utilities-shop-02-2,utilities-shop-02,expense,vien thong fpt telecom internet,utilities,train,authored_demo
+utilities-shop-02-3,utilities-shop-02,expense,vien thong fpt telecom internet chi nhanh quan,utilities,train,authored_demo
+utilities-shop-02-4,utilities-shop-02,expense,Viễn thông FPT Telecom internet 102,utilities,train,authored_demo
+utilities-shop-02-5,utilities-shop-02,expense,don hang vien thong fpt telecom internet,utilities,train,authored_demo
+utilities-shop-03-0,utilities-shop-03,expense,Viettel Telecom cước di động,utilities,validation,authored_demo
+utilities-shop-03-1,utilities-shop-03,expense,VIETTEL TELECOM CƯỚC DI ĐỘNG,utilities,validation,authored_demo
+utilities-shop-03-2,utilities-shop-03,expense,viettel telecom cuoc di dong,utilities,validation,authored_demo
+utilities-shop-03-3,utilities-shop-03,expense,viettel telecom cuoc di dong chi nhanh quan,utilities,validation,authored_demo
+utilities-shop-03-4,utilities-shop-03,expense,Viettel Telecom cước di động 102,utilities,validation,authored_demo
+utilities-shop-03-5,utilities-shop-03,expense,don hang viettel telecom cuoc di dong,utilities,validation,authored_demo
+utilities-shop-04-0,utilities-shop-04,expense,VNPT Vinaphone,utilities,validation,authored_demo
+utilities-shop-04-1,utilities-shop-04,expense,VNPT VINAPHONE,utilities,validation,authored_demo
+utilities-shop-04-2,utilities-shop-04,expense,vnpt vinaphone,utilities,validation,authored_demo
+utilities-shop-04-3,utilities-shop-04,expense,vnpt vinaphone chi nhanh quan,utilities,validation,authored_demo
+utilities-shop-04-4,utilities-shop-04,expense,VNPT Vinaphone 102,utilities,validation,authored_demo
+utilities-shop-04-5,utilities-shop-04,expense,don hang vnpt vinaphone,utilities,validation,authored_demo
+utilities-shop-05-0,utilities-shop-05,expense,Mobifone trả sau,utilities,train,authored_demo
+utilities-shop-05-1,utilities-shop-05,expense,MOBIFONE TRẢ SAU,utilities,train,authored_demo
+utilities-shop-05-2,utilities-shop-05,expense,mobifone tra sau,utilities,train,authored_demo
+utilities-shop-05-3,utilities-shop-05,expense,mobifone tra sau chi nhanh quan,utilities,train,authored_demo
+utilities-shop-05-4,utilities-shop-05,expense,Mobifone trả sau 102,utilities,train,authored_demo
+utilities-shop-05-5,utilities-shop-05,expense,don hang mobifone tra sau,utilities,train,authored_demo
+utilities-shop-06-0,utilities-shop-06,expense,Gas Petrolimex đổi bình,utilities,test,authored_demo
+utilities-shop-06-1,utilities-shop-06,expense,GAS PETROLIMEX ĐỔI BÌNH,utilities,test,authored_demo
+utilities-shop-06-2,utilities-shop-06,expense,gas petrolimex doi binh,utilities,test,authored_demo
+utilities-shop-06-3,utilities-shop-06,expense,gas petrolimex doi binh chi nhanh quan,utilities,test,authored_demo
+utilities-shop-06-4,utilities-shop-06,expense,Gas Petrolimex đổi bình 102,utilities,test,authored_demo
+utilities-shop-06-5,utilities-shop-06,expense,don hang gas petrolimex doi binh,utilities,test,authored_demo
+utilities-shop-07-0,utilities-shop-07,expense,Truyền hình cáp SCTV,utilities,test,authored_demo
+utilities-shop-07-1,utilities-shop-07,expense,TRUYỀN HÌNH CÁP SCTV,utilities,test,authored_demo
+utilities-shop-07-2,utilities-shop-07,expense,truyen hinh cap sctv,utilities,test,authored_demo
+utilities-shop-07-3,utilities-shop-07,expense,truyen hinh cap sctv chi nhanh quan,utilities,test,authored_demo
+utilities-shop-07-4,utilities-shop-07,expense,Truyền hình cáp SCTV 102,utilities,test,authored_demo
+utilities-shop-07-5,utilities-shop-07,expense,don hang truyen hinh cap sctv,utilities,test,authored_demo
+shopping-shop-00-0,shopping-shop-00,expense,Shopee đơn hàng,shopping,validation,authored_demo
+shopping-shop-00-1,shopping-shop-00,expense,SHOPEE ĐƠN HÀNG,shopping,validation,authored_demo
+shopping-shop-00-2,shopping-shop-00,expense,shopee don hang,shopping,validation,authored_demo
+shopping-shop-00-3,shopping-shop-00,expense,shopee don hang chi nhanh quan,shopping,validation,authored_demo
+shopping-shop-00-4,shopping-shop-00,expense,Shopee đơn hàng 102,shopping,validation,authored_demo
+shopping-shop-00-5,shopping-shop-00,expense,don hang shopee don hang,shopping,validation,authored_demo
+shopping-shop-01-0,shopping-shop-01,expense,Lazada Việt Nam,shopping,train,authored_demo
+shopping-shop-01-1,shopping-shop-01,expense,LAZADA VIỆT NAM,shopping,train,authored_demo
+shopping-shop-01-2,shopping-shop-01,expense,lazada viet nam,shopping,train,authored_demo
+shopping-shop-01-3,shopping-shop-01,expense,lazada viet nam chi nhanh quan,shopping,train,authored_demo
+shopping-shop-01-4,shopping-shop-01,expense,Lazada Việt Nam 102,shopping,train,authored_demo
+shopping-shop-01-5,shopping-shop-01,expense,don hang lazada viet nam,shopping,train,authored_demo
+shopping-shop-02-0,shopping-shop-02,expense,Tiki thương mại điện tử,shopping,train,authored_demo
+shopping-shop-02-1,shopping-shop-02,expense,TIKI THƯƠNG MẠI ĐIỆN TỬ,shopping,train,authored_demo
+shopping-shop-02-2,shopping-shop-02,expense,tiki thuong mai dien tu,shopping,train,authored_demo
+shopping-shop-02-3,shopping-shop-02,expense,tiki thuong mai dien tu chi nhanh quan,shopping,train,authored_demo
+shopping-shop-02-4,shopping-shop-02,expense,Tiki thương mại điện tử 102,shopping,train,authored_demo
+shopping-shop-02-5,shopping-shop-02,expense,don hang tiki thuong mai dien tu,shopping,train,authored_demo
+shopping-shop-03-0,shopping-shop-03,expense,Thế Giới Di Động,shopping,validation,authored_demo
+shopping-shop-03-1,shopping-shop-03,expense,THẾ GIỚI DI ĐỘNG,shopping,validation,authored_demo
+shopping-shop-03-2,shopping-shop-03,expense,the gioi di dong,shopping,validation,authored_demo
+shopping-shop-03-3,shopping-shop-03,expense,the gioi di dong chi nhanh quan,shopping,validation,authored_demo
+shopping-shop-03-4,shopping-shop-03,expense,Thế Giới Di Động 102,shopping,validation,authored_demo
+shopping-shop-03-5,shopping-shop-03,expense,don hang the gioi di dong,shopping,validation,authored_demo
+shopping-shop-04-0,shopping-shop-04,expense,Điện máy Xanh,shopping,train,authored_demo
+shopping-shop-04-1,shopping-shop-04,expense,ĐIỆN MÁY XANH,shopping,train,authored_demo
+shopping-shop-04-2,shopping-shop-04,expense,dien may xanh,shopping,train,authored_demo
+shopping-shop-04-3,shopping-shop-04,expense,dien may xanh chi nhanh quan,shopping,train,authored_demo
+shopping-shop-04-4,shopping-shop-04,expense,Điện máy Xanh 102,shopping,train,authored_demo
+shopping-shop-04-5,shopping-shop-04,expense,don hang dien may xanh,shopping,train,authored_demo
+shopping-shop-05-0,shopping-shop-05,expense,FPT Shop,shopping,train,authored_demo
+shopping-shop-05-1,shopping-shop-05,expense,FPT SHOP,shopping,train,authored_demo
+shopping-shop-05-2,shopping-shop-05,expense,fpt shop,shopping,train,authored_demo
+shopping-shop-05-3,shopping-shop-05,expense,fpt shop chi nhanh quan,shopping,train,authored_demo
+shopping-shop-05-4,shopping-shop-05,expense,FPT Shop 102,shopping,train,authored_demo
+shopping-shop-05-5,shopping-shop-05,expense,don hang fpt shop,shopping,train,authored_demo
+shopping-shop-06-0,shopping-shop-06,expense,CellphoneS,shopping,validation,authored_demo
+shopping-shop-06-1,shopping-shop-06,expense,CELLPHONES,shopping,validation,authored_demo
+shopping-shop-06-2,shopping-shop-06,expense,cellphones,shopping,validation,authored_demo
+shopping-shop-06-3,shopping-shop-06,expense,cellphones chi nhanh quan,shopping,validation,authored_demo
+shopping-shop-06-4,shopping-shop-06,expense,CellphoneS 102,shopping,validation,authored_demo
+shopping-shop-06-5,shopping-shop-06,expense,don hang cellphones,shopping,validation,authored_demo
+shopping-shop-07-0,shopping-shop-07,expense,Uniqlo Việt Nam,shopping,train,authored_demo
+shopping-shop-07-1,shopping-shop-07,expense,UNIQLO VIỆT NAM,shopping,train,authored_demo
+shopping-shop-07-2,shopping-shop-07,expense,uniqlo viet nam,shopping,train,authored_demo
+shopping-shop-07-3,shopping-shop-07,expense,uniqlo viet nam chi nhanh quan,shopping,train,authored_demo
+shopping-shop-07-4,shopping-shop-07,expense,Uniqlo Việt Nam 102,shopping,train,authored_demo
+shopping-shop-07-5,shopping-shop-07,expense,don hang uniqlo viet nam,shopping,train,authored_demo
+shopping-shop-08-0,shopping-shop-08,expense,Shop quần áo thời trang,shopping,test,authored_demo
+shopping-shop-08-1,shopping-shop-08,expense,SHOP QUẦN ÁO THỜI TRANG,shopping,test,authored_demo
+shopping-shop-08-2,shopping-shop-08,expense,shop quan ao thoi trang,shopping,test,authored_demo
+shopping-shop-08-3,shopping-shop-08,expense,shop quan ao thoi trang chi nhanh quan,shopping,test,authored_demo
+shopping-shop-08-4,shopping-shop-08,expense,Shop quần áo thời trang 102,shopping,test,authored_demo
+shopping-shop-08-5,shopping-shop-08,expense,don hang shop quan ao thoi trang,shopping,test,authored_demo
+shopping-shop-09-0,shopping-shop-09,expense,Giày dép Biti s,shopping,test,authored_demo
+shopping-shop-09-1,shopping-shop-09,expense,GIÀY DÉP BITI S,shopping,test,authored_demo
+shopping-shop-09-2,shopping-shop-09,expense,giay dep biti s,shopping,test,authored_demo
+shopping-shop-09-3,shopping-shop-09,expense,giay dep biti s chi nhanh quan,shopping,test,authored_demo
+shopping-shop-09-4,shopping-shop-09,expense,Giày dép Biti s 102,shopping,test,authored_demo
+shopping-shop-09-5,shopping-shop-09,expense,don hang giay dep biti s,shopping,test,authored_demo
+shopping-shop-10-0,shopping-shop-10,expense,Mỹ phẩm Hasaki,shopping,train,authored_demo
+shopping-shop-10-1,shopping-shop-10,expense,MỸ PHẨM HASAKI,shopping,train,authored_demo
+shopping-shop-10-2,shopping-shop-10,expense,my pham hasaki,shopping,train,authored_demo
+shopping-shop-10-3,shopping-shop-10,expense,my pham hasaki chi nhanh quan,shopping,train,authored_demo
+shopping-shop-10-4,shopping-shop-10,expense,Mỹ phẩm Hasaki 102,shopping,train,authored_demo
+shopping-shop-10-5,shopping-shop-10,expense,don hang my pham hasaki,shopping,train,authored_demo
+shopping-shop-11-0,shopping-shop-11,expense,Guardian mỹ phẩm,shopping,train,authored_demo
+shopping-shop-11-1,shopping-shop-11,expense,GUARDIAN MỸ PHẨM,shopping,train,authored_demo
+shopping-shop-11-2,shopping-shop-11,expense,guardian my pham,shopping,train,authored_demo
+shopping-shop-11-3,shopping-shop-11,expense,guardian my pham chi nhanh quan,shopping,train,authored_demo
+shopping-shop-11-4,shopping-shop-11,expense,Guardian mỹ phẩm 102,shopping,train,authored_demo
+shopping-shop-11-5,shopping-shop-11,expense,don hang guardian my pham,shopping,train,authored_demo
+shopping-shop-12-0,shopping-shop-12,expense,Cửa hàng đồ gia dụng,shopping,train,authored_demo
+shopping-shop-12-1,shopping-shop-12,expense,CỬA HÀNG ĐỒ GIA DỤNG,shopping,train,authored_demo
+shopping-shop-12-2,shopping-shop-12,expense,cua hang do gia dung,shopping,train,authored_demo
+shopping-shop-12-3,shopping-shop-12,expense,cua hang do gia dung chi nhanh quan,shopping,train,authored_demo
+shopping-shop-12-4,shopping-shop-12,expense,Cửa hàng đồ gia dụng 102,shopping,train,authored_demo
+shopping-shop-12-5,shopping-shop-12,expense,don hang cua hang do gia dung,shopping,train,authored_demo
+shopping-shop-13-0,shopping-shop-13,expense,Tạp hóa Cô Ba,shopping,test,authored_demo
+shopping-shop-13-1,shopping-shop-13,expense,TẠP HÓA CÔ BA,shopping,test,authored_demo
+shopping-shop-13-2,shopping-shop-13,expense,tap hoa co ba,shopping,test,authored_demo
+shopping-shop-13-3,shopping-shop-13,expense,tap hoa co ba chi nhanh quan,shopping,test,authored_demo
+shopping-shop-13-4,shopping-shop-13,expense,Tạp hóa Cô Ba 102,shopping,test,authored_demo
+shopping-shop-13-5,shopping-shop-13,expense,don hang tap hoa co ba,shopping,test,authored_demo
+shopping-shop-14-0,shopping-shop-14,expense,Cửa hàng tiện lợi GS25,shopping,train,authored_demo
+shopping-shop-14-1,shopping-shop-14,expense,CỬA HÀNG TIỆN LỢI GS25,shopping,train,authored_demo
+shopping-shop-14-2,shopping-shop-14,expense,cua hang tien loi gs25,shopping,train,authored_demo
+shopping-shop-14-3,shopping-shop-14,expense,cua hang tien loi gs25 chi nhanh quan,shopping,train,authored_demo
+shopping-shop-14-4,shopping-shop-14,expense,Cửa hàng tiện lợi GS25 102,shopping,train,authored_demo
+shopping-shop-14-5,shopping-shop-14,expense,don hang cua hang tien loi gs25,shopping,train,authored_demo
+shopping-shop-15-0,shopping-shop-15,expense,Đồng hồ Hải Triều,shopping,train,authored_demo
+shopping-shop-15-1,shopping-shop-15,expense,ĐỒNG HỒ HẢI TRIỀU,shopping,train,authored_demo
+shopping-shop-15-2,shopping-shop-15,expense,dong ho hai trieu,shopping,train,authored_demo
+shopping-shop-15-3,shopping-shop-15,expense,dong ho hai trieu chi nhanh quan,shopping,train,authored_demo
+shopping-shop-15-4,shopping-shop-15,expense,Đồng hồ Hải Triều 102,shopping,train,authored_demo
+shopping-shop-15-5,shopping-shop-15,expense,don hang dong ho hai trieu,shopping,train,authored_demo
+entertainment-shop-00-0,entertainment-shop-00,expense,CGV Cinemas,entertainment,train,authored_demo
+entertainment-shop-00-1,entertainment-shop-00,expense,CGV CINEMAS,entertainment,train,authored_demo
+entertainment-shop-00-2,entertainment-shop-00,expense,cgv cinemas,entertainment,train,authored_demo
+entertainment-shop-00-3,entertainment-shop-00,expense,cgv cinemas chi nhanh quan,entertainment,train,authored_demo
+entertainment-shop-00-4,entertainment-shop-00,expense,CGV Cinemas 102,entertainment,train,authored_demo
+entertainment-shop-00-5,entertainment-shop-00,expense,don hang cgv cinemas,entertainment,train,authored_demo
+entertainment-shop-01-0,entertainment-shop-01,expense,Lotte Cinema,entertainment,test,authored_demo
+entertainment-shop-01-1,entertainment-shop-01,expense,LOTTE CINEMA,entertainment,test,authored_demo
+entertainment-shop-01-2,entertainment-shop-01,expense,lotte cinema,entertainment,test,authored_demo
+entertainment-shop-01-3,entertainment-shop-01,expense,lotte cinema chi nhanh quan,entertainment,test,authored_demo
+entertainment-shop-01-4,entertainment-shop-01,expense,Lotte Cinema 102,entertainment,test,authored_demo
+entertainment-shop-01-5,entertainment-shop-01,expense,don hang lotte cinema,entertainment,test,authored_demo
+entertainment-shop-02-0,entertainment-shop-02,expense,BHD Star rạp phim,entertainment,train,authored_demo
+entertainment-shop-02-1,entertainment-shop-02,expense,BHD STAR RẠP PHIM,entertainment,train,authored_demo
+entertainment-shop-02-2,entertainment-shop-02,expense,bhd star rap phim,entertainment,train,authored_demo
+entertainment-shop-02-3,entertainment-shop-02,expense,bhd star rap phim chi nhanh quan,entertainment,train,authored_demo
+entertainment-shop-02-4,entertainment-shop-02,expense,BHD Star rạp phim 102,entertainment,train,authored_demo
+entertainment-shop-02-5,entertainment-shop-02,expense,don hang bhd star rap phim,entertainment,train,authored_demo
+entertainment-shop-03-0,entertainment-shop-03,expense,Karaoke Icool,entertainment,validation,authored_demo
+entertainment-shop-03-1,entertainment-shop-03,expense,KARAOKE ICOOL,entertainment,validation,authored_demo
+entertainment-shop-03-2,entertainment-shop-03,expense,karaoke icool,entertainment,validation,authored_demo
+entertainment-shop-03-3,entertainment-shop-03,expense,karaoke icool chi nhanh quan,entertainment,validation,authored_demo
+entertainment-shop-03-4,entertainment-shop-03,expense,Karaoke Icool 102,entertainment,validation,authored_demo
+entertainment-shop-03-5,entertainment-shop-03,expense,don hang karaoke icool,entertainment,validation,authored_demo
+entertainment-shop-04-0,entertainment-shop-04,expense,Sân bóng đá mini,entertainment,train,authored_demo
+entertainment-shop-04-1,entertainment-shop-04,expense,SÂN BÓNG ĐÁ MINI,entertainment,train,authored_demo
+entertainment-shop-04-2,entertainment-shop-04,expense,san bong da mini,entertainment,train,authored_demo
+entertainment-shop-04-3,entertainment-shop-04,expense,san bong da mini chi nhanh quan,entertainment,train,authored_demo
+entertainment-shop-04-4,entertainment-shop-04,expense,Sân bóng đá mini 102,entertainment,train,authored_demo
+entertainment-shop-04-5,entertainment-shop-04,expense,don hang san bong da mini,entertainment,train,authored_demo
+entertainment-shop-05-0,entertainment-shop-05,expense,Sân cầu lông,entertainment,train,authored_demo
+entertainment-shop-05-1,entertainment-shop-05,expense,SÂN CẦU LÔNG,entertainment,train,authored_demo
+entertainment-shop-05-2,entertainment-shop-05,expense,san cau long,entertainment,train,authored_demo
+entertainment-shop-05-3,entertainment-shop-05,expense,san cau long chi nhanh quan,entertainment,train,authored_demo
+entertainment-shop-05-4,entertainment-shop-05,expense,Sân cầu lông 102,entertainment,train,authored_demo
+entertainment-shop-05-5,entertainment-shop-05,expense,don hang san cau long,entertainment,train,authored_demo
+entertainment-shop-06-0,entertainment-shop-06,expense,Netflix,entertainment,train,authored_demo
+entertainment-shop-06-1,entertainment-shop-06,expense,NETFLIX,entertainment,train,authored_demo
+entertainment-shop-06-2,entertainment-shop-06,expense,netflix,entertainment,train,authored_demo
+entertainment-shop-06-3,entertainment-shop-06,expense,netflix chi nhanh quan,entertainment,train,authored_demo
+entertainment-shop-06-4,entertainment-shop-06,expense,Netflix 102,entertainment,train,authored_demo
+entertainment-shop-06-5,entertainment-shop-06,expense,don hang netflix,entertainment,train,authored_demo
+entertainment-shop-07-0,entertainment-shop-07,expense,Spotify,entertainment,train,authored_demo
+entertainment-shop-07-1,entertainment-shop-07,expense,SPOTIFY,entertainment,train,authored_demo
+entertainment-shop-07-2,entertainment-shop-07,expense,spotify,entertainment,train,authored_demo
+entertainment-shop-07-3,entertainment-shop-07,expense,spotify chi nhanh quan,entertainment,train,authored_demo
+entertainment-shop-07-4,entertainment-shop-07,expense,Spotify 102,entertainment,train,authored_demo
+entertainment-shop-07-5,entertainment-shop-07,expense,don hang spotify,entertainment,train,authored_demo
+entertainment-shop-08-0,entertainment-shop-08,expense,Steam Games nạp game,entertainment,train,authored_demo
+entertainment-shop-08-1,entertainment-shop-08,expense,STEAM GAMES NẠP GAME,entertainment,train,authored_demo
+entertainment-shop-08-2,entertainment-shop-08,expense,steam games nap game,entertainment,train,authored_demo
+entertainment-shop-08-3,entertainment-shop-08,expense,steam games nap game chi nhanh quan,entertainment,train,authored_demo
+entertainment-shop-08-4,entertainment-shop-08,expense,Steam Games nạp game 102,entertainment,train,authored_demo
+entertainment-shop-08-5,entertainment-shop-08,expense,don hang steam games nap game,entertainment,train,authored_demo
+entertainment-shop-09-0,entertainment-shop-09,expense,Khu du lịch Suối Tiên,entertainment,validation,authored_demo
+entertainment-shop-09-1,entertainment-shop-09,expense,KHU DU LỊCH SUỐI TIÊN,entertainment,validation,authored_demo
+entertainment-shop-09-2,entertainment-shop-09,expense,khu du lich suoi tien,entertainment,validation,authored_demo
+entertainment-shop-09-3,entertainment-shop-09,expense,khu du lich suoi tien chi nhanh quan,entertainment,validation,authored_demo
+entertainment-shop-09-4,entertainment-shop-09,expense,Khu du lịch Suối Tiên 102,entertainment,validation,authored_demo
+entertainment-shop-09-5,entertainment-shop-09,expense,don hang khu du lich suoi tien,entertainment,validation,authored_demo
+entertainment-shop-10-0,entertainment-shop-10,expense,Billiards Club,entertainment,test,authored_demo
+entertainment-shop-10-1,entertainment-shop-10,expense,BILLIARDS CLUB,entertainment,test,authored_demo
+entertainment-shop-10-2,entertainment-shop-10,expense,billiards club,entertainment,test,authored_demo
+entertainment-shop-10-3,entertainment-shop-10,expense,billiards club chi nhanh quan,entertainment,test,authored_demo
+entertainment-shop-10-4,entertainment-shop-10,expense,Billiards Club 102,entertainment,test,authored_demo
+entertainment-shop-10-5,entertainment-shop-10,expense,don hang billiards club,entertainment,test,authored_demo
+entertainment-shop-11-0,entertainment-shop-11,expense,Khách sạn nghỉ dưỡng du lịch,entertainment,train,authored_demo
+entertainment-shop-11-1,entertainment-shop-11,expense,KHÁCH SẠN NGHỈ DƯỠNG DU LỊCH,entertainment,train,authored_demo
+entertainment-shop-11-2,entertainment-shop-11,expense,khach san nghi duong du lich,entertainment,train,authored_demo
+entertainment-shop-11-3,entertainment-shop-11,expense,khach san nghi duong du lich chi nhanh quan,entertainment,train,authored_demo
+entertainment-shop-11-4,entertainment-shop-11,expense,Khách sạn nghỉ dưỡng du lịch 102,entertainment,train,authored_demo
+entertainment-shop-11-5,entertainment-shop-11,expense,don hang khach san nghi duong du lich,entertainment,train,authored_demo
+health-shop-00-0,health-shop-00,expense,Nhà thuốc Long Châu,health,train,authored_demo
+health-shop-00-1,health-shop-00,expense,NHÀ THUỐC LONG CHÂU,health,train,authored_demo
+health-shop-00-2,health-shop-00,expense,nha thuoc long chau,health,train,authored_demo
+health-shop-00-3,health-shop-00,expense,nha thuoc long chau chi nhanh quan,health,train,authored_demo
+health-shop-00-4,health-shop-00,expense,Nhà thuốc Long Châu 102,health,train,authored_demo
+health-shop-00-5,health-shop-00,expense,don hang nha thuoc long chau,health,train,authored_demo
+health-shop-01-0,health-shop-01,expense,Nhà thuốc An Khang,health,test,authored_demo
+health-shop-01-1,health-shop-01,expense,NHÀ THUỐC AN KHANG,health,test,authored_demo
+health-shop-01-2,health-shop-01,expense,nha thuoc an khang,health,test,authored_demo
+health-shop-01-3,health-shop-01,expense,nha thuoc an khang chi nhanh quan,health,test,authored_demo
+health-shop-01-4,health-shop-01,expense,Nhà thuốc An Khang 102,health,test,authored_demo
+health-shop-01-5,health-shop-01,expense,don hang nha thuoc an khang,health,test,authored_demo
+health-shop-02-0,health-shop-02,expense,Dược phẩm Trung Sơn Pharma,health,train,authored_demo
+health-shop-02-1,health-shop-02,expense,DƯỢC PHẨM TRUNG SƠN PHARMA,health,train,authored_demo
+health-shop-02-2,health-shop-02,expense,duoc pham trung son pharma,health,train,authored_demo
+health-shop-02-3,health-shop-02,expense,duoc pham trung son pharma chi nhanh quan,health,train,authored_demo
+health-shop-02-4,health-shop-02,expense,Dược phẩm Trung Sơn Pharma 102,health,train,authored_demo
+health-shop-02-5,health-shop-02,expense,don hang duoc pham trung son pharma,health,train,authored_demo
+health-shop-03-0,health-shop-03,expense,Bệnh viện Chợ Rẫy,health,validation,authored_demo
+health-shop-03-1,health-shop-03,expense,BỆNH VIỆN CHỢ RẪY,health,validation,authored_demo
+health-shop-03-2,health-shop-03,expense,benh vien cho ray,health,validation,authored_demo
+health-shop-03-3,health-shop-03,expense,benh vien cho ray chi nhanh quan,health,validation,authored_demo
+health-shop-03-4,health-shop-03,expense,Bệnh viện Chợ Rẫy 102,health,validation,authored_demo
+health-shop-03-5,health-shop-03,expense,don hang benh vien cho ray,health,validation,authored_demo
+health-shop-04-0,health-shop-04,expense,Bệnh viện Từ Dũ,health,train,authored_demo
+health-shop-04-1,health-shop-04,expense,BỆNH VIỆN TỪ DŨ,health,train,authored_demo
+health-shop-04-2,health-shop-04,expense,benh vien tu du,health,train,authored_demo
+health-shop-04-3,health-shop-04,expense,benh vien tu du chi nhanh quan,health,train,authored_demo
+health-shop-04-4,health-shop-04,expense,Bệnh viện Từ Dũ 102,health,train,authored_demo
+health-shop-04-5,health-shop-04,expense,don hang benh vien tu du,health,train,authored_demo
+health-shop-05-0,health-shop-05,expense,Phòng khám đa khoa,health,train,authored_demo
+health-shop-05-1,health-shop-05,expense,PHÒNG KHÁM ĐA KHOA,health,train,authored_demo
+health-shop-05-2,health-shop-05,expense,phong kham da khoa,health,train,authored_demo
+health-shop-05-3,health-shop-05,expense,phong kham da khoa chi nhanh quan,health,train,authored_demo
+health-shop-05-4,health-shop-05,expense,Phòng khám đa khoa 102,health,train,authored_demo
+health-shop-05-5,health-shop-05,expense,don hang phong kham da khoa,health,train,authored_demo
+health-shop-06-0,health-shop-06,expense,Nha khoa Kim,health,train,authored_demo
+health-shop-06-1,health-shop-06,expense,NHA KHOA KIM,health,train,authored_demo
+health-shop-06-2,health-shop-06,expense,nha khoa kim,health,train,authored_demo
+health-shop-06-3,health-shop-06,expense,nha khoa kim chi nhanh quan,health,train,authored_demo
+health-shop-06-4,health-shop-06,expense,Nha khoa Kim 102,health,train,authored_demo
+health-shop-06-5,health-shop-06,expense,don hang nha khoa kim,health,train,authored_demo
+health-shop-07-0,health-shop-07,expense,Trung tâm tiêm chủng VNVC,health,train,authored_demo
+health-shop-07-1,health-shop-07,expense,TRUNG TÂM TIÊM CHỦNG VNVC,health,train,authored_demo
+health-shop-07-2,health-shop-07,expense,trung tam tiem chung vnvc,health,train,authored_demo
+health-shop-07-3,health-shop-07,expense,trung tam tiem chung vnvc chi nhanh quan,health,train,authored_demo
+health-shop-07-4,health-shop-07,expense,Trung tâm tiêm chủng VNVC 102,health,train,authored_demo
+health-shop-07-5,health-shop-07,expense,don hang trung tam tiem chung vnvc,health,train,authored_demo
+health-shop-08-0,health-shop-08,expense,Xét nghiệm Medlatec,health,train,authored_demo
+health-shop-08-1,health-shop-08,expense,XÉT NGHIỆM MEDLATEC,health,train,authored_demo
+health-shop-08-2,health-shop-08,expense,xet nghiem medlatec,health,train,authored_demo
+health-shop-08-3,health-shop-08,expense,xet nghiem medlatec chi nhanh quan,health,train,authored_demo
+health-shop-08-4,health-shop-08,expense,Xét nghiệm Medlatec 102,health,train,authored_demo
+health-shop-08-5,health-shop-08,expense,don hang xet nghiem medlatec,health,train,authored_demo
+health-shop-09-0,health-shop-09,expense,Mắt kính thuốc,health,validation,authored_demo
+health-shop-09-1,health-shop-09,expense,MẮT KÍNH THUỐC,health,validation,authored_demo
+health-shop-09-2,health-shop-09,expense,mat kinh thuoc,health,validation,authored_demo
+health-shop-09-3,health-shop-09,expense,mat kinh thuoc chi nhanh quan,health,validation,authored_demo
+health-shop-09-4,health-shop-09,expense,Mắt kính thuốc 102,health,validation,authored_demo
+health-shop-09-5,health-shop-09,expense,don hang mat kinh thuoc,health,validation,authored_demo
+health-shop-10-0,health-shop-10,expense,Quầy thuốc tây,health,test,authored_demo
+health-shop-10-1,health-shop-10,expense,QUẦY THUỐC TÂY,health,test,authored_demo
+health-shop-10-2,health-shop-10,expense,quay thuoc tay,health,test,authored_demo
+health-shop-10-3,health-shop-10,expense,quay thuoc tay chi nhanh quan,health,test,authored_demo
+health-shop-10-4,health-shop-10,expense,Quầy thuốc tây 102,health,test,authored_demo
+health-shop-10-5,health-shop-10,expense,don hang quay thuoc tay,health,test,authored_demo
+health-shop-11-0,health-shop-11,expense,Trung tâm y tế quận,health,train,authored_demo
+health-shop-11-1,health-shop-11,expense,TRUNG TÂM Y TẾ QUẬN,health,train,authored_demo
+health-shop-11-2,health-shop-11,expense,trung tam y te quan,health,train,authored_demo
+health-shop-11-3,health-shop-11,expense,trung tam y te quan chi nhanh quan,health,train,authored_demo
+health-shop-11-4,health-shop-11,expense,Trung tâm y tế quận 102,health,train,authored_demo
+health-shop-11-5,health-shop-11,expense,don hang trung tam y te quan,health,train,authored_demo
+education-shop-00-0,education-shop-00,expense,Trường Đại học Bách Khoa,education,train,authored_demo
+education-shop-00-1,education-shop-00,expense,TRƯỜNG ĐẠI HỌC BÁCH KHOA,education,train,authored_demo
+education-shop-00-2,education-shop-00,expense,truong dai hoc bach khoa,education,train,authored_demo
+education-shop-00-3,education-shop-00,expense,truong dai hoc bach khoa chi nhanh quan,education,train,authored_demo
+education-shop-00-4,education-shop-00,expense,Trường Đại học Bách Khoa 102,education,train,authored_demo
+education-shop-00-5,education-shop-00,expense,don hang truong dai hoc bach khoa,education,train,authored_demo
+education-shop-01-0,education-shop-01,expense,Học viện Tài chính,education,test,authored_demo
+education-shop-01-1,education-shop-01,expense,HỌC VIỆN TÀI CHÍNH,education,test,authored_demo
+education-shop-01-2,education-shop-01,expense,hoc vien tai chinh,education,test,authored_demo
+education-shop-01-3,education-shop-01,expense,hoc vien tai chinh chi nhanh quan,education,test,authored_demo
+education-shop-01-4,education-shop-01,expense,Học viện Tài chính 102,education,test,authored_demo
+education-shop-01-5,education-shop-01,expense,don hang hoc vien tai chinh,education,test,authored_demo
+education-shop-02-0,education-shop-02,expense,Trường Cao đẳng nghề,education,train,authored_demo
+education-shop-02-1,education-shop-02,expense,TRƯỜNG CAO ĐẲNG NGHỀ,education,train,authored_demo
+education-shop-02-2,education-shop-02,expense,truong cao dang nghe,education,train,authored_demo
+education-shop-02-3,education-shop-02,expense,truong cao dang nghe chi nhanh quan,education,train,authored_demo
+education-shop-02-4,education-shop-02,expense,Trường Cao đẳng nghề 102,education,train,authored_demo
+education-shop-02-5,education-shop-02,expense,don hang truong cao dang nghe,education,train,authored_demo
+education-shop-03-0,education-shop-03,expense,Trung tâm Anh ngữ ILA,education,validation,authored_demo
+education-shop-03-1,education-shop-03,expense,TRUNG TÂM ANH NGỮ ILA,education,validation,authored_demo
+education-shop-03-2,education-shop-03,expense,trung tam anh ngu ila,education,validation,authored_demo
+education-shop-03-3,education-shop-03,expense,trung tam anh ngu ila chi nhanh quan,education,validation,authored_demo
+education-shop-03-4,education-shop-03,expense,Trung tâm Anh ngữ ILA 102,education,validation,authored_demo
+education-shop-03-5,education-shop-03,expense,don hang trung tam anh ngu ila,education,validation,authored_demo
+education-shop-04-0,education-shop-04,expense,Trung tâm ngoại ngữ,education,train,authored_demo
+education-shop-04-1,education-shop-04,expense,TRUNG TÂM NGOẠI NGỮ,education,train,authored_demo
+education-shop-04-2,education-shop-04,expense,trung tam ngoai ngu,education,train,authored_demo
+education-shop-04-3,education-shop-04,expense,trung tam ngoai ngu chi nhanh quan,education,train,authored_demo
+education-shop-04-4,education-shop-04,expense,Trung tâm ngoại ngữ 102,education,train,authored_demo
+education-shop-04-5,education-shop-04,expense,don hang trung tam ngoai ngu,education,train,authored_demo
+education-shop-05-0,education-shop-05,expense,Nhà sách Fahasa,education,train,authored_demo
+education-shop-05-1,education-shop-05,expense,NHÀ SÁCH FAHASA,education,train,authored_demo
+education-shop-05-2,education-shop-05,expense,nha sach fahasa,education,train,authored_demo
+education-shop-05-3,education-shop-05,expense,nha sach fahasa chi nhanh quan,education,train,authored_demo
+education-shop-05-4,education-shop-05,expense,Nhà sách Fahasa 102,education,train,authored_demo
+education-shop-05-5,education-shop-05,expense,don hang nha sach fahasa,education,train,authored_demo
+education-shop-06-0,education-shop-06,expense,Nhà sách Phương Nam,education,train,authored_demo
+education-shop-06-1,education-shop-06,expense,NHÀ SÁCH PHƯƠNG NAM,education,train,authored_demo
+education-shop-06-2,education-shop-06,expense,nha sach phuong nam,education,train,authored_demo
+education-shop-06-3,education-shop-06,expense,nha sach phuong nam chi nhanh quan,education,train,authored_demo
+education-shop-06-4,education-shop-06,expense,Nhà sách Phương Nam 102,education,train,authored_demo
+education-shop-06-5,education-shop-06,expense,don hang nha sach phuong nam,education,train,authored_demo
+education-shop-07-0,education-shop-07,expense,Photocopy in ấn tài liệu,education,train,authored_demo
+education-shop-07-1,education-shop-07,expense,PHOTOCOPY IN ẤN TÀI LIỆU,education,train,authored_demo
+education-shop-07-2,education-shop-07,expense,photocopy in an tai lieu,education,train,authored_demo
+education-shop-07-3,education-shop-07,expense,photocopy in an tai lieu chi nhanh quan,education,train,authored_demo
+education-shop-07-4,education-shop-07,expense,Photocopy in ấn tài liệu 102,education,train,authored_demo
+education-shop-07-5,education-shop-07,expense,don hang photocopy in an tai lieu,education,train,authored_demo
+education-shop-08-0,education-shop-08,expense,Văn phòng đào tạo sau đại học,education,train,authored_demo
+education-shop-08-1,education-shop-08,expense,VĂN PHÒNG ĐÀO TẠO SAU ĐẠI HỌC,education,train,authored_demo
+education-shop-08-2,education-shop-08,expense,van phong dao tao sau dai hoc,education,train,authored_demo
+education-shop-08-3,education-shop-08,expense,van phong dao tao sau dai hoc chi nhanh quan,education,train,authored_demo
+education-shop-08-4,education-shop-08,expense,Văn phòng đào tạo sau đại học 102,education,train,authored_demo
+education-shop-08-5,education-shop-08,expense,don hang van phong dao tao sau dai hoc,education,train,authored_demo
+education-shop-09-0,education-shop-09,expense,Lệ phí đăng ký học phần,education,validation,authored_demo
+education-shop-09-1,education-shop-09,expense,LỆ PHÍ ĐĂNG KÝ HỌC PHẦN,education,validation,authored_demo
+education-shop-09-2,education-shop-09,expense,le phi dang ky hoc phan,education,validation,authored_demo
+education-shop-09-3,education-shop-09,expense,le phi dang ky hoc phan chi nhanh quan,education,validation,authored_demo
+education-shop-09-4,education-shop-09,expense,Lệ phí đăng ký học phần 102,education,validation,authored_demo
+education-shop-09-5,education-shop-09,expense,don hang le phi dang ky hoc phan,education,validation,authored_demo
+education-shop-10-0,education-shop-10,expense,Coursera khóa học,education,test,authored_demo
+education-shop-10-1,education-shop-10,expense,COURSERA KHÓA HỌC,education,test,authored_demo
+education-shop-10-2,education-shop-10,expense,coursera khoa hoc,education,test,authored_demo
+education-shop-10-3,education-shop-10,expense,coursera khoa hoc chi nhanh quan,education,test,authored_demo
+education-shop-10-4,education-shop-10,expense,Coursera khóa học 102,education,test,authored_demo
+education-shop-10-5,education-shop-10,expense,don hang coursera khoa hoc,education,test,authored_demo
+education-shop-11-0,education-shop-11,expense,Trung tâm luyện thi,education,train,authored_demo
+education-shop-11-1,education-shop-11,expense,TRUNG TÂM LUYỆN THI,education,train,authored_demo
+education-shop-11-2,education-shop-11,expense,trung tam luyen thi,education,train,authored_demo
+education-shop-11-3,education-shop-11,expense,trung tam luyen thi chi nhanh quan,education,train,authored_demo
+education-shop-11-4,education-shop-11,expense,Trung tâm luyện thi 102,education,train,authored_demo
+education-shop-11-5,education-shop-11,expense,don hang trung tam luyen thi,education,train,authored_demo
+expense_other-shop-00-0,expense_other-shop-00,expense,Công ty bảo hiểm nhân thọ,other,train,authored_demo
+expense_other-shop-00-1,expense_other-shop-00,expense,CÔNG TY BẢO HIỂM NHÂN THỌ,other,train,authored_demo
+expense_other-shop-00-2,expense_other-shop-00,expense,cong ty bao hiem nhan tho,other,train,authored_demo
+expense_other-shop-00-3,expense_other-shop-00,expense,cong ty bao hiem nhan tho chi nhanh quan,other,train,authored_demo
+expense_other-shop-00-4,expense_other-shop-00,expense,Công ty bảo hiểm nhân thọ 102,other,train,authored_demo
+expense_other-shop-00-5,expense_other-shop-00,expense,don hang cong ty bao hiem nhan tho,other,train,authored_demo
+expense_other-shop-01-0,expense_other-shop-01,expense,Quỹ từ thiện,other,test,authored_demo
+expense_other-shop-01-1,expense_other-shop-01,expense,QUỸ TỪ THIỆN,other,test,authored_demo
+expense_other-shop-01-2,expense_other-shop-01,expense,quy tu thien,other,test,authored_demo
+expense_other-shop-01-3,expense_other-shop-01,expense,quy tu thien chi nhanh quan,other,test,authored_demo
+expense_other-shop-01-4,expense_other-shop-01,expense,Quỹ từ thiện 102,other,test,authored_demo
+expense_other-shop-01-5,expense_other-shop-01,expense,don hang quy tu thien,other,test,authored_demo
+expense_other-shop-02-0,expense_other-shop-02,expense,Kho bạc nhà nước,other,train,authored_demo
+expense_other-shop-02-1,expense_other-shop-02,expense,KHO BẠC NHÀ NƯỚC,other,train,authored_demo
+expense_other-shop-02-2,expense_other-shop-02,expense,kho bac nha nuoc,other,train,authored_demo
+expense_other-shop-02-3,expense_other-shop-02,expense,kho bac nha nuoc chi nhanh quan,other,train,authored_demo
+expense_other-shop-02-4,expense_other-shop-02,expense,Kho bạc nhà nước 102,other,train,authored_demo
+expense_other-shop-02-5,expense_other-shop-02,expense,don hang kho bac nha nuoc,other,train,authored_demo
+expense_other-shop-03-0,expense_other-shop-03,expense,Công ty tài chính trả góp,other,validation,authored_demo
+expense_other-shop-03-1,expense_other-shop-03,expense,CÔNG TY TÀI CHÍNH TRẢ GÓP,other,validation,authored_demo
+expense_other-shop-03-2,expense_other-shop-03,expense,cong ty tai chinh tra gop,other,validation,authored_demo
+expense_other-shop-03-3,expense_other-shop-03,expense,cong ty tai chinh tra gop chi nhanh quan,other,validation,authored_demo
+expense_other-shop-03-4,expense_other-shop-03,expense,Công ty tài chính trả góp 102,other,validation,authored_demo
+expense_other-shop-03-5,expense_other-shop-03,expense,don hang cong ty tai chinh tra gop,other,validation,authored_demo
+expense_other-shop-04-0,expense_other-shop-04,expense,Dịch vụ công chứng,other,train,authored_demo
+expense_other-shop-04-1,expense_other-shop-04,expense,DỊCH VỤ CÔNG CHỨNG,other,train,authored_demo
+expense_other-shop-04-2,expense_other-shop-04,expense,dich vu cong chung,other,train,authored_demo
+expense_other-shop-04-3,expense_other-shop-04,expense,dich vu cong chung chi nhanh quan,other,train,authored_demo
+expense_other-shop-04-4,expense_other-shop-04,expense,Dịch vụ công chứng 102,other,train,authored_demo
+expense_other-shop-04-5,expense_other-shop-04,expense,don hang dich vu cong chung,other,train,authored_demo
+expense_other-shop-05-0,expense_other-shop-05,expense,Cửa hàng hoa tươi,other,train,authored_demo
+expense_other-shop-05-1,expense_other-shop-05,expense,CỬA HÀNG HOA TƯƠI,other,train,authored_demo
+expense_other-shop-05-2,expense_other-shop-05,expense,cua hang hoa tuoi,other,train,authored_demo
+expense_other-shop-05-3,expense_other-shop-05,expense,cua hang hoa tuoi chi nhanh quan,other,train,authored_demo
+expense_other-shop-05-4,expense_other-shop-05,expense,Cửa hàng hoa tươi 102,other,train,authored_demo
+expense_other-shop-05-5,expense_other-shop-05,expense,don hang cua hang hoa tuoi,other,train,authored_demo
+expense_other-shop-06-0,expense_other-shop-06,expense,Chuyển phát nhanh giao hàng,other,train,authored_demo
+expense_other-shop-06-1,expense_other-shop-06,expense,CHUYỂN PHÁT NHANH GIAO HÀNG,other,train,authored_demo
+expense_other-shop-06-2,expense_other-shop-06,expense,chuyen phat nhanh giao hang,other,train,authored_demo
+expense_other-shop-06-3,expense_other-shop-06,expense,chuyen phat nhanh giao hang chi nhanh quan,other,train,authored_demo
+expense_other-shop-06-4,expense_other-shop-06,expense,Chuyển phát nhanh giao hàng 102,other,train,authored_demo
+expense_other-shop-06-5,expense_other-shop-06,expense,don hang chuyen phat nhanh giao hang,other,train,authored_demo
+expense_other-shop-07-0,expense_other-shop-07,expense,Công ty TNHH Thành Công,other,train,authored_demo
+expense_other-shop-07-1,expense_other-shop-07,expense,CÔNG TY TNHH THÀNH CÔNG,other,train,authored_demo
+expense_other-shop-07-2,expense_other-shop-07,expense,cong ty tnhh thanh cong,other,train,authored_demo
+expense_other-shop-07-3,expense_other-shop-07,expense,cong ty tnhh thanh cong chi nhanh quan,other,train,authored_demo
+expense_other-shop-07-4,expense_other-shop-07,expense,Công ty TNHH Thành Công 102,other,train,authored_demo
+expense_other-shop-07-5,expense_other-shop-07,expense,don hang cong ty tnhh thanh cong,other,train,authored_demo
+expense_other-shop-08-0,expense_other-shop-08,expense,Doanh nghiệp Hoàng Long,other,train,authored_demo
+expense_other-shop-08-1,expense_other-shop-08,expense,DOANH NGHIỆP HOÀNG LONG,other,train,authored_demo
+expense_other-shop-08-2,expense_other-shop-08,expense,doanh nghiep hoang long,other,train,authored_demo
+expense_other-shop-08-3,expense_other-shop-08,expense,doanh nghiep hoang long chi nhanh quan,other,train,authored_demo
+expense_other-shop-08-4,expense_other-shop-08,expense,Doanh nghiệp Hoàng Long 102,other,train,authored_demo
+expense_other-shop-08-5,expense_other-shop-08,expense,don hang doanh nghiep hoang long,other,train,authored_demo
+expense_other-shop-09-0,expense_other-shop-09,expense,Hộ kinh doanh Minh Anh,other,validation,authored_demo
+expense_other-shop-09-1,expense_other-shop-09,expense,HỘ KINH DOANH MINH ANH,other,validation,authored_demo
+expense_other-shop-09-2,expense_other-shop-09,expense,ho kinh doanh minh anh,other,validation,authored_demo
+expense_other-shop-09-3,expense_other-shop-09,expense,ho kinh doanh minh anh chi nhanh quan,other,validation,authored_demo
+expense_other-shop-09-4,expense_other-shop-09,expense,Hộ kinh doanh Minh Anh 102,other,validation,authored_demo
+expense_other-shop-09-5,expense_other-shop-09,expense,don hang ho kinh doanh minh anh,other,validation,authored_demo
+expense_other-shop-10-0,expense_other-shop-10,expense,Công ty cổ phần Đại Việt,other,test,authored_demo
+expense_other-shop-10-1,expense_other-shop-10,expense,CÔNG TY CỔ PHẦN ĐẠI VIỆT,other,test,authored_demo
+expense_other-shop-10-2,expense_other-shop-10,expense,cong ty co phan dai viet,other,test,authored_demo
+expense_other-shop-10-3,expense_other-shop-10,expense,cong ty co phan dai viet chi nhanh quan,other,test,authored_demo
+expense_other-shop-10-4,expense_other-shop-10,expense,Công ty cổ phần Đại Việt 102,other,test,authored_demo
+expense_other-shop-10-5,expense_other-shop-10,expense,don hang cong ty co phan dai viet,other,test,authored_demo
+expense_other-shop-11-0,expense_other-shop-11,expense,Cửa hàng Tuấn Kiệt,other,train,authored_demo
+expense_other-shop-11-1,expense_other-shop-11,expense,CỬA HÀNG TUẤN KIỆT,other,train,authored_demo
+expense_other-shop-11-2,expense_other-shop-11,expense,cua hang tuan kiet,other,train,authored_demo
+expense_other-shop-11-3,expense_other-shop-11,expense,cua hang tuan kiet chi nhanh quan,other,train,authored_demo
+expense_other-shop-11-4,expense_other-shop-11,expense,Cửa hàng Tuấn Kiệt 102,other,train,authored_demo
+expense_other-shop-11-5,expense_other-shop-11,expense,don hang cua hang tuan kiet,other,train,authored_demo

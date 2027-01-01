@@ -1,6 +1,8 @@
 """Reproducible authored demonstration corpus, NOT real bank training data.
 
-Each semantic seed and all six surface variants stay in a single split.
+Each semantic seed and all six surface variants stay in a single split. SEEDS are things a person types;
+SHOPS are names as they appear on a bank line, written from general knowledge of how Vietnamese shops are
+named. No name was copied from anyone's statement.
 No LLM/API or private transactions are used. Labels are authored, not independent
 human annotations. Report this limitation with all evaluation results.
 """
@@ -28,6 +30,18 @@ SEEDS = {
  'income_other': 'nhận chuyển khoản cá nhân|người quen gửi tiền|nhận tiền hoàn trả|tiền được tặng|nhận lại khoản ứng trước|bán đồ cũ nhận tiền|thu khoản chưa rõ|nhận khoản thanh toán khác|tiền hoàn đơn hàng|nhận tiền theo thỏa thuận|thu tiền chưa ghi chú|nhận chuyển tiền thành công|nhận lại tiền cọc|thu khoản bổ sung|nhận quà bằng tiền|thu tiền người quen trả|nhận tiền hoàn vé|thu khoản theo thông báo|nhận tiền từ bạn|thu khoản còn thiếu',
 }
 
+SHOPS = {
+ 'food': 'Quán cơm Bình Dân|Cơm niêu Sài Gòn|Cơm gà xối mỡ Hai Lúa|Cơm chay An Lạc|Phở Gia Truyền|Phở bò Nam Định|Bún bò Huế O Hoa|Bún đậu mắm tôm|Bánh mì Hòa Bình|Bánh ngọt ABC Bakery|Bánh xèo miền Tây|Bánh tráng trộn|Mì cay Hàn Quốc|Mì Quảng Hội An|Hủ tiếu Nam Vang|Lẩu nướng Hoàng Gia|Highlands Coffee|The Coffee House|Cà phê Muối|Trà sữa Gong Cha|Trà chanh Bụi Phố|Siêu thị Co.opmart|Bách hóa thực phẩm sạch|WinMart siêu thị|Chè Thái Sầu Riêng|Xôi gà Bà Chiểu|Ốc đêm Vĩnh Khánh|KFC gà rán|Nhà hàng Hải Sản Biển Đông|Tiệm trà Coffee and Tea|Kem Tràng Tiền|Gà nướng lu|Sinh tố nước ép trái cây|Cháo lòng Bà Út',
+ 'transport': 'Petrolimex cửa hàng xăng dầu|Xăng dầu PVOIL|Trạm xăng Comeco|Bến xe Miền Đông|Garage ô tô Thành Đạt|Sửa xe máy Honda Head|Bãi giữ xe Bến Thành|Grab chuyến xe|Be Group chuyến xe|Taxi Mai Linh|Taxi Vinasun|Xe khách Phương Trang Futa|Đường sắt Việt Nam vé tàu|Vietjet Air vé máy bay|Trạm thu phí VETC|Rửa xe Minh Phát',
+ 'housing': 'Nhà trọ Hòa Bình|Ban quản lý chung cư|Ký túc xá Đại học Quốc gia|Căn hộ dịch vụ cho thuê|Vật liệu xây dựng Tân Phú|Sửa chữa điện nước nhà ở|Phòng trọ sinh viên|Quản lý tòa nhà Savills',
+ 'utilities': 'Điện lực EVN HCMC|Cấp nước Sawaco|Viễn thông FPT Telecom internet|Viettel Telecom cước di động|VNPT Vinaphone|Mobifone trả sau|Gas Petrolimex đổi bình|Truyền hình cáp SCTV',
+ 'shopping': 'Shopee đơn hàng|Lazada Việt Nam|Tiki thương mại điện tử|Thế Giới Di Động|Điện máy Xanh|FPT Shop|CellphoneS|Uniqlo Việt Nam|Shop quần áo thời trang|Giày dép Biti s|Mỹ phẩm Hasaki|Guardian mỹ phẩm|Cửa hàng đồ gia dụng|Tạp hóa Cô Ba|Cửa hàng tiện lợi GS25|Đồng hồ Hải Triều',
+ 'entertainment': 'CGV Cinemas|Lotte Cinema|BHD Star rạp phim|Karaoke Icool|Sân bóng đá mini|Sân cầu lông|Netflix|Spotify|Steam Games nạp game|Khu du lịch Suối Tiên|Billiards Club|Khách sạn nghỉ dưỡng du lịch',
+ 'health': 'Nhà thuốc Long Châu|Nhà thuốc An Khang|Dược phẩm Trung Sơn Pharma|Bệnh viện Chợ Rẫy|Bệnh viện Từ Dũ|Phòng khám đa khoa|Nha khoa Kim|Trung tâm tiêm chủng VNVC|Xét nghiệm Medlatec|Mắt kính thuốc|Quầy thuốc tây|Trung tâm y tế quận',
+ 'education': 'Trường Đại học Bách Khoa|Học viện Tài chính|Trường Cao đẳng nghề|Trung tâm Anh ngữ ILA|Trung tâm ngoại ngữ|Nhà sách Fahasa|Nhà sách Phương Nam|Photocopy in ấn tài liệu|Văn phòng đào tạo sau đại học|Lệ phí đăng ký học phần|Coursera khóa học|Trung tâm luyện thi',
+ 'expense_other': 'Công ty bảo hiểm nhân thọ|Quỹ từ thiện|Kho bạc nhà nước|Công ty tài chính trả góp|Dịch vụ công chứng|Cửa hàng hoa tươi|Chuyển phát nhanh giao hàng|Công ty TNHH Thành Công|Doanh nghiệp Hoàng Long|Hộ kinh doanh Minh Anh|Công ty cổ phần Đại Việt|Cửa hàng Tuấn Kiệt',
+}
+
 
 def build(path: Path):
     rows = []
@@ -44,11 +58,24 @@ def build(path: Path):
                 rows.append({'id': f'{key}-{i:02}-{j}', 'group_id': f'{key}-{i:02}',
                              'type': kind, 'content': text, 'category': category,
                              'split': splits[i], 'label_source': 'authored_demo'})
+    for key, names in SHOPS.items():
+        names = names.split('|')
+        groups = list(range(len(names)))
+        random.Random(43).shuffle(groups)
+        # The same 60/20/20 shares; every split gets at least one group of each category.
+        test = max(1, round(len(names) * .2))
+        splits = {g: ('test' if i < test else 'validation' if i < 2 * test else 'train') for i, g in enumerate(groups)}
+        for i, name in enumerate(names):
+            plain = normalize_content(name)
+            variants = [name, name.upper(), plain, f'{plain} chi nhanh quan', f'{name} 102', f'don hang {plain}']
+            for j, text in enumerate(variants):
+                rows.append({'id': f'{key}-shop-{i:02}-{j}', 'group_id': f'{key}-shop-{i:02}', 'type': 'expense', 'content': text,
+                             'category': 'other' if key.endswith('_other') else key, 'split': splits[i], 'label_source': 'authored_demo'})
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('w', encoding='utf-8', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader(); writer.writerows(rows)
-    print(f'Wrote {len(rows)} authored variants in 240 semantic groups to {path}')
+    print(f"Wrote {len(rows)} authored variants in {len({r['group_id'] for r in rows})} semantic groups to {path}")
 
 
 if __name__ == '__main__':

@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 import joblib
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.svm import LinearSVC
 from sklearn.metrics import classification_report, confusion_matrix, f1_score
@@ -27,13 +28,24 @@ def make_pipeline(c):
     ])
 
 
-def thresholds_for(model, x, y):
-    scores = score_rows(model, x)
+def unseen_scores(model, c, train, x, y):
+    """Scores for training rows from models that never saw their semantic group."""
+    scores = np.zeros((len(x), len(model.classes_)))
+    for fit, held in GroupKFold(5).split(x, y, [r['group_id'] for r in train]):
+        part = make_pipeline(c).fit([x[i] for i in fit], [y[i] for i in fit])
+        if list(part.classes_) != list(model.classes_):
+            raise ValueError('A fold is missing a category')
+        scores[held] = score_rows(part, [x[i] for i in held])
+    return scores
+
+
+def thresholds_for(classes, scores, y, groups):
     order = np.argsort(-scores, axis=1, kind='stable')
-    labels = np.asarray(model.classes_)
+    labels, y, groups = np.asarray(classes), np.asarray(y), np.asarray(groups)
     predicted = labels[order[:, 0]]
-    first = scores[np.arange(len(x)), order[:, 0]]
-    gap = first - scores[np.arange(len(x)), order[:, 1]]
+    first = scores[np.arange(len(y)), order[:, 0]]
+    gap = first - scores[np.arange(len(y)), order[:, 1]]
+    steps = np.linspace(0, 1, 61)
     thresholds = {}
     for label in labels:
         if label == 'other':
@@ -42,12 +54,14 @@ def thresholds_for(model, x, y):
         if eligible.sum() < 20:
             continue
         best = None
-        for margin in np.unique(np.r_[0., first[eligible]]):
-            for delta in np.unique(np.r_[0., gap[eligible]]):
+        # Below zero no category claims the text as its own, as with wording the model never met: always ask.
+        for margin in np.unique(np.maximum(0, np.quantile(first[eligible], steps))):
+            for delta in np.unique(np.quantile(gap[eligible], steps)):
                 mask = eligible & (first >= margin) & (gap >= delta)
                 n = int(mask.sum())
-                precision = float(np.mean(np.asarray(y)[mask] == label)) if n else 0
-                if n >= 20 and precision >= .95:
+                precision = float(np.mean(y[mask] == label)) if n else 0
+                # Variants of one phrase are nearly the same evidence, so distinct phrases are counted too.
+                if n >= 20 and precision >= .95 and len(set(groups[mask])) >= 8:
                     candidate = (n, precision, float(margin), float(delta))
                     if best is None or candidate > best:
                         best = candidate
@@ -87,7 +101,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', type=Path, default=ROOT / 'data/classification/demo.csv')
     parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/categorization')
-    parser.add_argument('--version', default='svm-demo-v1')
+    parser.add_argument('--version', default='svm-demo-v2')
     parser.add_argument('--feedback-csv', type=Path)
     parser.add_argument('--evaluate-test', action='store_true')
     parser.add_argument('--promote', action='store_true')
@@ -132,7 +146,8 @@ def main():
             score = f1_score(vy, model.predict(vx), labels=LABELS[kind], average='macro', zero_division=0)
             choices.append((score, -c, model))
         score, negative_c, model = max(choices, key=lambda entry: entry[:2])
-        limits = thresholds_for(model, vx, vy)
+        scores = np.vstack([unseen_scores(model, -negative_c, train, x, y), score_rows(model, vx)])
+        limits = thresholds_for(model.classes_, scores, y + vy, [r['group_id'] for r in train + val])
         bundle['heads'][kind] = {'pipeline': model, 'thresholds': limits}
         report['selection'][kind] = {'C': -negative_c, 'macro_f1': score, 'thresholds': limits}
     classifier = Categorizer(bundle)

@@ -8,7 +8,7 @@ Danh sách được chia trang 30 giao dịch; tổng thu/chi/chênh lệch tín
 
 Bấm nhãn danh mục trên dòng giao dịch để đổi nhanh. Danh mục cá nhân có tên, chiều Thu/Chi, nhóm chuẩn cố định, icon và màu. Có thể đổi tên/icon/màu, lưu trữ hoặc khôi phục. Danh mục lưu trữ giữ nguyên lịch sử, vẫn lọc được, không nhận giao dịch mới. Dự báo, cảnh báo và tổng quan vẫn dùng 12 nhóm chuẩn.
 
-Sau khi phân loại giao dịch ngân hàng, thông báo **Ghi nhớ** cho phép tạo quy tắc. Người dùng phải nhập từ khóa, xác nhận chiều giao dịch và lưu; không tự tạo quy tắc từ một lần sửa. Quy tắc chỉ áp dụng giao dịch ngân hàng mới. Mâu thuẫn giữa các danh mục đưa về **Cần phân loại**. Quy tắc trỏ vào danh mục lưu trữ không áp dụng. Phân loại thủ công được giữ khi đồng bộ lại; sửa ghi chú không tự xác nhận phân loại.
+Sau khi phân loại giao dịch ngân hàng, thông báo **Ghi nhớ** cho phép tạo quy tắc. Người dùng phải nhập từ khóa, xác nhận chiều giao dịch và lưu; không tự tạo quy tắc từ một lần sửa. Với giao dịch ngân hàng, bảng chọn có thêm **Chuyển nội bộ**; lựa chọn này được nhớ theo người nhận, không cần quy tắc. Quy tắc chỉ áp dụng giao dịch ngân hàng mới. Mâu thuẫn giữa các danh mục đưa về **Cần phân loại**. Quy tắc trỏ vào danh mục lưu trữ không áp dụng. Phân loại thủ công được giữ khi đồng bộ lại; sửa ghi chú không tự xác nhận phân loại.
 
 Quản lý ở **Thu chi → Danh mục & quy tắc**; mục quản lý nâng cao trong Ví mở cùng giao diện. Thông tin gốc từ ngân hàng không được sửa/xóa; giao dịch chuyển nội bộ đã ghép phải hủy liên kết trước khi đổi phân loại.
 

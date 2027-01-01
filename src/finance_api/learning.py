@@ -111,7 +111,9 @@ def sorting_report(conn, user_id: str) -> SortingReport:
         FROM classification_predictions p JOIN transactions t USING(user_id,transaction_id)
         LEFT JOIN classification_feedback f ON f.user_id=p.user_id AND f.transaction_id=p.transaction_id
             AND f.content=p.input_text AND f.type=p.type
-        WHERE p.user_id=? AND p.input_text<>'' AND t.is_internal_transfer=0 AND t.type=p.type""", (user_id,)).fetchall()
+        LEFT JOIN transaction_details d ON d.user_id=p.user_id AND d.transaction_id=p.transaction_id
+        WHERE p.user_id=? AND p.input_text<>'' AND t.type=p.type AND d.transfer_id IS NULL
+        AND (t.is_internal_transfer=0 OR d.source='sepay')""", (user_id,)).fetchall()
     months, own = defaultdict(Counter), 0
     for row in rows:
         suggestion = json.loads(row["result_json"])
@@ -120,7 +122,7 @@ def sorting_report(conn, user_id: str) -> SortingReport:
         if not suggestion["needs_review"]:
             count["automatic"] += 1
             count["corrected"] += row["chosen"] is not None and row["chosen"] != suggestion["category"]
-            own += suggestion["source"] in ("rule", "memory")
+            own += suggestion["source"] == "memory" or suggestion["reason"] == "personal_rule"
     kept = conn.execute("SELECT COUNT(*) FROM classification_feedback WHERE user_id=?", (user_id,)).fetchone()[0]
     return SortingReport(from_your_choices=own, choices_kept=kept, months=[
         SortingMonth(month=month, total=c["total"], automatic=c["automatic"], corrected=c["corrected"])

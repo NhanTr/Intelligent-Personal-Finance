@@ -34,11 +34,11 @@ Câu mở đầu: "Đây là một người dùng mô phỏng đã ghi chi tiêu
 | Bước | Thời gian | Thao tác | Nói gì |
 |---:|---|---|---|
 | 1 | 40 giây | Dừng ở **Tổng quan**, chỉ thẻ **Hôm nay bạn nên biết** | "Ứng dụng nói ngay việc cần làm: khoản sắp đến hạn (tiền thuê nhà 3/1), hai giao dịch cần chọn danh mục, một khoản chi khác thói quen." |
-| 2 | 60 giây | **Thu chi → Thêm giao dịch** → số tiền `25000`, ghi chú `Bánh mì` → chờ gợi ý → **Lưu** | "Người này từng sửa 'Bánh mì' thành Ăn uống. Từ đó hệ thống tự chọn và ghi rõ lý do. Lựa chọn của người dùng luôn thắng mô hình." |
+| 2 | 60 giây | **Thu chi → Thêm giao dịch** → số tiền `150000`, ghi chú `Đi chợ` → chờ gợi ý → **Lưu** | "Lần đầu máy không chắc nên hỏi, người này chọn 'Đi chợ' là Ăn uống. Từ đó hệ thống tự chọn và ghi rõ lý do. Lựa chọn của người dùng luôn thắng mô hình." |
 | 3 | 60 giây | **Phân tích → Dự báo** | "Dự báo 7 ngày tới (4,5 triệu), có khoảng thấp–cao, tách tiền nhà khỏi chi thường ngày, và giải thích vì sao. Độ tin cậy ghi Thấp vì lịch sử chưa được người dùng xác nhận." |
 | 4 | 50 giây | **Cảnh báo** → đọc lý do của khoản sửa xe → **Đúng · cần xem xét** → mở **Định kỳ** | "Khoản này gấp nhiều lần mức thường chi nên được đánh dấu. Tiền nhà cũng lớn, nhưng hệ thống biết đó là khoản hằng tháng nên không làm phiền." |
 | 5 | 60 giây | **Tiết kiệm** → mục tiêu `20000000` → chỉ ba phương án → **Áp dụng “Vừa sức”** | "Giữ nguyên cách chi thì mất 30 tháng. Phương án vừa sức chỉ yêu cầu đi nửa đường tới tháng tiết kiệm nhất của chính họ, và còn 9 tháng." |
-| 6 | 30 giây | **Tổng quan** (đã có số còn được tiêu mỗi ngày) → **Cài đặt** → **Hệ thống đã học gì từ bạn** | "Quyết định vừa rồi thành ngân sách hằng ngày. Còn đây là bằng chứng hệ thống khá lên: tháng đầu tự chọn 79% danh mục, các tháng sau trên 90%." |
+| 6 | 30 giây | **Tổng quan** (đã có số còn được tiêu mỗi ngày) → **Cài đặt** → **Hệ thống đã học gì từ bạn** | "Quyết định vừa rồi thành ngân sách hằng ngày. Còn đây là bằng chứng hệ thống học: hơn hai mươi lựa chọn của người này đã được dùng lại gần sáu mươi lần." |
 
 ### 06:30–08:45 · Nhân · Số đo (slide 5–7)
 
@@ -76,10 +76,12 @@ Nói hai giới hạn trước khi bị hỏi: dự báo còn thấp hơn thực
 | Không chạy được gì | Chiếu [video sáu bước](demo/sau-buoc.webm) (hơn một phút, có chú thích) hoặc các [ảnh từng bước](demo/), vẫn nói theo cột "Nói gì". |
 
 Không dùng video cũ `docs/issue-27/demo/so-may-f1-f5.webm`: nó quay giao diện và mô hình trước đây.
+Ảnh và video được quay trước khi đổi mô hình phân loại: bước 2 còn dùng "Bánh mì" và bước 6 còn hiện 79%. Khi phải dùng chúng, nói đó là bản trước.
 Sáu bước đã được chạy thử trọn vẹn khi chặn toàn bộ kết nối ra ngoài máy.
 
 ## Không làm trong buổi demo
 
 - Nhập CSV: ứng dụng không còn chức năng này.
-- Mở tài khoản cá nhân, trang ngân hàng hoặc tệp cấu hình.
+- Mở tài khoản cá nhân, trang ngân hàng hoặc tệp cấu hình. Ngoại lệ duy nhất: **tài khoản minh chứng** đã che tên, khi hội đồng hỏi về dữ liệu thật
+  (`uv run python scripts/load_statement.py <SAO_KE.xlsx> --serve`, cổng 8510, chạy trên máy chủ sao kê).
 - Đọc mã nguồn. Nếu hội đồng muốn xem, mở `src/finance_ml/recurring.py`: ngắn và dễ giải thích nhất.

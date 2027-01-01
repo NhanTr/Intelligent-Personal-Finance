@@ -4,6 +4,30 @@ import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
 
+/// Why the server answered this way, in words the owner can check.
+String? classificationReason(Map<String, dynamic> result, String kind) {
+  final person = kind == 'income' ? 'người gửi' : 'người nhận';
+  return switch (result['reason']) {
+    'past_choice' => 'Theo lần bạn chọn trước cho nội dung này.',
+    'past_choice_party' => 'Theo lần bạn chọn trước cho $person này.',
+    'different_past_choices' =>
+      'Bạn từng chọn nhiều danh mục cho giao dịch giống vậy.',
+    'conflicting_rules' =>
+      'Các quy tắc của bạn đang chọn nhiều danh mục khác nhau.',
+    'wallet_topup' => 'Nạp tiền vào ví điện tử, chưa phải chi tiêu.',
+    'wallet_cashout' => 'Rút tiền từ ví điện tử về, không phải thu nhập.',
+    'cash' =>
+      kind == 'income'
+          ? 'Giao dịch tiền mặt, không phải thu nhập.'
+          : 'Rút tiền mặt, chưa phải chi tiêu.',
+    'bank_fee' => 'Phí dịch vụ của ngân hàng.',
+    'bank_interest' => 'Lãi tiền gửi ngân hàng.',
+    'own_name' => 'Tên $person giống tên bạn. Đây có phải tài khoản của bạn?',
+    'unclear_purpose' => 'Nội dung không nói rõ khoản này dùng vào việc gì.',
+    _ => null,
+  };
+}
+
 /// Debounced, read-only predictions. Selecting a chip is explicit confirmation.
 class ClassificationSuggestions extends StatefulWidget {
   const ClassificationSuggestions({
@@ -126,6 +150,9 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
+          // As long as the longest reason, which sits above the suggestions.
+          Text('n ' * 29),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -170,6 +197,7 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
     final confident = result['needs_review'] == false;
     final candidates = (result['candidates'] as List? ?? []).cast<Map>();
     final remembered = result['source'] == 'memory';
+    final reason = classificationReason(result, widget.kind);
     final options = confident && (result['source'] == 'rule' || remembered)
         ? [
             <String, dynamic>{'category': result['category']},
@@ -187,16 +215,11 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
-          if (remembered)
-            const Text('Theo lần bạn chọn trước cho nội dung này.'),
-          if (result['reason'] == 'different_past_choices')
-            const Text('Bạn từng chọn nhiều danh mục cho nội dung này.'),
-          if (result['reason'] == 'conflicting_rules')
-            const Text(
-              'Các quy tắc của bạn đang chọn nhiều danh mục khác nhau.',
-            ),
-          if (options.isEmpty && result['reason'] != 'conflicting_rules')
+          if (reason != null)
+            Text(reason)
+          else if (options.isEmpty)
             const Text('Nội dung chưa đủ rõ. Hãy chọn danh mục phù hợp.'),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -227,7 +250,7 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
                 content: Text(
                   result['source'] == 'svm'
                       ? 'Mô hình SVM ${result['model_version']} học từ bộ nội dung tiếng Việt biên soạn để demo. Kết quả chưa đại diện cho độ chính xác trên sao kê thực tế. Điểm mô hình không phải phần trăm chắc chắn. Bạn có thể sửa danh mục bất cứ lúc nào.'
-                      : 'Sổ Mây xét lần lượt: quy tắc bạn đặt, lựa chọn trước đây của bạn cho cùng nội dung, rồi mô hình chung. Khi mô hình chưa sẵn sàng, Sổ Mây dùng quy tắc từ khóa có sẵn. Giao dịch chưa rõ sẽ cần bạn xác nhận.',
+                      : 'Sổ Mây xét lần lượt: quy tắc bạn đặt, lựa chọn trước đây của bạn cho cùng người nhận hoặc cùng nội dung, các dòng ngân hàng có mẫu cố định như nạp ví, rút tiền và phí, rồi mô hình chung. Khi mô hình chưa sẵn sàng, Sổ Mây dùng quy tắc từ khóa có sẵn. Giao dịch chưa rõ sẽ cần bạn xác nhận.',
                 ),
                 actions: [
                   TextButton(

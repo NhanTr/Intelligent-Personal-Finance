@@ -750,6 +750,7 @@ class _EntryEditorState extends State<_EntryEditor> {
                 ),
               const SizedBox(height: SomayGap.field),
               DropdownButtonFormField<EntryKind>(
+                key: ValueKey(_kind),
                 initialValue: _kind,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Loại giao dịch'),
@@ -838,11 +839,13 @@ class _EntryEditorState extends State<_EntryEditor> {
                 ClassificationSuggestions(
                   repository: widget.repository!,
                   kind: _kind.name,
+                  transactionId: _bank ? widget.original!.id : null,
                   content: _bank
                       ? (widget.original?.providerContent ?? '')
                       : _note.text,
                   onSelected: (selection) => setState(() {
                     _category = selection['category'] as String;
+                    if (_category == 'transfer') _kind = EntryKind.transfer;
                     _suggestedCustomId = selection['category_id'] as String?;
                   }),
                 ),
