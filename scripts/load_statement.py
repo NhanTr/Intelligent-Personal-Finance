@@ -24,6 +24,7 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 import unicodedata
+from unittest.mock import patch
 from uuid import NAMESPACE_URL, UUID, uuid5
 import xml.etree.ElementTree as ET
 import zipfile
@@ -39,7 +40,7 @@ OWNER = "CHU TAI KHOAN"
 SHEET = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 CATEGORIES = {
     "food": "Ăn uống", "transport": "Di chuyển", "housing": "Nhà ở", "utilities": "Điện nước", "shopping": "Mua sắm",
-    "entertainment": "Giải trí", "health": "Sức khỏe", "education": "Học tập", "salary": "Lương", "bonus": "Thưởng",
+    "entertainment": "Giải trí", "health": "Sức khỏe", "education": "Giáo dục", "salary": "Lương", "bonus": "Thưởng",
     "transfer": "Chuyển nội bộ", "other": "Khác"}
 UNKNOWN = "khong_nho"
 LABEL_COLUMNS = ("ma", "ngay_gio", "chieu", "so_tien", "noi_dung", "nguoi_nhan_hoac_gui", "danh_muc", "dien_san")
@@ -216,6 +217,12 @@ def plain(text: str) -> str:
     return " ".join("".join(c for c in text if unicodedata.category(c) != "Mn").replace("_", " ").split())
 
 
+def choices(kind: str) -> list[str]:
+    """The categories the app itself allows for money going out or coming in."""
+    from finance_api.categories import compatible
+    return [code for code in CATEGORIES if code == "transfer" or compatible(code, kind)]
+
+
 def write_labels(path: Path, statement: Statement):
     """One line per transaction, people together. No suggestion is shown, so the machine cannot steer the answers."""
     from finance_ml.bank_text import OWN_MONEY, read_bank_text
@@ -242,7 +249,7 @@ def read_labels(path: Path, statement: Statement) -> dict[int, tuple[str, bool]]
         text = path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError:
         raise StatementError("Tệp nhãn không còn là UTF-8. Lưu lại trong Excel bằng kiểu CSV UTF-8.") from None
-    accepted = {plain(name): code for code, name in CATEGORIES.items()} | {code: code for code in CATEGORIES} | {"hoa don": "utilities"}
+    accepted = {plain(name): code for code, name in CATEGORIES.items()} | {code: code for code in CATEGORIES} | {"hoa don": "utilities", "hoc tap": "education"}
     rows, labels = {row.label_key: row for row in statement.rows}, {}
     reader = csv.DictReader(io.StringIO(text), delimiter=";" if ";" in text.split("\n", 1)[0] else ",")
     for line in reader:
@@ -254,6 +261,9 @@ def read_labels(path: Path, statement: Statement) -> dict[int, tuple[str, bool]]
             continue
         if answer != plain(UNKNOWN) and answer not in accepted:
             raise StatementError(f"Nhãn {line['ma']}: không có danh mục '{line['danh_muc']}'.")
+        if accepted.get(answer, "other") not in choices(row.kind):
+            side = "ra" if row.kind == "expense" else "vào"
+            raise StatementError(f"Nhãn {line['ma']}: tiền {side} chỉ nhận " + ", ".join(CATEGORIES[c] for c in choices(row.kind)) + ".")
         labels[row.number] = (UNKNOWN if answer == plain(UNKNOWN) else accepted[answer], bool((line.get("dien_san") or "").strip()))
     return labels
 
@@ -267,7 +277,6 @@ def replay(target: Path, statement: Statement, lines, holder: str, labels, passw
     from finance_api.ml_service import record_daily_forecasts
     from finance_api.security import hash_password
 
-    os.environ["FINANCE_RISK_ALERTS_ENABLED"] = "0"
     db, clock, rows = Database(target), Clock(), statement.rows
     opened = datetime.combine(rows[0].moment.date(), time.min, VN) - timedelta(seconds=1)
     clock.value = opened + timedelta(seconds=1)
@@ -276,7 +285,8 @@ def replay(target: Path, statement: Statement, lines, holder: str, labels, passw
         conn.execute("INSERT INTO users(user_id,password_hash,created_at) VALUES (?,?,?)", (USER, hash_password(password), opened.isoformat()))
         conn.execute("INSERT INTO user_profiles(user_id,display_name) VALUES (?,?)", (USER, NAME if holder == OWNER else "Sao kê thật"))
     provider = StatementProvider(rows, lines, holder)
-    app = create_app(target, clock=clock, sepay_client=provider, sepay_key=Fernet.generate_key().decode(), start_worker=False)
+    with patch.dict(os.environ, FINANCE_RISK_ALERTS_ENABLED="0"):  # only for this app, not for whoever called
+        app = create_app(target, clock=clock, sepay_client=provider, sepay_key=Fernet.generate_key().decode(), start_worker=False)
     with TestClient(app) as client:
         person = Person(client, clock, password, USER)
         person.call("PUT", "/onboarding", json={"tracking_mode": "bank"})
@@ -408,7 +418,9 @@ def main():
             if args.labels.exists():
                 parser.error(f"{args.labels} already exists; it is left untouched.")
             print(f"Đã tạo {args.labels}: {write_labels(args.labels, statement)} dòng cần điền cột danh_muc.")
-            print("Danh mục: " + ", ".join(CATEGORIES.values()) + f". Không nhớ thì ghi {UNKNOWN}.")
+            for kind, side in (("expense", "ra"), ("income", "vào")):
+                print(f"Tiền {side}: " + ", ".join(CATEGORIES[code] for code in choices(kind)) + ".")
+            print(f"Không nhớ thì ghi {UNKNOWN}.")
             return
         labels = read_labels(args.labels, statement) if args.labels.exists() else {}
         if args.measure:
