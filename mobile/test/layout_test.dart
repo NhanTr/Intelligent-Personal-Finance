@@ -38,6 +38,30 @@ Future<void> openPage(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets('Giảm hiệu ứng tắt làm mờ mà vẫn giữ nội dung', (tester) async {
+    final old = reducedGlass.value;
+    addTearDown(() => reducedGlass.value = old);
+    reducedGlass.value = false;
+    await tester.pumpWidget(MaterialApp(
+      theme: somayTheme(),
+      home: const GlassBackground(
+        child: Scaffold(
+          body: Column(children: [
+            GlassSurface(blur: true, child: Text('Điều hướng')),
+            GlassSurface(child: Text('Dữ liệu')),
+          ]),
+        ),
+      ),
+    ));
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    reducedGlass.value = true;
+    await tester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.text('Điều hướng'), findsOneWidget);
+    expect(find.text('Dữ liệu'), findsOneWidget);
+    expect(glassMotion(tester.element(find.text('Dữ liệu'))), Duration.zero);
+  });
+
   testWidgets('Mọi loại nút cao ít nhất 48px', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

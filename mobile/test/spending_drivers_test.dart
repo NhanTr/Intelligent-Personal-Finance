@@ -48,6 +48,49 @@ void main() {
     },
   );
 
+  testWidgets('Danh mục mới được giải thích theo lịch sử riêng', (
+    tester,
+  ) async {
+    final entries = [
+      ...rows.where((e) => e.day.month < 7),
+      Entry(
+        id: 'new',
+        day: day,
+        kind: EntryKind.expense,
+        amount: 230000,
+        category: 'Mua sắm',
+        note: '',
+      ),
+    ];
+    final report = offlineDrivers(entries, day);
+    expect(report.summary['anomaly']['level'], 'unusual');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: [
+              SpendingDriversCard(
+                repository: _Offline(),
+                entries: entries,
+                through: day,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vì sao?'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Mua sắm có 1 khoản chi, tổng cộng 230.000'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Chi tiết kỹ thuật'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Lịch sử ít biến động'), findsOneWidget);
+  });
+
   for (final width in [390.0, 1360.0]) {
     testWidgets('Compare both months and open source at $width', (
       tester,
@@ -72,6 +115,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Vì sao chi tiêu tăng?'), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
+      await tester.tap(find.text('Vì sao?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nguyên nhân tăng chi'), findsOneWidget);
+      expect(find.textContaining('Số lần chi'), findsOneWidget);
+      await tester.tap(find.byTooltip('Đóng'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Xem phân tích chi tiết'));
       await tester.pumpAndSettle();
       expect(find.text('Chi tích lũy theo ngày'), findsOneWidget);

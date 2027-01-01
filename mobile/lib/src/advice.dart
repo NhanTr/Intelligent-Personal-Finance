@@ -1,7 +1,4 @@
-import 'package:flutter/material.dart';
-
 import 'app_repository.dart';
-import 'design.dart';
 import 'finance.dart';
 
 /// Numbers from `/advice/today`: every one is a sum of the owner's own records.
@@ -10,6 +7,8 @@ class TodayAdvice {
     : asOf = parseDay(data['as_of_date'] as String)!,
       status = (data['room'] as Map)['status'] as String,
       daysLeft = (data['room'] as Map)['days_left'] as int,
+      budget = _vnd((data['room'] as Map)['budget_vnd']),
+      spent = _vnd((data['room'] as Map)['spent_vnd']),
       billsLeft = _vnd((data['room'] as Map)['bills_vnd']),
       left = _vnd((data['room'] as Map)['left_vnd']),
       perDay = _vnd((data['room'] as Map)['per_day_vnd']),
@@ -30,6 +29,8 @@ class TodayAdvice {
   final DateTime asOf;
   final String status;
   final int daysLeft;
+  final BigInt budget;
+  final BigInt spent;
   final BigInt billsLeft;
   final BigInt left;
   final BigInt perDay;
@@ -106,145 +107,3 @@ Future<SavingsAdvice> loadSavingsAdvice(ApiRepository repository) async =>
       await repository.bankingRequest('GET', '/advice/savings'),
       repository.categories,
     );
-
-/// The first card on the home screen: what is left to spend, what is due and
-/// what is waiting for the owner.
-class TodayCard extends StatelessWidget {
-  const TodayCard({
-    required this.advice,
-    required this.openLedger,
-    required this.openAlerts,
-    required this.openSavings,
-    super.key,
-  });
-
-  final TodayAdvice advice;
-  final VoidCallback openLedger;
-  final VoidCallback openAlerts;
-  final VoidCallback openSavings;
-
-  @override
-  Widget build(BuildContext context) {
-    final tasks = [
-      if (advice.uncategorized > 0)
-        (
-          icon: Icons.sell_outlined,
-          text: '${advice.uncategorized} giao dịch cần chọn danh mục',
-          open: openLedger,
-        ),
-      if (advice.alerts > 0)
-        (
-          icon: Icons.notifications_none,
-          text: '${advice.alerts} khoản chi khác thói quen',
-          open: openAlerts,
-        ),
-      if (advice.billQuestions > 0)
-        (
-          icon: Icons.event_repeat_outlined,
-          text: '${advice.billQuestions} khoản có thể là định kỳ',
-          open: openAlerts,
-        ),
-    ];
-    final muted = TextStyle(color: SomayColor.of(context).muted);
-    return Panel(
-      title: 'Hôm nay bạn nên biết',
-      icon: Icons.today_outlined,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ResponsivePair(
-            first: _room(context),
-            second: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Đến hạn trong 7 ngày', style: muted),
-                const SizedBox(height: SomayGap.line),
-                if (advice.bills.isEmpty)
-                  const Text('Không có khoản định kỳ nào.')
-                else
-                  for (final bill in advice.bills)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: SomayGap.line),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${bill.title} · ${shortDate(bill.due)}',
-                            ),
-                          ),
-                          const SizedBox(width: SomayGap.control),
-                          Text(
-                            money(bill.amount),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
-                    ),
-              ],
-            ),
-          ),
-          if (tasks.isNotEmpty) ...[
-            const Divider(height: SomayGap.section + 8),
-            Wrap(
-              spacing: SomayGap.control,
-              runSpacing: SomayGap.control,
-              children: [
-                for (final task in tasks)
-                  OutlinedButton.icon(
-                    onPressed: task.open,
-                    icon: Icon(task.icon, size: 18),
-                    label: Text(task.text),
-                  ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _room(BuildContext context) {
-    final palette = SomayColor.of(context);
-    final muted = TextStyle(color: palette.muted);
-    final reserved = advice.billsLeft > BigInt.zero
-        ? ' Đã trừ ${money(advice.billsLeft)} khoản định kỳ chưa trả.'
-        : '';
-    final days = advice.daysLeft == 1
-        ? 'Hôm nay là ngày cuối tháng'
-        : 'Còn ${advice.daysLeft} ngày đến hết tháng ${advice.asOf.month}';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: switch (advice.status) {
-        'ok' => [
-          Text('Còn được tiêu mỗi ngày', style: muted),
-          Text(
-            money(advice.perDay),
-            style: numberStyle(context, size: 30, color: palette.accent),
-          ),
-          const SizedBox(height: SomayGap.line),
-          Text('$days, còn ${money(advice.left)}.$reserved', style: muted),
-        ],
-        'over' => [
-          Text('Đã dùng hết ngân sách tháng này', style: muted),
-          Text(
-            'Vượt ${money(advice.left.abs())}',
-            style: numberStyle(context, size: 30, color: palette.amber),
-          ),
-          const SizedBox(height: SomayGap.line),
-          Text('$days.$reserved', style: muted),
-        ],
-        _ => [
-          Text('Còn được tiêu mỗi ngày', style: muted),
-          const SizedBox(height: SomayGap.line),
-          const Text('Đặt ngân sách tháng để biết con số này.'),
-          const SizedBox(height: SomayGap.control),
-          FilledButton(
-            onPressed: openSavings,
-            child: const Text('Lập ngân sách'),
-          ),
-        ],
-      },
-    );
-  }
-}

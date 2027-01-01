@@ -122,6 +122,16 @@ class ApiRepository implements AppRepository {
   Map<String, dynamic> authConfig = const {};
   Map<String, dynamic> profile = const {};
   Map<String, dynamic> onboarding = const {};
+  // OAuth returns to the browser session, not the native bearer session.
+  bool get supportsGoogle =>
+      kIsWeb &&
+      authConfig['mode'] == 'personal' &&
+      authConfig['google_enabled'] == true;
+  bool get canLinkGoogle =>
+      supportsGoogle &&
+      _cookieSession &&
+      profile['password_enabled'] == true &&
+      profile['google_linked'] != true;
   Uri get googleLoginUrl => _uri('/auth/google/start');
   bool get signedIn => userId != null;
   String get displayName =>
@@ -367,8 +377,13 @@ class ApiRepository implements AppRepository {
   String? revisionOf(List<Entry> entries) => _revisions[entries];
 
   Future<Map<String, dynamic>> spendingDrivers(DateTime? through) async =>
-      _json(await _request('GET', '/stats/spending-drivers',
-          query: {if (through != null) 'as_of_date': apiDay(through)}));
+      _json(
+        await _request(
+          'GET',
+          '/stats/spending-drivers',
+          query: {if (through != null) 'as_of_date': apiDay(through)},
+        ),
+      );
 
   Future<Map<String, dynamic>> ledgerPage(Map<String, dynamic> query) async =>
       _json(await _request('GET', '/transactions', query: query));

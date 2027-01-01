@@ -8,78 +8,82 @@ import 'design.dart';
 import 'entry_amount.dart';
 import 'finance.dart';
 
-Future<void> showEntryDetails(BuildContext context, Entry e, String walletName) => showLedgerSheet<void>(
-    context,
-    Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 8, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Chi tiết giao dịch',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+Future<void> showEntryDetails(
+  BuildContext context,
+  Entry e,
+  String walletName,
+) => showLedgerSheet<void>(
+  context,
+  Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(24, 12, 8, 0),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Chi tiết giao dịch',
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              IconButton(
-                tooltip: 'Đóng',
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
+            ),
+            IconButton(
+              tooltip: 'Đóng',
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close),
+            ),
+          ],
         ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: EntryAmount(e, size: 28),
+      ),
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: EntryAmount(e, size: 28),
+            ),
+            const SizedBox(height: SomayGap.block),
+            for (final (label, value) in [
+              ('Danh mục', e.displayCategory),
+              ('Ví', walletName),
+              (
+                'Thời gian',
+                e.timestamp == null
+                    ? dateLabel(e.day)
+                    : friendlyTime(e.timestamp),
               ),
-              const SizedBox(height: SomayGap.block),
-              for (final (label, value) in [
-                ('Danh mục', e.displayCategory),
-                ('Ví', walletName),
-                (
-                  'Thời gian',
-                  e.timestamp == null
-                      ? dateLabel(e.day)
-                      : friendlyTime(e.timestamp),
-                ),
-                if (e.note.isNotEmpty) ('Ghi chú', e.note),
-                if (e.providerContent != null)
-                  ('Nội dung ngân hàng', e.providerContent!),
-                ('Mã giao dịch', e.id),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: SomayGap.field),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: TextStyle(
-                          color: SomayColor.of(context).muted,
-                          fontSize: 13,
-                        ),
+              if (e.note.isNotEmpty) ('Ghi chú', e.note),
+              if (e.providerContent != null)
+                ('Nội dung ngân hàng', e.providerContent!),
+              ('Mã giao dịch', e.id),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: SomayGap.field),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: SomayColor.of(context).muted,
+                        fontSize: 13,
                       ),
-                      SelectableText(value),
-                    ],
-                  ),
+                    ),
+                    SelectableText(value),
+                  ],
                 ),
-              if (e.bank)
-                Text(
-                  'Số tiền, thời gian và chiều giao dịch được giữ nguyên theo ngân hàng.',
-                  style: TextStyle(color: SomayColor.of(context).muted),
-                ),
-            ],
-          ),
+              ),
+            if (e.bank)
+              Text(
+                'Số tiền, thời gian và chiều giao dịch được giữ nguyên theo ngân hàng.',
+                style: TextStyle(color: SomayColor.of(context).muted),
+              ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    ],
+  ),
+);
 
 class LedgerFilter {
   LedgerFilter({
@@ -176,6 +180,7 @@ class LedgerBrowserState extends State<LedgerBrowser> {
     });
     _load();
   }
+
   List<Entry> _rows = [];
   List<Map<String, dynamic>> _wallets = [], _custom = [];
   Map<String, dynamic> _summary = {};
@@ -455,7 +460,8 @@ class LedgerBrowserState extends State<LedgerBrowser> {
       _changed();
     },
   );
-  Future<void> _details(Entry e) => showEntryDetails(context, e, _walletName(e.walletId));
+  Future<void> _details(Entry e) =>
+      showEntryDetails(context, e, _walletName(e.walletId));
   bool _handleScroll(ScrollNotification notification) {
     if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
       return false;
@@ -532,7 +538,7 @@ class LedgerBrowserState extends State<LedgerBrowser> {
       ),
     );
     final category = ActionChip(
-      visualDensity: VisualDensity.compact,
+      backgroundColor: e.needsReview ? palette.amberWash : palette.input,
       avatar: Icon(
         e.needsReview
             ? Icons.help_outline
@@ -541,18 +547,19 @@ class LedgerBrowserState extends State<LedgerBrowser> {
         color: categoryColors[e.customCategoryColor],
       ),
       label: Text(e.displayCategory),
-      tooltip: 'Phân loại giao dịch',
-      onPressed: _writing ? null : () => _classify(e),
+      tooltip: e.transferId == null
+          ? 'Phân loại giao dịch'
+          : 'Hủy liên kết chuyển nội bộ để đổi danh mục',
+      onPressed: _writing || e.transferId != null ? null : () => _classify(e),
     );
-    final note = status == null || !e.needsReview
+    final note = e.transferId != null
+        ? Text(
+            'Hủy liên kết trong menu để đổi danh mục.',
+            style: TextStyle(fontSize: 13, color: palette.muted),
+          )
+        : status == null || !e.needsReview
         ? null
-        : Text(
-            status,
-            style: TextStyle(
-              fontSize: 13,
-              color: palette.amber,
-            ),
-          );
+        : Text(status, style: TextStyle(fontSize: 13, color: palette.amber));
     final menu = PopupMenuButton<String>(
       tooltip: 'Thao tác với ${e.category}',
       onSelected: (value) async {
@@ -627,371 +634,459 @@ class LedgerBrowserState extends State<LedgerBrowser> {
   }
 
   @override
-  Widget build(BuildContext context) => NotificationListener<ScrollNotification>(
+  Widget build(
+    BuildContext context,
+  ) => NotificationListener<ScrollNotification>(
     onNotification: _handleScroll,
     child: ScreenContent(
-    title: 'Thu chi',
-    description: 'Tìm giao dịch, chọn danh mục và xem tiền của bạn đi đâu.',
-    actions: ActionRow(
-      primary: FilledButton.icon(
-        onPressed: _writing ? null : widget.add,
-        icon: const Icon(Icons.add),
-        label: const Text('Thêm giao dịch'),
-      ),
-      secondary: [
-        OutlinedButton.icon(
-          onPressed: () async {
-            await openCategoryManagement(context, widget.repository);
-            if (mounted) {
-              await _metadata();
-              _load();
-              widget.onChange();
-            }
-          },
-          icon: const Icon(Icons.category_outlined),
-          label: const Text('Danh mục & quy tắc'),
-        ),
-      ],
-    ),
-    children: [
-      Panel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
+      title: 'Thu chi',
+      actions: LayoutBuilder(
+        builder: (context, bounds) {
+          final compact =
+              bounds.maxWidth < 550 &&
+              bounds.maxWidth >= 340 &&
+              MediaQuery.textScalerOf(context).scale(14) <= 14;
+          final add = FilledButton.icon(
+            style: compact
+                ? FilledButton.styleFrom(padding: const EdgeInsets.all(8))
+                : null,
+            onPressed: _writing ? null : widget.add,
+            icon: const Icon(Icons.add),
+            label: const Text('Thêm giao dịch'),
+          );
+          final categories = OutlinedButton(
+            style: compact
+                ? OutlinedButton.styleFrom(padding: const EdgeInsets.all(8))
+                : null,
+            onPressed: () async {
+              await openCategoryManagement(context, widget.repository);
+              if (mounted) {
+                await _metadata();
+                _load();
+                widget.onChange();
+              }
+            },
+            child: const Text('Danh mục & quy tắc'),
+          );
+          if (compact) {
+            return Row(
               children: [
-                IconButton(
-                  tooltip: 'Tháng trước',
-                  onPressed: () => _shift(-1),
-                  icon: const Icon(Icons.chevron_left),
-                ),
-                PopupMenuButton<String>(
-                  tooltip: 'Chọn thời gian',
-                  onSelected: _period,
-                  itemBuilder: (_) => [
-                    for (final p in const {
-                      'today': 'Hôm nay',
-                      'week': 'Tuần này',
-                      'month': 'Tháng này',
-                      'last': 'Tháng trước',
-                      'all': 'Tất cả thời gian',
-                      'custom': 'Khoảng ngày',
-                    }.entries)
-                      PopupMenuItem(value: p.key, child: Text(p.value)),
-                  ],
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Padding(
-                      padding: const EdgeInsets.all(SomayGap.control),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              _periodLabel,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
+                Expanded(child: add),
+                const SizedBox(width: SomayGap.control),
+                Expanded(child: categories),
+              ],
+            );
+          }
+          return ActionRow(primary: add, secondary: [categories]);
+        },
+      ),
+      children: [
+        Panel(
+          blur: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LayoutBuilder(
+                builder: (context, bounds) {
+                  final search = TextField(
+                    controller: _search,
+                    maxLength: 200,
+                    decoration: InputDecoration(
+                      labelText: 'Tìm giao dịch',
+                      hintText: 'Ghi chú, nội dung hoặc mã giao dịch',
+                      counterText: '',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Xóa tìm kiếm',
+                              onPressed: () {
+                                _search.clear();
+                                _filter.query = '';
+                                _changed();
+                              },
+                              icon: const Icon(Icons.close),
+                            ),
+                    ),
+                    onChanged: (s) {
+                      _filter.query = s;
+                      _debounce?.cancel();
+                      _generation++;
+                      setState(() => _loading = true);
+                      _debounce = Timer(
+                        const Duration(milliseconds: 300),
+                        _changed,
+                      );
+                    },
+                  );
+                  final period = Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      IconButton(
+                        tooltip: 'Tháng trước',
+                        onPressed: () => _shift(-1),
+                        icon: const Icon(Icons.chevron_left),
+                      ),
+                      PopupMenuButton<String>(
+                        tooltip: 'Chọn thời gian',
+                        onSelected: _period,
+                        itemBuilder: (_) => [
+                          for (final p in const {
+                            'today': 'Hôm nay',
+                            'week': 'Tuần này',
+                            'month': 'Tháng này',
+                            'last': 'Tháng trước',
+                            'all': 'Tất cả thời gian',
+                            'custom': 'Khoảng ngày',
+                          }.entries)
+                            PopupMenuItem(value: p.key, child: Text(p.value)),
+                        ],
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Padding(
+                            padding: const EdgeInsets.all(SomayGap.control),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    _periodLabel,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: SomayGap.line),
+                                const Icon(Icons.arrow_drop_down, size: 20),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: SomayGap.line),
-                          const Icon(Icons.arrow_drop_down, size: 20),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Tháng sau',
-                  onPressed: () => _shift(1),
-                  icon: const Icon(Icons.chevron_right),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _filters,
-                  icon: const Icon(Icons.tune),
-                  label: const Text('Bộ lọc'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _search,
-              maxLength: 200,
-              decoration: InputDecoration(
-                labelText: 'Tìm giao dịch',
-                hintText: 'Ghi chú, nội dung hoặc mã giao dịch',
-                counterText: '',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _search.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Xóa tìm kiếm',
-                        onPressed: () {
-                          _search.clear();
-                          _filter.query = '';
-                          _changed();
-                        },
-                        icon: const Icon(Icons.close),
+                      IconButton(
+                        tooltip: 'Tháng sau',
+                        onPressed: () => _shift(1),
+                        icon: const Icon(Icons.chevron_right),
                       ),
+                    ],
+                  );
+                  final filters = OutlinedButton.icon(
+                    onPressed: _filters,
+                    icon: const Icon(Icons.tune),
+                    label: const Text('Bộ lọc'),
+                  );
+                  final normal =
+                      MediaQuery.textScalerOf(context).scale(14) <= 18;
+                  if (normal && bounds.maxWidth >= 810) {
+                    return Row(
+                      children: [
+                        Expanded(child: search),
+                        const SizedBox(width: SomayGap.block),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 360),
+                          child: period,
+                        ),
+                        const SizedBox(width: SomayGap.control),
+                        filters,
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (normal && bounds.maxWidth >= 310)
+                        Row(
+                          children: [
+                            Expanded(child: search),
+                            const SizedBox(width: SomayGap.control),
+                            filters,
+                          ],
+                        )
+                      else ...[
+                        search,
+                        const SizedBox(height: SomayGap.control),
+                        filters,
+                      ],
+                      const SizedBox(height: SomayGap.control),
+                      period,
+                    ],
+                  );
+                },
               ),
-              onChanged: (s) {
-                _filter.query = s;
-                _debounce?.cancel();
-                _generation++;
-                setState(() => _loading = true);
-                _debounce = Timer(const Duration(milliseconds: 300), _changed);
-              },
-            ),
-            const SizedBox(height: SomayGap.field),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final kind in const <String, String>{
-                  '': 'Tất cả',
-                  'income': 'Thu',
-                  'expense': 'Chi',
-                  'transfer': 'Chuyển nội bộ',
-                }.entries)
-                  ChoiceChip(
-                    label: Text(kind.value),
-                    selected: (_filter.kind ?? '') == kind.key,
-                    onSelected: (_) {
+              const SizedBox(height: SomayGap.control),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final kind in const <String, String>{
+                    '': 'Tất cả',
+                    'income': 'Thu',
+                    'expense': 'Chi',
+                    'transfer': 'Chuyển nội bộ',
+                  }.entries)
+                    ChoiceChip(
+                      label: Text(kind.value),
+                      selected: (_filter.kind ?? '') == kind.key,
+                      onSelected: (_) {
+                        setState(
+                          () =>
+                              _filter.kind = kind.key.isEmpty ? null : kind.key,
+                        );
+                        _changed();
+                      },
+                    ),
+                  FilterChip(
+                    label: Text('Cần phân loại ($_reviewCount)'),
+                    selected: _filter.review == 'needs_review',
+                    onSelected: (v) {
                       setState(
-                        () => _filter.kind = kind.key.isEmpty ? null : kind.key,
+                        () => _filter.review = v ? 'needs_review' : null,
                       );
                       _changed();
                     },
                   ),
-                FilterChip(
-                  label: Text('Cần phân loại ($_reviewCount)'),
-                  selected: _filter.review == 'needs_review',
-                  onSelected: (v) {
-                    setState(() => _filter.review = v ? 'needs_review' : null);
-                    _changed();
-                  },
-                ),
-              ],
-            ),
-            if (_filter.toQuery().isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Wrap(
-                  spacing: SomayGap.control,
-                  runSpacing: SomayGap.control,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (_filter.period != null)
-                      _chip(_periodLabel, () => _filter.period = null),
-                    if (_filter.wallet != null)
-                      _chip(
-                        _walletName(_filter.wallet),
-                        () => _filter.wallet = null,
-                      ),
-                    if (_filter.source != null)
-                      _chip(
-                        {
-                          'sepay': 'Ngân hàng',
-                          'cash': 'Tiền mặt',
-                          'legacy': 'Dữ liệu cũ',
-                        }[_filter.source]!,
-                        () => _filter.source = null,
-                      ),
-                    for (final c in _filter.codes.toList())
-                      _chip(
-                        widget.repository.categories[c] ?? c,
-                        () => _filter.codes.remove(c),
-                      ),
-                    for (final id in _filter.custom.toList())
-                      _chip(
-                        _custom
-                                .where((c) => c['category_id'] == id)
-                                .map((c) => c['name'] as String)
-                                .firstOrNull ??
-                            'Danh mục riêng',
-                        () => _filter.custom.remove(id),
-                      ),
-                    if (_filter.min != null || _filter.max != null)
-                      _chip(
-                        '${money(_filter.min ?? 0)} – ${_filter.max == null ? 'Không giới hạn' : money(_filter.max!)}',
-                        () {
-                          _filter.min = null;
-                          _filter.max = null;
-                        },
-                      ),
-                    if (_filter.review != null)
-                      _chip(
-                        {
-                          'needs_review': 'Cần phân loại',
-                          'automatic': 'Tự động phân loại',
-                          'manual': 'Bạn đã chọn',
-                        }[_filter.review]!,
-                        () => _filter.review = null,
-                      ),
+                  if (_filter.toQuery().isNotEmpty)
                     TextButton(onPressed: _reset, child: const Text('Bỏ lọc')),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-      if (_metadataError != null)
-        TextButton(
-          onPressed: _metadata,
-          child: const Text('Chưa tải được ví/danh mục. Bấm để thử lại.'),
-        ),
-      if (_loading)
-        const Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(child: CircularProgressIndicator()),
-        )
-      else ...[
-        if (_error != null)
-          Panel(
-            child: Column(
-              children: [
-                Text(_error!),
-                const SizedBox(height: SomayGap.field),
-                OutlinedButton(
-                  onPressed: () => _load(),
-                  child: const Text('Thử lại'),
-                ),
-              ],
-            ),
-          ),
-        if (_error == null)
-          Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AmountSummary(
-                  items: [
-                    for (final (key, label, color) in [
-                      (
-                        'income_vnd',
-                        'Tổng thu',
-                        SomayColor.of(context).positive,
-                      ),
-                      ('expense_vnd', 'Tổng chi', SomayColor.of(context).rose),
-                      ('net_vnd', 'Chênh lệch', null),
-                    ])
-                      (
-                        label: label,
-                        value: money(BigInt.parse('${_summary[key] ?? 0}')),
-                        color: color,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: SomayGap.field),
-                Text(
-                  '$_total giao dịch · Không tính chuyển nội bộ vào thu/chi',
-                  style: TextStyle(color: SomayColor.of(context).muted),
-                ),
-              ],
-            ),
-          ),
-        if (_rows.isEmpty && _error == null)
-          Panel(
-            child: Column(
-              children: [
-                const Icon(Icons.receipt_long_outlined, size: 36),
-                const SizedBox(height: 12),
-                Text(
-                  'Không có giao dịch phù hợp',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: SomayGap.line),
-                const Text('Thử đổi thời gian hoặc bỏ bớt bộ lọc.'),
-                const SizedBox(height: SomayGap.field),
-                OutlinedButton(
-                  onPressed: _reset,
-                  child: const Text('Xem tất cả giao dịch'),
-                ),
-              ],
-            ),
-          ),
-        if (_rows.isNotEmpty)
-          Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < _rows.length; i++) ...[
-                  if (i == 0 || _rows[i].day != _rows[i - 1].day)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: i == 0 ? 0 : 14,
-                        bottom: 4,
-                      ),
-                      child: Text(
-                        dateLabel(_rows[i].day),
-                        style: TextStyle(
-                          color: SomayColor.of(context).muted,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  _row(_rows[i]),
-                  if (i + 1 < _rows.length && _rows[i].day == _rows[i + 1].day)
-                    const Divider(height: 1),
                 ],
-                if (_cursor != null) ...[
-                  const SizedBox(height: SomayGap.field),
-                  if (_more)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                          SizedBox(width: 10),
-                          Text('Đang tải thêm…'),
-                        ],
-                      ),
-                    )
-                  else
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Cuộn xuống để tự tải thêm',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: SomayColor.of(context).muted,
-                            fontSize: 12,
-                          ),
+              ),
+              if (_filter.wallet != null ||
+                  _filter.source != null ||
+                  _filter.custom.isNotEmpty ||
+                  _filter.codes.isNotEmpty ||
+                  _filter.min != null ||
+                  _filter.max != null ||
+                  (_filter.review != null && _filter.review != 'needs_review'))
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Wrap(
+                    spacing: SomayGap.control,
+                    runSpacing: SomayGap.control,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (_filter.wallet != null)
+                        _chip(
+                          _walletName(_filter.wallet),
+                          () => _filter.wallet = null,
                         ),
-                        const SizedBox(height: SomayGap.control),
-                        OutlinedButton(
-                          onPressed: () => _load(more: true),
-                          child: Text(
-                            'Xem thêm · Đang hiển thị ${_rows.length}/$_total',
-                          ),
+                      if (_filter.source != null)
+                        _chip(
+                          {
+                            'sepay': 'Ngân hàng',
+                            'cash': 'Tiền mặt',
+                            'legacy': 'Dữ liệu cũ',
+                          }[_filter.source]!,
+                          () => _filter.source = null,
                         ),
-                      ],
-                    ),
-                ] else if (_rows.length > _pageSize) ...[
+                      for (final c in _filter.codes.toList())
+                        _chip(
+                          widget.repository.categories[c] ?? c,
+                          () => _filter.codes.remove(c),
+                        ),
+                      for (final id in _filter.custom.toList())
+                        _chip(
+                          _custom
+                                  .where((c) => c['category_id'] == id)
+                                  .map((c) => c['name'] as String)
+                                  .firstOrNull ??
+                              'Danh mục riêng',
+                          () => _filter.custom.remove(id),
+                        ),
+                      if (_filter.min != null || _filter.max != null)
+                        _chip(
+                          '${money(_filter.min ?? 0)} – ${_filter.max == null ? 'Không giới hạn' : money(_filter.max!)}',
+                          () {
+                            _filter.min = null;
+                            _filter.max = null;
+                          },
+                        ),
+                      if (_filter.review != null &&
+                          _filter.review != 'needs_review')
+                        _chip(
+                          {
+                            'needs_review': 'Cần phân loại',
+                            'automatic': 'Tự động phân loại',
+                            'manual': 'Bạn đã chọn',
+                          }[_filter.review]!,
+                          () => _filter.review = null,
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (_metadataError != null)
+          TextButton(
+            onPressed: _metadata,
+            child: const Text('Chưa tải được ví/danh mục. Bấm để thử lại.'),
+          ),
+        if (_loading)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else ...[
+          if (_error != null)
+            Panel(
+              child: Column(
+                children: [
+                  Text(_error!),
                   const SizedBox(height: SomayGap.field),
-                  Text(
-                    'Đã hiển thị tất cả $_total giao dịch',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: SomayColor.of(context).muted,
-                      fontSize: 12,
-                    ),
+                  OutlinedButton(
+                    onPressed: () => _load(),
+                    child: const Text('Thử lại'),
                   ),
                 ],
-              ],
+              ),
             ),
-          ),
+          if (_error == null)
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AmountSummary(
+                    items: [
+                      for (final (key, label, color) in [
+                        (
+                          'income_vnd',
+                          'Tổng thu',
+                          SomayColor.of(context).positive,
+                        ),
+                        (
+                          'expense_vnd',
+                          'Tổng chi',
+                          SomayColor.of(context).rose,
+                        ),
+                        ('net_vnd', 'Chênh lệch', null),
+                      ])
+                        (
+                          label: label,
+                          value: money(BigInt.parse('${_summary[key] ?? 0}')),
+                          color: color,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: SomayGap.field),
+                  Text(
+                    '$_total giao dịch · Không tính chuyển nội bộ vào thu/chi',
+                    style: TextStyle(color: SomayColor.of(context).muted),
+                  ),
+                ],
+              ),
+            ),
+          if (_rows.isEmpty && _error == null)
+            Panel(
+              child: Column(
+                children: [
+                  const Icon(Icons.receipt_long_outlined, size: 36),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Không có giao dịch phù hợp',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: SomayGap.line),
+                  const Text('Thử đổi thời gian hoặc bỏ bớt bộ lọc.'),
+                  const SizedBox(height: SomayGap.field),
+                  OutlinedButton(
+                    onPressed: _reset,
+                    child: const Text('Xem tất cả giao dịch'),
+                  ),
+                ],
+              ),
+            ),
+          if (_rows.isNotEmpty)
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < _rows.length; i++) ...[
+                    if (i == 0 || _rows[i].day != _rows[i - 1].day)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: i == 0 ? 0 : 14,
+                          bottom: 4,
+                        ),
+                        child: Semantics(
+                          header: true,
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  dateLabel(_rows[i].day),
+                                  style: TextStyle(
+                                    color: SomayColor.of(context).muted,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: SomayGap.field),
+                              const Expanded(child: Divider()),
+                            ],
+                          ),
+                        ),
+                      ),
+                    _row(_rows[i]),
+                    if (i + 1 < _rows.length &&
+                        _rows[i].day == _rows[i + 1].day)
+                      const Divider(height: 1),
+                  ],
+                  if (_cursor != null) ...[
+                    const SizedBox(height: SomayGap.field),
+                    if (_more)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            SizedBox(width: 10),
+                            Text('Đang tải thêm…'),
+                          ],
+                        ),
+                      )
+                    else
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Cuộn xuống để tự tải thêm',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: SomayColor.of(context).muted,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: SomayGap.control),
+                          OutlinedButton(
+                            onPressed: () => _load(more: true),
+                            child: Text(
+                              'Xem thêm · Đang hiển thị ${_rows.length}/$_total',
+                            ),
+                          ),
+                        ],
+                      ),
+                  ] else if (_rows.length > _pageSize) ...[
+                    const SizedBox(height: SomayGap.field),
+                    Text(
+                      'Đã hiển thị tất cả $_total giao dịch',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: SomayColor.of(context).muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+        ],
       ],
-    ],
     ),
   );
 }
@@ -1071,7 +1166,7 @@ class _FilterSheetState extends State<_FilterSheet> {
         ),
       ),
       Expanded(
-        child: SingleChildScrollView(
+        child: SmoothScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Form(
             key: _form,

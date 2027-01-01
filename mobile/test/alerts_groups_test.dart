@@ -112,27 +112,43 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Cần xem (2)'), findsOneWidget);
-      expect(find.text('Định kỳ (1)'), findsOneWidget);
+      expect(find.text('Định kỳ'), findsOneWidget);
       expect(find.text('Đã xem (1)'), findsOneWidget);
-      expect(find.text('• Lý do new'), findsOneWidget);
+      expect(find.text('Để sau'), findsNothing);
+      expect(find.text('Lý do new'), findsNothing);
       expect(find.text('Mua tủ lạnh'), findsWidgets);
-      expect(find.text('Sao chép CSV phản hồi'), findsNothing);
+      await tester.tap(find.text('Vì sao bị đánh dấu?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lý do new'), findsOneWidget);
+      expect(find.textContaining('Mô hình v1'), findsNothing);
+      await tester.tap(find.text('Chi tiết kỹ thuật'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Mô hình v1'), findsOneWidget);
+      await tester.tap(find.byTooltip('Đóng'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sao chép phản hồi cảnh báo'), findsNothing);
 
       await tester.tap(find.text('Sai · bình thường'));
       await tester.pumpAndSettle();
       expect(repo.answers, {'new': false});
       expect(find.text('Cần xem (1)'), findsOneWidget);
       // The answered item is still shown with its new state.
-      expect(find.text('• Lý do new'), findsOneWidget);
+      expect(find.text('Mua tủ lạnh'), findsWidgets);
       expect(find.textContaining('Đã đánh giá bình thường'), findsWidgets);
 
       await tester.tap(find.text('Đã xem (2)'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Định kỳ (1)'));
+      await tester.tap(find.text('Định kỳ'));
       await tester.pumpAndSettle();
       expect(find.text('Tiền thuê nhà'), findsOneWidget);
       expect(find.textContaining('lần tới khoảng 02/09/2026'), findsOneWidget);
+      expect(find.text('1 khoản trong danh sách'), findsOneWidget);
+      await tester.tap(find.text('Cách nhận biết'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('lặp lại hằng tháng'), findsOneWidget);
+      await tester.tap(find.byTooltip('Đóng'));
+      await tester.pumpAndSettle();
       final before = repo.loads;
       await tester.ensureVisible(find.text('Không phải'));
       await tester.tap(find.text('Không phải'));

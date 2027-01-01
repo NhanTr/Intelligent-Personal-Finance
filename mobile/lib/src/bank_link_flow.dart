@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_repository.dart';
@@ -28,7 +29,45 @@ bool bankSetupComplete(Map<String, dynamic>? connection) {
       );
 }
 
+bool bankCanSync(Map<String, dynamic>? connection) =>
+    connection?['status'] == 'active' &&
+    connection?['setup_status'] == 'ready' &&
+    connection?['sync_status'] != 'running' &&
+    connection?['sync_status'] != 'queued';
+
 String bankTime(Object? value) => friendlyTime(value, missing: 'Chưa kiểm tra');
+
+/// The server only supplies this key on creation or explicit rotation.
+class WebhookKey extends StatelessWidget {
+  const WebhookKey({required this.value, super.key});
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+    tilePadding: EdgeInsets.zero,
+    title: const Text('Khóa webhook mới'),
+    children: [
+      const Text(
+        'Nếu dùng webhook, hãy sao chép khóa sang SePay trước khi rời trang. Giữ khóa này riêng tư.',
+      ),
+      SelectableText(value),
+      OutlinedButton.icon(
+        icon: const Icon(Icons.copy_outlined),
+        label: const Text('Sao chép khóa webhook'),
+        onPressed: () async {
+          try {
+            await Clipboard.setData(ClipboardData(text: value));
+            if (context.mounted)
+              showNotice(context, 'Đã sao chép khóa webhook.');
+          } on PlatformException {
+            if (context.mounted)
+              showNotice(context, 'Hãy chọn và sao chép khóa thủ công.');
+          }
+        },
+      ),
+    ],
+  );
+}
 
 /// The same resumable flow is used by onboarding and by the wallet screen.
 /// Only server-owned data determines readiness. Secrets never enter local storage.
@@ -38,12 +77,14 @@ class BankLinkFlow extends StatefulWidget {
     required this.onComplete,
     required this.onClose,
     required this.onChange,
+    this.onWebhookKey,
     super.key,
   });
   final ApiRepository repository;
   final VoidCallback onComplete;
   final VoidCallback onClose;
   final VoidCallback onChange;
+  final ValueChanged<String>? onWebhookKey;
 
   @override
   State<BankLinkFlow> createState() => _BankLinkFlowState();
@@ -64,6 +105,7 @@ class _BankLinkFlowState extends State<BankLinkFlow>
   final _form = GlobalKey<FormState>();
   BankLinkStep _step = BankLinkStep.prepare;
   Map<String, dynamic>? _connection;
+  String? _issuedKey;
   List<Map<String, dynamic>> _wallets = [];
   bool _loading = true, _busy = false, _showToken = false, _mb = true;
   bool _restored = false;
@@ -140,12 +182,12 @@ class _BankLinkFlowState extends State<BankLinkFlow>
       if (!mounted) return;
       setState(() {
         _connection = data[0]['connection'] as Map<String, dynamic>?;
+        if (_connection?['status'] != 'active') _issuedKey = null;
         _wallets = (data[1]['items'] as List).cast<Map<String, dynamic>>();
         _selected.retainWhere((id) => _accounts.any((a) => a['id'] == id));
         _selected.addAll(_chosen.map((a) => a['id'] as String));
         if (!_restored) {
           _restored = true;
-          _selected.addAll(_chosen.map((a) => a['id'] as String));
           _step = _connection?['status'] != 'active'
               ? BankLinkStep.prepare
               : _chosen.isEmpty
@@ -222,12 +264,17 @@ class _BankLinkFlowState extends State<BankLinkFlow>
       return;
     }
     if (await _run(() async {
-      await widget.repository.bankingRequest(
+      final saved = await widget.repository.bankingRequest(
         'PUT',
         '/integrations/sepay',
         body: {'api_token': _token.text.trim()},
       );
+      if (!mounted) return;
       _token.clear();
+      if (saved['webhook_secret'] case final String key) {
+        _issuedKey = key;
+        widget.onWebhookKey?.call(key);
+      }
     }))
       _go(BankLinkStep.accounts);
   }
@@ -269,7 +316,7 @@ class _BankLinkFlowState extends State<BankLinkFlow>
   }
 
   Future<void> _sync() async {
-    if (!_canRetry) return;
+    if (!_canRetry || !bankCanSync(_connection)) return;
     await _run(() async {
       final result = await widget.repository.bankingRequest(
         'POST',
@@ -620,8 +667,9 @@ class _BankLinkFlowState extends State<BankLinkFlow>
   Widget _verify() {
     final pending =
         _connection?['sync_status'] == 'queued' ||
-        _connection?['sync_status'] == 'running' ||
-        (_requestId != null &&
+        (_connection?['sync_status'] != 'error' &&
+            _connection?['status'] == 'active' &&
+            _requestId != null &&
             (_connection?['completed'] as int? ?? 0) < _requestId!);
     final longWait =
         _requestedAt != null &&
@@ -680,11 +728,12 @@ class _BankLinkFlowState extends State<BankLinkFlow>
           ),
         ],
         const SizedBox(height: 16),
-        OutlinedButton.icon(
-          onPressed: _busy || !_canRetry ? null : _sync,
-          icon: const Icon(Icons.refresh),
-          label: const Text('Kiểm tra giao dịch mới'),
-        ),
+        if (!pending && bankCanSync(_connection))
+          OutlinedButton.icon(
+            onPressed: _busy || !_canRetry ? null : _sync,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Kiểm tra giao dịch mới'),
+          ),
         const SizedBox(height: SomayGap.control),
         ActionRow(
           secondary: [
@@ -715,8 +764,10 @@ class _BankLinkFlowState extends State<BankLinkFlow>
     final error = _error!;
     final help = switch (error.code) {
       'NO_BANK_ACCOUNTS' => 'Mở SePay, liên kết tài khoản chính rồi thử lại.',
-      'SEPAY_TOKEN_INVALID' => 'Kiểm tra mã còn hoạt động và được tạo ở chế độ thật. Bạn có thể lấy mã mới trên SePay.',
-      'ACCOUNT_ALREADY_CONNECTED' => 'Đăng nhập tài khoản Sổ Mây đã sở hữu ví này. Không cần tạo thêm một kết nối.',
+      'SEPAY_TOKEN_INVALID' =>
+        'Kiểm tra mã còn hoạt động và được tạo ở chế độ thật. Bạn có thể lấy mã mới trên SePay.',
+      'ACCOUNT_ALREADY_CONNECTED' =>
+        'Đăng nhập tài khoản Sổ Mây đã sở hữu ví này. Không cần tạo thêm một kết nối.',
       'SEPAY_RATE_LIMITED' =>
         'SePay đang giới hạn truy cập. Vui lòng chờ trước khi thử lại.',
       _ => 'Các bước đã lưu vẫn được giữ. Kiểm tra thông tin rồi thử lại.',
@@ -853,12 +904,14 @@ class _BankLinkFlowState extends State<BankLinkFlow>
                       : () => _go(BankLinkStep.values[_step.index - 1]),
                   child: const Text('Quay lại'),
                 ),
-              TextButton(
-                onPressed: _busy ? null : widget.onClose,
-                child: const Text('Thiết lập sau'),
-              ),
+              if (_step != BankLinkStep.verify)
+                TextButton(
+                  onPressed: _busy ? null : widget.onClose,
+                  child: const Text('Thiết lập sau'),
+                ),
             ],
           ),
+          if (_issuedKey case final key?) WebhookKey(value: key),
         ],
       ),
     );
