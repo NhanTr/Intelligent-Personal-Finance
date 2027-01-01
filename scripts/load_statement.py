@@ -279,7 +279,8 @@ def read_labels(path: Path, statement: Statement, renamed: Counter | None = None
     return labels
 
 
-def replay(target: Path, statement: Statement, lines, holder: str, labels, password: str, forecast_days: int = 0) -> dict:
+def replay(target: Path, statement: Statement, lines, holder: str, labels, password: str, forecast_days: int = 0,
+           *, trial=None) -> dict:
     """Receive each day's transactions, let the app decide, then correct what it got wrong that evening."""
     from cryptography.fernet import Fernet
     from fastapi.testclient import TestClient
@@ -296,8 +297,11 @@ def replay(target: Path, statement: Statement, lines, holder: str, labels, passw
         conn.execute("INSERT INTO users(user_id,password_hash,created_at) VALUES (?,?,?)", (USER, hash_password(password), opened.isoformat()))
         conn.execute("INSERT INTO user_profiles(user_id,display_name) VALUES (?,?)", (USER, NAME if holder == OWNER else "Sao kê thật"))
     provider = StatementProvider(rows, lines, holder)
-    with patch.dict(os.environ, FINANCE_RISK_ALERTS_ENABLED="0"):  # only for this app, not for whoever called
+    with patch.dict(os.environ, FINANCE_RISK_ALERTS_ENABLED="0" if trial is None else "1"):
         app = create_app(target, clock=clock, sepay_client=provider, sepay_key=Fernet.generate_key().decode(), start_worker=False)
+    if trial is not None:
+        from finance_api.risk.notify import RecordingProvider
+        app.state.risk.provider = RecordingProvider()
     with TestClient(app) as client:
         person = Person(client, clock, password, USER)
         person.call("PUT", "/onboarding", json={"tracking_mode": "bank"})
@@ -311,6 +315,8 @@ def replay(target: Path, statement: Statement, lines, holder: str, labels, passw
             last = day == days[-1]
             clock.value = today[-1].moment + timedelta(seconds=1) if last else datetime.combine(day, time(23, 59, 59), VN)
             app.state.banking.sync(connection)
+            if trial is not None:
+                trial.after_sync(app, person, today, last)
             if labels:
                 for row in today:
                     category = labels.get(row.number, (None,))[0]
