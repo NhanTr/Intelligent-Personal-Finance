@@ -131,9 +131,15 @@ def register_categories(app, current_user, bearer):
                 conn.execute('''DELETE FROM classification_feedback WHERE user_id=? AND transaction_id IN
                     (SELECT transaction_id FROM transaction_categories WHERE user_id=? AND custom_category_id=?)''',
                     (owner.user_id, *key))
+                # What was filed here without asking has lost its only reason, so it waits for an answer again.
+                conn.execute('''UPDATE transaction_details SET classification_source='default',needs_review=1
+                    WHERE user_id=? AND classification_source<>'manual' AND transfer_id IS NULL AND transaction_id IN
+                    (SELECT transaction_id FROM transaction_categories WHERE user_id=? AND custom_category_id=?)''',
+                    (owner.user_id, *key))
             conn.execute('DELETE FROM transaction_categories WHERE user_id=? AND custom_category_id=?', key)
             conn.execute('DELETE FROM category_rules WHERE user_id=? AND custom_category_id=?', key)
             conn.execute('DELETE FROM custom_categories WHERE user_id=? AND category_id=?', key)
+        settle_pending(app.state.db, owner.user_id)
         return Response(status_code=204)
 
     app.include_router(router)

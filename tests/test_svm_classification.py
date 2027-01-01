@@ -313,6 +313,22 @@ def test_a_category_added_later_is_suggested_and_files_what_was_waiting(env):
     assert saved['classification_source']=='manual'
 
 
+def test_deleting_a_category_asks_again_only_about_what_it_filed_by_itself(env):
+    setup(env)
+    client,headers=env[5:]
+    cid=label(env,'Trả nợ')
+    filed,chosen=bank_rows(env,('MBCT tra no S2AAAA9A/112244','out',10000),('BOXO NARI','out',20000))
+    assert client.patch('/transactions/'+chosen['transaction_id'],headers=headers,json={'custom_category_id':cid}).status_code==200
+    get=lambda row: client.get('/transactions/'+row['transaction_id'],headers=headers).json()
+    assert get(filed)['classification_source']=='rule'
+    assert client.delete('/custom-categories/'+cid,headers=headers).status_code==204
+    assert (get(filed)['category'],get(filed)['needs_review'],get(filed)['classification_source'])==('other',True,'default')
+    assert (get(chosen)['category'],get(chosen)['needs_review'],get(chosen)['classification_source'])==('other',False,'manual')
+    # Making it again files the waiting one again.
+    again=label(env,'Trả nợ')
+    assert get(filed)['custom_category_id']==again and get(chosen)['custom_category_id'] is None
+
+
 def test_waiting_rows_follow_a_choice_or_rule_but_answered_rows_stay(env):
     setup(env)
     client,headers=env[5:]
