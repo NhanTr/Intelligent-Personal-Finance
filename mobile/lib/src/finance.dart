@@ -299,9 +299,9 @@ List<SavingsScenario> savings({
 
 /// Thời điểm theo giờ Việt Nam, ví dụ 31/12/2026 · 21:08.
 String friendlyTime(Object? value, {String missing = 'Chưa cập nhật'}) {
-  final date = DateTime.tryParse(
-    value?.toString() ?? '',
-  )?.toUtc().add(const Duration(hours: 7));
+  final date = DateTime.tryParse(value?.toString() ?? '')
+      ?.toUtc()
+      .add(const Duration(hours: 7));
   if (date == null) return missing;
   return '${dateLabel(date)} · ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 }

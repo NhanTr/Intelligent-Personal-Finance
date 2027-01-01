@@ -42,7 +42,10 @@ const answer = {
   'warning': true,
   'open': 'forecast',
   'facts': [
-    {'label': 'Khoản định kỳ sắp tới, đã tính cả tiền nhà', 'value': '4.067.000 ₫'},
+    {
+      'label': 'Khoản định kỳ sắp tới, đã tính cả tiền nhà',
+      'value': '4.067.000 ₫',
+    },
   ],
   'choices': choices,
 };

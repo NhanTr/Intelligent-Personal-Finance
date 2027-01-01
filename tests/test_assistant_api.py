@@ -117,7 +117,7 @@ def test_every_meaning_answers_even_for_an_empty_account(chat):
 
 def test_unsure_asks_then_learns_for_that_owner_only(chat):
     first = chat("sắp cháy túi chưa")
-    assert first["status"] == "choose" and first["meaning"] is None and len(first["choices"]) == len(MEANINGS)
+    assert first["status"] == "choose" and first["meaning"] is None and len(first["choices"]) >= len(MEANINGS) - 1
     taught = chat("sắp cháy túi chưa", meaning="left", question_id=first["question_id"])
     assert (taught["status"], taught["meaning"], taught["learned"]) == ("answer", "left", False)
     similar = chat("cháy túi chưa ta")
@@ -126,6 +126,14 @@ def test_unsure_asks_then_learns_for_that_owner_only(chat):
     assert chat("cháy túi chưa ta", "bob")["status"] == "choose"
     assert rows(chat.db, "SELECT user_id,meaning,outcome FROM assistant_questions ORDER BY question_id") == [
         ("alice", "left", "asked"), ("alice", "left", "direct"), ("bob", None, "asked"), ("bob", None, "asked")]
+
+
+def test_an_unrelated_sentence_is_named_as_such_but_can_still_be_taught(chat):
+    reply = chat("thời tiết hôm nay thế nào")
+    assert reply["status"] == "choose" and "ngoài phạm vi" in reply["message"]
+    assert "other" not in [choice["meaning"] for choice in reply["choices"]]
+    chat("thời tiết hôm nay thế nào", meaning="other")
+    assert chat("thời tiết hôm nay thế nào")["title"] == "Câu này ngoài phạm vi của Sổ Mây"
 
 
 def test_a_wrong_reading_can_be_corrected_and_corrected_again(chat):

@@ -408,8 +408,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
         if (batch.unavailable)
           const InformationPanel(
             title: 'Mô hình chưa sẵn sàng',
-            message:
-                'Hiện chưa thể đánh giá giao dịch. Bạn vẫn có thể sử dụng các luồng thu chi.',
+            message: 'Hiện chưa thể đánh giá giao dịch. Bạn vẫn có thể sử dụng các luồng thu chi.',
             icon: Icons.model_training_outlined,
             warning: true,
           )
@@ -434,8 +433,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
               '${counts[_group]} giao dịch khác thói quen của bạn, trong ${batch.evaluated} giao dịch đã kiểm tra.',
             _AlertGroup.monthly =>
               '${counts[_group]} lần trả định kỳ có số tiền lớn nhưng đều đặn hằng tháng, nên không cần xem từng lần.',
-            _AlertGroup.done =>
-              'Giao dịch bạn đã đánh giá, và giao dịch giống khoản bạn từng đánh dấu bình thường.',
+            _AlertGroup.done => 'Giao dịch bạn đã đánh giá, và giao dịch giống khoản bạn từng đánh dấu bình thường.',
           }),
           if (monthly)
             MonthlyBillsPanel(
@@ -492,9 +490,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
                               for (final item in alerts)
                                 ListTile(
                                   selected: item.id == selected.id,
-                                  selectedTileColor: SomayColor.of(
-                                    context,
-                                  ).wash,
+                                  selectedTileColor: SomayColor.of(context)
+                                      .wash,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(
                                       SomayRadius.control,
@@ -503,9 +500,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
                                   leading: IconTile(
                                     Icons.flag_outlined,
                                     foreground: SomayColor.of(context).amber,
-                                    background: SomayColor.of(
-                                      context,
-                                    ).amberWash,
+                                    background: SomayColor.of(context)
+                                        .amberWash,
                                   ),
                                   title: Text(_wording(item) ?? item.category),
                                   subtitle: Text(

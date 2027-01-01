@@ -77,6 +77,7 @@ def test_published_model_matches_its_sentences_and_knows_every_meaning():
     unknown = loaded.understand("sắp cháy túi chưa")
     assert not unknown.sure and unknown.source == "shared" and len(unknown.ranked) == len(MEANINGS)
     assert not loaded.understand("???").sure
+    assert not loaded.understand("thời tiết hôm nay thế nào").sure  # It never refuses on its own.
 
 
 def test_teaching_one_sentence_helps_similar_ones_for_that_owner_only():

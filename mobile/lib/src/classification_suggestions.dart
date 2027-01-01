@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import 'app_repository.dart';
 
 /// Debounced, read-only predictions. Selecting a chip is explicit confirmation.
@@ -148,8 +150,7 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
         context,
         const Text('Nhập nội dung để nhận gợi ý danh mục.'),
       );
-    if (_busy)
-      return _panel(context, const Text('Đang tìm danh mục phù hợp…'));
+    if (_busy) return _panel(context, const Text('Đang tìm danh mục phù hợp…'));
     if (_failed)
       return _panel(
         context,

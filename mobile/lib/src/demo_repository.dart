@@ -408,9 +408,8 @@ class DemoRepository {
     return ForecastSample(
       status: enoughHistory ? 'fallback_baseline' : 'insufficient_data',
       total: enoughHistory
-          ? LedgerSummary(
-              history.where((entry) => !entry.day.isBefore(start)),
-            ).expenses
+          ? LedgerSummary(history.where((entry) => !entry.day.isBefore(start)))
+                .expenses
           : null,
       horizon: sample.horizon,
       availableDays: days,
@@ -420,8 +419,7 @@ class DemoRepository {
       end: sample.end,
       model: enoughHistory ? 'baseline_last_7d' : 'none',
       version: sample.version,
-      explanation:
-          'Dự báo cơ sở dùng tổng chi 7 ngày của tài khoản demo đến mốc dữ liệu.',
+      explanation: 'Dự báo cơ sở dùng tổng chi 7 ngày của tài khoản demo đến mốc dữ liệu.',
     );
   }
 

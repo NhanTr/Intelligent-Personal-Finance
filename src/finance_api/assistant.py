@@ -21,7 +21,7 @@ from fastapi import Depends, Request, Response
 from pydantic import Field, field_validator
 
 from finance_ml.models.assistant import (
-    MAX_OWN, MEANINGS, Assistant, Period, Understood, clean, mask, plain, read_amounts, read_day, read_hour, read_note,
+    MAX_OWN, MEANINGS, OUTSIDE, Assistant, Period, Understood, clean, mask, plain, read_amounts, read_day, read_hour, read_note,
     read_period,
 )
 from finance_ml.models.personal_forecast import bills_due
@@ -45,6 +45,7 @@ LABELS = {
     "bills": "Xem khoản sắp đến hạn", "unusual": "Xem khoản chi bất thường", "largest": "Xem khoản chi lớn nhất",
     "savings": "Tìm cách tiết kiệm", "afford": "Tính thử có mua được không", "other": "Chuyện khác",
 }
+OUT_OF_SCOPE = "Câu này có vẻ ngoài phạm vi của Sổ Mây. Nếu không phải vậy, chọn một ý dưới đây."
 # Names people use for a category, without accents. The category's own name always comes first.
 CATEGORY_WORDS = {
     "food": r"an uong|tien an|do an|an|com|quan xa", "transport": r"di chuyen|di lai|xang|xe co", "housing": r"nha o|tien nha|tien tro|thue nha",
@@ -57,6 +58,8 @@ nghin het ton tieu xai chi dot mat tien khoan cac nhung cai gi nao la cho vao da
 hon tong cong tat ca xem thong ke bao cao ket trong vay nhi the ha a oi sap han dong tra phai bi moi lan nhat lon dat mac cao nhieu
 it to top giao dich mua mon hoa don khi bao nhac lich con hai ba bon bay tam chin muoi mot thu nhap kiem giup gium liet
 danh sach dinh ky co ve thi ma va hay de so sanh tang giam do day duoi tren gan""".split())
+# Look like question words without their accent, but name things people buy.
+THINGS = {"trà", "chợ", "vé", "máy", "cà", "cá", "quà", "váy", "cỗ", "mì", "bảy"}
 
 
 class Ask(StrictModel):
@@ -104,7 +107,7 @@ class AssistantReply(StrictModel):
     facts: list[Fact] = Field(default_factory=list)
     draft: Draft | None = None
     open: Screen | None = None
-    choices: list[Choice] = Field(default_factory=list, description="Every meaning, most likely first.")
+    choices: list[Choice] = Field(default_factory=list, description="Other meanings to offer, most likely first.")
 
 
 def money(amount: float) -> str:
@@ -200,7 +203,9 @@ class Answers:
         for code in CANONICAL_CATEGORIES:
             if code != "other" and re.search(rf"\b{plain(clean(CATEGORY_LABELS[code]))}\b", self.flat):
                 return Scope([p for p in payments if p.category == code], CATEGORY_LABELS[code])
-        words = [(m[0], clean(self.text)[m.start():m.end()]) for m in re.finditer(r"[a-z]+", self.flat) if m[0] not in QUESTION_WORDS]
+        typed = clean(self.text)
+        words = [(m[0], typed[m.start():m.end()]) for m in re.finditer(r"[a-z]+", self.flat)
+                 if m[0] not in QUESTION_WORDS or typed[m.start():m.end()] in THINGS]
         if words:
             wanted = re.compile(rf"\b{' '.join(word for word, _ in words)}\b")
             same = [p for p in payments if wanted.search(plain(clean(p.content)))]
@@ -491,8 +496,9 @@ def register_assistant(app, current_user, bearer):
             logger.warning("Could not store the question", exc_info=True)
         choices = [Choice(meaning=m, label=LABELS[m]) for m, _ in found.ranked]
         if meaning is None:
-            return AssistantReply(question_id=question_id, status="choose", choices=choices, title="Ý bạn là…?",
-                                  message="Chọn một ý, lần sau hệ thống sẽ hiểu câu này.")
+            outside = found.meaning == OUTSIDE and found.ranked[0][1] > 0
+            return AssistantReply(question_id=question_id, status="choose", title="Ý bạn là…?",
+                                  message=OUT_OF_SCOPE if outside else "", choices=[c for c in choices if not outside or c.meaning != OUTSIDE])
         answer = Answers(app, owner, now, payload.text).answer(meaning)
         return AssistantReply(**{"status": "answer", "question_id": question_id, "meaning": meaning, "understood_as": LABELS[meaning],
                                  "learned": payload.meaning is None and found.source != "shared", "choices": choices, **answer})

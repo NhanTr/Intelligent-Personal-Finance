@@ -131,9 +131,7 @@ class _LoginState extends State<_Login> {
     _personal = repo is ApiRepository && repo.authConfig['mode'] == 'personal';
     _legacy = !_personal;
     final result = Uri.base.queryParameters['auth'];
-    if (result == 'failed')
-      _error =
-          'Đăng nhập Google chưa hoàn tất. Thử lại hoặc liên kết Google từ tài khoản cũ.';
+    if (result == 'failed') _error = 'Đăng nhập Google chưa hoàn tất. Thử lại hoặc liên kết Google từ tài khoản cũ.';
     if (result == 'cancelled')
       _error = 'Đã hủy đăng nhập Google. Bạn có thể thử lại.';
   }
@@ -371,10 +369,8 @@ class _Welcome extends StatelessWidget {
         const SizedBox(height: SomayGap.section),
         Text(
           'Quản lý thu chi cá nhân',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-          ),
+          style: Theme.of(context).textTheme.headlineMedium
+              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         const Text(

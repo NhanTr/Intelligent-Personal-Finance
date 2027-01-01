@@ -12,9 +12,8 @@ String currentTimestamp() {
 }
 
 DateTime? _typedDay(String text) {
-  final match = RegExp(
-    r'^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$',
-  ).firstMatch(text.trim());
+  final match = RegExp(r'^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$')
+      .firstMatch(text.trim());
   return match == null
       ? null
       : parseDay(

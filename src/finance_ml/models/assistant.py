@@ -32,6 +32,7 @@ SENTENCES = ROOT / "data/assistant/cau-mau.csv"
 DEFAULT_POINTER = ROOT / "artifacts/assistant/active.json"
 MEANINGS = ("expense", "income", "spent", "left", "balance", "forecast", "bills", "unusual", "largest",
             "savings", "afford", "other")
+OUTSIDE = "other"
 # One taught sentence must outweigh the shared sentences that only look similar.
 OWN_WEIGHT = 6.0
 MAX_OWN = 200
@@ -387,7 +388,7 @@ class Assistant:
     def score(self, model: SentenceModel) -> Check:
         chances, truth = model.chances([text for text, _ in self.check]), [meaning for _, meaning in self.check]
         guess = [model.meanings[i] for i in chances.argmax(1)]
-        sure = chances.max(1) >= self.sure_at
+        sure = (chances.max(1) >= self.sure_at) & (np.array(guess) != OUTSIDE)
         return Check(sum(g == t for g, t in zip(guess, truth)), sum(s and g != t for s, g, t in zip(sure, guess, truth)))
 
     def _personal(self, own: tuple[tuple[str, str], ...]) -> SentenceModel | None:
@@ -414,7 +415,9 @@ class Assistant:
             before, ranked = ranked, self._ranked(model, text)
             if ranked[0][0] != before[0][0] or before[0][1] < self.sure_at:
                 source = "personal"
-        return Understood(tuple(ranked), ranked[0][1] >= self.sure_at, source)
+        # An unknown way of speaking looks like an unrelated sentence. So the model never refuses on its
+        # own: it says what it thinks and still offers the other meanings.
+        return Understood(tuple(ranked), ranked[0][1] >= self.sure_at and ranked[0][0] != OUTSIDE, source)
 
 
 def file_hash(path: Path) -> str:

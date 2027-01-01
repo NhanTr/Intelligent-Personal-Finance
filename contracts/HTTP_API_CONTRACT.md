@@ -331,6 +331,12 @@ thấp nhất, không cắt quá một nửa) từ ba tháng gần nhất đã g
 báo so với chi tiêu thật. Dự báo phát hành trước (`live`) và chạy lại trên tuần cũ (`replay`) luôn tách riêng. Giao dịch người dùng
 tự chọn danh mục cũng lưu gợi ý của hệ thống tại thời điểm đó để so sánh; danh mục đã chọn không đổi.
 
+**Cập nhật 0.14.0 — Hỏi Sổ Mây:** `POST /assistant/ask` nhận một câu (`text`, tối đa 200 ký tự) và trả `answer`, `draft` hoặc
+`choose`. `draft` là khoản thu chi đã điền sẵn, **chưa** nằm trong sổ; phải gọi `POST /transactions` để ghi. `choose` kèm các ý để hỏi
+"Ý bạn là…?". Gửi lại cùng câu với `meaning` (và `question_id` của câu trả lời trước) để dạy; câu dạy chỉ dùng cho tài khoản đó, gửi lại
+với ý khác là ghi đè. Chỉ lưu câu đã dạy, không lưu câu hỏi thường. Mọi con số lấy từ cùng hàm với các màn hình khác.
+`GET /learning` có thêm `questions` (số câu hiểu ngay theo tháng) và `warnings` (số tháng đã báo trước đúng).
+
 **Cập nhật 0.13.0 — cuối tháng này:** `GET /forecast/month` trả tổng chi dự kiến của tháng (giữa, thấp, cao), khả năng vượt ngân
 sách làm tròn 5 điểm và mức `over`, `likely` (từ 60%), `watch` (đã báo trước đó và chưa xuống tới 40%), `unsure`, `unlikely` (tới
 40%). Cần ít nhất một tháng trước đã ghi đủ; chưa

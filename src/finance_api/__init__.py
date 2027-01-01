@@ -1,3 +1,3 @@
 """Local HTTP backend for Intelligent Personal Finance."""
 
-CONTRACT_VERSION = "0.13.0"
+CONTRACT_VERSION = "0.14.0"

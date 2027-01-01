@@ -149,8 +149,7 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
       ),
       'record_spending' => const InformationPanel(
         title: 'Chưa có khoản chi để dự báo',
-        message:
-            'Ghi các khoản chi hằng ngày để ứng dụng học nhịp chi tiêu của bạn.',
+        message: 'Ghi các khoản chi hằng ngày để ứng dụng học nhịp chi tiêu của bạn.',
         icon: Icons.receipt_long_outlined,
       ),
       _ => InformationPanel(
@@ -350,9 +349,7 @@ class _PersonalForecastViewState extends State<PersonalForecastView> {
             )
           else ...[
             Text(
-              live != null
-                  ? 'Từ các dự báo đã đưa ra trước khi biết kết quả.'
-                  : 'Chạy lại mô hình trên lịch sử cũ, chưa phải kết quả dự báo thật.',
+              live != null ? 'Từ các dự báo đã đưa ra trước khi biết kết quả.' : 'Chạy lại mô hình trên lịch sử cũ, chưa phải kết quả dự báo thật.',
               style: TextStyle(color: palette.muted),
             ),
             const SizedBox(height: 8),

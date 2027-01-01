@@ -335,8 +335,12 @@ class _AssistantCardState extends State<AssistantCard> {
         style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: SomayGap.line),
+      if (reply.status == 'choose' && reply.message.isNotEmpty) ...[
+        Text(reply.message),
+        const SizedBox(height: SomayGap.line),
+      ],
       const Text(
-        'Chọn một ý. Lần sau hệ thống sẽ hiểu câu này và các câu gần giống, chỉ cho tài khoản của bạn.',
+        'Hệ thống sẽ nhớ lựa chọn để hiểu câu này và các câu gần giống, chỉ cho tài khoản của bạn.',
       ),
       const SizedBox(height: SomayGap.field),
       Wrap(

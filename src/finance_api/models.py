@@ -1,4 +1,4 @@
-"""HTTP auth/transaction models matching contract 0.13.0."""
+"""HTTP auth/transaction models matching contract 0.14.0."""
 
 from datetime import date, datetime
 import re
@@ -66,7 +66,7 @@ class LoginResult(StrictModel):
 
 class Health(StrictModel):
     status: Literal["ok"] = "ok"
-    contract_version: Literal["0.13.0"] = "0.13.0"
+    contract_version: Literal["0.14.0"] = "0.14.0"
 
 
 class FieldError(StrictModel):

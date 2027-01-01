@@ -71,11 +71,7 @@ const empty = {
   'sorting': {'months': [], 'from_your_choices': 0, 'choices_kept': 0},
   'alerts': [],
   'bills': {'confirmed': 0, 'rejected': 0},
-  'questions': {
-    'months': [],
-    'sentences_taught': 0,
-    'from_your_sentences': 0,
-  },
+  'questions': {'months': [], 'sentences_taught': 0, 'from_your_sentences': 0},
   'warnings': {'months': 0, 'right': 0},
   'forecast': null,
 };

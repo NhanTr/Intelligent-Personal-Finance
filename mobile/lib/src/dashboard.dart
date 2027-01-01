@@ -276,8 +276,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (current.isEmpty)
         InformationPanel(
           title: 'Chưa có dữ liệu trong kỳ',
-          message:
-              'Nhập giao dịch tiền mặt hoặc kết nối SePay để xem tổng quan tài chính.',
+          message: 'Nhập giao dịch tiền mặt hoặc kết nối SePay để xem tổng quan tài chính.',
           icon: Icons.receipt_long_outlined,
           action: OutlinedButton(
             onPressed: widget.openLedger,
