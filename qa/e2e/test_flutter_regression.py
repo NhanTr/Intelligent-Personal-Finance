@@ -475,7 +475,8 @@ def shown_alert(batch):
 
 
 def alert_group(page, name):
-    press(page.get_by_role("checkbox", name=re.compile(rf"^{name} \(\d+\)$")))
+    label = name if name == "Định kỳ" else re.compile(rf"^{name} \(\d+\)$")
+    press(page.get_by_role("checkbox", name=label, exact=True))
 
 
 def feedback_row(db, tx_id):
@@ -504,11 +505,19 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         text(page, category)
         text(page, amount)
         text(page, instant.strftime("%d/%m/%Y · %H:%M (UTC+7)"))
-        press(page.get_by_role("button", name="Chi tiết kỹ thuật", exact=True))
+        expect(page.get_by_role("button", name="Để sau", exact=True)).to_have_count(0)
+        expect(page.get_by_role("button", name="Chi tiết kỹ thuật", exact=True)).to_have_count(0)
+        button(page, "Vì sao bị đánh dấu?")
+        button(page, "Chi tiết kỹ thuật")
         text(page, "Điểm " + f"{alert['anomaly_score']:.5f}".replace(".", ","))
         text(page, "Ngưỡng " + f"{alert['threshold']:.5f}".replace(".", ","))
         assert alert["reasons"]
-        expect(page.get_by_text(re.compile(r"^• "))).to_have_count(len(alert["reasons"]))
+        reasons = [value.replace(repr(alert["category"]), category) for value in alert["reasons"]]
+        text(page, "\n".join(reasons[:3]))
+        for reason in reasons[3:]:
+            text(page, reason)
+        button(page, "Đóng")
+        expect(page.get_by_role("button", name="Chi tiết kỹ thuật", exact=True)).to_have_count(0)
         assert sql(demo_db, "SELECT 1 FROM anomaly_feedback") == []
         response(page, "POST", path, lambda: button(page, ACCEPT_ALERT), 200)
         text(page, "Đã xác nhận cần xem xét")
@@ -521,12 +530,14 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         changed = feedback_row(demo_db, tx_id)
         assert len(changed) == 1 and changed[0][0] == 0 and changed[0][2] == version
         alert_group(page, "Đã xem")
-        response(page, "GET", "/learning", lambda: button(page, "Cài đặt"), 200)
-        text(page, "Hệ thống đã học gì từ bạn")
+        button(page, "Cài đặt")
+        response(page, "GET", "/learning", lambda: button(page, "Hệ thống đã học gì?"), 200)
+        text(page, "Cảnh báo và khoản định kỳ")
         expect(page.get_by_text(re.compile("0/1 đáng xem")).first).to_be_attached()
         page.screenshot(path=evidence / "learning.png")
+        button(page, "Đóng")
         payload = response(page, "GET", "/feedback/export",
-                           lambda: button(page, "Sao chép CSV phản hồi"), 200, raw=True)
+                           lambda: button(page, "Sao chép phản hồi cảnh báo"), 200, raw=True)
         exported = list(csv.DictReader(io.StringIO(payload.decode("utf-8"))))
         assert len(exported) == 1
         assert exported[0]["transaction_id"] == tx_id and exported[0]["user_id"] == "user_001"
@@ -548,6 +559,48 @@ def test_T24_T25_T27_T41_alert_details_and_feedback(make_page, web_dir, demo_db,
         alert_group(second, "Đã xem")
         text(second, "Đã đánh giá bình thường")
         assert feedback_row(demo_db, tx_id) == changed
+
+
+def test_spending_drivers_open_both_source_transactions(make_page, base, evidence):
+    page = make_page()
+    token = login(page, base)
+    # Controlled additions to the August 21 demo snapshot, one per month.
+    with client(base, token) as api:
+        for month, amount in (("07", 123456), ("08", 654321)):
+            row = transaction(f"food-{month}", amount=amount, date=f"2026-{month}-07", note="GrabFood")
+            assert api.post("/transactions", json=row).status_code == 201
+    page.reload()
+    text(page, "Vì sao chi tiêu tăng?")
+    # Seed delta 242,000 + (654,321 - 123,456).
+    text(page, "+772.865 ₫")
+    expect(page.get_by_text("Nguyên nhân tăng chi", exact=True)).to_have_count(0)
+    button(page, "Vì sao?")
+    text(page, "Nguyên nhân tăng chi")
+    expect(page.get_by_text(re.compile("^Ăn uống · .*Số lần chi"))).to_be_attached()
+    page.screenshot(path=evidence / "explanation.png")
+    button(page, "Đóng")
+    with record_exchange(page, "GET", "/stats/spending-drivers") as reports:
+        button(page, "Xem phân tích chi tiết")
+    status, body = reports[-1]
+    assert status == 200
+    food = next(item for item in json.loads(body)["drivers"] if item["category"] == "food")
+    service = next(item for item in food["evidence"] if item["service"] == "GrabFood")
+    assert service["current_ids"] == ["food-08"]
+    assert service["previous_ids"] == ["food-07"]
+    text(page, "Chi tích lũy theo ngày")
+    press(page.get_by_role("checkbox", name="GrabFood · 1 → 1 lần", exact=True))
+    for period, amount, txid in (("Kỳ này", "654.321", "food-08"), ("Kỳ trước", "123.456", "food-07")):
+        if period == "Kỳ trước":
+            button(page, "Kỳ trước (1)")
+        text(page, period + " (1)")
+        press(page.get_by_role("button", name=re.compile(rf"^{re.escape(amount)} ₫ · Ăn uống ")))
+        dialog = page.get_by_role("dialog")
+        expect(dialog.get_by_text(f"−{amount} ₫", exact=True)).to_be_visible()
+        # Flutter exposes SelectableText as an empty, disabled field until focused.
+        expect(dialog.get_by_role("textbox", name="Mã giao dịch")).to_be_attached()
+        page.screenshot(path=evidence / f"{txid}.png")
+        button(page, "Đóng")
+        expect(dialog).to_have_count(0)
 
 
 def test_T41_empty_alerts(make_page, base, demo_db):
@@ -649,10 +702,13 @@ def test_cash_checkpoint_edit_delete_and_restart(make_page, web_dir, tmp_path, e
     with serve_flutter(web_dir, db.path, evidence / 'api.log') as base:
         page = make_page()
         page.goto(base)
-        button(page, 'Dùng tài khoản hiện có')
+        expect(page.get_by_label('Tên đăng nhập', exact=True)).to_be_visible(timeout=20000)
+        expect(page.get_by_role('button', name='Đăng nhập với Google', exact=True)).to_have_count(0)
         fill(page, 'Tên đăng nhập', 'cash-qa')
         fill(page, 'Mật khẩu', 'local-only-password')
         session = response(page, 'POST', '/auth/web/login', lambda: button(page, 'Vào không gian tài chính'), 200)
+        button(page, 'Thiết lập sau')
+        text(page, 'Tổng quan tài chính')
         with client(base, session['access_token']) as api:
             cash = api.post('/wallets', json={'name':'Tiền mặt'}).json()
             assert api.get('/balances').json()['cash_vnd'] is None

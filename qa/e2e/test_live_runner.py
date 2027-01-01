@@ -114,7 +114,7 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
                         client.put("/wallets/"+wallet["wallet_id"]+"/opening-balance", json={"amount_vnd": 1000000,
                             "as_of": (datetime.now(timezone.utc)-timedelta(days=1)).isoformat()}).raise_for_status()
                 client.post("/integrations/sepay/webhook-url", json={"url": public}).raise_for_status()
-            press(page.get_by_role("button", name="Dùng tài khoản hiện có", exact=True))
+            expect(page.get_by_label("Tên đăng nhập", exact=True)).to_be_visible(timeout=20000)
             fill(page, "Tên đăng nhập", "e2e-live")
             fill(page, "Mật khẩu", PASSWORD)
             with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/auth/web/login")) as login:
