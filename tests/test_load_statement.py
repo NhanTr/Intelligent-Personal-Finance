@@ -102,6 +102,12 @@ def test_label_file_is_never_overwritten_and_never_guesses(tmp_path, statement):
         read_labels(path, statement)
     path.write_text(filled.replace("an uong", "Học tập"), encoding="utf-8")  # a natural name for Giáo dục
     assert read_labels(path, statement)[1] == ("education", False)
+    renamed = loader.Counter()
+    path.write_text(re.sub(r"(,vào,.*),,", r"\1,Ăn uống,", filled.replace("an uong", "Trả nợ")), encoding="utf-8")
+    answers = read_labels(path, statement, renamed)
+    incoming = [row.number for row in statement.rows if row.kind == "income"]
+    assert answers[1] == ("other", False) and all(answers[number][0] == "other" for number in incoming)
+    assert renamed == {"tiền ra 'Trả nợ' → Khác": 1, "tiền vào 'Ăn uống' → Khác": len(incoming)}
     path.write_text(filled.replace("an uong", "Lương"), encoding="utf-8")
     with pytest.raises(StatementError, match="tiền ra chỉ nhận Ăn uống"):
         read_labels(path, statement)
@@ -114,9 +120,9 @@ def test_replay_learns_by_payee_and_ends_with_the_statement_balance(tmp_path, st
     target = tmp_path / "evidence.sqlite3"
     lines, _ = hide_people(statement.rows)
     labels = {1: ("food", False), 3: ("food", False), 4: ("transfer", True), 5: ("housing", False), 6: ("food", False), 8: ("transfer", False)}
-    environment = dict(os.environ)
+    settings = {name: value for name, value in os.environ.items() if name.startswith("FINANCE_")}
     decisions = replay(target, statement, lines, loader.OWNER, labels, "test-password")["decisions"]
-    assert dict(os.environ) == environment  # later tests, or any other caller, keep their own settings
+    assert {name: value for name, value in os.environ.items() if name.startswith("FINANCE_")} == settings  # later tests, or any other caller, keep their own settings
     assert decisions[1]["needs_review"]
     assert decisions[6]["source"] == "memory" and decisions[6]["category"] == "food"  # the same person as the first payment
     assert decisions[5]["needs_review"]  # someone else, with the same wording

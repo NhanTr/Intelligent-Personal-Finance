@@ -36,7 +36,7 @@ F2 và F5 là phép tính kiểm tra được bằng tay, không phải mô hìn
 ## Chỗ còn yếu, nên chủ động nói
 
 - **F1 chưa có đánh giá độc lập.** Bộ dữ liệu 2.220 câu do nhóm biên soạn từ 370 câu gốc. Hai thành viên đang gán nhãn riêng để đo lại.
-- **F1 trên sao kê thật mới biết máy tự làm bao nhiêu, chưa biết đúng bao nhiêu:** 45% khoản chi với nội dung SePay, 51% khi có thêm tên người nhận. Tỷ lệ đúng chờ chủ sao kê điền nhãn.
+- **F1 trên sao kê thật mới kiểm với một người.** Khi có tên người nhận: tự phân loại 74% khoản chi, đúng 108/111. Với nội dung SePay thật (không có người nhận): 45%, gần như toàn nạp ví; ngoài phần đó chỉ 6 khoản được tự xếp nên chưa đủ để nói về độ đúng.
 - **F1 tự chọn đúng 90% trên tập kiểm tra tự soạn**, thấp hơn mốc 95% đã nhắm.
 - **F3 dự báo thấp** trên tài khoản thật: tổng dự báo thấp hơn thực tế 51%, vì có những tuần chi rất lớn khó đoán.
 - **F3 cần từ 28 ngày.** Với 7–14 ngày, sai số trên tài khoản thật là 100,6%, không hơn việc đoán 0 đồng.

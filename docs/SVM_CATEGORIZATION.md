@@ -58,16 +58,27 @@ Ba gợi ý của Thu gồm đủ ba nhãn nên không có ý nghĩa phân biệ
 
 Một sao kê MB chín tháng, 543 giao dịch (363 ra, 180 vào) của một thành viên, phát lại từng ngày qua đúng luồng đồng bộ. Sao kê chỉ nằm trên máy của người đó; kho mã chỉ có số tổng hợp dưới đây.
 
-| Khoản tiền ra được tự phân loại | Nội dung như SePay gửi | Thêm cột người nhận của sao kê |
-|---|---:|---:|
-| Bản trước | 1/363 (và dòng đó sai) | 0/363 |
-| **Bản này, khi người dùng chưa dạy gì** | **162/363 = 45%** | **185/363 = 51%** |
-| Trong đó từ tháng 10 trở đi | 65/143 = 45% | 78/143 = 55% |
+Chủ sao kê đã gán nhãn 202/205 khoản chi cần nhãn. Nhãn được áp vào cuối mỗi ngày, như người dùng sửa buổi tối, nên máy học dần theo thời gian.
+158 khoản nạp ví và rút tiền mặt đúng theo quy ước đã chọn, nên **không** tính vào cột "đúng".
 
-- **Chưa có tỷ lệ đúng.** Cần chủ sao kê điền nhãn trước. Bảng trên chỉ cho biết máy tự làm bao nhiêu, không cho biết đúng bao nhiêu.
-- 162 dòng ở cột đầu đều nhờ mẫu cố định: 153 nạp ví, 5 rút tiền mặt, 4 phí. Chúng đúng theo quy ước đã chọn, nên phép đo **tách riêng** và không tính vào độ đúng.
-- Khoảng một nửa số khoản chi chỉ ghi "chuyển tiền". Không có người nhận thì không máy nào biết khoản đó là gì, nên app hỏi.
-- Lỗi đã biết: hai khoản ở một cửa hàng bán lẻ bị xếp nhầm vào Ăn uống. Nhóm không chỉnh mô hình theo riêng lỗi này.
+| 363 khoản tiền ra | Tự phân loại | Đúng, trong số có nhãn | Riêng từ tháng 10 |
+|---|---:|---:|---:|
+| **Nội dung như SePay gửi** (không có người nhận) | | | |
+| Bản trước | 109 = 30% | 94/107 = 88% | 26/32 = 81% |
+| **Bản này** | **164 = 45%** | **6/6** | 2/2 |
+| **Thêm cột người nhận của sao kê** | | | |
+| Bản trước | 96 = 26% | 96/96 = 100% | 39/39 |
+| **Bản này** | **269 = 74%** | **108/111 = 97%** (khoảng tin cậy 95%: 92–99%) | 55/56 = 98% |
+
+- **Với SePay thật, tỷ lệ đúng gần như chưa đo được:** ngoài nạp ví, rút tiền, bản này chỉ tự xếp 6 khoản. Bản trước tự xếp nhiều hơn ở phần này nhưng sai 13 khoản,
+  vì coi mọi dòng "chuyển tiền" là giống nhau. Bản này chọn hỏi.
+- **Con số 97% chủ yếu là công của phần nhớ người nhận (88/88).** Riêng mô hình SVM đúng 16/19 = 84%; cả ba lỗi đều là lần đầu gặp người nhận đó.
+- **Nhãn khá thuận lợi cho phần nhớ:** mỗi người nhận xuất hiện nhiều lần đều chỉ mang một nhãn. Người dùng trả cùng một người cho nhiều mục đích sẽ thấy tỷ lệ thấp hơn.
+- **Nhãn chỉ rơi vào ba danh mục** của app (Ăn uống, Khác, Chuyển nội bộ), nên kết quả không nói gì về các danh mục còn lại, và tỷ lệ "đúng trong ba gợi ý" không có ý nghĩa.
+- Nhãn mà app không có danh mục riêng (trả nợ, đầu tư) được quy về Khác trước khi đo. Nếu coi đầu tư là Chuyển nội bộ thì 106/111 = 95%.
+- Tiền vào: tự phân loại 66/180 = 37% khi có người gửi, đúng 49/49; 40/180 = 22% khi không có, đúng 23/24.
+- Khi người dùng chưa sửa gì, bản này tự xếp 162/363 khoản chi, bản trước 1/363.
+- Không chỉnh lại mô hình hay ngưỡng sau khi xem các số này.
 - Người thiết kế đã xem toàn bộ sao kê khi viết bộ đọc nội dung, và đây là một người dùng duy nhất. Kết quả này không thay cho [nhãn độc lập](issue-29/gan-nhan.md).
 
 ### Dựng tài khoản minh chứng
@@ -80,8 +91,8 @@ uv run python scripts/load_statement.py <SAO_KE.xlsx> --reset --serve  # http://
 
 Script dừng nếu tổng tiền hoặc bất kỳ số dư nào trên sao kê không khớp. Mặc định tên người hiện thành `CA NHAN 07` (cùng người cùng số), lời nhắn riêng bị bỏ,
 không nạp số điện thoại, số tài khoản, địa chỉ. Ngày giờ, số tiền, mã giao dịch và tên cửa hàng giữ nguyên để đối chiếu. `--show-names` hiện tên thật, không dùng khi trình bày.
-Nhãn đã điền được áp vào cuối mỗi ngày, như người dùng sửa buổi tối, nên lần dựng sau sẽ cho thấy máy học dần. Tài khoản này đã ngắt kết nối ngân hàng và có thêm một ví tiền mặt 0đ.
-Tài khoản này chỉ làm minh chứng cho **phân loại**, không cho dự báo. Phần "Dự báo 7 ngày" trên đó sai rất xa (khoảng 19 lần chi tiêu thật, 0/7 tuần nằm trong khoảng):
+Nhãn đã điền được áp vào cuối mỗi ngày, như người dùng sửa buổi tối, nên lần dựng sau sẽ cho thấy máy học dần. Tên ngoài danh mục của app như "trả nợ", "đầu tư" được xếp vào Khác, và script in ra số dòng được đổi tên. Tài khoản này đã ngắt kết nối ngân hàng và có thêm một ví tiền mặt 0đ.
+Tài khoản này chỉ làm minh chứng cho **phân loại**, không cho dự báo. Phần "Dự báo 7 ngày" trên đó sai rất xa (hơn 20 lần chi tiêu thật, 0/7 tuần nằm trong khoảng):
 vài khoản chuyển lớn một lần kéo mức thường lệ lên, còn tiền tiêu qua ví điện tử không được theo dõi nên chi tiêu ghi nhận về sau rất nhỏ. Số này được để nguyên, không ẩn.
 Sao kê, tệp nhãn và cơ sở dữ liệu đều nằm trong thư mục Git bỏ qua.
 

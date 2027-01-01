@@ -43,6 +43,9 @@ CATEGORIES = {
     "entertainment": "Giải trí", "health": "Sức khỏe", "education": "Giáo dục", "salary": "Lương", "bonus": "Thưởng",
     "transfer": "Chuyển nội bộ", "other": "Khác"}
 UNKNOWN = "khong_nho"
+# What people naturally write, as the app files it. The app has no category for debts or investments.
+ALIASES = {"hoa don": "utilities", "hoc tap": "education", "noi bo": "transfer", "tra no": "other", "thu hoi no": "other",
+           "cho vay": "other", "dau tu": "other"}
 LABEL_COLUMNS = ("ma", "ngay_gio", "chieu", "so_tien", "noi_dung", "nguoi_nhan_hoac_gui", "danh_muc", "dien_san")
 
 
@@ -243,13 +246,16 @@ def write_labels(path: Path, statement: Statement):
     return sum(not line[5] for line in lines)
 
 
-def read_labels(path: Path, statement: Statement) -> dict[int, tuple[str, bool]]:
-    """number -> (category, filled in by the agreed rule). Blank lines are simply not labelled yet."""
+def read_labels(path: Path, statement: Statement, renamed: Counter | None = None) -> dict[int, tuple[str, bool]]:
+    """number -> (category, filled in by the agreed rule). Blank lines are simply not labelled yet.
+
+    `renamed` counts the answers that are filed under another name, so nothing is changed silently.
+    """
     try:
         text = path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError:
         raise StatementError("Tệp nhãn không còn là UTF-8. Lưu lại trong Excel bằng kiểu CSV UTF-8.") from None
-    accepted = {plain(name): code for code, name in CATEGORIES.items()} | {code: code for code in CATEGORIES} | {"hoa don": "utilities", "hoc tap": "education"}
+    accepted = {plain(name): code for code, name in CATEGORIES.items()} | {code: code for code in CATEGORIES} | ALIASES
     rows, labels = {row.label_key: row for row in statement.rows}, {}
     reader = csv.DictReader(io.StringIO(text), delimiter=";" if ";" in text.split("\n", 1)[0] else ",")
     for line in reader:
@@ -261,10 +267,14 @@ def read_labels(path: Path, statement: Statement) -> dict[int, tuple[str, bool]]
             continue
         if answer != plain(UNKNOWN) and answer not in accepted:
             raise StatementError(f"Nhãn {line['ma']}: không có danh mục '{line['danh_muc']}'.")
-        if accepted.get(answer, "other") not in choices(row.kind):
-            side = "ra" if row.kind == "expense" else "vào"
-            raise StatementError(f"Nhãn {line['ma']}: tiền {side} chỉ nhận " + ", ".join(CATEGORIES[c] for c in choices(row.kind)) + ".")
-        labels[row.number] = (UNKNOWN if answer == plain(UNKNOWN) else accepted[answer], bool((line.get("dien_san") or "").strip()))
+        code, side = accepted.get(answer, UNKNOWN), "ra" if row.kind == "expense" else "vào"
+        if code != UNKNOWN and code not in choices(row.kind):
+            if row.kind == "expense":
+                raise StatementError(f"Nhãn {line['ma']}: tiền ra chỉ nhận " + ", ".join(CATEGORIES[c] for c in choices(row.kind)) + ".")
+            code = "other"  # someone paid back their share of a meal: the app keeps spending categories for money going out
+        if renamed is not None and code != UNKNOWN and answer not in (plain(CATEGORIES[code]), code):
+            renamed[f"tiền {side} '{line['danh_muc'].strip()}' → {CATEGORIES[code]}"] += 1
+        labels[row.number] = (code, bool((line.get("dien_san") or "").strip()))
     return labels
 
 
@@ -422,7 +432,10 @@ def main():
                 print(f"Tiền {side}: " + ", ".join(CATEGORIES[code] for code in choices(kind)) + ".")
             print(f"Không nhớ thì ghi {UNKNOWN}.")
             return
-        labels = read_labels(args.labels, statement) if args.labels.exists() else {}
+        renamed = Counter()
+        labels = read_labels(args.labels, statement, renamed) if args.labels.exists() else {}
+        if renamed and (args.measure or args.reset or not target.exists()):
+            print("Nhãn được quy về danh mục của app: " + "; ".join(f"{name} ({times})" for name, times in renamed.most_common()) + ".")
         if args.measure:
             return measure(statement, labels, args.report_from)
         if args.serve and not (args.web_dir / "index.html").is_file():
