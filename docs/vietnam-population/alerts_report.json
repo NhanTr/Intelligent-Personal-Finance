@@ -1,0 +1,575 @@
+{
+ "stage": "final",
+ "gate": {
+  "equal_alerts": "both models cut to question 5% of the real payments: the candidate finds at least as many of the added events (95% interval of the difference above -0.02 on Sber, difference above -0.02 on Berka)",
+  "found_min": 0.8,
+  "real_payments_questioned": [
+   0.01,
+   0.1
+  ],
+  "levels": "every condition holds at the spending level of the survey and at that of the earlier simulated people",
+  "earlier_benchmark_found_min": 0.8
+ },
+ "people": {
+  "sber": [
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ],
+  "berka": [
+   8,
+   9
+  ],
+  "sber_people": 2000
+ },
+ "spending_levels_vnd": {
+  "survey": 2955100.0,
+  "earlier": 10637302.0
+ },
+ "candidate_sha256": "9ffe42948c2b4eabe07e36559301985b266f5be5f9eebfe5393c052dedbfda18",
+ "groups": {
+  "sber_survey": {
+   "people": 2000,
+   "real_payments": 498450,
+   "events": 6000,
+   "as_in_the_app": {
+    "earlier": {
+     "real_payments_questioned": 0.13,
+     "questions_per_person_month": 5.47,
+     "found": 0.7182,
+     "found_by_kind": {
+      "far_above_category": 0.7195,
+      "largest_ever": 0.978,
+      "many_at_once": 0.457
+     }
+    },
+    "candidate": {
+     "real_payments_questioned": 0.0599,
+     "questions_per_person_month": 2.52,
+     "found": 0.895,
+     "found_by_kind": {
+      "far_above_category": 0.7915,
+      "largest_ever": 1.0,
+      "many_at_once": 0.8935
+     }
+    },
+    "vietnam_1": {
+     "real_payments_questioned": 0.0624,
+     "questions_per_person_month": 2.63,
+     "found": 0.8995,
+     "found_by_kind": {
+      "far_above_category": 0.795,
+      "largest_ever": 1.0,
+      "many_at_once": 0.9035
+     }
+    },
+    "vietnam_2": {
+     "real_payments_questioned": 0.0581,
+     "questions_per_person_month": 2.45,
+     "found": 0.8785,
+     "found_by_kind": {
+      "far_above_category": 0.7675,
+      "largest_ever": 1.0,
+      "many_at_once": 0.868
+     }
+    },
+    "earlier_people": {
+     "real_payments_questioned": 0.0899,
+     "questions_per_person_month": 3.78,
+     "found": 0.9442,
+     "found_by_kind": {
+      "far_above_category": 0.858,
+      "largest_ever": 1.0,
+      "many_at_once": 0.9745
+     }
+    },
+    "earlier_features": {
+     "real_payments_questioned": 0.0445,
+     "questions_per_person_month": 1.87,
+     "found": 0.6048,
+     "found_by_kind": {
+      "far_above_category": 0.51,
+      "largest_ever": 0.9665,
+      "many_at_once": 0.338
+     }
+    }
+   },
+   "equal_alerts": {
+    "earlier": {
+     "found": 0.5542,
+     "found_by_kind": {
+      "far_above_category": 0.5385,
+      "largest_ever": 0.9365,
+      "many_at_once": 0.1875
+     }
+    },
+    "candidate": {
+     "found": 0.859,
+     "found_by_kind": {
+      "far_above_category": 0.7345,
+      "largest_ever": 1.0,
+      "many_at_once": 0.8425
+     }
+    },
+    "vietnam_1": {
+     "found": 0.8538,
+     "found_by_kind": {
+      "far_above_category": 0.717,
+      "largest_ever": 1.0,
+      "many_at_once": 0.8445
+     }
+    },
+    "vietnam_2": {
+     "found": 0.8497,
+     "found_by_kind": {
+      "far_above_category": 0.72,
+      "largest_ever": 1.0,
+      "many_at_once": 0.829
+     }
+    },
+    "earlier_people": {
+     "found": 0.852,
+     "found_by_kind": {
+      "far_above_category": 0.701,
+      "largest_ever": 0.9985,
+      "many_at_once": 0.8565
+     }
+    },
+    "earlier_features": {
+     "found": 0.6288,
+     "found_by_kind": {
+      "far_above_category": 0.5415,
+      "largest_ever": 0.9705,
+      "many_at_once": 0.3745
+     }
+    },
+    "candidate_minus_earlier": [
+     0.3048,
+     0.2922,
+     0.3177
+    ]
+   }
+  },
+  "berka_survey": {
+   "people": 258,
+   "real_payments": 6608,
+   "events": 774,
+   "as_in_the_app": {
+    "earlier": {
+     "real_payments_questioned": 0.1038,
+     "questions_per_person_month": 0.45,
+     "found": 0.6757,
+     "found_by_kind": {
+      "far_above_category": 0.938,
+      "largest_ever": 0.8682,
+      "many_at_once": 0.2209
+     }
+    },
+    "candidate": {
+     "real_payments_questioned": 0.033,
+     "questions_per_person_month": 0.14,
+     "found": 0.885,
+     "found_by_kind": {
+      "far_above_category": 0.7946,
+      "largest_ever": 0.8605,
+      "many_at_once": 1.0
+     }
+    },
+    "vietnam_1": {
+     "real_payments_questioned": 0.0324,
+     "questions_per_person_month": 0.14,
+     "found": 0.885,
+     "found_by_kind": {
+      "far_above_category": 0.7984,
+      "largest_ever": 0.8566,
+      "many_at_once": 1.0
+     }
+    },
+    "vietnam_2": {
+     "real_payments_questioned": 0.0316,
+     "questions_per_person_month": 0.14,
+     "found": 0.8824,
+     "found_by_kind": {
+      "far_above_category": 0.7907,
+      "largest_ever": 0.8566,
+      "many_at_once": 1.0
+     }
+    },
+    "earlier_people": {
+     "real_payments_questioned": 0.0456,
+     "questions_per_person_month": 0.2,
+     "found": 0.8902,
+     "found_by_kind": {
+      "far_above_category": 0.814,
+      "largest_ever": 0.8798,
+      "many_at_once": 0.9767
+     }
+    },
+    "earlier_features": {
+     "real_payments_questioned": 0.13,
+     "questions_per_person_month": 0.56,
+     "found": 0.6589,
+     "found_by_kind": {
+      "far_above_category": 0.8798,
+      "largest_ever": 0.7791,
+      "many_at_once": 0.3178
+     }
+    }
+   },
+   "equal_alerts": {
+    "earlier": {
+     "found": 0.4858,
+     "found_by_kind": {
+      "far_above_category": 0.7093,
+      "largest_ever": 0.6744,
+      "many_at_once": 0.0736
+     }
+    },
+    "candidate": {
+     "found": 0.9147,
+     "found_by_kind": {
+      "far_above_category": 0.8527,
+      "largest_ever": 0.8915,
+      "many_at_once": 1.0
+     }
+    },
+    "vietnam_1": {
+     "found": 0.9199,
+     "found_by_kind": {
+      "far_above_category": 0.8643,
+      "largest_ever": 0.8953,
+      "many_at_once": 1.0
+     }
+    },
+    "vietnam_2": {
+     "found": 0.9199,
+     "found_by_kind": {
+      "far_above_category": 0.8643,
+      "largest_ever": 0.8953,
+      "many_at_once": 1.0
+     }
+    },
+    "earlier_people": {
+     "found": 0.9057,
+     "found_by_kind": {
+      "far_above_category": 0.8333,
+      "largest_ever": 0.8837,
+      "many_at_once": 1.0
+     }
+    },
+    "earlier_features": {
+     "found": 0.124,
+     "found_by_kind": {
+      "far_above_category": 0.1279,
+      "largest_ever": 0.2442,
+      "many_at_once": 0.0
+     }
+    },
+    "candidate_minus_earlier": [
+     0.4289,
+     0.4005,
+     0.4599
+    ]
+   }
+  },
+  "sber_earlier": {
+   "people": 2000,
+   "real_payments": 498450,
+   "events": 6000,
+   "as_in_the_app": {
+    "earlier": {
+     "real_payments_questioned": 0.1177,
+     "questions_per_person_month": 4.96,
+     "found": 0.7265,
+     "found_by_kind": {
+      "far_above_category": 0.78,
+      "largest_ever": 0.9875,
+      "many_at_once": 0.412
+     }
+    },
+    "candidate": {
+     "real_payments_questioned": 0.0588,
+     "questions_per_person_month": 2.48,
+     "found": 0.8893,
+     "found_by_kind": {
+      "far_above_category": 0.7785,
+      "largest_ever": 1.0,
+      "many_at_once": 0.8895
+     }
+    },
+    "vietnam_1": {
+     "real_payments_questioned": 0.0615,
+     "questions_per_person_month": 2.59,
+     "found": 0.8962,
+     "found_by_kind": {
+      "far_above_category": 0.785,
+      "largest_ever": 1.0,
+      "many_at_once": 0.9035
+     }
+    },
+    "vietnam_2": {
+     "real_payments_questioned": 0.0571,
+     "questions_per_person_month": 2.4,
+     "found": 0.8735,
+     "found_by_kind": {
+      "far_above_category": 0.752,
+      "largest_ever": 1.0,
+      "many_at_once": 0.8685
+     }
+    },
+    "earlier_people": {
+     "real_payments_questioned": 0.0888,
+     "questions_per_person_month": 3.74,
+     "found": 0.9415,
+     "found_by_kind": {
+      "far_above_category": 0.851,
+      "largest_ever": 1.0,
+      "many_at_once": 0.9735
+     }
+    },
+    "earlier_features": {
+     "real_payments_questioned": 0.0576,
+     "questions_per_person_month": 2.42,
+     "found": 0.6755,
+     "found_by_kind": {
+      "far_above_category": 0.6305,
+      "largest_ever": 0.981,
+      "many_at_once": 0.415
+     }
+    }
+   },
+   "equal_alerts": {
+    "earlier": {
+     "found": 0.5717,
+     "found_by_kind": {
+      "far_above_category": 0.594,
+      "largest_ever": 0.956,
+      "many_at_once": 0.165
+     }
+    },
+    "candidate": {
+     "found": 0.8572,
+     "found_by_kind": {
+      "far_above_category": 0.725,
+      "largest_ever": 1.0,
+      "many_at_once": 0.8465
+     }
+    },
+    "vietnam_1": {
+     "found": 0.8518,
+     "found_by_kind": {
+      "far_above_category": 0.7085,
+      "largest_ever": 1.0,
+      "many_at_once": 0.847
+     }
+    },
+    "vietnam_2": {
+     "found": 0.8455,
+     "found_by_kind": {
+      "far_above_category": 0.7045,
+      "largest_ever": 1.0,
+      "many_at_once": 0.832
+     }
+    },
+    "earlier_people": {
+     "found": 0.8508,
+     "found_by_kind": {
+      "far_above_category": 0.692,
+      "largest_ever": 0.999,
+      "many_at_once": 0.8615
+     }
+    },
+    "earlier_features": {
+     "found": 0.6427,
+     "found_by_kind": {
+      "far_above_category": 0.5865,
+      "largest_ever": 0.976,
+      "many_at_once": 0.3655
+     }
+    },
+    "candidate_minus_earlier": [
+     0.2855,
+     0.2733,
+     0.2975
+    ]
+   }
+  },
+  "berka_earlier": {
+   "people": 258,
+   "real_payments": 6608,
+   "events": 774,
+   "as_in_the_app": {
+    "earlier": {
+     "real_payments_questioned": 0.1544,
+     "questions_per_person_month": 0.67,
+     "found": 0.7209,
+     "found_by_kind": {
+      "far_above_category": 0.9574,
+      "largest_ever": 0.907,
+      "many_at_once": 0.2984
+     }
+    },
+    "candidate": {
+     "real_payments_questioned": 0.0331,
+     "questions_per_person_month": 0.14,
+     "found": 0.885,
+     "found_by_kind": {
+      "far_above_category": 0.7946,
+      "largest_ever": 0.8605,
+      "many_at_once": 1.0
+     }
+    },
+    "vietnam_1": {
+     "real_payments_questioned": 0.0324,
+     "questions_per_person_month": 0.14,
+     "found": 0.885,
+     "found_by_kind": {
+      "far_above_category": 0.7984,
+      "largest_ever": 0.8566,
+      "many_at_once": 1.0
+     }
+    },
+    "vietnam_2": {
+     "real_payments_questioned": 0.0315,
+     "questions_per_person_month": 0.14,
+     "found": 0.8824,
+     "found_by_kind": {
+      "far_above_category": 0.7907,
+      "largest_ever": 0.8566,
+      "many_at_once": 1.0
+     }
+    },
+    "earlier_people": {
+     "real_payments_questioned": 0.0454,
+     "questions_per_person_month": 0.2,
+     "found": 0.8915,
+     "found_by_kind": {
+      "far_above_category": 0.8178,
+      "largest_ever": 0.8798,
+      "many_at_once": 0.9767
+     }
+    },
+    "earlier_features": {
+     "real_payments_questioned": 0.1819,
+     "questions_per_person_month": 0.79,
+     "found": 0.7739,
+     "found_by_kind": {
+      "far_above_category": 0.9186,
+      "largest_ever": 0.8217,
+      "many_at_once": 0.5814
+     }
+    }
+   },
+   "equal_alerts": {
+    "earlier": {
+     "found": 0.1886,
+     "found_by_kind": {
+      "far_above_category": 0.2248,
+      "largest_ever": 0.3333,
+      "many_at_once": 0.0078
+     }
+    },
+    "candidate": {
+     "found": 0.9134,
+     "found_by_kind": {
+      "far_above_category": 0.8488,
+      "largest_ever": 0.8915,
+      "many_at_once": 1.0
+     }
+    },
+    "vietnam_1": {
+     "found": 0.9199,
+     "found_by_kind": {
+      "far_above_category": 0.8643,
+      "largest_ever": 0.8953,
+      "many_at_once": 1.0
+     }
+    },
+    "vietnam_2": {
+     "found": 0.9199,
+     "found_by_kind": {
+      "far_above_category": 0.8643,
+      "largest_ever": 0.8953,
+      "many_at_once": 1.0
+     }
+    },
+    "earlier_people": {
+     "found": 0.9044,
+     "found_by_kind": {
+      "far_above_category": 0.8295,
+      "largest_ever": 0.8837,
+      "many_at_once": 1.0
+     }
+    },
+    "earlier_features": {
+     "found": 0.0155,
+     "found_by_kind": {
+      "far_above_category": 0.0,
+      "largest_ever": 0.0465,
+      "many_at_once": 0.0
+     }
+    },
+    "candidate_minus_earlier": [
+     0.7248,
+     0.6938,
+     0.7545
+    ]
+   }
+  }
+ },
+ "earlier_benchmark": {
+  "earlier": {
+   "injected": 48,
+   "found": 43,
+   "wrong": 22
+  },
+  "candidate": {
+   "injected": 48,
+   "found": 31,
+   "wrong": 9
+  },
+  "vietnam_1": {
+   "injected": 48,
+   "found": 31,
+   "wrong": 13
+  },
+  "vietnam_2": {
+   "injected": 48,
+   "found": 30,
+   "wrong": 11
+  },
+  "earlier_people": {
+   "injected": 48,
+   "found": 31,
+   "wrong": 14
+  },
+  "earlier_features": {
+   "injected": 48,
+   "found": 36,
+   "wrong": 16
+  }
+ },
+ "checks": {
+  "sber_survey_equal_alerts": true,
+  "sber_survey_questions": true,
+  "sber_survey_found": true,
+  "berka_survey_equal_alerts": true,
+  "berka_survey_questions": true,
+  "berka_survey_found": true,
+  "sber_earlier_equal_alerts": true,
+  "sber_earlier_questions": true,
+  "sber_earlier_found": true,
+  "berka_earlier_equal_alerts": true,
+  "berka_earlier_questions": true,
+  "berka_earlier_found": true,
+  "earlier_benchmark": false
+ },
+ "passed": false
+}

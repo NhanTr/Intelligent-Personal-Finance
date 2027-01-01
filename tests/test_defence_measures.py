@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_grouping_bills_keeps_most_injected_anomalies():
-    assert measure() == {"injected": 48, "found_before": 45, "wrong_before": 28, "found_after": 43, "wrong_after": 22}
+    assert measure(ROOT / "artifacts/synthetic/models/v1.0.0") == {"injected": 48, "found_before": 45, "wrong_before": 28, "found_after": 43, "wrong_after": 22}
 
 
 def test_kappa():

@@ -60,9 +60,10 @@ def test_settings_model_pointer_from_environment(monkeypatch):
 def test_model_readiness_and_fallback_are_logged_without_http_surface(tmp_path, caplog):
     import logging
     with caplog.at_level(logging.INFO):
-        assert not load_bundle(ROOT / 'artifacts/models/active.json').fallback_only
+        active = load_bundle(ROOT / 'artifacts/models/active.json')
+        assert not active.fallback_only
         assert load_bundle(tmp_path / 'missing.json').fallback_only
-    assert 'version=v1.0.0 forecast=random_forest' in caplog.text
+    assert f'version={active.version} forecast=random_forest' in caplog.text
     assert 'ML baseline fallback' in caplog.text
 
 

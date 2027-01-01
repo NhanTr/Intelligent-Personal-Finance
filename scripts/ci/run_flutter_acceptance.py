@@ -319,7 +319,7 @@ def exercise(page, base, db, output, record):
     assert feedback.value.status == 200
     assert feedback.value.json()["is_confirmed_anomaly"] is True
     text(page, "Đã xác nhận cần xem xét")
-    assert sql(db, "SELECT is_confirmed_anomaly, model_version FROM anomaly_feedback") == [(1, "v1.0.0")]
+    assert sql(db, "SELECT is_confirmed_anomaly, model_version FROM anomaly_feedback") == [(1, feedback.value.json()["model_version"])]
     screenshot(page, output, "f4-feedback", record)
 
     nav(page, "Tiết kiệm")

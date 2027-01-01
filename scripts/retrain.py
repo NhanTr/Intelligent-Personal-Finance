@@ -234,6 +234,7 @@ def retrain_and_maybe_promote(
         config,
         confirmed_anomaly_ids=confirmed_train_ids,
         val_feedback_df=val_fb_subset,
+        personal=loaded_active is not None and loaded_active.bundle is not None and loaded_active.bundle.anomaly_detector.personal,
     )
 
     cand_dir = save_model_bundle(
@@ -328,6 +329,11 @@ def load_retrain_inputs(
     return transactions, windows, feedback
 
 
+def serves_dataset(pointer: Path, dataset: str) -> bool:
+    """A model retrained on one dataset must not silently replace an active model of another dataset."""
+    return not pointer.exists() or json.loads(pointer.read_text(encoding="utf-8"))["dataset_name"] == dataset
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Retrain F3 & F4 models with updated transactions and feedback.")
     parser.add_argument("--dataset", choices=["synthetic", "real_public"], default="synthetic")
@@ -344,6 +350,9 @@ def main() -> None:
 
     ds_art_dir = args.root / "artifacts" / args.dataset
     global_ptr = (args.root / "artifacts" / "models" / "active.json") if args.dataset == "synthetic" else None
+    if global_ptr is not None and not serves_dataset(global_ptr, args.dataset):
+        print(f"The app uses a model of another dataset; {global_ptr} stays as it is.")
+        global_ptr = None
     rep = retrain_and_maybe_promote(
         transactions_df,
         windows,

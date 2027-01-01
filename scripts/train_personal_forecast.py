@@ -88,7 +88,11 @@ def simulated_people(config: dict):
 
 
 def real_people(last_digits: tuple[int, ...]):
-    for account, frame in load_debits(last_digits).groupby("account_id"):
+    return daily_people(load_debits(last_digits))
+
+
+def daily_people(debits: pd.DataFrame):
+    for account, frame in debits.groupby("account_id"):
         start = frame["date"].iloc[0]
         at = (frame["date"] - start).dt.days.to_numpy()
         n, amount = int(at[-1]) + 1, frame["amount"].to_numpy()

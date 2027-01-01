@@ -255,6 +255,8 @@ Mở `http://localhost:8509`, đăng nhập `ruiro` / `ruiro`. Tài khoản tên
 3. **Năm khoản trong 5 phút:** khoản thứ năm 30 điểm, mức Trung bình, chỉ có trong danh sách.
 4. **Thói quen ăn khuya:** mở khoản 465.000 ₫ để thấy điểm giờ đêm giảm từ 15 còn 10.
 
+Từ mô hình v1.1.0, danh sách còn có một bữa tối 139.000 ₫ ở ngày thứ ba của sổ, 30 điểm, mức Trung bình. Đây là một lần hỏi nhầm: sổ còn quá mới nên mô hình chưa biết mức chi quen thuộc.
+
 Gửi giao dịch mới khi ứng dụng đang mở, từ cửa sổ thứ hai:
 
 ```powershell
@@ -279,7 +281,7 @@ Chạy ngày 01/01/2027 trên Windows 11, Python 3.13.12 (môi trường đang c
 
 TC01–TC07, TC15, TC16 và TC18 nằm trong `tests/test_risk_rules.py`; TC01–TC05, TC07–TC14, TC16, TC17, TC19 và TC20 trong `tests/test_risk_api.py`.
 
-**TC20 với mô hình thật (v1.0.0):** trong bản demo, khoản 20.000.000 ₫ lúc 00:03 bị mô hình đánh dấu bất thường và được 70/100; khoản 50.000 ₫ lúc 14:00 không bị đánh dấu và được 0 điểm.
+**TC20 với mô hình thật (v1.0.0, chạy lại với v1.1.0 cho cùng điểm):** trong bản demo, khoản 20.000.000 ₫ lúc 00:03 bị mô hình đánh dấu bất thường và được 70/100; khoản 50.000 ₫ lúc 14:00 không bị đánh dấu và được 0 điểm.
 
 Các test này chứng minh luật chạy đúng như đã viết. Chúng **không** đo khả năng phát hiện gian lận thật, vì dự án không có dữ liệu gian lận đã gán nhãn. Vì vậy không có số accuracy, precision, recall hay F1 cho F4.1.
 

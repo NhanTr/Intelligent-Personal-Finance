@@ -285,7 +285,7 @@ def test_feedback_changes_label_and_keeps_older_version(client, db, clock):
     assert second.json()['created_at'] != first['created_at']
     assert second.json()['created_at'].endswith('+07:00')
     rows = list(csv.DictReader(StringIO(client.get('/feedback/export', headers=headers).text)))
-    assert len(rows) == 2 and {r['model_version'] for r in rows} == {'v1.0.0', 'older'}
+    assert len(rows) == 2 and {r['model_version'] for r in rows} == {payload['model_version'], 'older'}
     assert [FeedbackRecord.model_validate(r).is_confirmed_anomaly for r in rows] == [True, False]
 
 
