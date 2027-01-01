@@ -38,7 +38,6 @@ class AlertsScreenState extends State<AlertsScreen> {
   String? _selection;
   bool _saving = false;
   bool _needsReload = false;
-  final _deferred = <String>{};
 
   void openGroup(AlertGroup group) {
     setState(() {
@@ -79,7 +78,6 @@ class AlertsScreenState extends State<AlertsScreen> {
     try {
       await widget.repository.reviewAlert(id, value, batch);
       if (!mounted) return;
-      _deferred.remove(id);
       // Keep showing the answered item although it moves to "Đã xem".
       _selection = id;
       _message(
@@ -197,7 +195,12 @@ class AlertsScreenState extends State<AlertsScreen> {
                   children: [
                     for (final group in AlertGroup.values)
                       ChoiceChip(
-                        label: Text('${group.label} (${counts[group]})'),
+                        label: Text(
+                          group == AlertGroup.monthly &&
+                                  repository is ApiRepository
+                              ? group.label
+                              : '${group.label} (${counts[group]})',
+                        ),
                         selected: _group == group,
                         onSelected: (_) => setState(() {
                           _group = group;
@@ -211,7 +214,7 @@ class AlertsScreenState extends State<AlertsScreen> {
                   AlertGroup.review =>
                     '${counts[_group]} giao dịch khác thói quen của bạn, trong ${batch.evaluated} giao dịch đã kiểm tra.',
                   AlertGroup.monthly =>
-                    '${counts[_group]} lần trả định kỳ có số tiền lớn nhưng đều đặn hằng tháng, nên không cần xem từng lần.',
+                    '${counts[_group]} giao dịch được đánh dấu có tính định kỳ.',
                   AlertGroup.done =>
                     'Giao dịch bạn đã đánh giá, và giao dịch giống khoản bạn từng đánh dấu bình thường.',
                 }, style: TextStyle(color: SomayColor.of(context).muted)),
@@ -320,16 +323,29 @@ class AlertsScreenState extends State<AlertsScreen> {
                     selected.timeLabel,
                     style: TextStyle(color: SomayColor.of(context).muted),
                   ),
-                  const SizedBox(height: SomayGap.block),
-                  const Text(
-                    'Vì sao bị đánh dấu?',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  for (final reason in selected.reasons)
-                    Padding(
-                      padding: const EdgeInsets.only(top: SomayGap.control),
-                      child: Text('• $reason'),
+                  ExplanationButton(
+                    label: 'Vì sao bị đánh dấu?',
+                    body: Text(
+                      selected.reasons.isEmpty
+                          ? 'Giao dịch có điểm bất thường vượt ngưỡng của mô hình.'
+                          : selected.reasons.take(3).join('\n'),
                     ),
+                    technical: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final reason in selected.reasons.skip(3))
+                          Text(reason),
+                        _ScoreGauge(
+                          score: selected.score,
+                          threshold: selected.threshold,
+                        ),
+                        const SizedBox(height: SomayGap.control),
+                        Text(
+                          'Mô hình ${batch.version} đánh dấu các giao dịch có điểm vượt ngưỡng.',
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: SomayGap.section),
                   Text(
                     _reviewLabel(selected, batch.version),
@@ -350,37 +366,6 @@ class AlertsScreenState extends State<AlertsScreen> {
                             : () => _answer(batch, selected.id, false),
                         child: const Text('Sai · bình thường'),
                       ),
-                      if (widget.repository.feedback(
-                            selected.id,
-                            batch.version,
-                          ) ==
-                          null)
-                        TextButton(
-                          onPressed: () =>
-                              setState(() => _deferred.add(selected.id)),
-                          child: const Text('Để sau'),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: SomayGap.control),
-                  ExpansionTile(
-                    key: ValueKey(('technical', selected.id)),
-                    tilePadding: EdgeInsets.zero,
-                    childrenPadding: const EdgeInsets.only(
-                      bottom: SomayGap.control,
-                    ),
-                    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-                    title: const Text('Chi tiết kỹ thuật'),
-                    children: [
-                      _ScoreGauge(
-                        score: selected.score,
-                        threshold: selected.threshold,
-                      ),
-                      const SizedBox(height: SomayGap.control),
-                      Text(
-                        'Điểm vượt ngưỡng thì giao dịch được đánh dấu. Mô hình ${batch.version}.',
-                        style: TextStyle(color: SomayColor.of(context).muted),
-                      ),
                     ],
                   ),
                 ],
@@ -397,16 +382,15 @@ class AlertsScreenState extends State<AlertsScreen> {
     );
   }
 
-  String _reviewLabel(AlertSample item, String version) => switch (widget
-      .repository
-      .feedback(item.id, version)) {
-    true => 'Đã xác nhận cần xem xét',
-    false => 'Đã đánh giá bình thường',
-    null when item.group == 'known' =>
-      'Giống khoản bạn đã đánh dấu bình thường',
-    null when item.group == 'recurring' => 'Khoản định kỳ',
-    null => _deferred.contains(item.id) ? 'Đã để xem sau' : 'Chờ bạn xem xét',
-  };
+  String _reviewLabel(AlertSample item, String version) =>
+      switch (widget.repository.feedback(item.id, version)) {
+        true => 'Đã xác nhận cần xem xét',
+        false => 'Đã đánh giá bình thường',
+        null when item.group == 'known' =>
+          'Giống khoản bạn đã đánh dấu bình thường',
+        null when item.group == 'recurring' => 'Khoản định kỳ',
+        null => 'Chờ bạn xem xét',
+      };
 }
 
 class _ScoreGauge extends StatelessWidget {

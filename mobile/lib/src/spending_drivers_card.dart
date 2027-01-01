@@ -46,11 +46,24 @@ Widget _signal(Json row, {bool explain = false}) {
   );
 }
 
+Widget _driverMethod(Json row) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    _signal(row, explain: true),
+    _gap,
+    const Text(
+      'Điểm Z dùng trung vị và độ lệch tuyệt đối trung vị của 6 kỳ. Khi chi tăng, từ 2 là cao hơn thói quen, từ 3,5 là bất thường.',
+    ),
+  ],
+);
+
 String _reason(Driver driver) {
   final d = driver.data;
   final name = driver.name;
   final n = d['previous_count'], m = d['current_count'];
-  if (n == 0) return '$name mới phát sinh $m khoản trong kỳ này.';
+  if (n == 0) {
+    return '$name có $m khoản chi, tổng cộng ${money(d["current_vnd"])}. Kỳ trước chưa phát sinh.';
+  }
   if (m == 0) return 'Kỳ này chưa có khoản chi nào cho $name.';
   final a = money(d['previous_average_vnd']),
       b = money(d['current_average_vnd']);
@@ -167,6 +180,7 @@ class _SpendingDriversCardState extends State<SpendingDriversCard> {
             month.month + 1,
           ).isBefore(_limit!.add(const Duration(days: 1)));
       final top = report.drivers.where((d) => d.delta > 0).take(3).toList();
+      final highlighted = top.isEmpty ? null : _highlight(top);
       final rest = report.delta - top.fold<int>(0, (s, e) => s + e.delta);
       final palette = SomayColor.of(context);
       final summary = report.summary;
@@ -252,7 +266,6 @@ class _SpendingDriversCardState extends State<SpendingDriversCard> {
                     ),
                     _gap,
                     _signal(summary),
-                    if (top.isNotEmpty) Text(_reason(_highlight(top))),
                     if (summary['pending_count'] > 0)
                       Text(
                         '${summary["pending_count"]} khoản trong hai kỳ cần xác nhận danh mục.',
@@ -277,13 +290,23 @@ class _SpendingDriversCardState extends State<SpendingDriversCard> {
                 ),
               ),
               _gap,
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.tonalIcon(
-                  onPressed: () => _open(report, null),
-                  icon: const Icon(Icons.bar_chart_rounded),
-                  label: const Text('Xem phân tích chi tiết'),
-                ),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: SomayGap.control,
+                children: [
+                  if (highlighted != null)
+                    ExplanationButton(
+                      label: 'Vì sao?',
+                      title: 'Nguyên nhân tăng chi',
+                      body: Text(_reason(highlighted)),
+                      technical: _driverMethod(highlighted.data),
+                    ),
+                  FilledButton.tonalIcon(
+                    onPressed: () => _open(report, null),
+                    icon: const Icon(Icons.bar_chart_rounded),
+                    label: const Text('Xem phân tích chi tiết'),
+                  ),
+                ],
               ),
             ],
           ],
@@ -468,7 +491,14 @@ class _AnalysisState extends State<_Analysis> {
                             ],
                             emptyMessage: 'Chưa có chi tiêu.',
                           ),
-                          _signal(summary, explain: true),
+                          _signal(summary),
+                          ExplanationButton(
+                            label: 'Cách xác định mức bất thường',
+                            body: const Text(
+                              'Sổ Mây so cùng số ngày với 6 tháng đủ dữ liệu gần nhất trong 12 tháng trước. Nếu lịch sử chưa đủ hoặc quá ít biến động, hệ thống chưa thể đánh giá.',
+                            ),
+                            technical: _driverMethod(summary),
+                          ),
                         ],
                       ),
                     ),
@@ -494,17 +524,6 @@ class _AnalysisState extends State<_Analysis> {
                             onTap: () => select(driver),
                             selected: selected == driver,
                           ),
-                        const ExpansionTile(
-                          title: Text('Cách xác định mức bất thường'),
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.all(12),
-                              child: Text(
-                                'Sổ Mây so cùng số ngày với 6 tháng đủ dữ liệu gần nhất trong 12 tháng trước. Điểm Z dùng trung vị và độ lệch tuyệt đối trung vị. Khi chi tăng, từ 2 là cao hơn thói quen, từ 3,5 là bất thường. Nếu thiếu lịch sử hoặc độ lệch bằng 0, hệ thống chưa chấm điểm.',
-                              ),
-                            ),
-                          ],
-                        ),
                       ],
                     ),
                   ),
@@ -516,11 +535,12 @@ class _AnalysisState extends State<_Analysis> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Wrap(children: [_signal(d, explain: true)]),
-                        _gap,
-                        Text(
-                          _reason(selected),
-                          style: Theme.of(context).textTheme.titleMedium,
+                        Wrap(children: [_signal(d)]),
+                        ExplanationButton(
+                          label: 'Vì sao?',
+                          title: selected.name,
+                          body: Text(_reason(selected)),
+                          technical: _driverMethod(d),
                         ),
                         Text(
                           '${money(d["previous_vnd"])} → ${money(d["current_vnd"])} · ${_signed(selected.delta)}',

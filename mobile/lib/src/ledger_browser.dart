@@ -547,10 +547,17 @@ class LedgerBrowserState extends State<LedgerBrowser> {
         color: categoryColors[e.customCategoryColor],
       ),
       label: Text(e.displayCategory),
-      tooltip: 'Phân loại giao dịch',
-      onPressed: _writing ? null : () => _classify(e),
+      tooltip: e.transferId == null
+          ? 'Phân loại giao dịch'
+          : 'Hủy liên kết chuyển nội bộ để đổi danh mục',
+      onPressed: _writing || e.transferId != null ? null : () => _classify(e),
     );
-    final note = status == null || !e.needsReview
+    final note = e.transferId != null
+        ? Text(
+            'Hủy liên kết trong menu để đổi danh mục.',
+            style: TextStyle(fontSize: 13, color: palette.muted),
+          )
+        : status == null || !e.needsReview
         ? null
         : Text(status, style: TextStyle(fontSize: 13, color: palette.amber));
     final menu = PopupMenuButton<String>(

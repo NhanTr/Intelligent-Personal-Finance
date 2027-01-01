@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:so_may/src/advice.dart';
+import 'package:so_may/src/dashboard.dart';
+import 'package:so_may/src/finance.dart';
 import 'package:so_may/src/app_repository.dart';
 import 'package:so_may/src/design.dart';
 import 'package:so_may/src/moment_field.dart';
@@ -46,6 +48,23 @@ Map<String, dynamic> option(String key, int food) => {
     {'category': 'food', 'usual_vnd': 2000000, 'planned_vnd': food},
   ],
 };
+
+class TodayRepository extends ApiRepository {
+  TodayRepository(this.data) : super(onExpired: () {});
+  final Map<String, dynamic> data;
+  @override
+  Map<String, String> get categories => names;
+  @override
+  Future<List<int>?> budget() async => null;
+  @override
+  Future<LedgerSummary> stats(Period period) async => LedgerSummary(const []);
+  @override
+  Future<Map<String, dynamic>> bankingRequest(
+    String method,
+    String path, {
+    Map<String, Object?>? body,
+  }) async => path == '/advice/today' ? data : {'total_vnd': 2000000};
+}
 
 class SavingsRepository extends ApiRepository {
   SavingsRepository(this.status) : super(onExpired: () {});
@@ -120,15 +139,17 @@ void main() {
       Map<String, dynamic> data,
     ) async {
       final opened = <String>[];
+      final repo = TodayRepository(data);
+      addTearDown(repo.dispose);
       await show(
         tester,
-        SingleChildScrollView(
-          child: TodayCard(
-            advice: TodayAdvice(data, names),
-            openLedger: () => opened.add('ledger'),
-            openAlerts: () => opened.add('alerts'),
-            openSavings: () => opened.add('savings'),
-          ),
+        DashboardScreen(
+          repository: repo,
+          entries: const [],
+          openLedger: () => opened.add('ledger'),
+          addEntry: () {},
+          openAlerts: () => opened.add('alerts'),
+          openSavings: () => opened.add('savings'),
         ),
       );
       return opened;
@@ -140,14 +161,20 @@ void main() {
         today('ok', left: 1100000, perDay: 100000, waiting: 2),
       );
       expect(find.text('100.000 ₫'), findsOneWidget);
+      await tester.tap(find.byTooltip('Cách tính hạn mức hôm nay'));
+      await tester.pumpAndSettle();
       expect(
-        find.text(
-          'Còn 11 ngày đến hết tháng 8, còn 1.100.000 ₫. Đã trừ 900.000 ₫ khoản định kỳ chưa trả.',
-        ),
+        find.textContaining('900.000 ₫ dành cho các khoản sắp đến hạn'),
         findsOneWidget,
       );
+      expect(
+        find.textContaining('Chia đều 1.100.000 ₫ cho 11 ngày'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Đóng'));
+      await tester.pumpAndSettle();
       expect(find.text('Nhà ở · 25/8'), findsOneWidget);
-      await tester.tap(find.text('2 giao dịch cần chọn danh mục'));
+      await tester.tap(find.text('2 giao dịch cần phân loại'));
       await tester.tap(find.text('2 khoản chi khác thói quen'));
       await tester.tap(find.text('2 khoản có thể là định kỳ'));
       expect(opened, ['ledger', 'alerts', 'alerts']);
@@ -155,8 +182,9 @@ void main() {
 
     testWidgets('báo khi vượt ngân sách', (tester) async {
       await card(tester, today('over', left: -250000));
-      expect(find.text('Vượt 250.000 ₫'), findsOneWidget);
-      expect(find.text('Không có khoản định kỳ nào.'), findsOneWidget);
+      expect(find.text('Vượt ngân sách tháng'), findsOneWidget);
+      expect(find.text('250.000 ₫'), findsOneWidget);
+      expect(find.text('Cần chú ý'), findsNothing);
     });
 
     testWidgets('mời lập ngân sách khi chưa có', (tester) async {
@@ -175,6 +203,13 @@ void main() {
         SavingsScreen(repository: repository, onSaved: () => refreshed++),
       );
       expect(find.text('Đề xuất'), findsOneWidget);
+      expect(find.text('Kế hoạch theo lịch sử'), findsNothing);
+      await tester.tap(find.text('Cách tính'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kế hoạch theo lịch sử'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
       expect(find.text('Ăn uống: 2.000.000 ₫ → 1.500.000 ₫'), findsOneWidget);
       expect(find.textContaining(RegExp(r'^\d+ tháng$')), findsNothing);
       await tester.enterText(find.byType(TextFormField).first, '6000000');
@@ -200,6 +235,11 @@ void main() {
       expect(find.text('Chưa đủ lịch sử để đề xuất'), findsOneWidget);
       expect(find.text('Chưa thể tính kịch bản'), findsOneWidget);
       expect(find.text('Theo lịch sử'), findsNothing);
+      await tester.tap(find.text('Cách tính'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kịch bản tự nhập'), findsOneWidget);
+      await tester.tap(find.byTooltip('Đóng'));
+      await tester.pumpAndSettle();
       final fields = tester.widgetList<TextFormField>(
         find.byType(TextFormField),
       );

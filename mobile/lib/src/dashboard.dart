@@ -1031,7 +1031,7 @@ class _TodayPanel extends StatelessWidget {
         ),
       ),
     );
-    final limit = InkWell(
+    final limitLink = InkWell(
       onTap: today == null ? null : openSavings,
       borderRadius: BorderRadius.circular(SomayRadius.control),
       child: ConstrainedBox(
@@ -1062,6 +1062,25 @@ class _TodayPanel extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    final limit = Row(
+      children: [
+        Expanded(child: limitLink),
+        if (today != null && today.status != 'not_configured')
+          ExplanationButton(
+            label: 'Cách tính hạn mức hôm nay',
+            iconOnly: true,
+            body: Text(
+              'Ngân sách tháng ${money(today.budget)} trừ ${money(today.spent)} đã chi và ${money(today.billsLeft)} dành cho các khoản sắp đến hạn. '
+              '${today.left > BigInt.zero
+                  ? "Chia đều ${money(today.left)} cho ${today.daysLeft} ngày còn lại, bạn có thể chi ${money(today.perDay)} hôm nay."
+                  : today.left == BigInt.zero
+                  ? "Bạn đã dùng hết hạn mức."
+                  : "Bạn đã vượt ngân sách ${money(-today.left)}."}',
+            ),
+          ),
+      ],
     );
 
     return AccentPanel(

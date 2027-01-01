@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:so_may/src/app_repository.dart';
 import 'package:so_may/src/finance.dart';
 import 'package:so_may/src/ledger_browser.dart';
+import 'package:so_may/src/ledger.dart';
 import 'package:so_may/src/design.dart';
 
 class LedgerTestRepository extends ApiRepository {
@@ -109,7 +110,73 @@ class PagedLedgerTestRepository extends ApiRepository {
   }
 }
 
+class BankOnlyRepository extends LedgerTestRepository {
+  BankOnlyRepository() {
+    isDemo = false;
+  }
+
+  @override
+  Future<Map<String, dynamic>> bankingRequest(
+    String method,
+    String path, {
+    Map<String, Object?>? body,
+  }) async => path == '/onboarding'
+      ? {'tracking_mode': 'bank'}
+      : {'items': <Map<String, dynamic>>[]};
+
+  @override
+  Map<String, dynamic> page(int total) => {
+    ...super.page(1),
+    'items': [
+      <String, dynamic>{
+        'transaction_id': 'test-transfer',
+        'timestamp': '2026-12-05T10:00:00+07:00',
+        'type': 'expense',
+        'amount_vnd': 50000,
+        'category': 'transfer',
+        'is_internal_transfer': true,
+        'source': 'sepay',
+        'transfer_id': 'linked',
+        'note': 'Test',
+      },
+    ],
+  };
+}
+
 void main() {
+  testWidgets(
+    'Chuyển nội bộ đã ghép bị khóa, tài khoản chỉ có ngân hàng mở được Ví',
+    (tester) async {
+      final repo = BankOnlyRepository();
+      addTearDown(repo.dispose);
+      var opened = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: somayTheme(),
+          home: Scaffold(
+            body: LedgerScreen(
+              repository: repo,
+              entries: const [],
+              onChange: () {},
+              openWallet: () => opened++,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final chip = tester.widget<ActionChip>(find.byType(ActionChip).first);
+      expect(chip.onPressed, isNull);
+      expect(find.textContaining('Hủy liên kết trong menu'), findsOneWidget);
+      await tester.tap(find.text('Thêm giao dịch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mở Ví'));
+      await tester.pumpAndSettle();
+      expect(opened, 1);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Tìm kiếm và bộ lọc nhanh giữ nguyên khi đổi chiều rộng', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);

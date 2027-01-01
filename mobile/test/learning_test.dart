@@ -70,6 +70,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Phân loại giao dịch'), findsNothing);
+    await tester.tap(find.text('Hệ thống đã học gì?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Phân loại giao dịch'), findsOneWidget);
   }
 
   testWidgets('Nêu mức đúng theo tháng và cách đang điều chỉnh', (
@@ -85,6 +89,8 @@ void main() {
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
+    await tester.tap(find.byTooltip('Đóng'));
+    await tester.pumpAndSettle();
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -95,7 +101,7 @@ void main() {
         return null;
       },
     );
-    await tester.tap(find.text('Sao chép CSV phản hồi'));
+    await tester.tap(find.text('Sao chép phản hồi cảnh báo'));
     await tester.pumpAndSettle();
     expect(copied, 'user_id');
   });
@@ -105,6 +111,8 @@ void main() {
   ) async {
     await show(tester, empty, width: 360, text: 2);
     expect(find.text('Bạn chưa đánh giá cảnh báo nào.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Đóng'));
+    await tester.pumpAndSettle();
     await show(tester, full, width: 360, text: 2);
     expect(tester.takeException(), isNull);
   });

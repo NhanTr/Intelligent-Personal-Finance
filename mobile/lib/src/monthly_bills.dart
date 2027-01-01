@@ -106,7 +106,9 @@ class _MonthlyBillsPanelState extends State<MonthlyBillsPanel> {
     }
     showNotice(
       context,
-      confirmed ? 'Đã ghi nhớ khoản định kỳ.' : 'Đã bỏ khỏi khoản định kỳ. Các lần chi này sẽ được xét như bình thường.',
+      confirmed
+          ? 'Đã ghi nhớ khoản định kỳ.'
+          : 'Đã bỏ khỏi khoản định kỳ. Các lần chi này sẽ được xét như bình thường.',
     );
     widget.onChanged();
   }
@@ -120,11 +122,18 @@ class _MonthlyBillsPanelState extends State<MonthlyBillsPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Sổ Mây tự tìm các khoản bạn trả đều hằng tháng. Bạn xác nhận hoặc bỏ qua nếu hệ thống đoán sai.',
-            style: TextStyle(color: SomayColor.of(context).muted),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (bills != null) Text('${bills.length} khoản trong danh sách'),
+              const ExplanationButton(
+                label: 'Cách nhận biết',
+                body: Text(
+                  'Sổ Mây tìm các khoản có nội dung tương tự lặp lại hằng tháng. Bạn có thể xác nhận hoặc loại bỏ từng khoản.',
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: SomayGap.field),
           if (bills == null && _error != null)
             RetryPanel(retry: _load)
           else if (bills == null)

@@ -1016,17 +1016,88 @@ class GlassBackground extends StatelessWidget {
   }
 }
 
-class DetailPanel extends StatelessWidget {
-  const DetailPanel({required this.title, required this.child, super.key});
-  final String title;
-  final Widget child;
+/// Show the explanation only when requested, keeping the decision visible.
+class ExplanationButton extends StatelessWidget {
+  const ExplanationButton({
+    required this.label,
+    required this.body,
+    this.title,
+    this.technical,
+    this.iconOnly = false,
+    super.key,
+  });
+
+  final String label;
+  final String? title;
+  final Widget body;
+  final Widget? technical;
+  final bool iconOnly;
+
   @override
-  Widget build(BuildContext context) => GlassSurface(
-    padding: EdgeInsets.zero,
-    child: ExpansionTile(
-      title: Text(title),
-      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      children: [child],
-    ),
-  );
+  Widget build(BuildContext context) {
+    void open() => showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: GlassSurface(
+          blur: true,
+          padding: EdgeInsets.zero,
+          child: SmoothScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title ?? label,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Đóng',
+                      onPressed: () => Navigator.pop(dialogContext),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: SomayGap.control),
+                body,
+                if (technical != null) ...[
+                  const SizedBox(height: SomayGap.field),
+                  ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                    title: const Text('Chi tiết kỹ thuật'),
+                    children: [technical!],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return iconOnly
+        ? IconButton(
+            tooltip: label,
+            icon: const Icon(Icons.info_outline_rounded, size: 19),
+            color: Colors.white,
+            onPressed: open,
+          )
+        : TextButton.icon(
+            onPressed: open,
+            icon: const Icon(Icons.info_outline_rounded, size: 18),
+            label: Text(label),
+          );
+  }
 }

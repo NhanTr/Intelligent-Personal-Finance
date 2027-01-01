@@ -10,6 +10,8 @@ Sổ Mây có bốn mục chính gồm **Tổng quan**, **Thu chi**, **Ví** và
 
 Các ảnh dùng tài khoản mẫu `user_001` với số dư và ngân sách giả lập. Xem thêm [Thu chi trên máy tính](liquid-glass/ledger.png), [Tổng quan chế độ tối](liquid-glass/night.png) và [so sánh phương án tiết kiệm](liquid-glass/savings.png).
 
+Xem [bảng đối chiếu từng màn hình, nút và API](FE_API_AUDIT.md) để kiểm tra hành vi theo loại tài khoản.
+
 ## Bố cục và thao tác
 
 - **Tổng quan** đặt số dư hiện tại, hạn mức hôm nay và nút thêm giao dịch ở đầu trang. Nhấn số dư để xem riêng tiền mặt và ngân hàng. Nhấn hạn mức để mở Tiết kiệm. Thay đổi kỳ báo cáo chỉ ảnh hưởng đến số liệu theo kỳ. Nếu cập nhật thất bại, trang đánh dấu số liệu cũ và cho phép thử lại.
@@ -19,11 +21,23 @@ Các ảnh dùng tài khoản mẫu `user_001` với số dư và ngân sách gi
 
 Nội dung chính rộng tối đa 1.200 px. Khi còn ít chỗ hoặc chữ lớn, các khối tự xếp dọc. Khối số dư chuyển sang hàng ngang khi bên trong còn ít nhất 720 px và chữ đủ nhỏ.
 
+## Giải thích khi cần
+
+Các thẻ giữ số tiền, chênh lệch, danh mục và cảnh báo cần hành động. Nút giải thích mở hộp thoại rộng tối đa 440 px, có thể cuộn và đóng bằng nút **Đóng** hoặc phím Esc. Phần kỹ thuật mặc định thu gọn.
+
+- **Tổng quan** có biểu tượng thông tin cạnh hạn mức hôm nay. Trên thẻ tăng chi, **Vì sao?** giải thích danh mục nổi bật. **Xem phân tích chi tiết** giữ biểu đồ, nhóm dịch vụ và giao dịch gốc của cả hai kỳ. Mức bất thường của tổng chi và của từng danh mục được tính riêng.
+- **Thu chi** có **Cách phân loại** khi xuất hiện gợi ý. **Cảnh báo** có **Vì sao bị đánh dấu?** và **Cách nhận biết** cho khoản định kỳ.
+- **Tiết kiệm** có **Cách tính** cho từng cách lập kế hoạch. **Cài đặt** có **Hệ thống đã học gì?** và nút sao chép CSV phản hồi cảnh báo.
+
+| [Lý do tăng chi](liquid-glass/explanation.png) | [Căn cứ cảnh báo](liquid-glass/reason.png) |
+|---|---|
+| ![Hộp thoại giải thích danh mục tăng chi](liquid-glass/explanation.png) | ![Hộp thoại giải thích giao dịch bị đánh dấu](liquid-glass/reason.png) |
+
 ## Người mới
 
 Chọn cách theo dõi → chuẩn bị ví/token SePay → chọn tài khoản ngân hàng nếu cần → số dư ban đầu → kiểm tra đồng bộ và hoàn tất. Tiền mặt bỏ qua bước chọn ngân hàng. Ứng dụng xác định tiến độ từ ví và kết nối đã lưu của từng người dùng khi tải lại trang. Thiết lập sau không tự chọn loại ví. Tài khoản có ví từ trước không bị ép vào wizard nếu chưa chọn chế độ.
 
-Trong Ví, chọn **Liên kết ngân hàng** để cấu hình SePay hoặc **Quản lý nâng cao** để xem quy tắc, chuyển nội bộ và lịch sử. Dùng API token của tài khoản SePay tương ứng. Máy chủ xác nhận khi đồng bộ hoàn tất.
+Trong **Ví**, chọn **Liên kết ngân hàng** hoặc **Quản lý kết nối** để cấu hình SePay theo cùng một hướng dẫn. **Quản lý nâng cao** dành cho webhook, xác nhận chuyển nội bộ và khoảng lịch sử đầy đủ. Quản lý danh mục và quy tắc tại **Thu chi → Danh mục & quy tắc**.
 
 ## API
 

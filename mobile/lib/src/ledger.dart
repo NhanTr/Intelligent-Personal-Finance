@@ -13,12 +13,14 @@ class LedgerScreen extends StatefulWidget {
     required this.repository,
     required this.entries,
     required this.onChange,
+    this.openWallet,
     super.key,
   });
 
   final AppRepository repository;
   final List<Entry> entries;
   final VoidCallback onChange;
+  final VoidCallback? openWallet;
 
   @override
   State<LedgerScreen> createState() => LedgerScreenState();
@@ -111,21 +113,27 @@ class LedgerScreenState extends State<LedgerScreen> {
             !(wallets['items'] as List).cast<Map>().any(
               (w) => w['kind'] == 'cash',
             )) {
-          await showDialog<void>(
+          final open = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
               title: const Text('Thiết lập ví tiền mặt'),
               content: const Text(
-                'Bạn đang chỉ theo dõi ngân hàng. Mở Ví & NH, tạo ví tiền mặt và xác nhận số dư để nhập giao dịch này.',
+                'Tạo ví tiền mặt và xác nhận số dư trước khi nhập giao dịch thủ công.',
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Đã hiểu'),
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Đóng'),
                 ),
+                if (widget.openWallet != null)
+                  FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text('Mở Ví'),
+                  ),
               ],
             ),
           );
+          if (open == true && mounted) widget.openWallet?.call();
           return false;
         }
       } on RequestFailure catch (error) {

@@ -289,27 +289,17 @@ class _SavingsScreenState extends State<SavingsScreen> {
                     warning: true,
                   ),
           ),
-          const DetailPanel(
-            title: 'Cách tính',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '1. Làm tròn lên chi tùy chọn sau giảm đến đồng nguyên. Ví dụ 2.700.000,9 ₫ thành 2.700.001 ₫.',
-                ),
-                SizedBox(height: 8),
-                Text(
-                  '2. Tiết kiệm mỗi tháng = thu nhập − chi thiết yếu − chi tùy chọn đã làm tròn.',
-                ),
-                SizedBox(height: 8),
-                Text(
-                  '3. Số tháng = số tiền còn thiếu chia cho tiết kiệm mỗi tháng, làm tròn lên.',
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Đã đủ mục tiêu thì cần 0 tháng. Nếu còn thiếu và mức tiết kiệm bằng 0 hoặc âm, mục tiêu chưa thể đạt với giả định này. Kết quả chưa tính lãi suất.',
-                ),
-              ],
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: ExplanationButton(
+              label: 'Cách tính',
+              title: 'Kịch bản tự nhập',
+              body: Text(
+                'Mỗi tháng bạn để dành phần thu nhập còn lại sau chi thiết yếu và chi tùy chọn. Số tháng bằng số tiền còn thiếu chia cho mức để dành, làm tròn lên và chưa tính lãi.',
+              ),
+              technical: Text(
+                'Ba mức giảm chi tùy chọn là 0%, 10% và 20%. Chi sau giảm làm tròn lên đến đồng. Khi đã đủ mục tiêu, kết quả là 0 tháng. Nếu còn thiếu mà không có tiền dư, mục tiêu chưa thể đạt.',
+              ),
             ),
           ),
         ],
@@ -437,25 +427,22 @@ class _SavingsScreenState extends State<SavingsScreen> {
           );
         },
       ),
-      const DetailPanel(
-        title: 'Cách tính',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '1. Giữ nguyên: mức chi trung bình của từng danh mục trong các tháng đã xét.',
-            ),
-            SizedBox(height: 8),
-            Text(
-              '2. Như tháng tiết kiệm nhất: lấy tháng thấp nhất của chính bạn cho Ăn uống, Di chuyển, Mua sắm và Giải trí, không giảm quá một nửa. Các khoản khác giữ nguyên.',
-            ),
-            SizedBox(height: 8),
-            Text('3. Vừa sức: giảm một nửa của mức trên.'),
-            SizedBox(height: 8),
-            Text(
-              'Số tháng = số tiền còn thiếu chia cho số để dành mỗi tháng, làm tròn lên. Chưa tính lãi suất.',
-            ),
-          ],
+      Align(
+        alignment: Alignment.centerLeft,
+        child: ExplanationButton(
+          label: 'Cách tính',
+          title: 'Kế hoạch theo lịch sử',
+          body: Text(switch (advice.recommended) {
+            'balanced' =>
+              'Mức Vừa sức giảm một nửa khoảng cách từ mức chi trung bình đến phương án tiết kiệm nhất và vẫn giúp bạn để dành mỗi tháng.',
+            'thrifty' =>
+              'Trong ba phương án, chỉ mức Như tháng tiết kiệm nhất giúp bạn để dành mỗi tháng.',
+            _ =>
+              'Chưa có phương án giúp bạn để dành mỗi tháng. Hãy thử điều chỉnh thu nhập hoặc chi phí ở mục Tự nhập.',
+          }),
+          technical: const Text(
+            'Mức Giữ nguyên dựa trên trung bình từng danh mục. Phương án tiết kiệm nhất lấy mức thấp nhất của ăn uống, di chuyển, mua sắm và giải trí, giảm tối đa 50% mỗi nhóm. Số tháng bằng số tiền còn thiếu chia cho mức để dành, làm tròn lên và chưa tính lãi.',
+          ),
         ),
       ),
     ];
@@ -547,14 +534,8 @@ class _OptionCard extends StatelessWidget {
               color: monthly < BigInt.zero ? palette.rose : palette.positive,
             ),
           ),
-          if (recommended || option.changes.isNotEmpty)
+          if (option.changes.isNotEmpty)
             const SizedBox(height: SomayGap.control),
-          if (recommended)
-            Text(
-              option.key == 'balanced'
-                  ? 'Đề xuất vì bạn chỉ cần giảm bằng một nửa mức đã làm được ở tháng tiết kiệm nhất.'
-                  : 'Đề xuất vì đây là mức duy nhất giúp bạn để dành được mỗi tháng.',
-            ),
           for (final change in option.changes)
             Padding(
               padding: const EdgeInsets.only(top: SomayGap.line),

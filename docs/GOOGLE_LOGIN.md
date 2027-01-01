@@ -2,7 +2,7 @@
 
 ## Phạm vi bản đồ án
 
-Flutter Web và FastAPI chạy cùng origin. Người mới bấm **Đăng nhập với Google** → chọn tài khoản Google → chọn theo dõi tiền mặt, ngân hàng hoặc cả hai → thiết lập số dư đầu kỳ → xem thu chi. Có thể bỏ qua thiết lập và tiếp tục sau từ **Ví & NH**; tổng tiền chưa đủ dữ liệu hiển thị chưa xác định.
+Flutter Web và FastAPI chạy cùng origin. Người mới bấm **Đăng nhập với Google** → chọn tài khoản Google → chọn theo dõi tiền mặt, ngân hàng hoặc cả hai → thiết lập số dư đầu kỳ → xem thu chi. Có thể bỏ qua thiết lập và tiếp tục sau từ **Ví**; tổng tiền chưa đủ dữ liệu hiển thị chưa xác định.
 
 Đây là tích hợp Google OIDC trực tiếp. Cloudflare chỉ cần nếu triển khai tên miền/HTTPS hoặc tunnel webhook; không dùng Cloudflare Access. Không cần SMTP. Không có đăng ký email/mật khẩu mới. Tài khoản cũ vẫn đăng nhập bằng mật khẩu để giữ dữ liệu, tài khoản demo vẫn tách riêng.
 
@@ -16,7 +16,7 @@ Liên kết ngân hàng bản đồ án dùng **SePay API v2 token riêng của 
 4. Khởi động lại backend. `GET /auth/config` phải trả `google_enabled: true` trên database cá nhân. Database demo luôn tắt Google.
 5. Bấm Google trên UI, chọn tài khoản, kiểm tra quay lại app, reload vẫn đăng nhập và logout mất phiên. Thử hủy màn hình Google rồi thử lại.
 
-Chưa có credentials thật thì nút Google báo chưa cấu hình. Test tự động dùng provider giả qua dependency injection trong test, không có endpoint bypass trong sản phẩm. Chưa thể coi test đó là Google live đã thành công.
+Khi Google chưa được bật, ứng dụng mở thẳng biểu mẫu đăng nhập và ẩn các nút Google. Test tự động dùng provider giả qua dependency injection trong test, không có endpoint bypass trong sản phẩm. Chưa thể coi test đó là Google live đã thành công.
 
 ## Chạy local
 
@@ -34,7 +34,7 @@ Script giữ các biến FINANCE_GOOGLE_* và FINANCE_SEPAY_*, build Flutter, mi
 
 ## Giữ tài khoản MB cũ
 
-Đăng nhập bằng **Dùng tài khoản hiện có** trước → **Ví & NH** → **Liên kết Google với tài khoản này** → xác nhận mật khẩu → chọn Google. User ID, ví và giao dịch giữ nguyên. Nếu đăng nhập Google trước sẽ tạo một user mới; app không tự ghép tài khoản theo email. Google đã thuộc user khác bị từ chối liên kết.
+Đăng nhập bằng **Dùng tài khoản hiện có** trước → **Cài đặt → Liên kết Google — giữ ví hiện tại** → xác nhận mật khẩu → chọn Google. User ID, ví và giao dịch giữ nguyên. Nếu đăng nhập Google trước sẽ tạo một user mới; app không tự ghép tài khoản theo email. Google đã thuộc user khác bị từ chối liên kết.
 
 ## Thiết lập và kiểm tra ngân hàng
 
@@ -56,6 +56,6 @@ Script giữ các biến FINANCE_GOOGLE_* và FINANCE_SEPAY_*, build Flutter, mi
 
 ## API và bảo mật
 
-Contract 0.5.0, schema DB v3. `/auth/login` giữ bearer cho client cũ; Web dùng `/auth/web/login` và `/auth/session`. Session 8 giờ, flow OAuth 10 phút, Authorization Code + PKCE S256, state một lần và nonce, xác minh JWT RS256. Không lưu Google access/refresh token. Cookie host-only, HttpOnly, SameSite=Lax, Secure khi HTTPS. CLI tắt access log để không ghi OAuth code/query vào log; reverse proxy triển khai thật cũng cần bỏ query callback khỏi access log.
+Phiên bản API 0.19.0, schema DB v12. `/auth/login` giữ bearer cho client cũ; Web dùng `/auth/web/login` và `/auth/session`. Session 8 giờ, flow OAuth 10 phút, Authorization Code + PKCE S256, state một lần và nonce, xác minh JWT RS256. Không lưu Google access/refresh token. Cookie host-only, HttpOnly, SameSite=Lax, Secure khi HTTPS. CLI tắt access log để không ghi OAuth code/query vào log; reverse proxy triển khai thật cũng cần bỏ query callback khỏi access log.
 
 Luồng liên kết ngân hàng mới và cách chạy bản sao MB live: [GUIDED_BANK_LINK.md](GUIDED_BANK_LINK.md).

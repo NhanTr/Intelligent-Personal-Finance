@@ -17,11 +17,7 @@ class LearningPanel extends StatefulWidget {
 }
 
 class _LearningPanelState extends State<LearningPanel> {
-  late Future<Map<String, dynamic>> _report = _load();
   bool _copying = false;
-
-  Future<Map<String, dynamic>> _load() =>
-      widget.repository.bankingRequest('GET', '/learning');
 
   void _message(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -44,6 +40,40 @@ class _LearningPanelState extends State<LearningPanel> {
   }
 
   @override
+  Widget build(BuildContext context) => Panel(
+    title: 'Phản hồi cá nhân',
+    icon: Icons.school_outlined,
+    child: Wrap(
+      spacing: SomayGap.field,
+      children: [
+        ExplanationButton(
+          label: 'Hệ thống đã học gì?',
+          body: _LearningReport(repository: widget.repository),
+        ),
+        TextButton.icon(
+          onPressed: _copying ? null : _copyFeedback,
+          icon: const Icon(Icons.copy_outlined, size: 18),
+          label: const Text('Sao chép phản hồi cảnh báo'),
+        ),
+      ],
+    ),
+  );
+}
+
+class _LearningReport extends StatefulWidget {
+  const _LearningReport({required this.repository});
+  final ApiRepository repository;
+
+  @override
+  State<_LearningReport> createState() => _LearningReportState();
+}
+
+class _LearningReportState extends State<_LearningReport> {
+  late Future<Map<String, dynamic>> _report = _load();
+  Future<Map<String, dynamic>> _load() =>
+      widget.repository.bankingRequest('GET', '/learning');
+
+  @override
   Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
     future: _report,
     builder: (context, snapshot) {
@@ -51,36 +81,22 @@ class _LearningPanelState extends State<LearningPanel> {
         return RetryPanel(retry: () => setState(() => _report = _load()));
       }
       final report = snapshot.data;
-      return Panel(
-        title: 'Hệ thống đã học gì từ bạn',
-        icon: Icons.school_outlined,
-        child: report == null
-            ? const LinearProgressIndicator()
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    'Tính từ các lần bạn sửa, xác nhận và chi tiêu thật. Chỉ dùng cho tài khoản của bạn.',
-                  ),
-                  const SizedBox(height: SomayGap.section),
-                  ..._sorting(context, report['sorting'] as Map),
-                  const Divider(height: SomayGap.section * 2),
-                  ..._alerts(
-                    context,
-                    (report['alerts'] as List).cast<Map>(),
-                    report['bills'] as Map,
-                  ),
-                  const SizedBox(height: SomayGap.section),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _copying ? null : _copyFeedback,
-                      icon: const Icon(Icons.copy_outlined, size: 18),
-                      label: const Text('Sao chép CSV phản hồi'),
-                    ),
-                  ),
-                ],
-              ),
+      if (report == null) return const LinearProgressIndicator();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Sổ Mây ghi nhớ các lần bạn sửa và xác nhận. Kết quả chỉ áp dụng cho tài khoản của bạn.',
+          ),
+          const SizedBox(height: SomayGap.block),
+          ..._sorting(context, report['sorting'] as Map),
+          const Divider(height: SomayGap.section * 2),
+          ..._alerts(
+            context,
+            (report['alerts'] as List).cast<Map>(),
+            report['bills'] as Map,
+          ),
+        ],
       );
     },
   );

@@ -166,6 +166,13 @@ void main() {
       await tester.tap(find.text('Số dư hiện tại'));
       await tester.pumpAndSettle();
       expect(find.text('Tiền mặt · Chưa xác định'), findsOneWidget);
+      final breakdown = find.textContaining('Ngân sách tháng 10.000.000');
+      expect(breakdown, findsNothing);
+      await tester.tap(find.byTooltip('Cách tính hạn mức hôm nay'));
+      await tester.pumpAndSettle();
+      expect(breakdown, findsOneWidget);
+      await tester.tap(find.byTooltip('Đóng'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Hạn mức hôm nay'));
       await tester.tap(find.text('Thêm giao dịch'));
       expect((added, savings), (1, 1));

@@ -97,10 +97,13 @@ void main() {
       'candidates': [],
     });
     await tester.pumpAndSettle();
-    expect(
-      find.text('Theo lần bạn chọn trước cho nội dung này.'),
-      findsOneWidget,
-    );
+    final reason = find.text('Theo lần bạn chọn trước cho nội dung này.');
+    expect(reason, findsNothing);
+    await tester.tap(find.text('Cách phân loại'));
+    await tester.pumpAndSettle();
+    expect(reason, findsOneWidget);
+    await tester.tap(find.byTooltip('Đóng'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ActionChip, 'Ăn uống'));
     expect(selected?['category_id'], 'mine');
   });
@@ -176,7 +179,12 @@ void main() {
         'candidates': [],
       });
       await tester.pumpAndSettle();
+      expect(find.text(text), findsNothing);
+      await tester.tap(find.text('Cách phân loại'));
+      await tester.pumpAndSettle();
       expect(find.text(text), findsOneWidget, reason: reason);
+      await tester.tap(find.byTooltip('Đóng'));
+      await tester.pumpAndSettle();
       if (category == 'transfer') {
         await tester.tap(find.widgetWithText(ActionChip, 'Chuyển nội bộ'));
         expect(selected?['category'], 'transfer');

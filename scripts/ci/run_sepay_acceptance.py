@@ -152,7 +152,8 @@ def main():
                 return result.json() if status!=204 else None
             try:
                 page.goto(base)
-                button('Dùng tài khoản hiện có')
+                if httpx.get(base+'/auth/config').json()['google_enabled']:
+                    button('Dùng tài khoản hiện có')
                 fill('Tên đăng nhập','personal-demo')
                 fill('Mật khẩu','local-test-password')
                 login=response('POST','/auth/web/login',lambda:button('Vào không gian tài chính'))
@@ -160,7 +161,6 @@ def main():
                 expect(page.get_by_text(re.compile(r'^U001(?:\s|$)'))).to_have_count(0)
                 headers={'Authorization':'Bearer '+next(c['value'] for c in page.context.cookies() if c['name']=='somay_session')}
                 press(page.get_by_text('Ví',exact=True).first)
-                button('Quản lý nâng cao')
                 response('POST','/wallets',lambda:button('Tạo ví tiền mặt'))
                 with httpx.Client(base_url=base,headers=headers) as http:
                     cash=http.get('/wallets').json()['items'][0]
@@ -172,18 +172,23 @@ def main():
                     fill('Ngày',opened.strftime('%d/%m/%Y'))
                     fill('Giờ',opened.strftime('%H:%M'))
                     response('PUT',f"/wallets/{cash['wallet_id']}/opening-balance",lambda:button('Xác nhận'))
-                    fill('API token SePay',DEMO_TOKEN)
-                    connected=response('PUT','/integrations/sepay',lambda:button('Kiểm tra và lưu kết nối'))
+                    button('Liên kết ngân hàng')
+                    button('Tôi đã liên kết trên SePay')
+                    fill('Mã kết nối SePay — API token',DEMO_TOKEN)
+                    connected=response('PUT','/integrations/sepay',lambda:button('Kiểm tra và tiếp tục'))
                     cid=connected['connection']['connection_id']
                     secret=connected['webhook_secret']
-                    assert page.get_by_label('API token SePay',exact=True).input_value()==''
-                    press(page.get_by_role('checkbox',name=re.compile(r'^PERSONAL DEMO · MBBank 111')))
-                    press(page.get_by_role('checkbox',name=re.compile(r'^PERSONAL DEMO · VCB 222')))
+                    expect(page.get_by_label('Mã kết nối SePay — API token',exact=True)).to_have_count(0)
+                    press(page.get_by_role('checkbox',name=re.compile(r'MBBank · 111')))
+                    press(page.get_by_role('checkbox',name=re.compile(r'VCB · 222')))
                     selected=response('POST','/integrations/sepay/accounts',lambda:button('Theo dõi tài khoản đã chọn'))
                     for a in selected['connection']['accounts']:
                         r=http.put(f"/wallets/{a['wallet_id']}/opening-balance",json={'amount_vnd':1000000,'as_of':opening})
                         assert r.status_code==200,r.text
-                    press(page.get_by_role('switch',name='Webhook nâng cao (không bắt buộc)',exact=True))
+                    expect(page.get_by_text('Xác nhận số dư',exact=True).first).to_be_attached()
+                    button('Thiết lập sau')
+                    button('Quản lý nâng cao')
+                    press(page.get_by_role('switch',name=re.compile('Webhook nâng cao')))
                     fill('Địa chỉ HTTPS tunnel','https://simulated.example.test')
                     response('POST','/integrations/sepay/webhook-url',lambda:button('Cập nhật địa chỉ webhook'))
                     at=(datetime.now(timezone.utc)-timedelta(minutes=1)).isoformat()

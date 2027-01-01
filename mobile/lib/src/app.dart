@@ -124,12 +124,16 @@ class _LoginState extends State<_Login> {
   final _userId = TextEditingController();
   bool _personal = false;
   bool _legacy = false;
+  Uri? _googleUrl;
   @override
   void initState() {
     super.initState();
     final repo = widget.repository;
     _personal = repo is ApiRepository && repo.authConfig['mode'] == 'personal';
-    _legacy = !_personal;
+    if (repo is ApiRepository && repo.supportsGoogle) {
+      _googleUrl = repo.googleLoginUrl;
+    }
+    _legacy = _googleUrl == null;
     final result = Uri.base.queryParameters['auth'];
     if (result == 'failed')
       _error =
@@ -204,29 +208,20 @@ class _LoginState extends State<_Login> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (_personal &&
-                                widget.repository is ApiRepository) ...[
+                            if (_googleUrl case final url?) ...[
                               FilledButton.icon(
                                 icon: const Icon(Icons.login),
-                                onPressed:
-                                    (widget.repository as ApiRepository)
-                                            .authConfig['google_enabled'] ==
-                                        true
-                                    ? () => launchUrl(
-                                        (widget.repository as ApiRepository)
-                                            .googleLoginUrl,
+                                onPressed: _submitting
+                                    ? null
+                                    : () => launchUrl(
+                                        url,
                                         webOnlyWindowName: '_self',
-                                      )
-                                    : null,
+                                      ),
                                 label: const Text('Đăng nhập với Google'),
                               ),
                               const SizedBox(height: SomayGap.control),
                               Text(
-                                (widget.repository as ApiRepository)
-                                            .authConfig['google_enabled'] ==
-                                        true
-                                    ? 'Lần đầu đăng nhập sẽ tạo không gian tài chính riêng của bạn.'
-                                    : 'Hiện chưa dùng được Google. Bạn vẫn đăng nhập được bằng tài khoản hiện có.',
+                                'Lần đầu đăng nhập sẽ tạo không gian tài chính riêng của bạn.',
                                 style: TextStyle(
                                   color: SomayColor.of(context).muted,
                                 ),
@@ -628,6 +623,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
               repository: widget.repository,
               entries: entries,
               onChange: _refresh,
+              openWallet: () => _select(_Destination.banking),
             ),
             BankingScreen(repository: widget.repository, onChange: _refresh),
             DefaultTabController(

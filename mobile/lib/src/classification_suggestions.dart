@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
+import 'design.dart';
 
 /// Why the server answered this way, in words the owner can check.
 String? classificationReason(Map<String, dynamic> result, String kind) {
@@ -215,9 +216,7 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
-          if (reason != null)
-            Text(reason)
-          else if (options.isEmpty)
+          if (options.isEmpty && !confident)
             const Text('Nội dung chưa đủ rõ. Hãy chọn danh mục phù hợp.'),
           const SizedBox(height: 6),
           Wrap(
@@ -240,25 +239,25 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
                 ),
             ],
           ),
-          TextButton.icon(
-            icon: const Icon(Icons.info_outline, size: 16),
-            label: const Text('Cách phân loại'),
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: const Text('Gợi ý danh mục'),
-                content: Text(
-                  result['source'] == 'svm'
-                      ? 'Mô hình SVM ${result['model_version']} học từ bộ nội dung tiếng Việt biên soạn để demo. Kết quả chưa đại diện cho độ chính xác trên sao kê thực tế. Điểm mô hình không phải phần trăm chắc chắn. Bạn có thể sửa danh mục bất cứ lúc nào.'
-                      : 'Sổ Mây xét lần lượt: quy tắc bạn đặt, lựa chọn trước đây của bạn cho cùng người nhận hoặc cùng nội dung, các dòng ngân hàng có mẫu cố định như nạp ví, rút tiền và phí, rồi mô hình chung. Khi mô hình chưa sẵn sàng, Sổ Mây dùng quy tắc từ khóa có sẵn. Giao dịch chưa rõ sẽ cần bạn xác nhận.',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Đã hiểu'),
-                  ),
-                ],
-              ),
+          ExplanationButton(
+            label: 'Cách phân loại',
+            title: 'Gợi ý danh mục',
+            body: Text(
+              reason ??
+                  switch (result['source']) {
+                    'rule' => 'Nội dung khớp quy tắc bạn đã đặt.',
+                    'memory' =>
+                      'Gợi ý dựa trên lần bạn chọn danh mục cho giao dịch tương tự.',
+                    'svm' =>
+                      'Mô hình gợi ý từ nội dung giao dịch. Bạn có thể chọn lại danh mục phù hợp.',
+                    _ =>
+                      'Sổ Mây đối chiếu nội dung với các từ khóa và mẫu giao dịch có sẵn.',
+                  },
+            ),
+            technical: Text(
+              result['source'] == 'svm'
+                  ? 'SVM ${result['model_version']} học từ dữ liệu tiếng Việt biên soạn cho bản demo. Điểm mô hình không biểu thị xác suất đúng trên sao kê thực tế.'
+                  : 'Hệ thống ưu tiên quy tắc cá nhân và các lựa chọn đã lưu trước khi dùng mẫu giao dịch và mô hình chung.',
             ),
           ),
         ],

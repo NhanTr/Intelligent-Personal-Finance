@@ -2,7 +2,7 @@
 
 ## Trải nghiệm
 
-Người mới đăng nhập Google rồi chọn **Liên kết ngân hàng**, **Dùng ví tiền mặt** hoặc **Thiết lập sau**. Người đang sử dụng mở **Ví → Liên kết ngân hàng / Quản lý kết nối**. Liên kết ngân hàng vào tài khoản có tiền mặt giữ ví cũ và chuyển sang theo dõi cả hai.
+Sau khi đăng nhập, người mới chọn **Liên kết ngân hàng**, **Dùng ví tiền mặt** hoặc **Thiết lập sau**. Người đang sử dụng mở **Ví → Liên kết ngân hàng / Quản lý kết nối**. Liên kết ngân hàng vào tài khoản có tiền mặt giữ ví cũ và chuyển sang theo dõi cả hai.
 
 Luồng ngân hàng dùng chung cho onboarding và quản lý ví:
 
@@ -12,13 +12,13 @@ Luồng ngân hàng dùng chung cho onboarding và quản lý ví:
 4. Số dư: nhập số nguyên VND, chấp nhận dấu chấm phân nhóm (ví dụ `1.000.000`). Xác nhận mốc giờ Việt Nam bằng date/time picker. Không tự điền số dư 0; không cộng lại giao dịch trước hoặc đúng mốc.
 5. Kiểm tra: yêu cầu sync và theo dõi `request_id/completed`, trạng thái từng tài khoản. Chỉ báo sẵn sàng sau khi server đọc xong. Không có giao dịch sau mốc vẫn là kết quả hợp lệ. Quá 30 giây cho phép về Ví, không báo lỗi giả hoặc thành công giả.
 
-Tiến độ khôi phục từ dữ liệu server. Các lựa chọn và số dư chưa xác nhận không lưu qua reload; các bước đã lưu được giữ. Polling nền không ghi đè lựa chọn đang chỉnh. Webhook chỉ nằm trong **Quản lý nâng cao**.
+Tiến độ khôi phục từ dữ liệu server. Các lựa chọn và số dư chưa xác nhận không lưu qua reload; các bước đã lưu được giữ. Polling nền không ghi đè lựa chọn đang chỉnh. Khi máy chủ cấp khóa mới, mở **Khóa webhook mới** và chọn **Sao chép khóa webhook** nếu cần. Khóa chỉ hiển thị tạm thời. Cấu hình địa chỉ và đổi khóa ở **Ví → Quản lý nâng cao → Webhook nâng cao** khi kết nối đang hoạt động.
 
 Màn hình dùng Inter, màu trắng–xanh/navy và bề mặt kính sẵn có. Khung wizard tối đa 960px; hai cột khi vùng nội dung đủ 900px, dưới ngưỡng đó dùng một cột. Trạng thái có icon và chữ, các nút chính tối thiểu 48px. Giữ theme tối và giảm hiệu ứng.
 
 ## API và dữ liệu
 
-Contract **0.5.0**, database vẫn **schema v3**.
+Phiên bản API **0.19.0**, cơ sở dữ liệu **schema v12**.
 
 `POST /integrations/sepay/refresh-accounts` không cần request body, trả `ConnectionResult`. Cần phiên sở hữu kết nối và CSRF với cookie. Backend giải mã token đã lưu, đọc `/bank-accounts`, kiểm tra toàn bộ phản hồi rồi cập nhật nguyên tử. Lỗi không làm mất tài khoản/khóa hiện có. Không trả token hoặc webhook secret. Refresh, thay token, disconnect và sync được tuần tự hóa.
 
@@ -36,7 +36,7 @@ python scripts/start_bank_preview.py --source-db <database-MB-goc> --database <d
 
 Lệnh sử dụng SQLite backup, giữ user ID, ví, giao dịch, token đã mã hóa và khóa gốc. Không sửa database nguồn, không seed/reset mật khẩu, không ghi đè bản sao đã tồn tại. Dùng `--reuse` khi khởi động lại đúng bản sao; `--prepare-only` để chỉ chuẩn bị và kiểm tra dữ liệu. File khóa và database luôn ngoài Git. Dịch vụ nghe ở loopback, không public dữ liệu cá nhân.
 
-Google cần `FINANCE_GOOGLE_CLIENT_ID` và `FINANCE_GOOGLE_CLIENT_SECRET`, callback `http://localhost:8509/auth/google/callback`. Chưa cấu hình thì dùng tài khoản cũ. Để giữ ví MB: đăng nhập tài khoản cũ → Cài đặt → Liên kết Google với tài khoản này. Không tạo user Google mới rồi tự chuyển ví sang user đó.
+Google cần `FINANCE_GOOGLE_CLIENT_ID` và `FINANCE_GOOGLE_CLIENT_SECRET`, callback `http://localhost:8509/auth/google/callback`. Chưa cấu hình thì dùng tài khoản cũ. Để giữ ví MB: đăng nhập tài khoản cũ → Cài đặt → Liên kết Google — giữ ví hiện tại. Không tạo user Google mới rồi tự chuyển ví sang user đó.
 
 ## Nghiệm thu
 
