@@ -4659,6 +4659,7 @@ components:
             enum:
             - over
             - likely
+            - watch
             - unsure
             - unlikely
           - type: 'null'
@@ -4724,8 +4725,14 @@ components:
       - over_on
       - result
       title: MonthReview
-      description: 'One finished month: when the app first warned, and when the budget
-        was really exceeded.'
+      description: 'One finished month: what the app said, and when the budget was really
+        exceeded.
+
+
+        `warned_on` starts the warning that still stood when the budget was exceeded.
+        An earlier
+
+        warning that was withdrawn does not count.'
     MonthOutlook:
       properties:
         status:

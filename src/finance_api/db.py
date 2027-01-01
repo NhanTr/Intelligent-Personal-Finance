@@ -262,7 +262,7 @@ MIGRATION_8 = (
         as_of_date TEXT NOT NULL, model_version TEXT NOT NULL,
         budget_vnd INTEGER NOT NULL CHECK(budget_vnd>0), spent_vnd INTEGER NOT NULL,
         predicted_vnd INTEGER NOT NULL, low_vnd INTEGER NOT NULL, high_vnd INTEGER NOT NULL,
-        chance_over REAL, level TEXT NOT NULL CHECK(level IN ('over','likely','unsure','unlikely')),
+        chance_over REAL, level TEXT NOT NULL CHECK(level IN ('over','likely','watch','unsure','unlikely')),
         created_at TEXT NOT NULL, PRIMARY KEY(user_id,as_of_date))""",
 )
 REQUIRED_COLUMNS['month_outlook_log'] = {'user_id','as_of_date','model_version','budget_vnd','spent_vnd','predicted_vnd',

@@ -576,6 +576,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
               addEntry: _newEntry,
               openAlerts: () => _openAnalysis(1),
               openSavings: () => _openAnalysis(2),
+              openForecast: () => _openAnalysis(0),
             ),
             LedgerScreen(
               key: _ledger,

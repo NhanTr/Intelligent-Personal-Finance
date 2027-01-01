@@ -332,8 +332,9 @@ báo so với chi tiêu thật. Dự báo phát hành trước (`live`) và ch�
 tự chọn danh mục cũng lưu gợi ý của hệ thống tại thời điểm đó để so sánh; danh mục đã chọn không đổi.
 
 **Cập nhật 0.13.0 — cuối tháng này:** `GET /forecast/month` trả tổng chi dự kiến của tháng (giữa, thấp, cao), khả năng vượt ngân
-sách làm tròn 5 điểm và mức `over`, `likely` (từ 60%), `unsure`, `unlikely` (tới 40%). Cần ít nhất một tháng trước đã ghi đủ; chưa
-đặt ngân sách thì chỉ có tổng dự kiến. Mỗi ngày lưu lại điều đã nói; hết tháng, `reviews` so ngày báo đầu tiên với ngày thật sự
+sách làm tròn 5 điểm và mức `over`, `likely` (từ 60%), `watch` (đã báo trước đó và chưa xuống tới 40%), `unsure`, `unlikely` (tới
+40%). Cần ít nhất một tháng trước đã ghi đủ; chưa
+đặt ngân sách thì chỉ có tổng dự kiến. Mỗi ngày lưu lại điều đã nói; hết tháng, `reviews` so đợt báo còn liên tục tới lúc vượt với ngày thật sự
 vượt (`warned`, `missed`, `false_alarm`, `calm`), chỉ cho tháng được theo dõi ít nhất 15 ngày. Ngân sách không phải đầu vào của mô
 hình. `GET /advice/today` có thêm `month`, cùng con số với endpoint này.
 

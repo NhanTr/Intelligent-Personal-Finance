@@ -3,6 +3,7 @@
   uv run python scripts/prepare_bank_data.py               # once: public bank data into data/raw
   uv run python scripts/train_month_outlook.py train       # development accounts only
   uv run python scripts/train_month_outlook.py holdout     # one run, needs a committed model
+  uv run python scripts/train_month_outlook.py standing    # tuning people: warnings that stayed on
 
 People are split exactly as for the seven-day forecast: real accounts by the last digit of the
 account number, simulated people by seed. The model is fitted on the training people; the point
@@ -32,7 +33,7 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 from finance_ml.models.month_outlook import (
-    FEATURES, HIGH, LEVELS, LOW, MAX_MONTHS, MIDDLE, MonthForecaster, bills_known, month_length, month_so_far,
+    FEATURES, HIGH, LEVELS, LOW, MAX_MONTHS, MIDDLE, MonthForecaster, bills_known, month_length, month_so_far, warning_level,
 )
 from finance_ml.models.personal_forecast import BILL_HISTORY_DAYS, to_share
 from finance_ml.recurring import Payment
@@ -227,6 +228,42 @@ def holdout() -> None:
     print("\n", json.dumps(checks, indent=2), "PASSED" if passed else "FAILED: the app shows the total without a chance")
 
 
+def standing(rows: pd.DataFrame, chance: np.ndarray, warn_at: float) -> dict:
+    """Stricter than the final test: a warning that was withdrawn before the budget was exceeded is worth nothing."""
+    counts = {"spent_80_percent": [0, 0, 0], "warning_without_memory": [0, 0, 0], "warning_as_shown": [0, 0, 0]}
+    over = 0
+    for _, month in rows.assign(chance=chance).sort_values("day").groupby(["user", "month"]):
+        inside = month[month["spent"] <= 1]
+        levels, warned = [], False
+        for value in inside["chance"]:
+            levels.append(warning_level(value, warn_at, warned) in ("likely", "watch"))
+            warned = levels[-1]
+        went_over = month["total"].iloc[0] > 1
+        over += went_over
+        end = month.loc[month["spent"] > 1, "day"].min()
+        end = 32 if np.isnan(end) else end
+        for name, flag in (("spent_80_percent", inside["spent"] >= RULE), ("warning_without_memory", inside["chance"] >= warn_at),
+                           ("warning_as_shown", pd.Series(levels, inside.index, dtype=bool))):
+            counts[name][1] += int(flag.sum())
+            counts[name][2] += int(flag.sum()) * went_over
+            if went_over and len(flag) and flag.iloc[-1]:
+                since = inside.loc[~flag, "day"].max()
+                counts[name][0] += end - (1 if np.isnan(since) else since + 1) >= 5
+    return {"months_over": int(over), **{name: {
+        "over_months_warned_5_days_ahead_without_a_break": round(float(ahead / over), 4),
+        "warning_days_in_months_that_went_over": round(float(right / max(1, days)), 4)} for name, (ahead, days, right) in counts.items()}}
+
+
+def standing_report() -> None:
+    """Added after the final test, so it uses the tuning people and is not final-test evidence."""
+    model = MonthForecaster(joblib.load(OUTPUT / VERSION / "model.joblib"))
+    rows = build_rows("tune")
+    chance = model.chance_over(model.rest(rows), (1 - rows["spent"]).to_numpy())
+    report = {name: standing(rows[mask], chance[mask], model.warn_at) for name, mask in groups(rows)}
+    write(OUTPUT / VERSION / "standing_report.json", {"version": VERSION, "data": "tuning people, budget = usual month", **report})
+    print(json.dumps(report, indent=2))
+
+
 def show(report: dict, warn_at: float) -> None:
     print(f"warn at {warn_at}")
     for name, group in report.items():
@@ -239,5 +276,5 @@ def show(report: dict, warn_at: float) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("train", "holdout"))
-    {"train": train, "holdout": holdout}[parser.parse_args().stage]()
+    parser.add_argument("stage", choices=("train", "holdout", "standing"))
+    {"train": train, "holdout": holdout, "standing": standing_report}[parser.parse_args().stage]()

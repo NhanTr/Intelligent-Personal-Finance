@@ -19,7 +19,9 @@ import numpy as np
 import pandas as pd
 from pydantic import Field
 
-from finance_ml.models.month_outlook import HIGH, LOW, MAX_MONTHS, MIDDLE, MonthForecaster, MonthSoFar, month_so_far
+from finance_ml.models.month_outlook import (
+    HIGH, LOW, MAX_MONTHS, MIDDLE, MonthForecaster, MonthSoFar, month_so_far, warning_level,
+)
 from finance_ml.models.personal_forecast import bills_due
 from finance_ml.recurring import Bill, Payment, find_bills
 from finance_ml.schema import VN_TZ
@@ -32,7 +34,9 @@ logger = logging.getLogger(__name__)
 # A finished month is judged only when the app followed at least half of it.
 FOLLOWED_DAYS = 15
 MAX_REVIEWS = 6
-Level = Literal["over", "likely", "unsure", "unlikely"]
+# "watch": the app warned earlier this month and the chance has not clearly dropped since.
+Level = Literal["over", "likely", "watch", "unsure", "unlikely"]
+WARNINGS = ("likely", "watch")
 
 
 class SpendingRoom(StrictModel):
@@ -58,7 +62,11 @@ class MonthExpectation(StrictModel):
 
 
 class MonthReview(StrictModel):
-    """One finished month: when the app first warned, and when the budget was really exceeded."""
+    """One finished month: what the app said, and when the budget was really exceeded.
+
+    `warned_on` starts the warning that still stood when the budget was exceeded. An earlier
+    warning that was withdrawn does not count.
+    """
 
     month: date
     budget_vnd: int = Field(gt=0)
@@ -140,6 +148,7 @@ class MonthView:
     seen: MonthSoFar | None
     rest: np.ndarray | None  # Points of what will still be spent after today, in VND.
     forecaster: MonthForecaster | None
+    warned_before: bool = False  # The last thing the app said earlier this month was a warning.
 
     def chance_over(self, purchase: float = 0) -> float | None:
         """Chance that the month ends above the budget, optionally after one more purchase today."""
@@ -151,10 +160,7 @@ class MonthView:
         if 0 < self.room.budget_vnd < self.room.spent_vnd + purchase:
             return "over"
         chance = self.chance_over(purchase)
-        if chance is None:
-            return None
-        warn = self.forecaster.warn_at
-        return "likely" if chance >= warn else "unlikely" if chance <= 1 - warn else "unsure"
+        return None if chance is None else warning_level(chance, self.forecaster.warn_at, self.warned_before)
 
     def shown(self, purchase: float = 0) -> float | None:
         """The chance as the app says it: certain only once the budget is exceeded."""
@@ -184,7 +190,10 @@ def read_view(conn: sqlite3.Connection, user: User, now: datetime, forecaster: M
     months = full_months(start, today) if start else []
     seen = month_so_far(payments, bills, months, today) if months else None
     rest = forecaster.rest(pd.DataFrame([seen.features]))[0] * seen.usual if seen and forecaster else None
-    return MonthView(today, start, room, bills, payments, months, seen, rest, forecaster)
+    said = conn.execute("SELECT level FROM month_outlook_log WHERE user_id=? AND as_of_date>=? AND as_of_date<? "
+                        "ORDER BY as_of_date DESC LIMIT 1",
+                        (user.user_id, today.replace(day=1).isoformat(), today.isoformat())).fetchone()
+    return MonthView(today, start, room, bills, payments, months, seen, rest, forecaster, bool(said and said[0] in WARNINGS))
 
 
 def read_log(conn: sqlite3.Connection, user_id: str) -> list[dict]:
@@ -192,12 +201,19 @@ def read_log(conn: sqlite3.Connection, user_id: str) -> list[dict]:
         "SELECT * FROM month_outlook_log WHERE user_id=? ORDER BY as_of_date", (user_id,))]
 
 
-def first_warning(rows: list[dict]) -> date | None:
-    return next((date.fromisoformat(row["as_of_date"]) for row in rows if row["level"] == "likely"), None)
+def standing_warning(rows: list[dict], over_on: date | None = None) -> date | None:
+    """Start of the warning that stood without a break until the budget was exceeded, or until now."""
+    since = None
+    for row in rows:
+        day = date.fromisoformat(row["as_of_date"])
+        if row["level"] == "over" or over_on is not None and day >= over_on:
+            break
+        since = (since or day) if row["level"] in WARNINGS else None
+    return since
 
 
 def month_reviews(log: list[dict], payments: list[Payment], today: date) -> list[MonthReview]:
-    """Finished months, newest first. A warning counts only before the budget was exceeded."""
+    """Finished months, newest first."""
     months: dict[date, list[dict]] = {}
     for row in log:
         months.setdefault(date.fromisoformat(row["as_of_date"]).replace(day=1), []).append(row)
@@ -211,11 +227,12 @@ def month_reviews(log: list[dict], payments: list[Payment], today: date) -> list
                 total += payment.amount
                 if over_on is None and total > budget:
                     over_on = payment.day
-        warned_on = first_warning(rows)
         if over_on is None:
+            warned_on = next((date.fromisoformat(row["as_of_date"]) for row in rows if row["level"] in WARNINGS), None)
             result = "calm" if warned_on is None else "false_alarm"
         else:
-            result = "warned" if warned_on is not None and warned_on < over_on else "missed"
+            warned_on = standing_warning(rows, over_on)
+            result = "missed" if warned_on is None else "warned"
         reviews.append(MonthReview(month=month, budget_vnd=budget, total_vnd=total, warned_on=warned_on,
                                    over_on=over_on, result=result))
     return reviews[:MAX_REVIEWS]
@@ -259,7 +276,7 @@ def month_outlook(db, user: User, forecaster: MonthForecaster | None, now: datet
         status=status, as_of_date=view.today, months_used=len(view.months), room=view.room, daily_vnd=daily,
         usual_vnd=round(view.seen.usual) if view.seen else 0,
         usual_by_now_vnd=round(view.seen.spent_by_now) if view.seen else 0, expected=expected,
-        warned_on=first_warning([row for row in log if row["as_of_date"] >= first.isoformat()]),
+        warned_on=standing_warning([row for row in log if row["as_of_date"] >= first.isoformat()]),
         reviews=month_reviews(log, view.payments, view.today))
 
 

@@ -45,6 +45,19 @@ class MonthSoFar:
     features: dict[str, float]
 
 
+def warning_level(chance: float, warn_at: float, warned_before: bool) -> str:
+    """The wording for a chance. A warning is withdrawn only once the chance has clearly dropped.
+
+    Without this, a warning blinks on and off with every purchase. It never changes the day of the
+    first warning.
+    """
+    if chance >= warn_at:
+        return "likely"
+    if chance <= 1 - warn_at:
+        return "unlikely"
+    return "watch" if warned_before else "unsure"
+
+
 def month_length(day: date) -> int:
     return calendar.monthrange(day.year, day.month)[1]
 

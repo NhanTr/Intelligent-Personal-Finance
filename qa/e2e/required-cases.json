@@ -22,6 +22,7 @@
     "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-T40-day-27]",
     "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T40-day-28]",
     "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-empty]",
+    "qa/e2e/test_flutter_regression.py::test_month_outlook_warns_before_the_budget_is_exceeded",
     "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[missing]",
     "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[corrupt]",
     "qa/e2e/test_flutter_regression.py::test_T24_T25_T27_T41_alert_details_and_feedback",

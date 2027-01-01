@@ -7,6 +7,7 @@ import 'app_repository.dart';
 import 'demo_repository.dart';
 import 'design.dart';
 import 'finance.dart';
+import 'month_outlook.dart';
 import 'monthly_bills.dart';
 import 'personal_forecast.dart';
 
@@ -84,8 +85,10 @@ class _ForecastScreenState extends State<ForecastScreen> {
     return ScreenContent(
       title: 'Dự báo chi tiêu',
       description:
-          'Xem tổng chi dự kiến cho 7 ngày để cân đối kế hoạch gần nhất.',
+          'Xem tổng chi dự kiến cho 7 ngày và cuối tháng để cân đối kế hoạch.',
       children: [
+        if (widget.repository case final ApiRepository repository)
+          MonthOutlookPanel(repository: repository, entries: widget.entries),
         if (widget.repository.sample)
           _ScenarioPicker<ForecastMode>(
             label: 'Kịch bản dự báo mẫu',

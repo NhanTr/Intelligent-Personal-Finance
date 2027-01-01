@@ -12,7 +12,7 @@ from finance_api.db import Database
 from finance_api.ml_service import record_daily_forecasts
 from finance_api.month_outlook import MonthView, month_reviews, read_view, shown_chance, spending_room
 from finance_api.repository import public_user
-from finance_ml.models.month_outlook import LEVELS, MonthForecaster
+from finance_ml.models.month_outlook import LEVELS, MonthForecaster, warning_level
 from finance_ml.recurring import Payment
 from test_api_auth import assert_schema
 from test_personal_forecast_api import OPENED, add_wallet, env, spend  # noqa: F401
@@ -149,6 +149,27 @@ def test_levels_and_a_model_that_failed_its_test():
     assert view_of(5_000_000, 4_000_000, rest, gives_chance=False).expected().level == "over"
 
 
+def test_a_warning_is_withdrawn_only_when_the_chance_clearly_drops():
+    assert [warning_level(chance, 0.6, True) for chance in (0.7, 0.6, 0.59, 0.41, 0.4)] == ["likely", "likely", "watch", "watch", "unlikely"]
+    assert [warning_level(chance, 0.6, False) for chance in (0.6, 0.59, 0.41, 0.4)] == ["likely", "unsure", "unsure", "unlikely"]
+
+
+def test_yesterdays_warning_is_remembered_within_the_month(env):  # noqa: F811
+    db, clock, client, ask = env
+    add_wallet(db, "alice", "cash", OPENED)
+    fill(db)
+    clock.on(date(2027, 1, 12))
+    _, headers = ask()
+    client.put("/budget", headers=headers, json=BUDGET)
+    outlook(client, headers)
+    with db.connect() as conn, conn:
+        user = public_user(conn.execute("SELECT * FROM users WHERE user_id='alice'").fetchone())
+        for day, level, expected in (("2027-01-11", "likely", True), ("2027-01-11", "watch", True), ("2027-01-11", "unsure", False),
+                                     ("2026-12-31", "likely", False)):
+            conn.execute("UPDATE month_outlook_log SET as_of_date=?,level=?", (day, level))
+            assert read_view(conn, user, clock.now(), client.app.state.month_forecaster).warned_before is expected
+
+
 def test_shown_chance_never_contradicts_the_wording():
     for step in range(0, 1001):
         chance = step / 1000
@@ -177,6 +198,11 @@ def test_finished_months_are_judged_against_real_spending():
     assert {month: row.result for month, row in reviews.items()} == {
         warned: "warned", missed: "missed", false_alarm: "false_alarm", calm: "calm"}
     assert (reviews[warned].warned_on, reviews[warned].over_on) == (date(2026, 1, 9), date(2026, 1, 20))
+    # Withdrawn before the budget was exceeded: that is not a warning. Started again later: only the last one counts.
+    withdrawn = month_reviews(said(warned, range(1, 32), lambda day: "likely" if day in (3, 4) else "unsure"), payments, date(2026, 6, 10))
+    again = month_reviews(said(warned, range(1, 32), lambda day: "likely" if day == 3 or day == 15 else "watch" if 15 < day < 20
+                               else "unsure"), payments, date(2026, 6, 10))
+    assert (withdrawn[0].result, again[0].warned_on) == ("missed", date(2026, 1, 15))
     assert reviews[warned].total_vnd == 1_100_000 and reviews[calm].over_on is None
     # Spending exactly the budget is not over it.
     exact = month_reviews(said(calm, range(1, 31), lambda day: "unsure", 300_000), payments, date(2026, 6, 10))
