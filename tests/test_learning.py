@@ -1,9 +1,9 @@
 """The learning report counts only what one person really corrected, confirmed or spent."""
 
-from datetime import date, timedelta
+from datetime import date
 
 from test_api_auth import assert_schema
-from test_personal_forecast_api import OPENED, add_wallet, env, fill, spend  # noqa: F401
+from personal_accounts import OPENED, add_wallet, env, spend  # noqa: F401
 
 
 def entry(key, note, **changes):
@@ -12,15 +12,16 @@ def entry(key, note, **changes):
 
 
 def test_sorting_counts_suggestions_even_when_the_person_chose_directly(env):  # noqa: F811
-    db, clock, client, ask = env
+    db, clock, client, sign_in = env
     add_wallet(db, "alice", "cash", OPENED)
-    _, headers = ask()
-    _, other = ask("bob")
+    headers = sign_in()
+    other = sign_in("bob")
 
     def report(who=headers):
         reply = client.get("/learning", headers=who)
         assert reply.status_code == 200, reply.text
         assert_schema(reply, "LearningReport")
+        assert set(reply.json()) == {"sorting", "alerts", "bills", "warnings", "risk"}
         return reply.json()
 
     assert report()["sorting"] == {"months": [], "from_your_choices": 0, "choices_kept": 0}
@@ -43,9 +44,9 @@ def test_sorting_counts_suggestions_even_when_the_person_chose_directly(env):  #
 
 
 def test_alerts_and_bills_are_counted_per_person(env):  # noqa: F811
-    db, clock, client, ask = env
-    _, headers = ask()
-    _, other = ask("bob")
+    db, clock, client, sign_in = env
+    headers = sign_in()
+    other = sign_in("bob")
     for index in range(3):
         spend(db, "alice", date(2026, 12, 1 + index), 100_000, str(index))
     with db.connect() as conn, conn:
@@ -59,20 +60,5 @@ def test_alerts_and_bills_are_counted_per_person(env):  # noqa: F811
     assert data["alerts"] == [{"month": "2026-12-01", "answered": 2, "useful": 1}, {"month": "2027-01-01", "answered": 1, "useful": 0}]
     assert data["bills"] == {"confirmed": 1, "rejected": 0}
     empty = client.get("/learning", headers=other).json()
-    assert empty["alerts"] == [] and empty["bills"] == {"confirmed": 0, "rejected": 0} and empty["forecast"] is None
-
-
-def test_forecast_tracks_keep_live_and_replayed_weeks_apart(env):  # noqa: F811
-    db, clock, client, ask = env
-    add_wallet(db, "alice", "cash", OPENED)
-    fill(db, days=50)
-    for week in range(3):
-        clock.on(date(2026, 12, 28) + timedelta(days=7 * week))
-        _, headers = ask()
-    forecast = client.get("/learning", headers=headers).json()["forecast"]
-    live, replay = forecast["tracks"]
-    assert (live["source"], replay["source"]) == ("live", "replay")
-    assert [week["as_of_date"] for week in live["weeks"]] == ["2026-12-28"]  # the week of 4 January ends today
-    assert forecast["weeks_needed"] == 3 and forecast["correction_factor"] == 1
-    assert live["error_percent"] >= 0 and live["usual_error_percent"] >= 0 and live["within_range"] <= 1
-    assert [week["as_of_date"] for week in replay["weeks"]] == sorted(week["as_of_date"] for week in replay["weeks"])
+    assert empty["alerts"] == [] and empty["bills"] == {"confirmed": 0, "rejected": 0}
+    assert "forecast" not in empty

@@ -22,7 +22,7 @@ Dùng tài khoản trình diễn mô phỏng, mở từ tối hôm trước đ�
 
 ### 00:00–01:30 · Khoa · Bài toán (slide 1–3)
 
-> Ứng dụng ghi chi tiêu nào cũng cho biết tiền **đã** đi đâu. Người dùng cần biết ba điều tiếp theo: tuần tới chi bao nhiêu, khoản nào
+> Ứng dụng ghi chi tiêu nào cũng cho biết tiền **đã** đi đâu. Người dùng cần biết ba điều tiếp theo: cuối tháng chi hết bao nhiêu, khoản nào
 > lạ, và nên cắt giảm ở đâu. Sổ Mây trả lời ba câu đó, và càng dùng càng hiểu người dùng hơn.
 
 Nêu ba thành phần: ứng dụng Flutter, máy chủ FastAPI với SQLite, và các mô hình chạy ngay trên máy chủ, không gọi dịch vụ AI bên ngoài.
@@ -35,7 +35,7 @@ Câu mở đầu: "Đây là một người dùng mô phỏng đã ghi chi tiêu
 |---:|---|---|---|
 | 1 | 40 giây | Dừng ở **Tổng quan**, chỉ thẻ **Hôm nay bạn nên biết** | "Ứng dụng nói ngay việc cần làm: khoản sắp đến hạn (tiền thuê nhà 3/1), hai giao dịch cần chọn danh mục, một khoản chi khác thói quen." |
 | 2 | 60 giây | **Thu chi → Thêm giao dịch** → số tiền `150000`, ghi chú `Đi chợ` → chờ gợi ý → **Lưu** | "Lần đầu máy không chắc nên hỏi, người này chọn 'Đi chợ' là Ăn uống. Từ đó hệ thống tự chọn và ghi rõ lý do. Lựa chọn của người dùng luôn thắng mô hình." |
-| 3 | 60 giây | **Phân tích → Dự báo** | "Dự báo 7 ngày tới (4,5 triệu), có khoảng thấp–cao, tách tiền nhà khỏi chi thường ngày, và giải thích vì sao. Độ tin cậy ghi Thấp vì lịch sử chưa được người dùng xác nhận." |
+| 3 | 60 giây | **Phân tích → Dự báo** | "Dự kiến chi cả tháng này (14,5 triệu), có khoảng thấp–cao, tách khoản định kỳ sắp tới khỏi chi khác. Nếu đã đặt ngân sách, ứng dụng báo khả năng vượt và mức nên giữ mỗi ngày." |
 | 4 | 50 giây | **Cảnh báo** → đọc lý do của khoản sửa xe → **Đúng · cần xem xét** → mở **Định kỳ** | "Khoản này gấp nhiều lần mức thường chi nên được đánh dấu. Tiền nhà cũng lớn, nhưng hệ thống biết đó là khoản hằng tháng nên không làm phiền." |
 | 5 | 60 giây | **Tiết kiệm** → mục tiêu `20000000` → chỉ ba phương án → **Áp dụng “Vừa sức”** | "Giữ nguyên cách chi thì mất 30 tháng. Phương án vừa sức chỉ yêu cầu đi nửa đường tới tháng tiết kiệm nhất của chính họ, và còn 9 tháng." |
 | 6 | 30 giây | **Tổng quan** (đã có số còn được tiêu mỗi ngày) → **Cài đặt** → **Hệ thống đã học gì từ bạn** | "Quyết định vừa rồi thành ngân sách hằng ngày. Còn đây là bằng chứng hệ thống học: hơn hai mươi lựa chọn của người này đã được dùng lại gần sáu mươi lần." |

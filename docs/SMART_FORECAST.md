@@ -1,5 +1,10 @@
 # Dự báo chi tiêu cá nhân (F3 v3)
 
+> **Không còn trong ứng dụng từ hợp đồng API 0.16.0.** Ứng dụng chỉ dự báo **cuối tháng** (màn Phân tích → Dự báo, `GET /forecast/month`,
+> `src/finance_api/month_outlook.py`, `src/finance_ml/models/month_outlook.py`). Lý do: số của 7 ngày dao động quá mạnh, sai 74,7% trên tài
+> khoản thật (xem Kết quả), nên không đủ tin để ra quyết định. Tài liệu này giữ cách làm và số đo đã báo cáo của mô hình 7 ngày. Các phần nói về
+> màn hình, phản hồi và vòng tự điều chỉnh mô tả bản cũ. Quy tắc khoản định kỳ vẫn được dùng. Mã, model và báo cáo tuần cũ có thể tra cứu tại commit `49e85e9`. Các lệnh bên dưới chỉ áp dụng cho phiên bản đó.
+
 Chức năng trả lời một câu hỏi: **trong 7 ngày tới tôi sẽ chi khoảng bao nhiêu, và có vượt ngân sách không?**
 Tài liệu này mô tả cách làm, số đo và giới hạn.
 
@@ -35,7 +40,7 @@ Chia theo **người**, không chia theo ngày, nên không ai có mặt ở hai
 | Tiêu chí trong bài giảng | Cách đáp ứng | Xem ở đâu |
 |---|---|---|
 | C1: mục tiêu có ý nghĩa; C3: mục tiêu đo được | Dự báo tổng chi 7 ngày và so với ngân sách; đo bằng WAPE và độ phủ của khoảng dự báo | Màn Dự báo, `holdout_report.json` |
-| C1: cải thiện theo thời gian nhờ tương tác | Lưu dự báo, đối chiếu khi tuần kết thúc, tự điều chỉnh cho từng người; tôn trọng câu trả lời "không phải khoản định kỳ" | `forecast_learning.py` |
+| C1: cải thiện theo thời gian nhờ tương tác | Lưu dự báo, đối chiếu khi tuần kết thúc, tự điều chỉnh cho từng người; tôn trọng câu trả lời "không phải khoản định kỳ" | `forecast_learning.py` (đã bỏ, xem commit `d03d405`) |
 | C3: dữ liệu không chỉ tự tạo | Học và kiểm tra trên tài khoản ngân hàng thật | `prepare_bank_data.py` |
 | C3: khái quát hóa, phân bố lỗi | Đánh giá trên người chưa từng dùng; báo lỗi theo nguồn dữ liệu, độ dài lịch sử và theo người | `holdout_report.json` |
 | C3: trải nghiệm giảm thiểu sai sót | Khoảng thấp–cao, mức tin cậy, lý do, từ chối đưa số khi thiếu dữ liệu | Màn Dự báo |
@@ -126,4 +131,4 @@ uv run python scripts/train_personal_forecast.py train     # khoảng 1,5 phút,
 
 Lệnh `holdout` từ chối chạy lần thứ hai vì báo cáo đã tồn tại. Muốn đánh giá mô hình mới, hãy đặt phiên bản mới, hạt giống mới và một
 phần tài khoản khác; không xóa báo cáo cũ để chạy lại. Mã huấn luyện v2 nằm ở commit `ec6ba30`.
-Test: `tests/test_personal_forecast_model.py`, `tests/test_personal_forecast_api.py`, `mobile/test/personal_forecast_test.dart`.
+Test: `tests/test_personal_forecast_model.py`.

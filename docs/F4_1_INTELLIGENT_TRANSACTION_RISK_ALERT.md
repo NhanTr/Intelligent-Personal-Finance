@@ -99,7 +99,7 @@ sequenceDiagram
 
 Việc chưa xong nằm trong SQLite. Lỗi được thử lại tối đa 6 lần với khoảng chờ tăng dần rồi chuyển `failed`. Khởi động lại máy chủ sẽ thử lại tất cả việc còn dở. Mỗi giao dịch chỉ có một cảnh báo nhờ ràng buộc `UNIQUE(user_id, transaction_id)`.
 
-## 8. Database (schema 10)
+## 8. Database (các bảng rủi ro có từ schema 10)
 
 ```mermaid
 erDiagram

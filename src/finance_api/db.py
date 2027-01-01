@@ -1,12 +1,12 @@
 """SQLite migration and connections; schema changes never discard existing data."""
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 import sqlite3
 from collections.abc import Iterator
 
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 # Presence is required even for nullable columns used by auth/seed/storage.
 REQUIRED_COLUMNS = {
     "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
@@ -267,22 +267,9 @@ MIGRATION_8 = (
 )
 REQUIRED_COLUMNS['month_outlook_log'] = {'user_id','as_of_date','model_version','budget_vnd','spent_vnd','predicted_vnd',
     'low_vnd','high_vnd','chance_over','level','created_at'}
-MIGRATION_9 = (
-    # What the owner said a sentence means, without accents, amounts and dates. Used for this account only.
-    '''CREATE TABLE assistant_examples (
-        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-        sentence TEXT NOT NULL, meaning TEXT NOT NULL, taught_at TEXT NOT NULL, PRIMARY KEY(user_id,sentence))''',
-    # How often a question was understood at once. The sentence itself is not kept.
-    '''CREATE TABLE assistant_questions (
-        question_id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE, asked_at TEXT NOT NULL, meaning TEXT,
-        source TEXT NOT NULL CHECK(source IN ('shared','personal','memory')),
-        outcome TEXT NOT NULL CHECK(outcome IN ('direct','asked','corrected')))''',
-    "CREATE INDEX assistant_questions_owner ON assistant_questions(user_id,asked_at)",
-)
-REQUIRED_COLUMNS['assistant_examples'] = {'user_id','sentence','meaning','taught_at'}
-REQUIRED_COLUMNS['assistant_questions'] = {'question_id','user_id','asked_at','meaning','source','outcome'}
 
+# Version 9 added optional legacy tables. Version 11 leaves them untouched on old
+# databases and skips their creation on fresh installs and upgrades from v8 or earlier.
 
 # F4.1. A bank expense asks for a risk check in the same commit that stores it, so a crash cannot lose one.
 ASK_RISK_CHECK = """INSERT INTO transaction_risk_jobs(user_id,transaction_id) VALUES (NEW.user_id,NEW.transaction_id)
@@ -387,7 +374,7 @@ class Database:
                 from datetime import datetime, timezone
                 stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
                 backup_path = self.path.with_name(self.path.name + f'.v{version}-{stamp}.bak')
-                with sqlite3.connect(backup_path) as backup:
+                with closing(sqlite3.connect(backup_path)) as backup:
                     conn.backup(backup)
             conn.execute("BEGIN IMMEDIATE")
             version = conn.execute("PRAGMA user_version").fetchone()[0]
@@ -416,9 +403,6 @@ class Database:
                     conn.execute(statement)
             if version < 8:
                 for statement in MIGRATION_8:
-                    conn.execute(statement)
-            if version < 9:
-                for statement in MIGRATION_9:
                     conn.execute(statement)
             if version < 10:
                 for statement in MIGRATION_10:

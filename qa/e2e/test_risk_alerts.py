@@ -8,11 +8,11 @@ import re
 from shutil import copytree
 from urllib.parse import urlsplit
 
-from fastapi.staticfiles import StaticFiles
 from playwright.sync_api import expect
 import pytest
 
 from finance_api.app import create_app
+from finance_api.flutter_web import mount_flutter
 from scripts.ci.run_flutter_acceptance import button, fill, press
 from scripts.ci.run_sepay_acceptance import serve
 from scripts.seed_risk_alert_demo import PASSWORD, USER, VN, DemoBank, build, pay
@@ -35,7 +35,7 @@ def demo(story, tmp_path):
     web = Path(os.environ.get("SOMAY_E2E_WEB_DIR", ROOT / "mobile/build/web"))
     app = create_app(folder / "risk-demo.sqlite3", sepay_client=DemoBank(folder / "bank.json"),
                      sepay_key=(folder / "demo.key").read_text(encoding="ascii"))
-    app.mount("/", StaticFiles(directory=web, html=True))
+    mount_flutter(app, web)
     with serve(app) as base:
         app.state.settings = replace(app.state.settings, app_origin=base)
         yield base, folder

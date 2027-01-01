@@ -94,8 +94,7 @@ uv run python scripts/load_statement.py <SAO_KE.xlsx> --reset --serve  # http://
 Script dừng nếu tổng tiền hoặc bất kỳ số dư nào trên sao kê không khớp. Mặc định tên người hiện thành `CA NHAN 07` (cùng người cùng số), lời nhắn riêng bị bỏ,
 không nạp số điện thoại, số tài khoản, địa chỉ. Ngày giờ, số tiền, mã giao dịch và tên cửa hàng giữ nguyên để đối chiếu. `--show-names` hiện tên thật, không dùng khi trình bày.
 Nhãn đã điền được áp vào cuối mỗi ngày, như người dùng sửa buổi tối, nên lần dựng sau sẽ cho thấy máy học dần. Tên ngoài danh mục của app cũng được nhận ("trả nợ" vào Khác, "đầu tư" vào Chuyển nội bộ), và script in ra số dòng được đổi tên. Tài khoản này đã ngắt kết nối ngân hàng và có thêm một ví tiền mặt 0đ.
-Tài khoản này chỉ làm minh chứng cho **phân loại**, không cho dự báo. Phần "Dự báo 7 ngày" trên đó còn sai xa (lệch trung bình hơn 3 lần chi tiêu thật, 3/7 tuần nằm trong khoảng):
-tiền tiêu qua ví điện tử không được theo dõi, nên chi tiêu ghi nhận được rất ít và thất thường. Số này được để nguyên, không ẩn.
+Tài khoản này chỉ làm minh chứng cho **phân loại**. Chi tiêu qua ví điện tử không được theo dõi đầy đủ nên số tiền ghi nhận không đại diện cho toàn bộ chi tiêu.
 Sao kê, tệp nhãn và cơ sở dữ liệu đều nằm trong thư mục Git bỏ qua.
 
 ## Chạy và cập nhật mô hình

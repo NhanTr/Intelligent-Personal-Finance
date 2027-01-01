@@ -2,7 +2,7 @@
 
 # Intelligent Personal Finance Decision Support System — Data & ML Package (`N1–N4`)
 
-Gói dữ liệu, đặc trưng nhân quả, huấn luyện/đánh giá mô hình (`F3` Dự báo chi tiêu 7 ngày & `F4` Phát hiện giao dịch bất thường bằng `IsolationForest`) và hợp đồng tích hợp cho dự án môn **Phát triển hệ thống thông minh**.
+Gói dữ liệu, đặc trưng nhân quả, huấn luyện/đánh giá mô hình (`F3` Dự báo chi tiêu cuối tháng & `F4` Phát hiện giao dịch bất thường bằng `IsolationForest`) và hợp đồng tích hợp cho dự án môn **Phát triển hệ thống thông minh**.
 
 **Quy trình nhóm:** nhánh công việc → `develop` → `main`. Đọc
 [hướng dẫn cộng tác](CONTRIBUTING.md) trước khi tạo nhánh hoặc PR;
@@ -55,9 +55,12 @@ seed lại sẽ báo lỗi và giữ nguyên DB. Startup kiểm tra schema, khô
 `python -m finance_api --db-path <đường-dẫn> init-db` (dùng cùng đường dẫn cho seed/serve).
 DB và session lưu bền qua restart, phiên vẫn hết hạn tám giờ kể từ lúc login.
 
-Startup và `init-db` kiểm tra schema v2, các bảng/cột bắt buộc cho tài khoản,
-giao dịch, ML và SePay; kể cả metadata demo nullable. `init-db` nâng schema v1
-lên v2 và giữ dữ liệu hiện có. Cách xử lý khi lệnh báo `Command failed`:
+API 0.17.0 dùng SQLite phiên bản 11. Trước khi khởi động bản mới với DB cũ, chạy
+`python -m finance_api --db-path <đường-dẫn> init-db`. Lệnh sao lưu DB trước khi nâng cấp,
+giữ các bảng lịch sử đã có và kiểm tra các bảng, cột bắt buộc. DB mới chỉ tạo các bảng
+của các bước khởi tạo còn hiệu lực. Cập nhật Flutter và API cùng lúc.
+
+Nếu lệnh báo `Command failed`, kiểm tra theo các trường hợp sau.
 
 - File DB chưa tồn tại: chạy `init-db` với đúng đường dẫn đã chọn.
 - Thiếu bảng/cột hoặc sai version: thông báo chỉ rõ schema không tương thích;
@@ -297,7 +300,20 @@ uv run pytest -v
 
 ---
 
-## 2. Quy trình Tái lập Toàn bộ Kết quả (Validation Ready — Giữ khóa Test theo `2A`)
+## 2. Mô hình đang dùng và quy trình đánh giá
+
+| Chức năng | Phiên bản mặc định | Tệp cấu hình |
+|---|---|---|
+| Phân loại thu chi | `svm-demo-v2` | `artifacts/categorization/active.json` |
+| Dự báo cuối tháng | `month-v1.0.0` | `artifacts/month_outlook/active.json` |
+| Cảnh báo bất thường | `v1.1.0` | `artifacts/models/active.json` |
+
+Từ API `0.16.0`, tài khoản cá nhân và demo chỉ dùng dự báo cuối tháng. Các khoản đến hạn trong bảy ngày vẫn được liệt kê theo lịch.
+Bảng `forecast_log` giữ dữ liệu cũ. Ứng dụng không ghi thêm dự báo tuần.
+
+### Đánh giá trên dữ liệu mô phỏng
+
+Thực hiện trong bản sao thử nghiệm. Bước huấn luyện bên dưới thay đổi mô hình cảnh báo đang kích hoạt sang bản synthetic. Để dùng ứng dụng với các phiên bản mặc định, bỏ qua quy trình này.
 
 ```bash
 # Bước 1: Sinh dữ liệu mô phỏng đa người dùng VND (seed=42) + CSV demo cho Khoa & Duy
@@ -309,10 +325,10 @@ uv run python scripts/prepare_public_data.py
 # Bước 3: Xuất báo cáo EDA & biểu đồ vào docs/eda_report.md và artifacts/synthetic/figures/
 uv run python scripts/run_eda.py --dataset synthetic
 
-# Bước 4: Huấn luyện F3 (Baseline, LinearRegression, RandomForestRegressor) & F4 (IsolationForest)
+# Bước 4: Huấn luyện F4 (IsolationForest) trên dữ liệu mô phỏng
 uv run python scripts/train.py --dataset synthetic --version v1.0.0
 
-# Bước 5: Đánh giá Validation, Rolling CV, Benchmark bất thường mô phỏng, Độ trễ <=3s & cập nhật Model Card
+# Bước 5: Đánh giá Validation, Benchmark bất thường mô phỏng, Độ trễ <=3s & cập nhật Model Card
 uv run python scripts/evaluate.py --dataset synthetic
 
 # Bước 6: Đóng gói Notebook mỏng & gói mã nguồn cho Google Colab
@@ -347,7 +363,7 @@ uv run --python 3.12 --frozen python -m finance_api serve
 ```
 
 Đổi pointer cần restart. Bundle thiếu/hỏng hoặc không suy luận được chuyển sang
-baseline F3 và `model_unavailable` F4; auth/CRUD/SePay/stats/budget vẫn hoạt động.
+`model_unavailable` F4 (dự báo tháng có tệp mô hình riêng); auth/CRUD/SePay/stats/budget vẫn hoạt động.
 Log server ghi version và nguyên nhân fallback; không train/promote trong request.
 `/health` giữ nguyên schema 0.2.0. DB schema v1 đã có bảng feedback nên không cần migration.
 
@@ -359,8 +375,7 @@ $loginBody = @{ user_id = "user_001"; password = "demo" } | ConvertTo-Json
 $session = Invoke-RestMethod "$base/auth/login" -Method Post -ContentType "application/json" -Body $loginBody
 $headers = @{ Authorization = "Bearer $($session.access_token)" }
 $me = Invoke-RestMethod "$base/auth/me" -Headers $headers
-$origin = $me.demo_context.forecast_as_of_date
-$forecast = Invoke-RestMethod "$base/forecast?as_of_date=$origin" -Headers $headers
+$forecast = Invoke-RestMethod "$base/forecast/month" -Headers $headers
 $batch = Invoke-RestMethod "$base/anomalies" -Headers $headers
 $alert = $batch.items | Where-Object is_anomaly | Select-Object -First 1
 if ($null -ne $alert) {
@@ -378,12 +393,9 @@ Invoke-WebRequest "$base/feedback/export" -Headers $headers -OutFile "feedback.c
 Invoke-RestMethod "$base/auth/logout" -Method Post -Headers $headers
 ```
 
-F3 trả tổng chi **7 ngày** bằng VND, không phải dự báo tháng. Demo lấy ngày gốc
-21/08/2026 từ `/auth/me`, dự báo 22–28/08 trước final test. Thiếu khoảng lịch sử
-đã xác nhận/ngoài khoảng trả `insufficient_data`, `days_available=0`, giá trị null.
-Trong khoảng, dưới 28 ngày vẫn null; đủ 28 ngày mới có `ok` hoặc `fallback_baseline`.
-Quy tắc này dành cho tài khoản demo; tài khoản cá nhân có [dự báo sớm từ 7 ngày](docs/SMART_FORECAST.md).
-Không truyền ngày dùng hôm nay Việt Nam. Import/CRUD không tự xác nhận lịch sử.
+F3 trả tổng chi dự kiến **cả tháng** bằng VND (giữa, thấp, cao) và khả năng vượt ngân sách. Tài khoản demo
+lấy 21/08/2026 làm "hôm nay"; tài khoản khác dùng hôm nay Việt Nam. Chưa có tháng nào ghi đủ từ ngày 1 thì trả
+`short_history` và `expected` null. Import/CRUD không tự xác nhận lịch sử.
 
 F4 dùng toàn bộ lịch sử riêng của user để tính đặc trưng nhân quả, rồi mới lọc
 ID. User mới có giao dịch vẫn dùng thống kê nền đã học. Điểm không phải xác suất
@@ -417,7 +429,7 @@ uv run --python 3.12 --frozen python -m pytest tests/test_api_ml.py tests/test_a
 
 - `docs/data_dictionary.md` — Từ điển dữ liệu và đặc trưng.
 - `docs/eda_report.md` — Báo cáo EDA tách riêng 2 luồng `synthetic` và `real_public`.
-- `docs/SMART_FORECAST.md` — Dự báo cá nhân v3: tiêu chí thông minh, phương pháp, số đo và giới hạn.
+- `docs/SMART_FORECAST.md` — Mô hình dự báo 7 ngày v3 (đã gỡ, chỉ giữ tài liệu lịch sử): phương pháp, số đo và giới hạn.
 - `docs/issue-29/README.md` — Hồ sơ bảo vệ: bảng tiêu chí, kịch bản, hỏi đáp, nội dung slide và chương báo cáo.
 - `docs/model_card.md` — Model Card cập nhật trực tiếp từ kết quả thực đo.
 - `contracts/ML_INTEGRATION_CONTRACT.md` & `contracts/samples/` — Hợp đồng tích hợp FastAPI/Flutter và JSON mẫu.

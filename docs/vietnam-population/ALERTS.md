@@ -95,7 +95,7 @@ khoản tăng đột biến cũng bị sót thật.
 |---|---|
 | Cảnh báo bất thường | Được, bản `v1.1.0` |
 | Dự báo cuối tháng | Đã thử, trượt 2 điều kiện; ứng dụng vẫn dùng `month-v1.0.0` |
-| Phân loại giao dịch, Hỏi Sổ Mây | Không. Hai mô hình này học từ câu chữ, khảo sát không có câu chữ nào |
+| Phân loại giao dịch | Không. Mô hình học từ nội dung giao dịch, khảo sát không có trường này |
 
 ## Chạy lại
 

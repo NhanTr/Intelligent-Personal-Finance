@@ -1,131 +1,13 @@
-"""Public Python inference functions for F3 7-day forecast and F4 anomaly detection."""
+"""Public Python inference functions for F4 anomaly detection."""
 
 from __future__ import annotations
 
-from datetime import date, timedelta
 import pandas as pd
 
-from finance_ml.data.cleaning import clean_transactions, vn_timestamp_series
-from finance_ml.data.daily import aggregate_daily_spending
-from finance_ml.features.forecast_features import FORECAST_FEATURE_COLUMNS, build_single_forecast_features
+from finance_ml.data.cleaning import clean_transactions
 from finance_ml.inference.loader import LoadedBundle
 from finance_ml.models.anomaly import score_expense_anomalies
-from finance_ml.models.forecast import Last7DaysBaseline
-from finance_ml.schema import AnomalyBatchResult, AnomalyItem, ForecastResult, ProfileWindow
-
-
-def predict_next_7d(
-    transactions_df: pd.DataFrame,
-    user_id: str,
-    as_of_date: date,
-    bundle: LoadedBundle,
-    tracking_start_date: date | None = None,
-    min_days_required: int = 28,
-    horizon_days: int = 7,
-) -> ForecastResult:
-    f_start = as_of_date + timedelta(days=1)
-    f_end = as_of_date + timedelta(days=horizon_days)
-
-    if transactions_df.empty or "user_id" not in transactions_df.columns:
-        user_clean = pd.DataFrame()
-    else:
-        user_raw = transactions_df[transactions_df["user_id"].astype(str) == str(user_id)]
-        user_clean, _ = clean_transactions(user_raw)
-
-    effective_start: date | None = None
-    if tracking_start_date is not None:
-        if tracking_start_date <= as_of_date:
-            effective_start = tracking_start_date
-            days_available = (as_of_date - effective_start).days + 1
-        else:
-            days_available = 0
-    else:
-        if user_clean.empty:
-            days_available = 0
-        else:
-            tx_dates = vn_timestamp_series(user_clean["timestamp"]).dt.date
-            le_dates = tx_dates[tx_dates <= as_of_date]
-            if le_dates.empty:
-                days_available = 0
-            else:
-                effective_start = le_dates.min()
-                days_available = (as_of_date - effective_start).days + 1
-
-    if effective_start is None or days_available < min_days_required:
-        return ForecastResult(
-            status="insufficient_data",
-            user_id=str(user_id),
-            as_of_date=as_of_date,
-            horizon_days=horizon_days,
-            forecast_start_date=f_start,
-            forecast_end_date=f_end,
-            predicted_total_vnd=None,
-            unit="VND",
-            model_name="none",
-            model_version=bundle.version,
-            days_available=days_available,
-            min_days_required=min_days_required,
-            limitations_note=(
-                f"Chưa đủ lịch sử giao dịch để dự báo: hiện có {days_available} ngày, "
-                f"cần tối thiểu {min_days_required} ngày."
-            ),
-        )
-
-    window = {
-        str(user_id): ProfileWindow(
-            user_id=str(user_id),
-            tracking_start_date=effective_start,
-            tracking_end_date=as_of_date,
-        )
-    }
-    daily = aggregate_daily_spending(user_clean, window)
-    feat_df = build_single_forecast_features(
-        daily,
-        str(user_id),
-        as_of_date,
-        min_history_days=min_days_required,
-        horizon_days=horizon_days,
-    )[list(FORECAST_FEATURE_COLUMNS)]
-
-    if bundle.fallback_only or bundle.bundle is None:
-        pred_val = float(Last7DaysBaseline().fit(feat_df).predict(feat_df)[0])
-        return ForecastResult(
-            status="fallback_baseline",
-            user_id=str(user_id),
-            as_of_date=as_of_date,
-            horizon_days=horizon_days,
-            forecast_start_date=f_start,
-            forecast_end_date=f_end,
-            predicted_total_vnd=round(pred_val, 2),
-            unit="VND",
-            model_name="baseline_last_7d",
-            model_version=bundle.version,
-            days_available=days_available,
-            min_days_required=min_days_required,
-            limitations_note="Đang dùng mô hình cơ sở (tổng chi 7 ngày gần nhất) do chưa nạp được mô hình huấn luyện.",
-        )
-
-    mb = bundle.bundle
-    pred_val = float(mb.forecast_estimator.predict(feat_df)[0])
-    is_fallback = bool(mb.metadata.get("forecast_fallback_used", False))
-    status = "fallback_baseline" if is_fallback else "ok"
-    return ForecastResult(
-        status=status,
-        user_id=str(user_id),
-        as_of_date=as_of_date,
-        horizon_days=horizon_days,
-        forecast_start_date=f_start,
-        forecast_end_date=f_end,
-        predicted_total_vnd=round(pred_val, 2),
-        unit="VND",
-        model_name=mb.selected_forecast_name,
-        model_version=mb.version,
-        days_available=days_available,
-        min_days_required=min_days_required,
-        limitations_note=(
-            "Dự báo 7 ngày tới dựa trên hành vi lịch sử (đơn vị VND); không tự quy đổi thành dự báo tháng."
-        ),
-    )
+from finance_ml.schema import AnomalyBatchResult, AnomalyItem
 
 
 def detect_anomalies(

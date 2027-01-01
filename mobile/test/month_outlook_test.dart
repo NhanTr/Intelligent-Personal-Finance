@@ -61,6 +61,7 @@ void main() {
     double width = 390,
     double text = 1,
     Brightness brightness = Brightness.light,
+    VoidCallback? onOpenWallets,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, 1800);
@@ -78,6 +79,7 @@ void main() {
               child: MonthOutlookPanel(
                 repository: MonthRepository(data),
                 entries: const [],
+                onOpenWallets: onOpenWallets,
               ),
             ),
           ),
@@ -243,5 +245,25 @@ void main() {
       }, const {}).month!.warning,
       isTrue,
     );
+  });
+
+  testWidgets('Người mới được dẫn tới Ví để đặt số dư hoặc xác nhận lịch sử', (
+    tester,
+  ) async {
+    var opened = false;
+    await show(
+      tester,
+      outlook(status: 'short_history'),
+      onOpenWallets: () => opened = true,
+    );
+    expect(find.textContaining('đặt số dư đầu kỳ'), findsOneWidget);
+    await tester.tap(find.text('Mở Ví'));
+    expect(opened, isTrue);
+  });
+
+  testWidgets('Đã theo dõi nhưng chưa chi thì không mời mở Ví', (tester) async {
+    await show(tester, outlook(status: 'no_spending'), onOpenWallets: () {});
+    expect(find.text('Chưa ước tính được cuối tháng này'), findsOneWidget);
+    expect(find.text('Mở Ví'), findsNothing);
   });
 }

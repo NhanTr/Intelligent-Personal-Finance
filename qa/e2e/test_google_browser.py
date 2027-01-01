@@ -5,11 +5,11 @@ import threading
 import time
 from urllib.parse import urlencode
 
-from fastapi.staticfiles import StaticFiles
 from playwright.sync_api import expect
 import uvicorn
 
 from finance_api.app import create_app
+from finance_api.flutter_web import mount_flutter
 from finance_api.db import Database
 from scripts.ci.run_flutter_acceptance import ROOT, press
 
@@ -36,7 +36,7 @@ def google_server(tmp_path, monkeypatch, bank_provider=None):
     provider = Provider()
     app.state.google_provider = provider
     import os
-    app.mount("/", StaticFiles(directory=os.environ.get("SOMAY_E2E_WEB_DIR", str(ROOT / "mobile/build/web")), html=True))
+    mount_flutter(app, os.environ.get("SOMAY_E2E_WEB_DIR", str(ROOT / "mobile/build/web")))
     server = uvicorn.Server(uvicorn.Config(app, log_level="warning", access_log=False, timeout_graceful_shutdown=3))
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
@@ -121,6 +121,9 @@ def test_glass_onboarding_cash_skip_resume(browser, tmp_path, monkeypatch):
                 output.mkdir(parents=True,exist_ok=True)
                 page.screenshot(path=output/f'wallet-{width}.png')
             press(page.get_by_role('button',name='Cài đặt',exact=True))
+            expect(page.get_by_text('Hệ thống đã học gì từ bạn', exact=True)).to_be_attached()
+            expect(page.get_by_text('Cảnh báo và khoản định kỳ', exact=True)).to_be_attached()
+            expect(page.get_by_text('Hỏi Sổ Mây', exact=True)).to_have_count(0)
             press(page.get_by_role('switch',name='Giảm hiệu ứng',exact=False))
             page.reload()
             assert context.request.get(base+'/auth/session').ok

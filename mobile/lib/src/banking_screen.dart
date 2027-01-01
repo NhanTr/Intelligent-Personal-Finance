@@ -463,7 +463,7 @@ class _BankingScreenState extends State<BankingScreen>
       builder: (context) => AlertDialog(
         title: const Text('Xác nhận lịch sử đầy đủ?'),
         content: const Text(
-          'Bạn đã nhập đủ tiền mặt và kiểm tra đồng bộ ngân hàng trong toàn bộ khoảng này, kể cả ngày không phát sinh? Dự báo sớm cần 7 ngày, dự báo đầy đủ cần 28 ngày.',
+          'Bạn đã nhập đủ tiền mặt và kiểm tra đồng bộ ngân hàng trong toàn bộ khoảng này, kể cả ngày không phát sinh? Dự báo cuối tháng cần ít nhất một tháng ghi đủ, từ ngày 1.',
         ),
         actions: [
           TextButton(

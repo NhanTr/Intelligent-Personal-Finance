@@ -147,7 +147,7 @@ def build(target: Path, today: date, seed: int, password: str) -> dict:
     from fastapi.testclient import TestClient
     from finance_api.app import create_app
     from finance_api.db import Database
-    from finance_api.ml_service import record_daily_forecasts
+    from finance_api.month_outlook import record_daily_outlooks
     from finance_api.security import hash_password
 
     db, clock, rows = Database(target), Clock(), purchases(today, seed)
@@ -180,7 +180,7 @@ def build(target: Path, today: date, seed: int, password: str) -> dict:
                 position += 1
             clock.value = datetime.combine(day, time(22), VN)
             app = client.app
-            record_daily_forecasts(db, app.state.ml_bundle, app.state.forecaster, clock.value, app.state.month_forecaster)
+            record_daily_outlooks(db, app.state.month_forecaster, clock.value)
             if day.weekday() == 6:
                 person.answer_alerts(min(day, today - timedelta(days=7)), odd)
             day += timedelta(days=1)
@@ -211,11 +211,11 @@ def publish(draft: Path, target: Path):
 
 def serve(target: Path, web_dir: Path, port: int, line: str, **options):
     os.environ["FINANCE_APP_ORIGIN"] = f"http://localhost:{port}"
-    from fastapi.staticfiles import StaticFiles
+    from finance_api.flutter_web import mount_flutter
     import uvicorn
     from finance_api.app import create_app
     app = create_app(target, **options)
-    app.mount("/", StaticFiles(directory=web_dir.resolve(), html=True))
+    mount_flutter(app, web_dir.resolve())
     print(f"Mở http://localhost:{port} · {line}", flush=True)
     uvicorn.run(app, host="127.0.0.1", port=port, access_log=False, log_level="warning")
 

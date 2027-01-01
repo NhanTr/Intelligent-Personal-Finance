@@ -14,7 +14,7 @@ from typing import Literal
 from fastapi import Depends, Request, Response
 from pydantic import Field
 
-from finance_ml.models.personal_forecast import HORIZON, bills_due
+from finance_ml.recurring import bills_due
 from finance_ml.schema import ESSENTIAL_CATEGORIES
 
 from .ml_service import OwnedMl
@@ -139,7 +139,7 @@ def register_advice(app, current_user, bearer):
         return TodayAdvice(
             as_of_date=view.today, room=view.room, month=view.expected(),
             bills=[UpcomingBill(label=bill.last.content.strip(), category=bill.last.category, amount_vnd=bill.last.amount,
-                                due_date=day) for bill, day in bills_due(view.bills, view.today, HORIZON)],
+                                due_date=day) for bill, day in bills_due(view.bills, view.today, 7)],
             uncategorized=uncategorized,
             alerts=sum(item.is_anomaly and item.review_group == "review" and item.transaction_id not in answered
                        and item.risk_alert_id is None

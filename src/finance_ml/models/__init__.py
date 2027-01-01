@@ -1,1 +1,1 @@
-"""Forecasting regressors, Isolation Forest anomaly detector, and bundle registry."""
+"""Month outlook, Isolation Forest anomaly detector, and bundle registry."""

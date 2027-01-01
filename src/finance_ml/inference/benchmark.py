@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import date
 import platform
 import sys
 import time
@@ -11,14 +10,13 @@ import numpy as np
 import pandas as pd
 
 from finance_ml.inference.loader import LoadedBundle
-from finance_ml.inference.predictor import detect_anomalies, predict_next_7d
+from finance_ml.inference.predictor import detect_anomalies
 
 
 def run_latency_benchmark(
     bundle: LoadedBundle,
     transactions_df: pd.DataFrame,
     user_id: str,
-    as_of_date: date,
     n_runs: int = 25,
 ) -> dict[str, Any]:
     if n_runs < 20:
@@ -30,7 +28,6 @@ def run_latency_benchmark(
     latencies: list[float] = []
     for _ in range(n_runs):
         t0 = time.perf_counter()
-        _ = predict_next_7d(user_slice, user_id, as_of_date, bundle)
         _ = detect_anomalies(user_slice, user_id, bundle)
         latencies.append(time.perf_counter() - t0)
 

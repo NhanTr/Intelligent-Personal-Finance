@@ -5,17 +5,17 @@ import sqlite3
 from types import SimpleNamespace
 
 import numpy as np
-import pytest
 
 from finance_api import db as schema
 from finance_api.db import Database
-from finance_api.ml_service import record_daily_forecasts
-from finance_api.month_outlook import MonthView, month_reviews, read_view, shown_chance, spending_room
+from finance_api.month_outlook import (
+    MonthView, first_tracked_day, month_reviews, read_view, record_daily_outlooks, shown_chance, spending_room,
+)
 from finance_api.repository import public_user
 from finance_ml.models.month_outlook import LEVELS, MonthForecaster, warning_level
 from finance_ml.recurring import Payment
 from test_api_auth import assert_schema
-from test_personal_forecast_api import OPENED, add_wallet, env, spend  # noqa: F401
+from personal_accounts import OPENED, add_wallet, env, spend  # noqa: F401
 
 BUDGET = {"monthly_income_vnd": 9_000_000, "essential_expense_vnd": 2_000_000, "discretionary_expense_vnd": 1_500_000,
           "target_vnd": 0, "current_savings_vnd": 0}
@@ -41,11 +41,11 @@ def log(db):
 
 
 def test_first_month_only_shows_sums(env):  # noqa: F811
-    db, clock, client, ask = env
+    db, clock, client, sign_in = env
     add_wallet(db, "alice", "cash", OPENED)
     fill(db, last=date(2026, 12, 20))
     clock.on(date(2026, 12, 20))
-    _, headers = ask()
+    headers = sign_in()
     client.put("/budget", headers=headers, json=BUDGET)
     data = outlook(client, headers)
     assert (data["status"], data["months_used"], data["expected"]) == ("short_history", 0, None)
@@ -54,11 +54,11 @@ def test_first_month_only_shows_sums(env):  # noqa: F811
 
 
 def test_outlook_is_private_and_matches_the_home_card(env):  # noqa: F811
-    db, clock, client, ask = env
+    db, clock, client, sign_in = env
     add_wallet(db, "alice", "cash", OPENED)
     fill(db)
     clock.on(date(2027, 1, 12))
-    _, headers = ask()
+    headers = sign_in()
     client.put("/budget", headers=headers, json=BUDGET)
     data = outlook(client, headers)
     expected, room = data["expected"], data["room"]
@@ -68,31 +68,31 @@ def test_outlook_is_private_and_matches_the_home_card(env):  # noqa: F811
     assert data["usual_vnd"] == sum(100_000 + day % 5 * 10_000 for day in range(1, 32))
     today = client.get("/advice/today", headers=headers).json()
     assert today["month"] == expected and today["room"] == room
-    _, other = ask("bob")
+    other = sign_in("bob")
     assert outlook(client, other)["status"] == "short_history"
     assert client.get("/forecast/month").status_code == 401
 
 
 def test_without_a_budget_there_is_a_total_but_no_chance(env):  # noqa: F811
-    db, clock, client, ask = env
+    db, clock, client, sign_in = env
     add_wallet(db, "alice", "cash", OPENED)
     fill(db)
     clock.on(date(2027, 1, 12))
-    _, headers = ask()
+    headers = sign_in()
     expected = outlook(client, headers)["expected"]
     assert expected["predicted_vnd"] > 0 and expected["level"] is None and expected["chance_over"] is None
     assert log(db) == []
 
 
 def test_one_row_a_day_and_over_budget_is_a_fact(env):  # noqa: F811
-    db, clock, client, ask = env
+    db, clock, client, sign_in = env
     add_wallet(db, "alice", "cash", OPENED)
     fill(db)
     clock.on(date(2027, 1, 12))
-    _, headers = ask()
+    headers = sign_in()
     client.put("/budget", headers=headers, json=BUDGET)
     outlook(client, headers)
-    record_daily_forecasts(db, client.app.state.ml_bundle, client.app.state.forecaster, clock.now(), client.app.state.month_forecaster)
+    record_daily_outlooks(db, client.app.state.month_forecaster, clock.now())
     first = log(db)
     assert [(row["user_id"], row["as_of_date"]) for row in first] == [("alice", "2027-01-12")]
     spend(db, "alice", date(2027, 1, 12), 5_000_000, "big")
@@ -101,17 +101,17 @@ def test_one_row_a_day_and_over_budget_is_a_fact(env):  # noqa: F811
     later = log(db)
     assert len(later) == 1 and later[0]["level"] == "over" and later[0]["spent_vnd"] == first[0]["spent_vnd"] + 5_000_000
     clock.on(date(2027, 1, 13))
-    _, headers = ask()  # the earlier session has ended
+    headers = sign_in()  # the earlier session has ended
     outlook(client, headers)
     assert [row["as_of_date"] for row in log(db)] == ["2027-01-12", "2027-01-13"]
 
 
 def test_a_purchase_never_lowers_the_chance(env):  # noqa: F811
-    db, clock, client, ask = env
+    db, clock, client, sign_in = env
     add_wallet(db, "alice", "cash", OPENED)
     fill(db)
     clock.on(date(2027, 1, 5))
-    _, headers = ask()
+    headers = sign_in()
     client.put("/budget", headers=headers, json=BUDGET)
     with db.connect() as conn:
         user = public_user(conn.execute("SELECT * FROM users WHERE user_id='alice'").fetchone())
@@ -122,11 +122,11 @@ def test_a_purchase_never_lowers_the_chance(env):  # noqa: F811
 
 
 def test_missing_model_still_shows_sums(env):  # noqa: F811
-    db, clock, client, ask = env
+    db, clock, client, sign_in = env
     add_wallet(db, "alice", "cash", OPENED)
     fill(db)
     clock.on(date(2027, 1, 12))
-    _, headers = ask()
+    headers = sign_in()
     client.app.state.month_forecaster = None
     data = outlook(client, headers)
     assert data["status"] == "model_unavailable" and data["expected"] is None and data["usual_vnd"] > 0
@@ -157,11 +157,11 @@ def test_a_warning_is_withdrawn_only_when_the_chance_clearly_drops():
 
 
 def test_yesterdays_warning_is_remembered_within_the_month(env):  # noqa: F811
-    db, clock, client, ask = env
+    db, clock, client, sign_in = env
     add_wallet(db, "alice", "cash", OPENED)
     fill(db)
     clock.on(date(2027, 1, 12))
-    _, headers = ask()
+    headers = sign_in()
     client.put("/budget", headers=headers, json=BUDGET)
     outlook(client, headers)
     with db.connect() as conn, conn:
@@ -243,3 +243,61 @@ def test_demo_account_sees_an_outlook_but_stores_nothing(tmp_path):
     data = month_outlook(db, user, None, datetime(2027, 1, 1, tzinfo=timezone.utc))
     assert (data.as_of_date, data.months_used, data.status) == (date(2026, 8, 21), 3, "no_spending")
     assert log(db) == []
+
+
+def test_history_starts_after_the_latest_active_opening_balance_or_at_the_confirmed_window(env):  # noqa: F811
+    db, clock, client, sign_in = env
+
+    def start(day=date(2026, 12, 28)):
+        with db.connect() as conn:
+            user = public_user(conn.execute("SELECT * FROM users WHERE user_id='alice'").fetchone())
+            return first_tracked_day(conn, user, day)
+
+    spend(db, "alice", date(2026, 12, 1), 50_000)
+    assert start() is None  # Spending alone never proves a complete history.
+    add_wallet(db, "alice", "cash", OPENED)
+    add_wallet(db, "alice", "bank", "2026-12-13T20:01:00+07:00")
+    assert start() == date(2026, 12, 14)  # 13 December was only partly tracked.
+    window = {"start_date": "2026-11-01", "end_date": "2026-12-28", "confirmed": True}
+    assert client.put("/tracking-window", headers=sign_in(), json=window).status_code == 200
+    assert start() == start(date(2027, 1, 20)) == date(2026, 11, 1)  # Still continued by the opening balances.
+    with db.connect() as conn, conn:
+        conn.execute("UPDATE wallets SET opening_at='2027-01-10T00:00:00+07:00' WHERE user_id='alice'")
+    assert start(date(2027, 1, 20)) == date(2027, 1, 10)  # Early January is unknown.
+    with db.connect() as conn, conn:
+        conn.execute("UPDATE wallets SET active=0 WHERE user_id='alice'")
+    assert start(date(2027, 1, 20)) is None
+
+
+def test_daily_job_covers_personal_accounts_only_and_survives_one_failure(env):  # noqa: F811
+    db, clock, client, sign_in = env
+    clock.on(date(2027, 1, 12))
+    for uid in ("alice", "bob"):
+        add_wallet(db, uid, "cash", OPENED)
+        client.put("/budget", headers=sign_in(uid), json=BUDGET)
+        for day in range(1, 32):
+            spend(db, uid, date(2026, 12, day), 100_000)
+    with db.connect() as conn, conn:
+        conn.execute("UPDATE transactions SET timestamp='broken' WHERE user_id='alice'")
+        conn.execute("INSERT INTO users VALUES ('carol','x',?,'2026-12-01','2027-01-12','d','1','2027-01-12')", (OPENED,))
+    for _ in range(2):
+        record_daily_outlooks(db, client.app.state.month_forecaster, clock.now())
+    assert [row["user_id"] for row in log(db)] == ["bob"]
+
+
+def test_the_seven_day_forecast_is_gone_but_its_old_rows_are_kept(env):  # noqa: F811
+    db, clock, client, sign_in = env
+    headers = sign_in()
+    with db.connect() as conn, conn:
+        conn.execute("""INSERT INTO forecast_log(
+            user_id, as_of_date, model_version, stage, history_days, history_source, usual_week_vnd,
+            model_vnd, predicted_vnd, low_vnd, high_vnd, method, correction_factor, created_at)
+            VALUES ('alice','2026-11-12','legacy','full',42,'confirmed',100,110,110,80,130,'model',1,?)""",
+            (clock.now().isoformat(),))
+        before = tuple(conn.execute("SELECT * FROM forecast_log").fetchone())
+    record_daily_outlooks(db, client.app.state.month_forecaster, clock.now())
+    assert client.get("/forecast/month", headers=headers).status_code == 200
+    assert client.get("/forecast", headers=headers).status_code == 404
+    assert client.put("/forecast/feedback", headers=headers, json={}).status_code == 404
+    with db.connect() as conn:
+        assert [tuple(row) for row in conn.execute("SELECT * FROM forecast_log")] == [before]

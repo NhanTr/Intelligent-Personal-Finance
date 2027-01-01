@@ -1,40 +1,31 @@
 """Owner-isolated ML snapshots and atomic feedback, using existing schema v1."""
 
 import csv
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from io import StringIO
-import logging
 import sqlite3
 
 import pandas as pd
 
 from finance_ml.data.cleaning import CANONICAL_TX_COLUMNS, clean_transactions
 from finance_ml.inference.loader import LoadedBundle
-from finance_ml.inference.predictor import detect_anomalies, predict_next_7d
+from finance_ml.inference.predictor import detect_anomalies
 from finance_ml.recurring import STEADY, bill_key, increase_over_bill, similar
-from finance_ml.schema import AnomalyBatchResult, FeedbackRecord, ForecastFeedback, ForecastResult, VN_TZ
+from finance_ml.schema import AnomalyBatchResult, FeedbackRecord, VN_TZ
 
 from .db import Database
-from .forecast_learning import personal_forecast, read_history, save_feedback as save_forecast_opinion
-from .ml_models import FeedbackInput, ForecastFeedbackInput, transaction_fingerprint
-from .ml_runtime import validate_anomalies, validate_forecast
+from .ml_models import FeedbackInput, transaction_fingerprint
+from .ml_runtime import validate_anomalies
 from .models import Transaction
-from .month_outlook import month_outlook
 from .recurring import read_bills, read_payments
-from .repository import CurrentUser, public_user, transaction_record
+from .repository import CurrentUser, transaction_record
 from .risk.repository import alert_ids
-
-logger = logging.getLogger(__name__)
 
 
 class MlError(Exception):
     def __init__(self, status: int, code: str, message: str):
         super().__init__(message)
         self.status, self.code, self.message = status, code, message
-
-
-class InvalidForecastDate(ValueError):
-    """The seven-day horizon cannot be represented."""
 
 
 def history_frame(conn: sqlite3.Connection, user_id: str,
@@ -88,41 +79,8 @@ def sort_alerts(result: AnomalyBatchResult, payments: dict, bills: list, answers
 
 
 class OwnedMl:
-    def __init__(self, db: Database, owner: CurrentUser, bundle: LoadedBundle, forecaster=None):
-        self.db, self.owner, self.bundle, self.forecaster = db, owner, bundle, forecaster
-
-    def forecast(self, as_of: date, now: datetime | None = None) -> ForecastResult:
-        """Demo accounts keep the v1 model; personal accounts use the personal forecast."""
-        try:
-            start, end = as_of + timedelta(days=1), as_of + timedelta(days=7)
-        except OverflowError as exc:
-            raise InvalidForecastDate("Khoảng dự báo vượt miền ngày hỗ trợ.") from exc
-        now = (now or datetime.now(VN_TZ)).astimezone(VN_TZ)
-        with self.db.connect() as conn, conn:
-            conn.execute("BEGIN")
-            row = conn.execute("SELECT * FROM users WHERE user_id=?", (self.owner.user_id,)).fetchone()
-            if row is None:
-                raise MlError(404, "NOT_FOUND", "Không tìm thấy.")
-            user = public_user(row)
-            window, personal = user.tracking_window, user.demo_context is None
-            if personal:
-                history = read_history(conn, self.owner.user_id, window, as_of, now.date(), history_frame)
-            elif not window.start_date <= as_of <= window.end_date:
-                return ForecastResult(status="insufficient_data", user_id=self.owner.user_id, as_of_date=as_of,
-                    forecast_start_date=start, forecast_end_date=end, predicted_total_vnd=None,
-                    model_name="none", model_version=self.bundle.version, days_available=0,
-                    limitations_note="Chưa có lịch sử đầy đủ được xác nhận cho ngày dự báo đã chọn.")
-            else:
-                frame = history_frame(conn, self.owner.user_id, (window.start_date, as_of))
-        if personal:
-            return validate_forecast(personal_forecast(self.db, self.owner.user_id, as_of, history, self.forecaster, now))
-        return validate_forecast(predict_next_7d(frame, self.owner.user_id, as_of, self.bundle, window.start_date))
-
-    def save_forecast_feedback(self, payload: ForecastFeedbackInput, now: datetime) -> ForecastFeedback:
-        saved = save_forecast_opinion(self.db, self.owner.user_id, payload, now)
-        if saved is None:
-            raise MlError(404, "NOT_FOUND", "Không tìm thấy dự báo để phản hồi.")
-        return saved
+    def __init__(self, db: Database, owner: CurrentUser, bundle: LoadedBundle):
+        self.db, self.owner, self.bundle = db, owner, bundle
 
     def anomalies(self, targets: list[str] | None) -> tuple[AnomalyBatchResult, str | None]:
         with self.db.connect() as conn, conn:
@@ -192,15 +150,3 @@ class OwnedMl:
             record["is_confirmed_anomaly"] = "true" if record["is_confirmed_anomaly"] else "false"
             writer.writerow(record)
         return output.getvalue()
-
-
-def record_daily_forecasts(db: Database, bundle: LoadedBundle, forecaster, now: datetime, month_forecaster=None) -> None:
-    """Issue today's forecasts for every personal account, so learning does not depend on opening the screen."""
-    with db.connect() as conn:
-        users = [public_user(row) for row in conn.execute("SELECT * FROM users WHERE demo_dataset_id IS NULL")]
-    for user in users:
-        try:
-            OwnedMl(db, CurrentUser(user, ""), bundle, forecaster).forecast(now.astimezone(VN_TZ).date(), now)
-            month_outlook(db, user, month_forecaster, now)
-        except Exception:
-            logger.exception("Daily forecast failed for one account")

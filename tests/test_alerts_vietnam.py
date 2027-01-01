@@ -1,8 +1,8 @@
 """Alerts that compare a payment only with the owner's own habits (F4 v1.1.0)."""
 
-from datetime import date
 import json
 from pathlib import Path
+from shutil import copytree
 
 import numpy as np
 import pandas as pd
@@ -10,7 +10,7 @@ import pytest
 
 from finance_api.ml_runtime import load_bundle
 from finance_ml.features.anomaly_features import NUMERIC_ANOMALY_COLS, PERSONAL_ANOMALY_COLS, fit_anomaly_feature_state, transform_anomaly_features
-from finance_ml.inference.predictor import detect_anomalies, predict_next_7d
+from finance_ml.inference.predictor import detect_anomalies
 from scripts import train_alerts_vietnam as alerts
 from scripts.check_alert_groups import measure
 from scripts.retrain import serves_dataset
@@ -68,10 +68,18 @@ def test_ordinary_payments_are_left_alone(bundle):
     assert found([("2026-03-01T12:00", 50_000_000, "shopping")], bundle) == {}  # A new person's habits are unknown.
 
 
-def test_the_bundle_keeps_the_earlier_forecast(bundle):
+def test_both_bundles_only_contain_alert_models(bundle):
     earlier = load_bundle(alerts.EARLIER)
-    answers = [predict_next_7d(payments(usual_month()), "u", date(2026, 3, 28), model, date(2026, 3, 1)).predicted_total_vnd for model in (earlier, bundle)]
-    assert answers[0] and answers[0] == answers[1]
+    rows = payments(usual_month() + [("2026-03-29T12:00", 900_000, "food")])
+    # Scores captured before separating the detectors from the old mixed bundles.
+    for loaded, threshold, score in [(bundle, 0.07106948416508295, 0.335859), (earlier, 0.07651422320743163, 0.081610)]:
+        assert not loaded.fallback_only
+        assert set(vars(loaded.bundle)) == {"version", "dataset_name", "anomaly_detector", "metadata"}
+        detector = loaded.bundle.anomaly_detector
+        assert len(detector.isolation_forest.estimators_) == 200
+        assert detector.threshold == threshold
+        result = detect_anomalies(rows, "u", loaded, ["t28"])
+        assert result.items[0].is_anomaly and result.items[0].anomaly_score == score
     assert (bundle.version, earlier.version) == ("v1.1.0", "v1.0.0")
 
 
@@ -81,7 +89,9 @@ def test_earlier_benchmark_is_the_failed_condition():
     assert measure(NEW) == {"injected": 48, "found_before": 33, "wrong_before": 15, "found_after": 31, "wrong_after": 9}
 
 
-def test_activation_needs_an_explicit_decision(tmp_path):
+def test_activation_needs_an_explicit_decision(tmp_path, monkeypatch):
+    # The pointer is relative to its bundle. Windows temporary files may be on a different drive.
+    monkeypatch.setattr(alerts, "OUTPUT", copytree(NEW, tmp_path / "model"))
     pointer = tmp_path / "active.json"
     with pytest.raises(SystemExit, match="earlier_benchmark"):
         alerts.activate(False, pointer)

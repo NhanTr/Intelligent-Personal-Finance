@@ -64,6 +64,44 @@ def counts(db):
                 for t in ("users", "sessions", "transactions", "budgets", "anomaly_feedback")}
 
 
+@pytest.mark.parametrize("version", [0, 8, 9, 10])
+def test_schema_11_preserves_retired_tables_only_when_present(tmp_path, version):
+    from finance_api import db as schema
+
+    path = tmp_path / "upgrade.sqlite3"
+    if version:
+        with closing(sqlite3.connect(path)) as conn, conn:
+            for step in range(1, version + 1):
+                if step == 9:
+                    # Legacy tables are intentionally opaque to the current application.
+                    for table in ("assistant_examples", "assistant_questions"):
+                        conn.execute(f"CREATE TABLE {table} (legacy TEXT)")
+                        conn.execute(f"INSERT INTO {table} VALUES ('keep')")
+                else:
+                    for sql in getattr(schema, f"MIGRATION_{step}"):
+                        conn.execute(sql)
+            conn.execute("INSERT INTO users(user_id,password_hash,created_at) VALUES ('old','x','2026-01-01')")
+            conn.execute(f"PRAGMA user_version={version}")
+    db = Database(path)
+    db.initialize()
+    db.initialize()
+    db.validate()
+    with db.connect() as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 11
+        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        for table in ("assistant_examples", "assistant_questions"):
+            assert (table in tables) == (version >= 9)
+            if version >= 9:
+                assert conn.execute(f"SELECT legacy FROM {table}").fetchone()[0] == "keep"
+        if version:
+            assert conn.execute("SELECT user_id FROM users").fetchone()[0] == "old"
+            backups = list(tmp_path.glob(f"upgrade.sqlite3.v{version}-*.bak"))
+            assert len(backups) == 1
+            with closing(sqlite3.connect(backups[0])) as backup:
+                assert backup.execute("PRAGMA user_version").fetchone()[0] == version
+            backups[0].rename(tmp_path / "restorable.bak")  # Windows requires a closed handle.
+
+
 def test_seed_exact_snapshot_metadata_and_non_destructive_reinit(empty_db):
     assert seed_demo(empty_db, ORIGINAL) == 1191
     empty_db.initialize()

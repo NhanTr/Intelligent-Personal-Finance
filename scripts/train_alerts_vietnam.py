@@ -19,9 +19,8 @@ They are the people of the month outlook trial (`train_month_outlook.SIMULATED`)
 from one dataset.
 
 DATA USED ONLY TO CHOOSE THE FEATURES AND TO JUDGE, never to fit the model: real payments of two foreign
-banks, Sber (Russia) and Berka (Czech Republic), see `PEOPLE`. Nobody knows which payments of a real
-person were unusual, so unusual payments are added at known places. The seven-day forecast in the same
-bundle is the one of v1.0.0, trained on the earlier simulated people (`finance_ml.data.synthetic`).
+banks, Sber (Russia) and Berka (Czech Republic), see `PEOPLE`. We add unusual payments at known positions
+so the detector can be evaluated without assuming the real payments have labels.
 """
 from __future__ import annotations
 
@@ -38,6 +37,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 import joblib
 import numpy as np
 import pandas as pd
+import sklearn
 
 from finance_ml.config import load_config
 from finance_ml.data.synthetic import generate_synthetic_dataset
@@ -48,7 +48,7 @@ from finance_ml.recurring import Payment, find_bills
 from finance_ml.schema import VN_TZ
 import prepare_bank_data as berka
 import prepare_sber_data as sber
-from train_month_outlook import SIMULATED
+from month_training_data import SIMULATED
 
 CONFIG = load_config(ROOT / "configs/default.yaml")
 VERSION = "v1.1.0"
@@ -276,20 +276,20 @@ def final() -> None:
 
 
 def build() -> None:
-    """The judged alert model next to the unchanged seven-day forecast of v1.0.0, which shares its file."""
+    """Package the exact detector evaluated on the final cohort."""
     report = json.loads(REPORT.read_text(encoding="utf-8"))
     candidate = TRIAL / f"{TRIED[0]}.joblib"
     if hashlib.sha256(candidate.read_bytes()).hexdigest() != report["candidate_sha256"]:
         raise SystemExit("This is not the model that the final run judged. Run fit again with the same code.")
-    earlier, detector = joblib.load(EARLIER / "bundle.joblib"), joblib.load(candidate)
-    metadata = {**earlier.metadata, "version": VERSION, "dataset_name": "vietnam", "forecast_trained_at": earlier.metadata["trained_at"],
+    detector = joblib.load(candidate)
+    metadata = {"version": VERSION, "dataset_name": "vietnam", "sklearn_version": sklearn.__version__,
+                "seed": CONFIG.seed, "config_hash": CONFIG.config_hash(),
                 "trained_at": datetime.fromtimestamp(candidate.stat().st_mtime, VN_TZ).isoformat(timespec="seconds"), "anomaly_threshold": detector.threshold,
                 "anomaly_validation_alert_rate": detector.validation_alert_rate, "anomaly_training_people": {
                     part: {**SIMULATED[part], "start": SIMULATED[part]["start"].isoformat()} for part in ("train", "tune")},
-                "anomaly_report": str(REPORT.relative_to(ROOT)), "forecast_from": earlier.version}
+                "anomaly_report": str(REPORT.relative_to(ROOT))}
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    joblib.dump(ModelBundle(VERSION, "vietnam", earlier.selected_forecast_name, earlier.forecast_estimator,
-                            earlier.all_forecast_models, detector, metadata), OUTPUT / "bundle.joblib", compress=3)
+    joblib.dump(ModelBundle(VERSION, "vietnam", detector, metadata), OUTPUT / "bundle.joblib", compress=3)
     (OUTPUT / "metadata.json").write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{OUTPUT.relative_to(ROOT)}: {(OUTPUT / 'bundle.joblib').stat().st_size / 1e6:.1f} MB")
 

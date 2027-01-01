@@ -70,7 +70,7 @@ def test_lane_cannot_be_combined_with_the_complete_or_live_gate(argv):
 
 
 def test_lane_receipts_reject_missing_observations():
-    f1 = {"forecast_vnd": 709187, "savings_months": [10, 8, 7],
+    f1 = {"forecast_vnd": 4960000, "savings_months": [10, 8, 7],
           "transaction_upload_ui": "absent", "worktree_dirty": False}
     assert check_receipt("f1-f5", f1, False)
     assert not check_receipt("f1-f5", f1, True)

@@ -21,10 +21,10 @@ import numpy as np
 import pandas as pd
 from threadpoolctl import ThreadpoolController
 
-from finance_ml.models.personal_forecast import BILL_HISTORY_DAYS, bills_due, from_share
-from finance_ml.recurring import Bill, Decision, Payment, find_bills
+from finance_ml.recurring import Bill, Decision, Payment, bills_due, find_bills
 
 ROOT = Path(__file__).resolve().parents[3]
+BILL_HISTORY_DAYS = 190
 DEFAULT_POINTER = ROOT / "artifacts/month_outlook/active.json"
 MAX_MONTHS = 3
 LEVELS = (0.05, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 0.95)
@@ -104,6 +104,16 @@ def month_so_far(payments: Iterable[Payment], bills: list[Bill], months: list[da
         "payments_per_week": float(sum(counts[month].sum() for month in months)) / past_days * 7,
         "quiet_days": 1 - float(sum((counts[month] > 0).sum() for month in months)) / past_days,
     })
+
+
+def to_share(ratio: np.ndarray) -> np.ndarray:
+    """A ratio from 0 to infinity as a share from 0 to 1, so a few large amounts cannot dominate."""
+    return ratio / (1 + ratio)
+
+
+def from_share(share: np.ndarray) -> np.ndarray:
+    share = np.clip(share, 0.0, 0.98)
+    return share / (1 - share)
 
 
 class MonthForecaster:

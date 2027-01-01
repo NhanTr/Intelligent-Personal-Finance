@@ -18,7 +18,10 @@ from finance_ml.schema import VN_TZ
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_REVISION = "704dbf028345f03f18281fa5683ffe5c11a7e560"
 GENERATOR_SHA256 = "9e1320362b28ef0918e2123332c67de257cd86971800e4e26e1ec5ac74a8f7b0"
-CONFIG_HASH = "1968cd04cb6f343d"
+# Keep the original source revision and hash in the already published manifest.
+# The current config omits the retired weekly models, with identical generator inputs.
+SOURCE_CONFIG_HASH = "1968cd04cb6f343d"
+CONFIG_HASH = "f6b475ce57298895"
 USERS = ("user_001", "user_002", "user_003")
 AS_OF_DATE = date(2026, 8, 21)
 CSV_NAME = "k1_demo_transactions.csv"
@@ -33,7 +36,7 @@ def build_snapshot() -> tuple[bytes, bytes]:
     if cfg.config_hash() != CONFIG_HASH or generator_hash != GENERATOR_SHA256:
         raise ValueError("Pinned synthetic source/config changed; review and version the demo manifest first")
     metadata = json.loads((ROOT / "artifacts/synthetic/models/v1.0.0/metadata.json").read_text(encoding="utf-8"))
-    if metadata["config_hash"] != CONFIG_HASH:
+    if metadata["config_hash"] not in {SOURCE_CONFIG_HASH, CONFIG_HASH}:
         raise ValueError("Model metadata does not match the pinned source configuration")
     test_start = date.fromisoformat(metadata["cutoffs"]["test_start"])
     if AS_OF_DATE + timedelta(days=7) >= test_start:
@@ -70,7 +73,7 @@ def build_snapshot() -> tuple[bytes, bytes]:
         "source": {
             "generator": "finance_ml.data.synthetic.generate_synthetic_dataset",
             "revision": SOURCE_REVISION, "generator_sha256": generator_hash,
-            "config_path": "configs/default.yaml", "config_hash": cfg.config_hash(), "seed": cfg.seed,
+            "config_path": "configs/default.yaml", "config_hash": SOURCE_CONFIG_HASH, "seed": cfg.seed,
         },
         "timezone": cfg.timezone,
         "currency_unit": "VND",

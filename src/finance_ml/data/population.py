@@ -1,4 +1,4 @@
-"""Diverse simulated spenders for the personal forecast (F3 v2 and v3).
+"""Diverse simulated spenders for the month outlook.
 
 The eight v1 archetypes all pay rent on day 2 and spend very regularly. A model trained on
 them alone would expect a rent payment from everybody. This generator randomizes the things

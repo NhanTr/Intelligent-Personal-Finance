@@ -1,4 +1,4 @@
-"""The public Sber card payments in the shape the forecast training uses. No download needed."""
+"""The public Sber card payments used for spending rhythm and alert validation. No download needed."""
 from datetime import date
 from pathlib import Path
 import sys
@@ -43,9 +43,11 @@ def test_calendar_is_checked_against_flower_sales():
 
 
 def test_rhythm_check_and_final_people_never_overlap():
+    from train_alerts_vietnam import PEOPLE as alert_people
     from validate_vietnam import PEOPLE, RHYTHM
 
     used = [RHYTHM, PEOPLE["check"]["sber"], PEOPLE["final"]["sber"]]
     assert len(set().union(*used)) == sum(map(len, used))
-    assert not set(PEOPLE["check"]["berka"]) & set(PEOPLE["final"]["berka"])
+    for dataset in ("sber", "berka"):
+        assert set(alert_people["check"][dataset]).isdisjoint(alert_people["final"][dataset])
     assert PEOPLE["check"]["seed"] != PEOPLE["final"]["seed"]

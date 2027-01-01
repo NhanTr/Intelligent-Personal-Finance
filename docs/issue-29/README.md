@@ -13,6 +13,11 @@ Dành cho ba thành viên nhóm khi chuẩn bị và trình bày trước hội 
 | Đo phân loại trên nhãn độc lập (Nhân, Duy) | [Hướng dẫn gán nhãn](gan-nhan.md) |
 | Đối chiếu phân loại với sao kê thật (Khoa) | [Thử trên một sao kê thật](../SVM_CATEGORIZATION.md#thử-trên-một-sao-kê-thật) |
 
+> **Cần soát lại trước khi dùng (từ API 0.16.0):** ứng dụng chỉ còn dự báo **cuối tháng**, không còn dự báo 7 ngày. Trong thư mục này, mọi số về
+> "tuần" của F3 (WAPE 74,7% so với 123,3%, 10/10 điều kiện, tài khoản trình diễn lệch 42%) là kết quả của mô hình 7 ngày, không phải của màn hình
+> hiện tại. Số của mô hình cuối tháng nằm ở `artifacts/month_outlook/month-v1.0.0/holdout_report.json`. Ảnh `demo/buoc-3-du-bao.png`,
+> `demo/buoc-6-da-hoc.png` và video `demo/sau-buoc.webm` quay giao diện cũ, cần chụp lại. Kịch bản bước 3 đã sửa; slide, hỏi đáp và chương báo cáo chưa sửa.
+
 ## Chia phần
 
 | Người | Phần trình bày | Việc cần xong trước ngày thi |
