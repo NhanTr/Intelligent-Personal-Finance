@@ -123,9 +123,6 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
         from finance_ml.models.month_outlook import load_month_forecaster, DEFAULT_POINTER as MONTH_POINTER
         app.state.month_forecaster = await run_in_threadpool(
             load_month_forecaster, os.environ.get('FINANCE_MONTH_POINTER', str(MONTH_POINTER)))
-        from finance_ml.models.assistant import load_assistant, DEFAULT_POINTER as ASSISTANT_POINTER
-        app.state.assistant = await run_in_threadpool(
-            load_assistant, os.environ.get('FINANCE_ASSISTANT_POINTER', str(ASSISTANT_POINTER)))
         stop = asyncio.Event()
 
         async def daily_outlooks():
@@ -397,8 +394,6 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     register_month_outlook(app, current_user, bearer)
     from .advice import register_advice
     register_advice(app, current_user, bearer)
-    from .assistant import register_assistant
-    register_assistant(app, current_user, bearer)
     from .learning import register_learning
     register_learning(app, current_user, bearer)
     from .classification import register_classification

@@ -21,6 +21,7 @@ def test_sorting_counts_suggestions_even_when_the_person_chose_directly(env):  #
         reply = client.get("/learning", headers=who)
         assert reply.status_code == 200, reply.text
         assert_schema(reply, "LearningReport")
+        assert set(reply.json()) == {"sorting", "alerts", "bills", "warnings", "risk"}
         return reply.json()
 
     assert report()["sorting"] == {"months": [], "from_your_choices": 0, "choices_kept": 0}

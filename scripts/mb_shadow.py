@@ -21,7 +21,7 @@ from finance_ml.mb_shadow import simulate_rhythm
 def version():
     digest = hashlib.sha256()
     files = [*ROOT.glob("scripts/mb_*.py"), ROOT/"scripts/load_statement.py", ROOT/"scripts/seed_showcase.py",
-             *ROOT.glob("src/**/*.py"), *ROOT.glob("data/reference/*"), ROOT/"data/assistant/cau-mau.csv",
+             *ROOT.glob("src/**/*.py"), *ROOT.glob("data/reference/*"),
              *ROOT.glob("artifacts/**/active.json"), *ROOT.glob("configs/*.yaml"),
              ROOT/"artifacts/month_outlook/month-v1.0.0/model.joblib",
              ROOT/"artifacts/categorization/svm-demo-v2/model.joblib",
@@ -94,8 +94,6 @@ def main():
     for config in "ABC":
         scores[config]["F3"] = forecasts[config]
         scores[config]["F3"]["wape_excluding_presets"] = sensitivity[config]["wape"]
-    if args.phase != "future":
-        scores["A"]["F6"], scores["B"]["F6"], scores["C"]["F6"] = a.shared, b.shared, b.personal
     report.update(scores=scores, checks_A=a.checks, checks_B=b.checks, protected=urgent,
                   provisional_in_scored_months=presets,
                   independent_rows=sum(e.row.moment > since for e in events) if args.phase == "future" else 0)

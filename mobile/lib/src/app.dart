@@ -671,10 +671,6 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
               openRisk: _openRisk,
               openSavings: () => _openAnalysis(2),
               openForecast: () => _openAnalysis(0),
-              openWallets: () => _select(_Destination.banking),
-              recordDraft: (entry, {required edit}) async =>
-                  await _ledger.currentState?.addDraft(entry, edit: edit) ??
-                  false,
             ),
             LedgerScreen(
               key: _ledger,

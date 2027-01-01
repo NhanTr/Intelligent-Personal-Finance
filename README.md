@@ -55,9 +55,12 @@ seed lại sẽ báo lỗi và giữ nguyên DB. Startup kiểm tra schema, khô
 `python -m finance_api --db-path <đường-dẫn> init-db` (dùng cùng đường dẫn cho seed/serve).
 DB và session lưu bền qua restart, phiên vẫn hết hạn tám giờ kể từ lúc login.
 
-Startup và `init-db` kiểm tra schema v2, các bảng/cột bắt buộc cho tài khoản,
-giao dịch, ML và SePay; kể cả metadata demo nullable. `init-db` nâng schema v1
-lên v2 và giữ dữ liệu hiện có. Cách xử lý khi lệnh báo `Command failed`:
+API 0.17.0 dùng SQLite phiên bản 11. Trước khi khởi động bản mới với DB cũ, chạy
+`python -m finance_api --db-path <đường-dẫn> init-db`. Lệnh sao lưu DB trước khi nâng cấp,
+giữ các bảng lịch sử đã có và kiểm tra các bảng, cột bắt buộc. DB mới chỉ tạo các bảng
+của các bước khởi tạo còn hiệu lực. Cập nhật Flutter và API cùng lúc.
+
+Nếu lệnh báo `Command failed`, kiểm tra theo các trường hợp sau.
 
 - File DB chưa tồn tại: chạy `init-db` với đúng đường dẫn đã chọn.
 - Thiếu bảng/cột hoặc sai version: thông báo chỉ rõ schema không tương thích;
@@ -304,7 +307,6 @@ uv run pytest -v
 | Phân loại thu chi | `svm-demo-v2` | `artifacts/categorization/active.json` |
 | Dự báo cuối tháng | `month-v1.0.0` | `artifacts/month_outlook/active.json` |
 | Cảnh báo bất thường | `v1.1.0` | `artifacts/models/active.json` |
-| Hỏi Sổ Mây | `assistant-v1.1.0` | `artifacts/assistant/active.json` |
 
 Từ API `0.16.0`, tài khoản cá nhân và demo chỉ dùng dự báo cuối tháng. Các khoản đến hạn trong bảy ngày vẫn được liệt kê theo lịch.
 Bảng `forecast_log` giữ dữ liệu cũ. Ứng dụng không ghi thêm dự báo tuần.

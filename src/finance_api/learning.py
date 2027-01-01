@@ -48,20 +48,6 @@ class BillAnswers(StrictModel):
     rejected: int = Field(ge=0)
 
 
-class QuestionMonth(StrictModel):
-    """`understood`: answered at once and not corrected afterwards. The rest had to be asked or corrected."""
-
-    month: date
-    total: int = Field(ge=1)
-    understood: int = Field(ge=0)
-
-
-class QuestionReport(StrictModel):
-    months: list[QuestionMonth]
-    sentences_taught: int = Field(ge=0)
-    from_your_sentences: int = Field(ge=0, description="Answered at once because of what this owner taught.")
-
-
 class WarningReport(StrictModel):
     """Finished months whose budget warning can be compared with what was really spent."""
 
@@ -81,7 +67,6 @@ class LearningReport(StrictModel):
     sorting: SortingReport
     alerts: list[AlertMonth]
     bills: BillAnswers
-    questions: QuestionReport
     warnings: WarningReport
     risk: RiskAnswers
 
@@ -118,19 +103,6 @@ def alert_report(conn, user_id: str) -> list[AlertMonth]:
             for month, answers in sorted(months.items())[-MONTHS:]]
 
 
-def question_report(conn, user_id: str) -> QuestionReport:
-    months, own = defaultdict(Counter), 0
-    for row in conn.execute("SELECT asked_at,source,outcome FROM assistant_questions WHERE user_id=?", (user_id,)):
-        count = months[datetime.fromisoformat(row["asked_at"]).astimezone(VN_TZ).date().replace(day=1)]
-        count["total"] += 1
-        if row["outcome"] == "direct":
-            count["understood"] += 1
-            own += row["source"] != "shared"
-    taught = conn.execute("SELECT COUNT(*) FROM assistant_examples WHERE user_id=?", (user_id,)).fetchone()[0]
-    return QuestionReport(sentences_taught=taught, from_your_sentences=own, months=[
-        QuestionMonth(month=month, total=c["total"], understood=c["understood"]) for month, c in sorted(months.items())[-MONTHS:]])
-
-
 def warning_report(conn, user_id: str, today: date) -> WarningReport:
     reviews = month_reviews(read_log(conn, user_id), read_payments(conn, user_id, today), today)
     return WarningReport(months=len(reviews), right=sum(review.result in ("warned", "calm") for review in reviews))
@@ -155,6 +127,5 @@ def register_learning(app, current_user, bearer):
                 "SELECT confirmed FROM recurring_decisions WHERE user_id=?", (owner.user_id,)))
             return LearningReport(sorting=sorting_report(conn, owner.user_id), alerts=alert_report(conn, owner.user_id),
                                   bills=BillAnswers(confirmed=answers[1], rejected=answers[0]),
-                                  questions=question_report(conn, owner.user_id),
                                   warnings=warning_report(conn, owner.user_id, today),
                                   risk=risk_answers(conn, owner.user_id))

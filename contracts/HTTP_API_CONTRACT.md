@@ -298,6 +298,9 @@ mới có `expected`, các trạng thái khác để null, không vẽ 0. HTTP `
 gian phản hồi, `as_of_date` là mốc dữ liệu. Anomaly giữ nguyên `AnomalyBatchResult`,
 `ok/model_unavailable`, ngưỡng, lý do và disclaimer; điểm không là xác suất gian lận.
 
+**Cập nhật 0.17.0** — Gỡ luồng hội thoại và thống kê câu hỏi. `GET /learning` trả `sorting`, `alerts`, `bills`, `warnings` và `risk`.
+Cập nhật ứng dụng Flutter đồng thời với API và chạy `init-db` để nâng cơ sở dữ liệu cũ lên phiên bản 11. Các bảng lịch sử vẫn được giữ nguyên.
+
 **Cập nhật 0.16.0 — chỉ dự báo theo tháng:** bỏ `GET /forecast`, `PUT /forecast/feedback` và trường `forecast` của
 `GET /learning`. Dự báo 7 ngày sai nhiều trên người thật nên không còn hiển thị, tính hay lưu. Bảng `forecast_log` và các dòng
 đã có được giữ nguyên, không ghi thêm. `GET /forecast/month` không đổi. Client cũ gọi hai đường dẫn đã bỏ nhận 404.
@@ -323,12 +326,6 @@ thấp nhất, không cắt quá một nửa) từ ba tháng gần nhất đã g
 **Cập nhật 0.12.0 — hệ thống đã học gì:** `GET /learning` đếm theo tháng, chỉ từ dữ liệu của chính người dùng: số giao dịch
 được tự chọn danh mục và số lần bị sửa; cảnh báo được đánh giá là đáng xem; khoản định kỳ đã xác nhận hoặc loại. Giao dịch người dùng
 tự chọn danh mục cũng lưu gợi ý của hệ thống tại thời điểm đó để so sánh; danh mục đã chọn không đổi.
-
-**Cập nhật 0.14.0 — Hỏi Sổ Mây:** `POST /assistant/ask` nhận một câu (`text`, tối đa 200 ký tự) và trả `answer`, `draft` hoặc
-`choose`. `draft` là khoản thu chi đã điền sẵn, **chưa** nằm trong sổ; phải gọi `POST /transactions` để ghi. `choose` kèm các ý để hỏi
-"Ý bạn là…?". Gửi lại cùng câu với `meaning` (và `question_id` của câu trả lời trước) để dạy; câu dạy chỉ dùng cho tài khoản đó, gửi lại
-với ý khác là ghi đè. Chỉ lưu câu đã dạy, không lưu câu hỏi thường. Mọi con số lấy từ cùng hàm với các màn hình khác.
-`GET /learning` có thêm `questions` (số câu hiểu ngay theo tháng) và `warnings` (số tháng đã báo trước đúng).
 
 **Cập nhật 0.13.0 — cuối tháng này:** `GET /forecast/month` trả tổng chi dự kiến của tháng (giữa, thấp, cao), khả năng vượt ngân
 sách làm tròn 5 điểm và mức `over`, `likely` (từ 60%), `watch` (đã báo trước đó và chưa xuống tới 40%), `unsure`, `unlikely` (tới

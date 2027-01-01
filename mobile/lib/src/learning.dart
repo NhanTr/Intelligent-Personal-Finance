@@ -65,8 +65,6 @@ class _LearningPanelState extends State<LearningPanel> {
                   const SizedBox(height: SomayGap.section),
                   ..._sorting(context, report['sorting'] as Map),
                   const Divider(height: SomayGap.section * 2),
-                  ..._questions(report['questions'] as Map),
-                  const Divider(height: SomayGap.section * 2),
                   ..._warnings(report['warnings'] as Map),
                   ..._risk(report['risk'] as Map?),
                   const Divider(height: SomayGap.section * 2),
@@ -112,28 +110,6 @@ class _LearningPanelState extends State<LearningPanel> {
       if (kept > 0)
         _Muted(
           'Đang nhớ $kept lựa chọn của bạn, đã dùng lại $reused lần để không phải hỏi.',
-        ),
-    ];
-  }
-
-  List<Widget> _questions(Map data) {
-    final months = (data['months'] as List).cast<Map>();
-    final taught = data['sentences_taught'] as int;
-    final reused = data['from_your_sentences'] as int;
-    return [
-      const _Heading('Hỏi Sổ Mây'),
-      if (months.isEmpty)
-        const _Muted('Chưa có câu hỏi nào. Thử gõ một câu ở đầu Tổng quan.')
-      else
-        for (final month in months)
-          _Share(
-            label: monthLabel(month['month'] as String),
-            value: '${month['understood']}/${month['total']} câu hiểu ngay',
-            share: (month['understood'] as int) / (month['total'] as int),
-          ),
-      if (taught > 0)
-        _Muted(
-          'Đang nhớ $taught câu bạn đã chỉ, nhờ đó hiểu ngay thêm $reused câu.',
         ),
     ];
   }

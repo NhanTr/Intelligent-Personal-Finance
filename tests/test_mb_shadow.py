@@ -134,8 +134,7 @@ def test_replay_sandbox_end_to_end_without_bank():
     trial = run(statement, entries, True)
     assert trial.checks["hybrid_assessed"] == 6
     assert trial.checks["recurring"] >= 1
+    assert trial.checks["budget_fixture"] and trial.checks["synthetic_bill_detected"]
     assert trial.checks["savings_options"] == 3
-    assert trial.shared["taught"] == 0 and trial.personal["taught"] == 3
-    assert trial.personal["correct_with_known_intent"] == 7
     assert prefix_hash(entries[:8], AT) == prefix_hash(entries, AT)
     assert prefix_hash(entries[1:], AT) != prefix_hash(entries, AT)
