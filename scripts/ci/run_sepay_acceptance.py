@@ -21,18 +21,21 @@ import time
 from uuid import UUID
 
 from cryptography.fernet import Fernet
-from fastapi.staticfiles import StaticFiles
 import httpx
 from playwright.sync_api import expect, sync_playwright
 import uvicorn
 
 from finance_api.app import create_app
+from finance_api.flutter_web import mount_flutter
 from finance_api.db import Database
 from finance_api.security import hash_password
 from finance_api.sepay_client import SePayClient
 from finance_api.webhook_gateway import create_gateway
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from scripts.ci.run_flutter_acceptance import button as click_button, press
+
 AID, BID = str(UUID(int=1)), str(UUID(int=2))
 DEMO_TOKEN = 'simulated-provider-token'
 
@@ -92,7 +95,7 @@ def main():
                          ('personal-demo', hash_password('local-test-password'), datetime.now(timezone.utc).isoformat()))
         adapter = SePayClient(transport=httpx.MockTransport(provider), limiter=NoWait())
         app = create_app(db.path, sepay_key=key, sepay_client=adapter, start_worker=True)
-        app.mount('/', StaticFiles(directory=args.web_dir, html=True))
+        mount_flutter(app, args.web_dir)
         previous_key = os.environ.get('FINANCE_SEPAY_KEY')
         os.environ['FINANCE_SEPAY_KEY'] = key
         gateway = create_gateway(db.path)
@@ -101,6 +104,8 @@ def main():
         else:
             os.environ['FINANCE_SEPAY_KEY'] = previous_key
         with serve(app) as base, serve(gateway) as gateway_base, sync_playwright() as playwright:
+            from dataclasses import replace
+            app.state.settings = replace(app.state.settings, app_origin=base)
             browser = playwright.chromium.launch()
             page = browser.new_page(viewport={'width': 1360, 'height': 1000}, locale='vi-VN')
             errors = []
@@ -113,13 +118,13 @@ def main():
                     page.wait_for_timeout(100)
                 raise AssertionError(description)
 
-            def button(name): page.get_by_role('button', name=name, exact=True).click(force=True)
+            def button(name): click_button(page, name)
             def theme(name):
                 button('Giao diện')
-                page.get_by_role('menuitemcheckbox',name=name,exact=True).click(force=True)
+                press(page.get_by_role('menuitemcheckbox',name=name,exact=True))
             def locked_field(name):
                 field=page.get_by_label(name,exact=True)
-                field.click(force=True)
+                press(field)
                 expect(field).to_have_js_property('readOnly',True)
                 before=field.input_value()
                 page.keyboard.press('Control+A')
@@ -128,7 +133,7 @@ def main():
             def fill(name,value):
                 field=page.get_by_label(name,exact=True)
                 for attempt in range(3):
-                    field.click(force=True)
+                    press(field)
                     page.wait_for_timeout(150)
                     page.keyboard.press('Control+A')
                     page.keyboard.insert_text(value)
@@ -147,34 +152,43 @@ def main():
                 return result.json() if status!=204 else None
             try:
                 page.goto(base)
-                page.get_by_role('switch',name='Tài khoản cá nhân',exact=True).click(force=True)
+                if httpx.get(base+'/auth/config').json()['google_enabled']:
+                    button('Dùng tài khoản hiện có')
                 fill('Tên đăng nhập','personal-demo')
                 fill('Mật khẩu','local-test-password')
-                login=response('POST','/auth/login',lambda:button('Vào không gian tài chính'))
+                login=response('POST','/auth/web/login',lambda:button('Vào không gian tài chính'))
                 expect(page.get_by_text(re.compile(r'^personal-demo(?:\s|$)')).first).to_be_attached()
                 expect(page.get_by_text(re.compile(r'^U001(?:\s|$)'))).to_have_count(0)
-                headers={'Authorization':'Bearer '+login['access_token']}
-                page.get_by_text('Ví & NH',exact=True).first.click(force=True)
+                headers={'Authorization':'Bearer '+next(c['value'] for c in page.context.cookies() if c['name']=='somay_session')}
+                press(page.get_by_text('Ví',exact=True).first)
                 response('POST','/wallets',lambda:button('Tạo ví tiền mặt'))
                 with httpx.Client(base_url=base,headers=headers) as http:
                     cash=http.get('/wallets').json()['items'][0]
-                    opening=(datetime.now(timezone.utc)-timedelta(days=1)).isoformat()
+                    opened=datetime.now(timezone(timedelta(hours=7)))-timedelta(days=1)
+                    opening=opened.isoformat()
                     # The actual cash checkpoint form is exercised in the browser.
                     button('Xác nhận số dư')
                     fill('Số dư (VND)','500000')
-                    fill('Mốc số dư (có múi giờ)',opening)
+                    fill('Ngày',opened.strftime('%d/%m/%Y'))
+                    fill('Giờ',opened.strftime('%H:%M'))
                     response('PUT',f"/wallets/{cash['wallet_id']}/opening-balance",lambda:button('Xác nhận'))
-                    fill('API token SePay',DEMO_TOKEN)
-                    connected=response('PUT','/integrations/sepay',lambda:button('Kiểm tra và lưu kết nối'))
+                    button('Liên kết ngân hàng')
+                    button('Tôi đã liên kết trên SePay')
+                    fill('Mã kết nối SePay — API token',DEMO_TOKEN)
+                    connected=response('PUT','/integrations/sepay',lambda:button('Kiểm tra và tiếp tục'))
                     cid=connected['connection']['connection_id']
                     secret=connected['webhook_secret']
-                    assert page.get_by_label('API token SePay',exact=True).input_value()==''
-                    page.get_by_role('checkbox',name='MBBank · MBBank 111',exact=True).click(force=True)
-                    page.get_by_role('checkbox',name='VCB · VCB 222',exact=True).click(force=True)
+                    expect(page.get_by_label('Mã kết nối SePay — API token',exact=True)).to_have_count(0)
+                    press(page.get_by_role('checkbox',name=re.compile(r'MBBank · 111')))
+                    press(page.get_by_role('checkbox',name=re.compile(r'VCB · 222')))
                     selected=response('POST','/integrations/sepay/accounts',lambda:button('Theo dõi tài khoản đã chọn'))
                     for a in selected['connection']['accounts']:
                         r=http.put(f"/wallets/{a['wallet_id']}/opening-balance",json={'amount_vnd':1000000,'as_of':opening})
                         assert r.status_code==200,r.text
+                    expect(page.get_by_text('Xác nhận số dư',exact=True).first).to_be_attached()
+                    button('Thiết lập sau')
+                    button('Quản lý nâng cao')
+                    press(page.get_by_role('switch',name=re.compile('Webhook nâng cao')))
                     fill('Địa chỉ HTTPS tunnel','https://simulated.example.test')
                     response('POST','/integrations/sepay/webhook-url',lambda:button('Cập nhật địa chỉ webhook'))
                     at=(datetime.now(timezone.utc)-timedelta(minutes=1)).isoformat()
@@ -204,15 +218,15 @@ def main():
                     page.screenshot(path=args.output/'sepay-settings-1360.png',full_page=True)
                     response('POST','/transfers',lambda:button('Xác nhận'))
                     assert http.get('/stats').json()['totals']['expense_vnd']==0
-                    page.get_by_text('Thu chi',exact=True).first.click(force=True)
-                    page.get_by_role('button',name=re.compile('^Thao tác với ')).first.click(force=True)
+                    press(page.get_by_text('Thu chi',exact=True).first)
+                    press(page.get_by_role('button',name=re.compile('^Thao tác với ')).first)
                     expect(page.get_by_role('menuitem',name='Xóa',exact=True)).to_have_count(0)
                     expect(page.get_by_role('menuitem',name='Hủy liên kết chuyển nội bộ',exact=True)).to_be_attached()
-                    page.get_by_role('menuitem',name='Sửa',exact=True).click(force=True)
+                    press(page.get_by_role('menuitem',name='Sửa',exact=True))
                     locked_field('Số tiền (VND)')
-                    expect(page.get_by_role('button',name='Chọn ngày và giờ',exact=True)).to_be_disabled()
-                    button('Thời điểm nâng cao')
-                    locked_field('Thời điểm (ISO-8601)')
+                    expect(page.get_by_role('button',name='Chọn ngày',exact=True)).to_be_disabled()
+                    locked_field('Ngày')
+                    locked_field('Giờ')
                     fill('Ghi chú','Ghi chú ngân hàng sau tích hợp giao diện')
                     with page.expect_response(lambda r:r.request.method=='PATCH' and r.url.startswith(base+'/transactions/sepay-')) as edited:
                         button('Lưu')
@@ -226,12 +240,19 @@ def main():
                     assert http.delete('/transactions/'+transaction).status_code==409
                     assert '/transactions/import' not in http.get('/openapi.json').json()['paths']
                     page.set_viewport_size({'width':390,'height':844})
-                    page.get_by_role('tab',name='Ví & NH',exact=True).click(force=True)
+                    press(page.get_by_role('tab',name='Ví',exact=True))
                     expect(page.get_by_role('button',name='Tùy chọn tài khoản personal-demo',exact=True)).to_be_attached()
                     expect(page.get_by_role('button',name=re.compile(r'^Tùy chọn tài khoản U001'))).to_have_count(0)
                     theme('Sáng')
                     page.screenshot(path=args.output/'sepay-settings-390.png',full_page=True)
                     assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
+                    page.mouse.move(180, 300)
+                    page.mouse.wheel(0, -10000)
+                    page.wait_for_timeout(500)
+                    button('Ẩn quản lý nâng cao')
+                    page.mouse.wheel(0, 900)
+                    page.wait_for_timeout(500)
+                    page.get_by_role('button', name='Ngắt kết nối', exact=True).scroll_into_view_if_needed()
                     button('Ngắt kết nối')
                     confirmation = page.get_by_role('alertdialog')
                     expect(confirmation).to_be_visible()

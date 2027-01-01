@@ -1,7 +1,7 @@
 """Owner-isolated ML snapshots and atomic feedback, using existing schema v1."""
 
 import csv
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from io import StringIO
 import sqlite3
 
@@ -9,24 +9,22 @@ import pandas as pd
 
 from finance_ml.data.cleaning import CANONICAL_TX_COLUMNS, clean_transactions
 from finance_ml.inference.loader import LoadedBundle
-from finance_ml.inference.predictor import detect_anomalies, predict_next_7d
-from finance_ml.schema import AnomalyBatchResult, FeedbackRecord, ForecastResult, VN_TZ
+from finance_ml.inference.predictor import detect_anomalies
+from finance_ml.recurring import STEADY, bill_key, increase_over_bill, similar
+from finance_ml.schema import AnomalyBatchResult, FeedbackRecord, VN_TZ
 
 from .db import Database
 from .ml_models import FeedbackInput, transaction_fingerprint
-from .ml_runtime import validate_anomalies, validate_forecast
+from .ml_runtime import validate_anomalies
 from .models import Transaction
-from .repository import CurrentUser, public_user, transaction_record
+from .recurring import read_bills, read_payments
+from .repository import CurrentUser, transaction_record
 
 
 class MlError(Exception):
     def __init__(self, status: int, code: str, message: str):
         super().__init__(message)
         self.status, self.code, self.message = status, code, message
-
-
-class InvalidForecastDate(ValueError):
-    """The seven-day horizon cannot be represented."""
 
 
 def history_frame(conn: sqlite3.Connection, user_id: str,
@@ -52,35 +50,48 @@ def owned_record(conn: sqlite3.Connection, user_id: str, transaction_id: str) ->
     return Transaction.model_validate(transaction_record(row)).model_dump()
 
 
+def sort_alerts(result: AnomalyBatchResult, payments: dict, bills: list, answers: dict[str, bool]) -> AnomalyBatchResult:
+    """Separate what needs a look from monthly bills and from spending the owner already called normal."""
+    billed = {p.transaction_id for bill in bills if bill.recognized for p in bill.payments}
+    normal = [payments[tid] for tid, unusual in answers.items() if not unusual and tid in payments]
+    items = []
+    for item in result.items:
+        payment = payments.get(item.transaction_id)
+        if not item.is_anomaly or payment is None:
+            items.append(item)
+            continue
+        key = bill_key(payment.category, payment.content)
+        # Without any wording, only practically the same amount counts as the same kind of expense.
+        tolerance = STEADY if key.endswith("|") else 0.25
+        group, reasons = "review", item.reasons
+        if item.transaction_id in billed:
+            group = "recurring"
+        elif item.transaction_id not in answers and any(
+                bill_key(p.category, p.content) == key and similar(p.amount, payment.amount, tolerance) for p in normal):
+            group = "known"
+        else:
+            increase = increase_over_bill(payment, bills)
+            if increase is not None:
+                reasons = [f"Khoản hằng tháng này cao hơn lần trước {increase:.0%}", *reasons][:3]
+        items.append(item.model_copy(update={"review_group": group, "reasons": reasons}))
+    return result.model_copy(update={"items": items})
+
+
 class OwnedMl:
     def __init__(self, db: Database, owner: CurrentUser, bundle: LoadedBundle):
         self.db, self.owner, self.bundle = db, owner, bundle
-
-    def forecast(self, as_of: date) -> ForecastResult:
-        try:
-            start, end = as_of + timedelta(days=1), as_of + timedelta(days=7)
-        except OverflowError as exc:
-            raise InvalidForecastDate("Khoảng dự báo vượt miền ngày hỗ trợ.") from exc
-        with self.db.connect() as conn, conn:
-            conn.execute("BEGIN")
-            row = conn.execute("SELECT * FROM users WHERE user_id=?", (self.owner.user_id,)).fetchone()
-            if row is None:
-                raise MlError(404, "NOT_FOUND", "Không tìm thấy.")
-            window = public_user(row).tracking_window
-            if window is None or not window.start_date <= as_of <= window.end_date:
-                return ForecastResult(status="insufficient_data", user_id=self.owner.user_id, as_of_date=as_of,
-                    forecast_start_date=start, forecast_end_date=end, predicted_total_vnd=None,
-                    model_name="none", model_version=self.bundle.version, days_available=0,
-                    limitations_note="Chưa có lịch sử đầy đủ được xác nhận cho ngày dự báo đã chọn.")
-            frame = history_frame(conn, self.owner.user_id, (window.start_date, as_of))
-        return validate_forecast(predict_next_7d(frame, self.owner.user_id, as_of, self.bundle, window.start_date))
 
     def anomalies(self, targets: list[str] | None) -> tuple[AnomalyBatchResult, str | None]:
         with self.db.connect() as conn, conn:
             conn.execute("BEGIN")
             records = [owned_record(conn, self.owner.user_id, tid) for tid in targets] if targets else []
             frame = history_frame(conn, self.owner.user_id)
+            payments = {p.transaction_id: p for p in read_payments(conn, self.owner.user_id)}
+            bills = read_bills(conn, self.owner.user_id)
+            answers = {row["transaction_id"]: bool(row["is_confirmed_anomaly"]) for row in conn.execute(
+                "SELECT * FROM anomaly_feedback WHERE user_id=? ORDER BY created_at", (self.owner.user_id,))}
         result = validate_anomalies(detect_anomalies(frame, self.owner.user_id, self.bundle, targets))
+        result = sort_alerts(result, payments, bills, answers)
         fingerprint = None
         if targets is not None and len(targets) == 1 and result.status == "ok" and len(result.items) == 1:
             fingerprint = transaction_fingerprint(records[0])

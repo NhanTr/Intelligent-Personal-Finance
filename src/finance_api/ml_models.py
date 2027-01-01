@@ -3,25 +3,11 @@
 import hashlib
 import json
 from collections.abc import Mapping
-from datetime import date
-import re
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import Field
 
 from .models import StrictModel, canonical_timestamp
-
-
-class ForecastFilters(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    as_of_date: date | None = None
-
-    @field_validator("as_of_date", mode="before")
-    @classmethod
-    def calendar_date(cls, value: str) -> date:
-        if not isinstance(value, str) or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) is None:
-            raise ValueError("Use a YYYY-MM-DD date")
-        return date.fromisoformat(value)
 
 
 class FeedbackInput(StrictModel):

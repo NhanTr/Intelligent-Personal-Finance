@@ -14,27 +14,6 @@ from finance_ml.inference.loader import ModelBundleLoader
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class InvalidEstimator:
-    def __init__(self, output):
-        self.output = output
-
-    def predict(self, frame):
-        if self.output == 'raise':
-            raise ValueError('incompatible estimator')
-        return [self.output] * len(frame)
-
-
-@pytest.mark.parametrize('output', [float('nan'), float('inf'), -1.0, 'raise'])
-def test_unusable_forecast_estimator_degrades_at_startup(tmp_path, output):
-    loaded = ModelBundleLoader(ROOT / 'artifacts/models/active.json').load()
-    bundle = copy.copy(loaded.bundle)
-    bundle.forecast_estimator = InvalidEstimator(output)
-    joblib.dump(bundle, tmp_path / 'bundle.joblib')
-    actual = load_bundle(tmp_path)
-    assert actual.fallback_only and actual.version == 'fallback-baseline'
-    assert actual.bundle is None and actual.error_message
-
-
 def test_unusable_anomaly_model_degrades_at_startup(tmp_path):
     loaded = ModelBundleLoader(ROOT / 'artifacts/models/active.json').load()
     bundle = copy.copy(loaded.bundle)
@@ -60,9 +39,10 @@ def test_settings_model_pointer_from_environment(monkeypatch):
 def test_model_readiness_and_fallback_are_logged_without_http_surface(tmp_path, caplog):
     import logging
     with caplog.at_level(logging.INFO):
-        assert not load_bundle(ROOT / 'artifacts/models/active.json').fallback_only
+        active = load_bundle(ROOT / 'artifacts/models/active.json')
+        assert not active.fallback_only
         assert load_bundle(tmp_path / 'missing.json').fallback_only
-    assert 'version=v1.0.0 forecast=random_forest' in caplog.text
+    assert f'ML bundle ready: version={active.version}' in caplog.text
     assert 'ML baseline fallback' in caplog.text
 
 

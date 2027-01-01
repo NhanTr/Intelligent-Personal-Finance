@@ -19,12 +19,12 @@
     "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T38]",
     "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-zero]",
     "qa/e2e/test_flutter_regression.py::test_savings_boundaries[T39-negative]",
-    "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-T40-day-27]",
-    "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T40-day-28]",
-    "qa/e2e/test_flutter_regression.py::test_forecast_boundaries[T21-empty]",
+    "qa/e2e/test_flutter_regression.py::test_dashboard_manual_entry[390]",
+    "qa/e2e/test_flutter_regression.py::test_dashboard_manual_entry[1360]",
     "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[missing]",
     "qa/e2e/test_flutter_regression.py::test_T23_T40_model_fallback[corrupt]",
     "qa/e2e/test_flutter_regression.py::test_T24_T25_T27_T41_alert_details_and_feedback",
+    "qa/e2e/test_flutter_regression.py::test_spending_drivers_open_both_source_transactions",
     "qa/e2e/test_flutter_regression.py::test_T41_empty_alerts",
     "qa/e2e/test_flutter_regression.py::test_T26_T30_reject_stale_and_offline_feedback",
     "qa/e2e/test_flutter_regression.py::test_T28_missing_seed_csv",
@@ -33,6 +33,11 @@
     "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[1360-900]",
     "qa/e2e/test_flutter_regression.py::test_all_screens_and_theme_reload[390-844]",
     "qa/e2e/test_flutter_regression.py::test_cash_checkpoint_edit_delete_and_restart",
-    "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits"
+    "qa/e2e/test_google_browser.py::test_google_browser_redirect_restore_and_isolation",
+    "qa/e2e/test_google_browser.py::test_glass_onboarding_cash_skip_resume",
+    "qa/e2e/test_guided_bank_flow.py::test_guided_bank_setup_resume_refresh_sync_and_responsive",
+    "qa/e2e/test_ledger_categories.py::test_search_filter_classify_custom_category_and_rules",
+    "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits",
+    "qa/e2e/test_svm_classification.py::test_svm_preview_save_and_review"
   ]
 }

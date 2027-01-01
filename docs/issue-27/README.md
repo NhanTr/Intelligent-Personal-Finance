@@ -1,5 +1,7 @@
 # Bàn giao giao diện, kiểm thử và demo Flutter — D4-03 (#27)
 
+> Phần trình bày đã được thay bằng [hồ sơ bảo vệ](../issue-29/README.md). Slide và video ở đây quay bản cũ, cần làm lại.
+
 Bản review Sổ Mây dùng **Flutter Web → FastAPI → SQLite → model v1.0.0** tại commit tích hợp `5749bc37eaf4b35984e9c3384ffa95cfd8474cef` của PR #49. Tài khoản U001 dùng manifest `k1_synthetic_three_users` v1.0.0 với 1.191 giao dịch demo.
 
 - [Chương báo cáo UI và QA](chuong-ui-kiem-thu.md)

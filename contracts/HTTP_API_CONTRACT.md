@@ -9,15 +9,15 @@ K2/K3 tiếp theo; việc có đặc tả không có nghĩa các endpoint đã �
 
 ## 1. Phạm vi, căn cứ và điểm còn chờ
 
-Ứng dụng demo local dùng **Streamlit → FastAPI → SQLite**, backend tại
-`src/finance_api`; FastAPI gọi package `finance_ml` hiện có. Không bổ sung kết nối
-ngân hàng, thanh toán, OCR, chatbot, cloud hoặc quản lý nhiều ví.
+Ứng dụng hiện hành dùng **Flutter → FastAPI → SQLite**, backend tại
+`src/finance_api`; FastAPI gọi package `finance_ml` hiện có. Bản 0.3.0 bổ sung ví
+và đồng bộ ngân hàng qua SePay theo hướng dẫn đầu tài liệu. Các phần bàn giao
+0.2.0 bên dưới giữ để truy vết; không có chức năng khởi tạo thanh toán, OCR hoặc chatbot.
 
 | Chức năng | Bàn giao cần có | Chủ trì / phối hợp |
 |---|---|---|
 | F1 | Đăng nhập demo; CRUD/lọc và CSV, tách dữ liệu người dùng | Khoa / Duy |
 | F2 | Thu/chi/chênh lệch, danh mục, xu hướng và so sánh kỳ | Duy / API Khoa |
-| F3 | Tổng chi 7 ngày tới, baseline và trạng thái thiếu lịch sử | Nhân / Khoa, Duy |
 | F4 | Điểm bất thường, lý do và phản hồi đúng/sai | Nhân / Khoa, Duy |
 | F5 | Ba kịch bản tiết kiệm và thời gian đạt mục tiêu | Duy / dữ liệu Khoa |
 
@@ -37,7 +37,7 @@ issue mở đến khi đủ mục nghiệm thu. Không ghi nhận thay xác nh�
 ## 2. Quy ước HTTP và xác thực
 
 - Base URL local: `http://127.0.0.1:8000`, không thêm prefix ngầm. JSON UTF-8.
-  Streamlit gọi HTTP qua adapter thật; `MockApiClient` không phải HTTP client.
+  Flutter gọi HTTP qua `ApiRepository`; fixture trong widget test không phải HTTP client.
 - Ngoại trừ `GET /health` và `POST /auth/login`, tất cả endpoint yêu cầu
   `Authorization: Bearer <access_token>`. Không đặt token trong URL hoặc log.
 - Tài khoản demo chuẩn: `user_001`, `user_002`, `user_003`; mật khẩu demo `demo`.
@@ -67,7 +67,7 @@ issue mở đến khi đủ mục nghiệm thu. Không ghi nhận thay xác nh�
 - JSON request từ chối trường lạ, không ép boolean thành số tiền. Lỗi request là
   `422`; trùng khóa/tình trạng thay đổi là `409`. Không trả traceback ra client.
 - Giới hạn số dòng/dung lượng CSV trả `413 CSV_TOO_LARGE`; không có model để
-  xác nhận feedback trả `503 MODEL_UNAVAILABLE`. F3 fallback và F4
+  xác nhận feedback trả `503 MODEL_UNAVAILABLE`. F4 khi trả
   `model_unavailable` vẫn là kết quả nghiệp vụ `200` theo contract ML.
 
 Cấu trúc lỗi chung (trừ phản hồi CSV có bảng dòng lỗi riêng):
@@ -197,7 +197,6 @@ không được dùng thay ngày bắt đầu lịch sử đầy đủ.
 | `GET /stats` | Thu/chi/chênh lệch, danh mục, tuần, so sánh kỳ; 200. |
 | `GET /budget` | Giả định F5 đã lưu, hoặc null và status `not_configured`; 200. |
 | `PUT /budget` | Lưu đủ năm giá trị F5 không âm; 200; không biến giả định thành giao dịch thu chi. |
-| `GET /forecast` | `as_of_date` tùy chọn (mặc định hôm nay Việt Nam); trả nguyên `ForecastResult`, 200. |
 | `GET /anomalies` | Query lặp `transaction_id` tùy chọn để chọn giao dịch; trả nguyên `AnomalyBatchResult`, 200. |
 | `POST /anomalies/{transaction_id}/feedback` | Boolean xác nhận + model_version + transaction_fingerprint; trả `FeedbackRecord`, 200. |
 | `GET /feedback/export` | CSV 5 trường của người dùng hiện tại; 200, kể cả chỉ header nếu chưa có. |
@@ -238,7 +237,7 @@ tiền chi tùy chọn sau giảm làm tròn lên tới 1 VND. Tiết kiệm = t
 tùy chọn sau giảm. Đã đủ mục tiêu → 0 tháng; thiếu mục tiêu và tiết kiệm<=0 →
 chưa thể đạt; còn lại `ceil((mục tiêu−đã có)/tiết kiệm)`, không lãi suất.
 Ví dụ D1: mục tiêu 12 triệu, đã có 2 triệu, thu 8 triệu, thiết yếu 4 triệu,
-tùy chọn 3 triệu → 10/8/7 tháng. Dự báo F3 7 ngày hiển thị riêng.
+tùy chọn 3 triệu → 10/8/7 tháng.
 
 ## 5. CSV atomic và mapping D1
 
@@ -261,7 +260,7 @@ không ký hiệu tiền, không scientific notation. Header thứ tự tùy ý.
    Nhập lại file đã thành công sẽ từ chối toàn bộ do trùng, DB không nhân đôi.
 
 Mẫu giao dịch: [http_transactions_valid.csv](samples/http_transactions_valid.csv).
-Mẫu này không khai báo đủ lịch sử để dự báo và không tự mở tập test.
+Mẫu này không tự mở tập test.
 
 | CSV/UI nháp D1 | Mapping sang canonical trước upload/gọi HTTP |
 |---|---|
@@ -279,8 +278,8 @@ Không sửa CSV mẫu của Duy rồi gọi đó là dữ liệu thật; giữ 
 
 ## 6. Tích hợp ML, khoảng theo dõi và feedback
 
-Các mẫu `forecast_request.json`/`anomaly_request.json` hiện có là đầu vào Python
-ML của Nhân, có `user_id`/metadata do backend cung cấp; không gửi nguyên chúng
+Mẫu `anomaly_request.json` là đầu vào Python
+ML của Nhân, có `user_id`/metadata do backend cung cấp; không gửi nguyên mẫu này
 làm HTTP request. HTTP lấy owner và khoảng theo dõi từ DB/session theo OpenAPI.
 
 FastAPI nạp `ModelBundleLoader` một lần ở lifespan, giữ `LoadedBundle` trong app
@@ -292,33 +291,67 @@ canonical sang DataFrame, không đổi tiền hoặc timezone. F4 dùng lịch 
 đặc trưng trước giao dịch; chỉ lọc target IDs sau bước đó như predictor hiện có.
 ID được yêu cầu mà không thuộc user → 404, không cho biết owner thực.
 
-Forecast giữ nguyên các trường/mã `ForecastResult`: `ok`, `fallback_baseline`,
-`insufficient_data`, tổng VND trong [as_of+1,as_of+7]. Dưới 28 ngày phải null,
-không vẽ 0. Không thêm trường `generated_at` vào contract ML; HTTP `Date` là thời
-gian phản hồi, `as_of_date` là mốc dữ liệu. Anomaly giữ nguyên `AnomalyBatchResult`,
-`ok/model_unavailable`, ngưỡng, lý do và disclaimer; điểm không là xác suất gian lận.
+HTTP `Date` là thời gian phản hồi, `as_of_date` là mốc dữ liệu. F4 trả `AnomalyBatchResult`,
+trạng thái `ok/model_unavailable`, ngưỡng, lý do và lưu ý về giới hạn của điểm bất thường.
+
+**Cập nhật 0.19.0** — Gỡ dự báo tháng (F3) và cảnh báo rủi ro ngân hàng (F4.1).
+Các đường dẫn `/forecast/month`, `/risk-alerts` cùng các đường dẫn con và `/transactions/{transaction_id}/risk` trả 404.
+`GET /advice/today` bỏ trường `month`. `GET /learning` chỉ trả `sorting`, `alerts`, `bills`.
+`AnomalyItem` bỏ `risk_alert_id`. Khoản bất thường vẫn có thể được xem và phản hồi qua F4.
+Cập nhật Flutter cùng API. Lệnh `init-db` nâng SQLite lên phiên bản 12, sao lưu và giữ nguyên các bảng lịch sử,
+gỡ ba trigger tạo tác vụ cũ. DB mới không tạo bảng của hai tính năng đã gỡ.
+
+**Cập nhật 0.18.0** — F2.1 thêm `GET /stats/spending-drivers?as_of_date=YYYY-MM-DD`.
+Ngày tùy chọn được chặn ở ngày hiện tại của tài khoản theo giờ Việt Nam.
+Hai kỳ bắt đầu từ ngày 1 và có cùng số ngày. `comparison_ready=false` khi thiếu
+mốc theo dõi từ đầu tháng trước. Thống kê chỉ tính khoản chi ngoài chuyển nội bộ.
+`summary` và từng dòng `drivers` có tổng, số lần, trung bình, hai phần đóng góp tính
+bằng VND và điểm bất thường riêng. `daily_totals` là số tiền từng ngày, chưa cộng dồn.
+`drivers[].evidence` nhóm mã giao dịch theo dịch vụ nhận diện được hoặc `null`.
+Chỉ đối chiếu với dữ liệu `GET /transactions` cùng `revision` và cùng chủ sổ.
+API dùng phiên đăng nhập hiện tại và không lưu bộ đệm. Quy ước chi tiết nằm trong
+[hướng dẫn F2.1](../docs/SPENDING_DRIVERS.md).
+
+**Lịch sử của tài khoản cá nhân (0.8.0):** lịch sử bắt đầu từ khoảng đã xác nhận; nếu chưa có, từ ngày trọn vẹn đầu tiên
+sau số dư đầu kỳ muộn nhất của ví đang dùng. Không suy từ min/max giao dịch.
+
+**Cập nhật 0.9.0 — khoản định kỳ:** `GET /recurring` trả các khoản chi hằng tháng hệ thống tìm thấy trong
+sổ của chính người dùng, kèm ngày trả kế tiếp; `PUT /recurring/{transaction_id}` lưu câu trả lời "đúng" hoặc
+"không phải". `AnomalyItem` có thêm `review_group`: `review` (cần xem), `recurring` (thuộc khoản định kỳ),
+`known` (giống khoản người dùng đã đánh dấu bình thường). `is_anomaly`, điểm và ngưỡng vẫn là kết quả nguyên
+gốc của mô hình.
+
+**Cập nhật 0.9.0 — nhớ lần sửa trước:** danh mục được chọn theo thứ tự quy tắc của người dùng, lựa chọn đã xác
+nhận cho cùng nội dung (`source: memory`), rồi mô hình SVM. Ba lần gần nhất phải giống nhau thì hệ thống mới tự
+gán; khác nhau thì hỏi lại. Nội dung chỉ gần giống được đưa lên đầu gợi ý, không tự gán.
+
+**Cập nhật 0.11.0 — gợi ý:** `GET /advice/today` trả số còn được tiêu mỗi ngày = (ngân sách tháng − đã chi − khoản
+định kỳ chưa trả) / số ngày còn lại kể cả hôm nay, khoản đến hạn trong 7 ngày và số việc cần xem. Tháng mới ghi từ giữa
+chừng thì ngân sách tính theo tỷ lệ ngày. `GET /advice/savings` trả ba phương án chi linh hoạt (giữ nguyên, vừa sức, bằng tháng
+thấp nhất, không cắt quá một nửa) từ ba tháng gần nhất đã ghi đủ; dưới ba tháng trả `short_history`. Cả hai chỉ đọc, không tự đổi ngân sách.
+
+**Cập nhật 0.12.0 — hệ thống đã học gì:** `GET /learning` đếm theo tháng, chỉ từ dữ liệu của chính người dùng: số giao dịch
+được tự chọn danh mục và số lần bị sửa; cảnh báo được đánh giá là đáng xem; khoản định kỳ đã xác nhận hoặc loại. Giao dịch người dùng
+tự chọn danh mục cũng lưu gợi ý của hệ thống tại thời điểm đó để so sánh; danh mục đã chọn không đổi.
 
 **Không tự xác nhận ngày không giao dịch là ngày chi 0.** Khoảng lịch sử đầy đủ
 start/end phải được xác nhận trong metadata seed demo (từ manifest/profile window
-của Nhân), không suy từ min/max giao dịch hay ngày tạo tài khoản. Chỉ forecast khi
-as_of nằm trong khoảng đã xác nhận. Nếu không có khoảng, hoặc mốc ở ngoài khoảng,
-HTTP adapter trả `insufficient_data`, days_available=0 và lý do rõ ràng. Trong
-khoảng, truyền tracking_start_date cho predictor và chỉ dùng dữ liệu tới as_of.
+của Nhân), không suy từ min/max giao dịch hay ngày tạo tài khoản.
 `/auth/me` công khai metadata này cho chính user. Thêm giao dịch/import thông thường
 không tự kéo dài khoảng đầy đủ; quy trình xác nhận bổ sung phải có bàn giao riêng.
 
-### Manifest chung cho seed và demo F3
+### Manifest chung cho seed và demo
 
 Nguồn cố định là [k1_demo_manifest.json](../data/demo/k1_demo_manifest.json) và
 [k1_demo_transactions.csv](../data/demo/k1_demo_transactions.csv): synthetic
 `k1_synthetic_three_users` phiên bản `1.0.0`, ba tài khoản `user_001/002/003`,
-khoảng đầy đủ **01/01–21/08/2026**. Ngày gốc **21/08/2026**, dự báo **22–28/08**,
+khoảng đầy đủ **01/01–21/08/2026**. Ngày "hôm nay" của demo là **21/08/2026**,
 trước tập test bắt đầu **29/08/2026** theo metadata model v1.0.0. Snapshot chứa
 mọi giao dịch của ba user trong khoảng, gồm chuyển nội bộ; ngày chi 0 được xác
 nhận từ profile window của generator, không suy từ ngày giao dịch cuối.
 
 Manifest ghi generator/revision/hash, seed/config hash, SHA-256 CSV, số dòng tổng
-và mỗi user, timezone, khoảng đầy đủ và ngày dự báo. File UTF-8/LF được khóa bằng
+và mỗi user, timezone, khoảng đầy đủ và ngày tham chiếu. File UTF-8/LF được khóa bằng
 `.gitattributes`. Tái lập ra **thư mục mới chưa tồn tại**:
 
 ```powershell
@@ -349,12 +382,10 @@ có giá trị. Login và `/auth/me` trả:
 }
 ```
 
-User không seed demo có `demo_context=null`. UI lấy ngày từ metadata này và gửi
-`GET /forecast?as_of_date=2026-08-21` khi chạy demo; không hardcode một ngày khác.
-Không truyền ngày thì API vẫn dùng hôm nay Việt Nam, ngoài khoảng đầy đủ sẽ trả
-`insufficient_data`. Nhân review nguồn/manifest tại #10, Duy nối adapter tại #21.
-`frontend/ml_demo.py` được nhắc trong review chưa có trong nhánh PR #3 remote đã
-kiểm tra; việc sửa script local/adapter của Duy cần bàn giao tiếp, chưa coi đã tích hợp.
+User không seed demo có `demo_context=null`. Với tài khoản demo, máy chủ dùng `forecast_as_of_date`
+làm "hôm nay" cho thẻ gợi ý và khoản định kỳ; tài khoản khác dùng hôm nay Việt Nam. Nhân review nguồn/manifest tại #10, Duy nối adapter tại #21.
+Flutter tích hợp suy luận qua `mobile/lib/src/app_repository.dart`; xem các luồng
+hiện hành trong [hướng dẫn Flutter](../mobile/README.md).
 
 ### Snapshot và lưu feedback F4
 
@@ -430,7 +461,7 @@ manifest để tái lập ngày demo. Không ghi nhận các ca DB/API này đã
 | CRUD/lọc/owner | #8 | T01–T07, T13–T14; PATCH không đổi ID/owner |
 | Stats/ngân sách | #9 | T16–T20, T31, T37–T39; số liệu tính tay |
 | CSV atomic | #15 | T08–T10, T29, T32–T36; rollback và race trùng |
-| Forecast/anomaly/feedback | #16 | T21–T26, T30, T40–T41; 27/28 ngày, thiếu model |
+| Anomaly/feedback | #16 | T23–T26, T30, T40–T41, gồm trường hợp thiếu model |
 | Adapter HTTP/UI thật | #20, #12, #13, #21 | Thay mock có kiểm soát, lỗi mạng không giả thành dữ liệu thật |
 | Tích hợp/cài sạch/QA | #22, #23, #24, #26 | F1–F5, >=95% ca, 100% ca quan trọng, >=20 phép đo |
 

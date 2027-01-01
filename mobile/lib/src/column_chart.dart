@@ -20,6 +20,131 @@ class ChartGroup {
   final List<BigInt> values;
 }
 
+/// Computes a clean axis tick step and tick count covering [max].
+(BigInt, int) computeAxisScale(BigInt max) {
+  final four = BigInt.from(4);
+  final target = (max + four - BigInt.one) ~/ four;
+  final magnitude = BigInt.from(10).pow(target.toString().length - 1);
+  final step = [1, 2, 5, 10]
+      .map((factor) => magnitude * BigInt.from(factor))
+      .firstWhere((candidate) => candidate >= target);
+  return (step, ((max + step - BigInt.one) ~/ step).toInt());
+}
+
+/// Formats VND axis tick values using Vietnamese units (nghìn, triệu, tỷ).
+String formatAxisAmount(BigInt value) {
+  const units = [(1000000000, 'tỷ'), (1000000, 'triệu'), (1000, 'nghìn')];
+  for (final (unit, suffix) in units) {
+    final divisor = BigInt.from(unit);
+    if (value >= divisor) {
+      final whole = digitsVnd(value ~/ divisor);
+      final decimal = value.remainder(divisor) * BigInt.from(10) ~/ divisor;
+      return decimal == BigInt.zero
+          ? '$whole $suffix'
+          : '$whole,$decimal $suffix';
+    }
+  }
+  return value.toString();
+}
+
+/// Draws a soft dashed horizontal guide line across [width] at height [y].
+void drawDashedHorizontalLine(
+  Canvas canvas,
+  double y,
+  double width,
+  Paint paint, {
+  double dashWidth = 4,
+  double dashGap = 4,
+}) {
+  var x = 0.0;
+  while (x < width) {
+    final end = math.min(x + dashWidth, width);
+    canvas.drawLine(Offset(x, y), Offset(end, y), paint);
+    x += dashWidth + dashGap;
+  }
+}
+
+class ChartLegendPill extends StatelessWidget {
+  const ChartLegendPill({
+    required this.label,
+    required this.color,
+    this.dashed = false,
+    super.key,
+  });
+
+  final String label;
+  final Color color;
+  final bool dashed;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = SomayColor.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (dashed)
+            SizedBox(
+              width: 12,
+              height: 2,
+              child: CustomPaint(painter: _DashSwatch(color)),
+            )
+          else
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                color: palette.ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashSwatch extends CustomPainter {
+  const _DashSwatch(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    drawDashedHorizontalLine(
+      canvas,
+      size.height / 2,
+      size.width,
+      paint,
+      dashWidth: 4,
+      dashGap: 3,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DashSwatch oldDelegate) => oldDelegate.color != color;
+}
+
 class ColumnChart extends StatelessWidget {
   const ColumnChart({
     super.key,
@@ -32,7 +157,7 @@ class ColumnChart extends StatelessWidget {
   final List<ChartSeries> series;
   final String emptyMessage;
 
-  static const _height = 165.0;
+  static const _height = 172.0;
 
   @override
   Widget build(BuildContext context) {
@@ -41,14 +166,19 @@ class ColumnChart extends StatelessWidget {
         .fold(BigInt.zero, (max, value) => value > max ? value : max);
     if (maximum == BigInt.zero) return Text(emptyMessage);
 
-    final (step, tickCount) = _scale(maximum);
+    final (step, tickCount) = scale(maximum);
     final ceiling = (step * BigInt.from(tickCount)).toDouble();
     final labels = [
       for (var tick = 0; tick <= tickCount; tick++)
-        _tickLabel(step * BigInt.from(tick)),
+        tickLabel(step * BigInt.from(tick)),
     ];
     final palette = SomayColor.of(context);
-    final axisStyle = TextStyle(fontSize: 11, color: palette.muted, fontWeight: FontWeight.w500);
+    final axisStyle = TextStyle(
+      fontSize: 11,
+      color: palette.muted,
+      fontWeight: FontWeight.w500,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     final labelStyle = DefaultTextStyle.of(context).style.merge(axisStyle);
     final axisWidth = labels.fold<double>(0, (width, label) {
       final painter = TextPainter(
@@ -64,32 +194,22 @@ class ColumnChart extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
-          spacing: 14,
+          spacing: 8,
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text('VND', style: axisStyle),
             for (final item in series)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox.square(
-                    dimension: 10,
-                    child: ColoredBox(color: item.color),
-                  ),
-                  const SizedBox(width: 5),
-                  Text(item.label, style: axisStyle),
-                ],
-              ),
+              ChartLegendPill(label: item.label, color: item.color),
+            Text('VND', style: axisStyle),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ExcludeSemantics(
               child: SizedBox(
-                width: axisWidth.ceilToDouble() + 7,
+                width: axisWidth.ceilToDouble() + 8,
                 height: _height,
                 child: Stack(
                   clipBehavior: Clip.none,
@@ -98,7 +218,7 @@ class ColumnChart extends StatelessWidget {
                       Positioned(
                         top: _height * (1 - tick / tickCount) - 8,
                         left: 0,
-                        right: 7,
+                        right: 8,
                         child: Text(
                           labels[tick],
                           textAlign: TextAlign.end,
@@ -140,7 +260,12 @@ class ColumnChart extends StatelessWidget {
                           child: Text(
                             group.label,
                             textAlign: TextAlign.center,
-                            style: axisStyle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: axisStyle.copyWith(
+                              color: palette.ink,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                     ],
@@ -153,31 +278,9 @@ class ColumnChart extends StatelessWidget {
       ],
     );
   }
+  static (BigInt, int) scale(BigInt max) => computeAxisScale(max);
 
-  static (BigInt, int) _scale(BigInt max) {
-    final four = BigInt.from(4);
-    final target = (max + four - BigInt.one) ~/ four;
-    final magnitude = BigInt.from(10).pow(target.toString().length - 1);
-    final step = [1, 2, 5, 10]
-        .map((factor) => magnitude * BigInt.from(factor))
-        .firstWhere((candidate) => candidate >= target);
-    return (step, ((max + step - BigInt.one) ~/ step).toInt());
-  }
-
-  static String _tickLabel(BigInt value) {
-    const units = [(1000000000, 'tỷ'), (1000000, 'triệu'), (1000, 'nghìn')];
-    for (final (unit, suffix) in units) {
-      final divisor = BigInt.from(unit);
-      if (value >= divisor) {
-        final whole = digitsVnd(value ~/ divisor);
-        final decimal = value.remainder(divisor) * BigInt.from(10) ~/ divisor;
-        return decimal == BigInt.zero
-            ? '$whole $suffix'
-            : '$whole,$decimal $suffix';
-      }
-    }
-    return value.toString();
-  }
+  static String tickLabel(BigInt value) => formatAxisAmount(value);
 }
 
 class _Bars extends StatelessWidget {
@@ -196,10 +299,10 @@ class _Bars extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
-      const gap = 6.0;
+      const gap = 8.0;
       final width = math
-          .min(26.0, (bounds.maxWidth - gap * series.length) / series.length)
-          .clamp(0.0, 26.0)
+          .min(28.0, (bounds.maxWidth - gap * series.length) / series.length)
+          .clamp(0.0, 28.0)
           .toDouble();
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -251,7 +354,8 @@ class _Bar extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(3),
+                top: Radius.circular(8),
+                bottom: Radius.circular(3),
               ),
             ),
           ),
@@ -269,15 +373,23 @@ class _Grid extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
+    final dashed = Paint()
       ..color = color
       ..strokeWidth = 1;
+    final baseline = Paint()
+      ..color = color
+      ..strokeWidth = 1.2;
     for (var tick = 0; tick <= ticks; tick++) {
       final y = size.height * tick / ticks;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+      if (tick == ticks) {
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), baseline);
+      } else {
+        drawDashedHorizontalLine(canvas, y, size.width, dashed);
+      }
     }
   }
 
   @override
-  bool shouldRepaint(_Grid oldDelegate) => ticks != oldDelegate.ticks || color != oldDelegate.color;
+  bool shouldRepaint(_Grid oldDelegate) =>
+      ticks != oldDelegate.ticks || color != oldDelegate.color;
 }

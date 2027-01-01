@@ -1,6 +1,6 @@
 # Sổ Mây · Flutter tích hợp
 
-Flutter là giao diện chính của Sổ Mây. Cả bản web và Android dùng hợp đồng HTTP 0.3.0 của FastAPI. API kiểm tra phiên theo tài khoản, lưu dữ liệu vào SQLite và phục vụ model dự báo/cảnh báo. Biểu đồ cột thu/chi và ba kịch bản tiết kiệm giữ thiết kế hiện có.
+Flutter là giao diện chính của Sổ Mây. Cả bản web và Android dùng hợp đồng HTTP 0.19.0 của FastAPI. API kiểm tra phiên theo tài khoản, lưu dữ liệu vào SQLite và phục vụ mô hình phân loại và cảnh báo bất thường. Biểu đồ cột thu/chi và ba kịch bản tiết kiệm giữ thiết kế hiện có.
 
 Adapter Flutter tiếp nối API đăng nhập và giao dịch [#20](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/20), thống kê [#12](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/12), tiết kiệm [#13](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/13) và ML [#21](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/21). Tùy chọn phục vụ Web cùng origin và CI Flutter hỗ trợ bàn giao demo [#27](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/27) và hồi quy [#28](https://github.com/NhanTr/Intelligent-Personal-Finance/issues/28).
 
@@ -47,11 +47,11 @@ server để có `qa_a`, `qa_b` / `123456789123`, rồi bật **Tài khoản cá
 
 Bật API trên máy chạy Android Emulator và cài Flutter, Android SDK, JDK theo hướng dẫn SDK. Trong `mobile/`, chạy `flutter run -d <mã-emulator>`. Android debug dùng `http://10.0.2.2:8000` để truy cập máy chủ host. Có thể đặt địa chỉ riêng bằng `--dart-define=SOMAY_API_URL=https://<máy-chủ>`. Dùng HTTPS cho bản release.
 
-## Luồng F1–F5
+## Các luồng chính
 
 1. **Thu chi.** Nhập tay tiền mặt; ngân hàng đồng bộ tự động qua SePay. Chọn ngày và giờ (UTC+7), hoặc mở **Thời điểm nâng cao** để nhập ISO-8601 đầy đủ. Số tiền nguyên VND. Giao dịch ngân hàng chỉ cho sửa danh mục và ghi chú; đánh dấu chuyển nội bộ để loại khỏi thu chi.
 2. **Tổng quan.** Xem số dư tiền mặt, ngân hàng và tổng tiền, tách biệt với chênh lệch thu chi trong kỳ. Thiết lập kết nối và số dư tại **Ví & NH**, theo [hướng dẫn SePay](../docs/SEPAY.md).
-3. **Dự báo.** Dùng mốc từ phiên đăng nhập và kết quả API. U001 có mốc 21/08/2026 và dự báo cho 22–28/08. Giao diện hiển thị trạng thái thiếu dữ liệu hoặc dự báo cơ sở khi API trả về.
+3. **Giải thích chi tiêu.** Từ Tổng quan, xem chênh lệch theo danh mục và mở giao dịch gốc của hai kỳ để đối chiếu.
 4. **Cảnh báo.** Đọc điểm, ngưỡng, lý do, rồi chọn **Đúng** hoặc **Sai**. App kiểm tra phiên bản và dấu vân tay giao dịch với API trước khi lưu. Có thể sao chép CSV phản hồi từ bản đã lưu.
 5. **Tiết kiệm.** Nhập năm giả định và bấm **Lưu và so sánh kịch bản**. Ba kịch bản 0%, 10%, 20% giảm chi tùy chọn giữ quy tắc làm tròn VND nguyên và làm tròn lên số tháng. Mẫu 12/2/8/4/3 triệu VND cho 10, 8 và 7 tháng.
 
@@ -69,4 +69,4 @@ uv run --no-sync python -m playwright install chromium
 uv run --no-sync python scripts/ci/run_flutter_acceptance.py --output .cache/flutter-acceptance
 ```
 
-Thêm `--record` để quay video F1–F5. Bộ fixture trong `assets/demo/` phục vụ kiểm thử giao diện cô lập. Lượt chạy ứng dụng thông thường dùng backend. CI chạy bộ test Streamlit lưu trữ riêng trong job `legacy-frontend-tests`.
+Thêm `--record` để quay video F1–F5. Bộ fixture trong `assets/demo/` phục vụ kiểm thử giao diện cô lập. Lượt chạy ứng dụng thông thường dùng backend. CI chỉ chạy kiểm thử backend/ML và Flutter, cùng bộ E2E tích hợp.

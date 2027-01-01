@@ -1,0 +1,530 @@
+{
+  "stage": "final",
+  "fingerprint": "3b2e149ae46adf363fbf537711e752e4f160335dbf6e801fcccf01cf580f0a71",
+  "gate": {
+    "1_survey": {
+      "largest_block_error_percent": 2.0
+    },
+    "2_regions": {
+      "mean_share_error_points": 1.5,
+      "and": "smaller than using the national shares everywhere"
+    },
+    "2_health": {
+      "households_over_10_percent": [
+        4.5,
+        18.0
+      ],
+      "and": "more often in the poorest fifth than in the richest"
+    },
+    "3_rhythm": {
+      "auc_max": 0.8,
+      "and": "lower than the earlier generator"
+    },
+    "4_forecast": {
+      "sber": "trained on samples only, lower WAPE than the average and than the earlier generator",
+      "berka": "lower WAPE than the average and than the earlier generator"
+    }
+  },
+  "people": {
+    "sber": [
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "berka": [
+      8,
+      9
+    ],
+    "seed": 7301
+  },
+  "1_survey": {
+    "groups": {
+      "urban/quintile_1": {
+        "survey_total": 2038600,
+        "sample_total": 2038947,
+        "shares_percent": {
+          "food": 50.7,
+          "home": 10.8,
+          "travel_phone": 11.3,
+          "shopping": 9.0,
+          "health": 5.5,
+          "education": 7.3,
+          "entertainment": 0.9,
+          "other": 4.6
+        }
+      },
+      "urban/quintile_2": {
+        "survey_total": 2838200,
+        "sample_total": 2838419,
+        "shares_percent": {
+          "food": 48.9,
+          "home": 10.8,
+          "travel_phone": 11.1,
+          "shopping": 9.3,
+          "health": 4.6,
+          "education": 9.2,
+          "entertainment": 1.4,
+          "other": 4.7
+        }
+      },
+      "urban/quintile_3": {
+        "survey_total": 3390800,
+        "sample_total": 3390993,
+        "shares_percent": {
+          "food": 47.1,
+          "home": 11.1,
+          "travel_phone": 12.0,
+          "shopping": 9.1,
+          "health": 4.4,
+          "education": 9.9,
+          "entertainment": 1.9,
+          "other": 4.6
+        }
+      },
+      "urban/quintile_4": {
+        "survey_total": 4064000,
+        "sample_total": 4064189,
+        "shares_percent": {
+          "food": 45.1,
+          "home": 11.4,
+          "travel_phone": 13.3,
+          "shopping": 9.3,
+          "health": 4.3,
+          "education": 9.1,
+          "entertainment": 2.7,
+          "other": 4.7
+        }
+      },
+      "urban/quintile_5": {
+        "survey_total": 5629600,
+        "sample_total": 5629729,
+        "shares_percent": {
+          "food": 43.9,
+          "home": 11.6,
+          "travel_phone": 14.1,
+          "shopping": 9.5,
+          "health": 4.3,
+          "education": 8.7,
+          "entertainment": 3.2,
+          "other": 4.8
+        }
+      },
+      "rural/quintile_1": {
+        "survey_total": 1319100,
+        "sample_total": 1319545,
+        "shares_percent": {
+          "food": 52.7,
+          "home": 11.0,
+          "travel_phone": 11.6,
+          "shopping": 9.9,
+          "health": 5.8,
+          "education": 4.2,
+          "entertainment": 0.7,
+          "other": 4.2
+        }
+      },
+      "rural/quintile_2": {
+        "survey_total": 1861600,
+        "sample_total": 1861900,
+        "shares_percent": {
+          "food": 50.2,
+          "home": 10.0,
+          "travel_phone": 13.4,
+          "shopping": 10.1,
+          "health": 5.9,
+          "education": 5.3,
+          "entertainment": 0.9,
+          "other": 4.3
+        }
+      },
+      "rural/quintile_3": {
+        "survey_total": 2324700,
+        "sample_total": 2324983,
+        "shares_percent": {
+          "food": 48.6,
+          "home": 9.5,
+          "travel_phone": 14.2,
+          "shopping": 10.3,
+          "health": 5.6,
+          "education": 6.3,
+          "entertainment": 1.1,
+          "other": 4.5
+        }
+      },
+      "rural/quintile_4": {
+        "survey_total": 2668300,
+        "sample_total": 2668513,
+        "shares_percent": {
+          "food": 48.4,
+          "home": 9.6,
+          "travel_phone": 13.6,
+          "shopping": 10.7,
+          "health": 5.0,
+          "education": 6.8,
+          "entertainment": 1.4,
+          "other": 4.6
+        }
+      },
+      "rural/quintile_5": {
+        "survey_total": 3416100,
+        "sample_total": 3416300,
+        "shares_percent": {
+          "food": 45.9,
+          "home": 10.0,
+          "travel_phone": 15.0,
+          "shopping": 10.3,
+          "health": 4.7,
+          "education": 7.7,
+          "entertainment": 2.1,
+          "other": 4.4
+        }
+      }
+    },
+    "largest_error_percent": 0.13
+  },
+  "2_regions": {
+    "regions": {
+      "red_river_delta": {
+        "error_points": 0.88,
+        "national_shares_error_points": 0.97,
+        "survey": {
+          "food": 45.7,
+          "home": 10.4,
+          "travel_phone": 12.0,
+          "shopping": 10.3,
+          "health": 5.6,
+          "education": 9.3,
+          "entertainment": 2.9,
+          "other": 3.9
+        },
+        "sample": {
+          "food": 46.9,
+          "home": 10.5,
+          "travel_phone": 13.6,
+          "shopping": 9.8,
+          "health": 4.8,
+          "education": 7.9,
+          "entertainment": 2.0,
+          "other": 4.6
+        }
+      },
+      "northern_midlands": {
+        "error_points": 1.65,
+        "national_shares_error_points": 1.34,
+        "survey": {
+          "food": 46.9,
+          "home": 10.3,
+          "travel_phone": 17.8,
+          "shopping": 10.6,
+          "health": 4.7,
+          "education": 5.0,
+          "entertainment": 1.5,
+          "other": 3.2
+        },
+        "sample": {
+          "food": 49.3,
+          "home": 10.6,
+          "travel_phone": 12.3,
+          "shopping": 9.7,
+          "health": 5.1,
+          "education": 7.1,
+          "entertainment": 1.3,
+          "other": 4.5
+        }
+      },
+      "central_coast": {
+        "error_points": 0.61,
+        "national_shares_error_points": 0.79,
+        "survey": {
+          "food": 49.6,
+          "home": 9.7,
+          "travel_phone": 13.9,
+          "shopping": 9.6,
+          "health": 5.3,
+          "education": 6.9,
+          "entertainment": 1.0,
+          "other": 4.0
+        },
+        "sample": {
+          "food": 48.4,
+          "home": 10.5,
+          "travel_phone": 12.9,
+          "shopping": 9.8,
+          "health": 5.1,
+          "education": 7.4,
+          "entertainment": 1.5,
+          "other": 4.5
+        }
+      },
+      "central_highlands": {
+        "error_points": 1.14,
+        "national_shares_error_points": 1.26,
+        "survey": {
+          "food": 48.9,
+          "home": 6.3,
+          "travel_phone": 15.0,
+          "shopping": 11.2,
+          "health": 5.3,
+          "education": 7.2,
+          "entertainment": 1.5,
+          "other": 4.5
+        },
+        "sample": {
+          "food": 49.0,
+          "home": 10.6,
+          "travel_phone": 12.4,
+          "shopping": 9.7,
+          "health": 5.1,
+          "education": 7.2,
+          "entertainment": 1.4,
+          "other": 4.5
+        }
+      },
+      "south_east": {
+        "error_points": 1.14,
+        "national_shares_error_points": 0.94,
+        "survey": {
+          "food": 47.3,
+          "home": 12.6,
+          "travel_phone": 12.1,
+          "shopping": 8.9,
+          "health": 3.4,
+          "education": 9.0,
+          "entertainment": 1.8,
+          "other": 4.9
+        },
+        "sample": {
+          "food": 45.9,
+          "home": 10.6,
+          "travel_phone": 14.0,
+          "shopping": 9.9,
+          "health": 4.7,
+          "education": 8.2,
+          "entertainment": 2.2,
+          "other": 4.6
+        }
+      },
+      "mekong_delta": {
+        "error_points": 0.83,
+        "national_shares_error_points": 0.85,
+        "survey": {
+          "food": 48.1,
+          "home": 10.2,
+          "travel_phone": 13.2,
+          "shopping": 9.6,
+          "health": 5.4,
+          "education": 5.3,
+          "entertainment": 1.4,
+          "other": 6.8
+        },
+        "sample": {
+          "food": 48.9,
+          "home": 10.5,
+          "travel_phone": 12.5,
+          "shopping": 9.7,
+          "health": 5.1,
+          "education": 7.5,
+          "entertainment": 1.4,
+          "other": 4.5
+        }
+      }
+    },
+    "error_points": 1.042,
+    "national_shares_error_points": 1.025
+  },
+  "2_health": {
+    "sample": {
+      "all": 6.3,
+      "quintile_1": 9.4,
+      "quintile_2": 7.9,
+      "quintile_3": 6.6,
+      "quintile_4": 3.6,
+      "quintile_5": 3.9
+    },
+    "survey": {
+      "all": 9.0,
+      "quintile_1": 11.0,
+      "quintile_2": 10.0,
+      "quintile_3": 9.0,
+      "quintile_4": 8.0,
+      "quintile_5": 7.0
+    }
+  },
+  "3_rhythm": {
+    "people": 800,
+    "auc": 0.828,
+    "auc_earlier_generator": 0.991,
+    "medians_real_sample_earlier": {
+      "active_days": [
+        0.687,
+        0.676,
+        0.676
+      ],
+      "payments_per_day": [
+        1.181,
+        1.17,
+        1.376
+      ],
+      "weekly_payments_cv": [
+        0.406,
+        0.411,
+        0.317
+      ],
+      "weekly_spending_cv": [
+        0.796,
+        0.792,
+        0.561
+      ],
+      "spending_follows": [
+        0.017,
+        0.005,
+        -0.042
+      ],
+      "payments_follow": [
+        0.145,
+        0.164,
+        -0.039
+      ],
+      "largest_day": [
+        0.088,
+        0.096,
+        0.055
+      ],
+      "largest_9_days": [
+        0.379,
+        0.39,
+        0.302
+      ],
+      "median_to_mean_day": [
+        0.524,
+        0.532,
+        0.699
+      ],
+      "log_sd_day": [
+        1.177,
+        1.191,
+        0.853
+      ],
+      "longest_quiet": [
+        6.0,
+        5.0,
+        4.0
+      ],
+      "most_payments_in_a_day": [
+        5.0,
+        5.0,
+        4.0
+      ]
+    }
+  },
+  "4_forecast": {
+    "sber_early": {
+      "people": 800,
+      "average": 0.7928,
+      "sample": 0.6722,
+      "earlier": 0.6824,
+      "each_run": {
+        "sample": [
+          0.6736,
+          0.6702,
+          0.6732,
+          0.6756,
+          0.6684
+        ],
+        "earlier": [
+          0.6828,
+          0.6862,
+          0.6822,
+          0.679,
+          0.6819
+        ]
+      }
+    },
+    "sber_full": {
+      "people": 800,
+      "average": 0.7042,
+      "sample": 0.6337,
+      "earlier": 0.7044,
+      "each_run": {
+        "sample": [
+          0.6313,
+          0.6331,
+          0.64,
+          0.6329,
+          0.6314
+        ],
+        "earlier": [
+          0.6951,
+          0.7128,
+          0.7044,
+          0.6961,
+          0.7134
+        ]
+      }
+    },
+    "berka_early": {
+      "people": 795,
+      "average": 1.7084,
+      "sample": 1.5975,
+      "earlier": 1.7451,
+      "each_run": {
+        "sample": [
+          1.5532,
+          1.5206,
+          1.5207,
+          1.7709,
+          1.622
+        ],
+        "earlier": [
+          1.902,
+          1.6785,
+          1.8028,
+          1.7923,
+          1.5501
+        ]
+      }
+    },
+    "berka_full": {
+      "people": 799,
+      "average": 1.228,
+      "sample": 1.0747,
+      "earlier": 1.1619,
+      "each_run": {
+        "sample": [
+          1.1028,
+          1.0656,
+          1.021,
+          1.1506,
+          1.0333
+        ],
+        "earlier": [
+          1.2348,
+          1.0819,
+          1.2664,
+          1.1322,
+          1.0941
+        ]
+      }
+    }
+  },
+  "checks": {
+    "1_survey": true,
+    "2_regions_close": true,
+    "2_regions_better_than_national": false,
+    "2_health_level": true,
+    "2_health_poorest_over_richest": true,
+    "3_rhythm_auc": false,
+    "3_rhythm_better_than_earlier": true,
+    "4_sber_early_better_than_average": true,
+    "4_sber_early_better_than_earlier": true,
+    "4_sber_full_better_than_average": true,
+    "4_sber_full_better_than_earlier": true,
+    "4_berka_early_better_than_average": true,
+    "4_berka_early_better_than_earlier": true,
+    "4_berka_full_better_than_average": true,
+    "4_berka_full_better_than_earlier": true
+  }
+}

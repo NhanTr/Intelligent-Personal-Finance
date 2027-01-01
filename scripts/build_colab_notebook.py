@@ -62,15 +62,11 @@ def _create_colab_notebook() -> nbformat.NotebookNode:
             "    display(Image(filename=f'artifacts/synthetic/figures/{fig_name}'))"
         ),
         new_code_cell(
-            "# Cell 3: Huấn luyện mô hình F3 (Baseline, LinearRegression, RandomForestRegressor) & Đánh giá Validation + Rolling CV\n"
+            "# Cell 3: Huấn luyện Isolation Forest và đánh giá trên tập validation\n"
             "import json, subprocess, sys\n"
-            "from IPython.display import Image, display\n\n"
             "subprocess.check_call([sys.executable, 'scripts/train.py', '--dataset', 'synthetic', '--version', 'v1.0.0'])\n"
             "subprocess.check_call([sys.executable, 'scripts/evaluate.py', '--dataset', 'synthetic'])\n\n"
             "val_metrics = json.loads(Path('artifacts/synthetic/metrics/validation_metrics.json').read_text(encoding='utf-8'))\n"
-            "print('Selected F3 Model on Validation:', val_metrics['selected_forecast_model'])\n"
-            "display(pd.DataFrame(val_metrics['forecast_validation']).T[['mae_vnd', 'rmse_vnd', 'n_samples', 'improvement_vs_baseline_pct', 'meets_10pct_target']])\n"
-            "display(Image(filename='artifacts/synthetic/figures/forecast_val_comparison.png'))"
         ),
         new_code_cell(
             "# Cell 4: Kết quả F4 (Isolation Forest), Lý do cảnh báo tiếng Việt & Benchmark chèn bất thường mô phỏng\n"
@@ -98,9 +94,8 @@ def _create_colab_notebook() -> nbformat.NotebookNode:
         new_code_cell(
             "# Cell 6 (Demo): Kiểm tra trực tiếp 1 giao dịch cụ thể (giống luồng UI nhấp vào giao dịch -> FastAPI gọi detect_anomalies)\n"
             "import json\n"
-            "from datetime import date\n"
             "from finance_ml.inference.loader import ModelBundleLoader\n"
-            "from finance_ml.inference.predictor import detect_anomalies, predict_next_7d\n\n"
+            "from finance_ml.inference.predictor import detect_anomalies\n\n"
             "bundle = ModelBundleLoader(Path('artifacts/models/active.json')).load()\n"
             "tx_df = pd.read_csv('data/processed/synthetic/transactions.csv')\n\n"
             "# Thử thêm 1 giao dịch đột biến 9.5 triệu VND ở danh mục shopping cho user_001 để xem model chấm điểm & giải thích\n"
@@ -118,9 +113,6 @@ def _create_colab_notebook() -> nbformat.NotebookNode:
             "res_f4 = detect_anomalies(combined, user_id='user_001', bundle=bundle, target_transaction_ids=['demo_check_001'])\n"
             "print('=== KẾT QUẢ KIỂM TRA 1 GIAO DỊCH (F4) ===')\n"
             "print(json.dumps(res_f4.model_dump(mode='json'), indent=2, ensure_ascii=False))\n\n"
-            "res_f3 = predict_next_7d(tx_df, user_id='user_001', as_of_date=date(2026, 9, 15), bundle=bundle)\n"
-            "print('\\n=== KẾT QUẢ DỰ BÁO 7 NGÀY TỚI (F3) ===')\n"
-            "print(json.dumps(res_f3.model_dump(mode='json'), indent=2, ensure_ascii=False))"
         ),
     ]
 

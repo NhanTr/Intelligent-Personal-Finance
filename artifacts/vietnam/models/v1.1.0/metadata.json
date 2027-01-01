@@ -1,0 +1,33 @@
+{
+  "version": "v1.1.0",
+  "dataset_name": "vietnam",
+  "trained_at": "2027-01-01T13:47:17+07:00",
+  "sklearn_version": "1.9.1",
+  "anomaly_threshold": 0.07106948416508295,
+  "anomaly_validation_alert_rate": 0.05001305222425257,
+  "seed": 42,
+  "config_hash": "1968cd04cb6f343d",
+  "cutoffs": {
+    "train_start": "2026-01-01",
+    "train_end": "2026-06-29",
+    "val_start": "2026-06-30",
+    "val_end": "2026-08-28",
+    "test_start": "2026-08-29",
+    "test_end": "2026-10-27"
+  },
+  "anomaly_training_people": {
+    "train": {
+      "seed": 20270101,
+      "n_users": 300,
+      "n_days": 260,
+      "start": "2025-05-01"
+    },
+    "tune": {
+      "seed": 51207,
+      "n_users": 200,
+      "n_days": 260,
+      "start": "2025-07-01"
+    }
+  },
+  "anomaly_report": "docs/vietnam-population/alerts_report.json"
+}

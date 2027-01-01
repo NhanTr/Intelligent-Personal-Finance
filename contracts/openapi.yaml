@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.3.0
+  version: 0.19.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -9,6 +9,7 @@ servers:
   description: Local demo
 security:
 - bearerAuth: []
+- cookieAuth: []
 tags:
 - name: Health
 - name: Auth
@@ -32,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.3.0
+                contract_version: 0.19.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -112,6 +113,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /auth/logout:
     post:
       operationId: logout
@@ -125,6 +128,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /categories:
     get:
       operationId: listCategories
@@ -150,6 +155,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /transactions:
     get:
       operationId: listTransactions
@@ -182,75 +189,204 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: start_date
         in: query
         required: false
-        description: Inclusive Vietnam date.
         schema:
-          type: string
-          format: date
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Start Date
       - name: end_date
         in: query
         required: false
-        description: Inclusive Vietnam date; cannot precede start_date.
         schema:
-          type: string
-          format: date
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: End Date
       - name: type
         in: query
         required: false
-        description: Income or expense.
         schema:
-          type: string
-          enum:
-          - income
-          - expense
+          anyOf:
+          - enum:
+            - income
+            - expense
+            type: string
+          - type: 'null'
+          title: Type
       - name: category
         in: query
         required: false
-        description: Canonical category code.
         schema:
-          type: string
-          enum:
-          - food
-          - transport
-          - housing
-          - utilities
-          - shopping
-          - entertainment
-          - health
-          - education
-          - salary
-          - bonus
-          - transfer
-          - other
+          anyOf:
+          - enum:
+            - food
+            - transport
+            - housing
+            - utilities
+            - shopping
+            - entertainment
+            - health
+            - education
+            - salary
+            - bonus
+            - transfer
+            - other
+            type: string
+          - type: 'null'
+          title: Category
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Q
+      - name: wallet_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Wallet Id
+      - name: source
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - cash
+            - sepay
+            - legacy
+            type: string
+          - type: 'null'
+          title: Source
+      - name: kind
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - income
+            - expense
+            - transfer
+            type: string
+          - type: 'null'
+          title: Kind
+      - name: category_codes
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            enum:
+            - food
+            - transport
+            - housing
+            - utilities
+            - shopping
+            - entertainment
+            - health
+            - education
+            - salary
+            - bonus
+            - transfer
+            - other
+            type: string
+          maxItems: 30
+          title: Category Codes
+      - name: custom_category_ids
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          maxItems: 100
+          title: Custom Category Ids
+      - name: review_state
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - needs_review
+            - automatic
+            - manual
+            type: string
+          - type: 'null'
+          title: Review State
+      - name: min_amount
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 9007199254740991
+            minimum: 0
+          - type: 'null'
+          title: Min Amount
+      - name: max_amount
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 9007199254740991
+            minimum: 0
+          - type: 'null'
+          title: Max Amount
       - name: limit
         in: query
         required: false
-        description: Page size.
         schema:
           type: integer
-          minimum: 1
           maximum: 100
+          minimum: 1
           default: 50
+          title: Limit
       - name: offset
         in: query
         required: false
-        description: Rows to skip.
         schema:
           type: integer
           minimum: 0
           default: 0
+          title: Offset
       - name: cursor
         in: query
+        required: false
         schema:
-          type: string
+          anyOf:
+          - type: string
+            maxLength: 1000
+          - type: 'null'
+          title: Cursor
       - name: revision
         in: query
+        required: false
         schema:
-          type: string
-          pattern: ^[0-9]+$
+          anyOf:
+          - type: string
+            pattern: ^[0-9]+$
+          - type: 'null'
+          title: Revision
     post:
       operationId: createTransaction
       summary: Create a transaction owned by the session user
@@ -285,6 +421,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -339,6 +477,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
     patch:
       operationId: updateTransaction
       summary: Update mutable fields; scoring-field changes atomically invalidate
@@ -369,6 +509,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -393,6 +535,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /stats:
     get:
       operationId: getStats
@@ -458,6 +602,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: start_date
         in: query
@@ -473,6 +619,92 @@ paths:
         schema:
           type: string
           format: date
+  /advice/today:
+    get:
+      operationId: getTodayAdvice
+      summary: Còn được tiêu mỗi ngày, khoản sắp đến hạn và việc cần xem của chính người dùng
+      tags:
+      - ML
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodayAdvice'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /advice/savings:
+    get:
+      operationId: getSavingsAdvice
+      summary: Ba phương án tiết kiệm tính từ các tháng đã ghi đủ của chính người dùng
+      tags:
+      - ML
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavingsAdvice'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /stats/spending-drivers:
+    get:
+      tags:
+      - Statistics
+      summary: Explain Spending
+      operationId: getSpendingDrivers
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: as_of_date
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: As Of Date
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpendingDrivers'
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal Server Error
+        '401':
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
   /budget:
     get:
       operationId: getBudget
@@ -493,6 +725,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
     put:
       operationId: setBudget
       summary: Replace all five monthly savings assumptions
@@ -521,6 +755,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -533,88 +769,6 @@ paths:
               discretionary_expense_vnd: 3000000
               target_vnd: 12000000
               current_savings_vnd: 2000000
-  /forecast:
-    get:
-      operationId: getForecast
-      summary: Next-seven-day expense total from confirmed complete history
-      tags:
-      - ML
-      responses:
-        '200':
-          description: ML contract unchanged. Insufficient history is a 200 result
-            with a null prediction.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ForecastResult'
-              examples:
-                ok:
-                  value:
-                    status: ok
-                    user_id: user_001
-                    as_of_date: '2026-09-15'
-                    horizon_days: 7
-                    forecast_start_date: '2026-09-16'
-                    forecast_end_date: '2026-09-22'
-                    predicted_total_vnd: 845000.0
-                    unit: VND
-                    model_name: random_forest
-                    model_version: v1.0.0
-                    days_available: 258
-                    min_days_required: 28
-                    limitations_note: Dự báo 7 ngày tới dựa trên hành vi lịch sử (đơn
-                      vị VND); không tự quy đổi thành dự báo tháng.
-                insufficient:
-                  value:
-                    status: insufficient_data
-                    user_id: user_short_001
-                    as_of_date: '2026-01-14'
-                    horizon_days: 7
-                    forecast_start_date: '2026-01-15'
-                    forecast_end_date: '2026-01-21'
-                    predicted_total_vnd: null
-                    unit: VND
-                    model_name: none
-                    model_version: v1.0.0
-                    days_available: 14
-                    min_days_required: 28
-                    limitations_note: 'Chưa đủ lịch sử giao dịch để dự báo: hiện có
-                      14 ngày, cần tối thiểu 28 ngày.'
-                fallback:
-                  value:
-                    status: fallback_baseline
-                    user_id: user_001
-                    as_of_date: '2026-09-15'
-                    horizon_days: 7
-                    forecast_start_date: '2026-09-16'
-                    forecast_end_date: '2026-09-22'
-                    predicted_total_vnd: 845000.0
-                    unit: VND
-                    model_name: baseline_last_7d
-                    model_version: fallback-baseline
-                    days_available: 258
-                    min_days_required: 28
-                    limitations_note: Using the last-seven-day baseline because the
-                      model is unavailable.
-        '401':
-          $ref: '#/components/responses/Error401'
-        '422':
-          $ref: '#/components/responses/Error422'
-        '500':
-          $ref: '#/components/responses/Error500'
-      parameters:
-      - name: as_of_date
-        in: query
-        required: false
-        description: Defaults to today's Vietnam date; must fall in the user's confirmed
-          history to predict.
-        schema:
-          type: string
-          format: date
-      description: Demo UI reads forecast_as_of_date from the authenticated user demo_context
-        and passes it explicitly. If omitted, the Vietnam current date still applies;
-        dates outside confirmed history return insufficient_data. Response examples
-        illustrate the ML shape, not measured results of the demo snapshot.
   /anomalies:
     get:
       operationId: getAnomalies
@@ -650,8 +804,8 @@ paths:
                       threshold: 0.04215
                       is_anomaly: true
                       reasons:
-                      - Số tiền gấp 6.8 lần mức chi tiêu trung vị lịch sử của bạn
-                      - Cao gấp 5.2 lần mức thường chi cho danh mục 'shopping'
+                      - Gấp 6,8 lần một khoản chi thông thường của bạn
+                      - Gấp 5,2 lần mức bạn thường chi cho danh mục 'shopping'
                     - transaction_id: syn_user_001_00413
                       timestamp: '2026-09-15T12:15:00+07:00'
                       amount_vnd: 55000.0
@@ -694,8 +848,8 @@ paths:
                       threshold: 0.04215
                       is_anomaly: true
                       reasons:
-                      - Số tiền gấp 6.8 lần mức chi tiêu trung vị lịch sử của bạn
-                      - Cao gấp 5.2 lần mức thường chi cho danh mục 'shopping'
+                      - Gấp 6,8 lần một khoản chi thông thường của bạn
+                      - Gấp 5,2 lần mức bạn thường chi cho danh mục 'shopping'
           headers:
             Transaction-Fingerprint:
               description: Only present for status=ok with exactly one requested and
@@ -713,6 +867,8 @@ paths:
           $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       parameters:
       - name: transaction_id
         in: query
@@ -771,6 +927,8 @@ paths:
           $ref: '#/components/responses/Error503'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
       requestBody:
         required: true
         content:
@@ -787,6 +945,85 @@ paths:
         feedback. STALE_TRANSACTION takes precedence over NOT_AN_ALERT when the record
         changed. A mismatch writes nothing. Keep the five-field FeedbackRecord/export
         schema unchanged.
+  /learning:
+    get:
+      operationId: getLearningReport
+      summary: Kết quả phân loại, cảnh báo và nhận diện khoản định kỳ, tính từ phản hồi của chính người dùng
+      tags:
+      - ML
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReport'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /recurring:
+    get:
+      operationId: listRecurringBills
+      summary: Monthly bills found in the ledger, with the next due date
+      tags:
+      - ML
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringResult'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /recurring/{transaction_id}:
+    put:
+      operationId: decideRecurringBill
+      summary: Confirm or dismiss the bill that contains this payment
+      tags:
+      - ML
+      parameters:
+      - name: transaction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurringDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringResult'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '404':
+          $ref: '#/components/responses/Error404'
   /feedback/export:
     get:
       operationId: exportFeedback
@@ -814,6 +1051,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '500':
           $ref: '#/components/responses/Error500'
+        '403':
+          $ref: '#/components/responses/Error403'
   /wallets:
     get:
       summary: List Wallets
@@ -863,8 +1102,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     post:
       summary: Create Wallet
       operationId: createCashWallet
@@ -919,14 +1161,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /wallets/{wallet_id}/opening-balance:
     put:
       summary: Opening Balance
       operationId: setOpeningBalance
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: wallet_id
         in: path
@@ -985,12 +1231,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
   /wallets/{wallet_id}/checkpoints:
     get:
       summary: Checkpoints
       operationId: listBalanceCheckpoints
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: wallet_id
         in: path
@@ -1042,6 +1291,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
   /balances:
     get:
       summary: Balances
@@ -1091,8 +1342,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay:
     get:
       summary: Connection
@@ -1142,8 +1396,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     put:
       summary: Save Connection
       operationId: saveSepayConnection
@@ -1198,8 +1455,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     delete:
       summary: Disconnect
       operationId: disconnectSepay
@@ -1244,8 +1504,65 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
+  /integrations/sepay/refresh-accounts:
+    post:
+      summary: Refresh connected accounts using the stored SePay token
+      operationId: refreshSepayAccounts
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionResult'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: Bad Gateway
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/accounts:
     post:
       summary: Select Accounts
@@ -1301,8 +1618,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/sync:
     post:
       summary: Sync
@@ -1352,8 +1672,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/rotate-secret:
     post:
       summary: Rotate
@@ -1403,8 +1726,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /integrations/sepay/webhook-url:
     post:
       summary: Public Url
@@ -1460,8 +1786,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /webhooks/sepay/{connection_id}:
     post:
       summary: Receive
@@ -1540,8 +1869,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
     post:
       summary: Create Rule
       operationId: createCategoryRule
@@ -1595,14 +1927,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /category-rules/{rule_id}:
     delete:
       summary: Delete Rule
       operationId: deleteCategoryRule
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: rule_id
         in: path
@@ -1651,6 +1987,81 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
+    patch:
+      summary: Update Rule
+      operationId: updateCategoryRule
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rule Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRuleInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad Gateway
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /transfers/suggestions:
     get:
       summary: Suggestions
@@ -1700,8 +2111,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /transfers:
     post:
       summary: Link
@@ -1757,14 +2171,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
   /transfers/{transfer_id}:
     delete:
       summary: Unlink
       operationId: unlinkTransfer
       security:
       - bearerAuth: []
+      - cookieAuth: []
       parameters:
       - name: transfer_id
         in: path
@@ -1813,6 +2231,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+        '403':
+          $ref: '#/components/responses/Error403'
   /tracking-window:
     put:
       summary: Tracking
@@ -1867,14 +2287,589 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
       security:
       - bearerAuth: []
+      - cookieAuth: []
+  /auth/config:
+    get:
+      summary: Config
+      operationId: getAuthConfig
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+  /auth/web/login:
+    post:
+      summary: Web Login
+      operationId: webLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security: []
+  /auth/session:
+    get:
+      summary: Session
+      operationId: getWebSession
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /auth/google/start:
+    get:
+      summary: Start
+      operationId: startGoogleLogin
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+  /auth/google/link:
+    post:
+      summary: Link
+      operationId: linkGoogleIdentity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordConfirmation'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /auth/google/callback:
+    get:
+      summary: Callback
+      operationId: completeGoogleLogin
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+  /onboarding:
+    get:
+      summary: Get
+      operationId: getOnboarding
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingStatus'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+    put:
+      summary: Put
+      operationId: saveOnboarding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingInput'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingStatus'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /custom-categories:
+    get:
+      tags:
+      - Categories
+      summary: Listing
+      operationId: listCustomCategories
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+    post:
+      tags:
+      - Categories
+      summary: Create
+      operationId: createCustomCategory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomCategoryInput'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /custom-categories/{category_id}:
+    patch:
+      tags:
+      - Categories
+      summary: Update
+      operationId: updateCustomCategory
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: category_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Category Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomCategoryPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /classification/preview:
+    post:
+      tags:
+      - Classification
+      summary: Preview
+      operationId: preview_classification_preview_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassificationPreview'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassificationResult'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+  /transactions/{transaction_id}/classification:
+    get:
+      tags:
+      - Classification
+      summary: Transaction Prediction
+      operationId: transaction_prediction_transactions__transaction_id__classification_get
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: transaction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassificationResult'
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal Server Error
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Transaction unavailable or changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Transaction unavailable or changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /classification/feedback/export:
+    get:
+      tags:
+      - Classification
+      summary: Export
+      operationId: export_classification_feedback_export_get
+      responses:
+        '200':
+          description: Explicitly confirmed labels
+          content:
+            text/csv:
+              schema:
+                type: string
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: opaque session token
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: somay_session
   schemas:
     TrackingWindow:
       type: object
@@ -1904,7 +2899,7 @@ components:
           - type: 'null'
         demo_context:
           description: Verified seed metadata; null for users without a demo seed.
-            UI passes this origin explicitly to GET /forecast.
+            Its forecast_as_of_date is "today" for that demo account.
           anyOf:
           - $ref: '#/components/schemas/DemoContext'
           - type: 'null'
@@ -1976,21 +2971,23 @@ components:
           title: Amount Vnd
           type: integer
         category:
-          enum:
-          - food
-          - transport
-          - housing
-          - utilities
-          - shopping
-          - entertainment
-          - health
-          - education
-          - salary
-          - bonus
-          - transfer
-          - other
+          anyOf:
+          - type: string
+            enum:
+            - food
+            - transport
+            - housing
+            - utilities
+            - shopping
+            - entertainment
+            - health
+            - education
+            - salary
+            - bonus
+            - transfer
+            - other
+          - type: 'null'
           title: Category
-          type: string
         is_internal_transfer:
           title: Is Internal Transfer
           type: boolean
@@ -2010,12 +3007,26 @@ components:
           - type: 'null'
           default: null
           title: Wallet Id
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
+        classification_mode:
+          type: string
+          enum:
+          - manual
+          - auto
+          title: Classification Mode
+          default: manual
       required:
       - transaction_id
       - timestamp
       - type
       - amount_vnd
-      - category
       - is_internal_transfer
       allOf:
       - if:
@@ -2038,6 +3049,40 @@ components:
           properties:
             is_internal_transfer:
               const: true
+      - if:
+          properties:
+            classification_mode:
+              const: auto
+          required:
+          - classification_mode
+        then:
+          properties:
+            category:
+              type: 'null'
+            is_internal_transfer:
+              const: false
+            custom_category_id:
+              type: 'null'
+        else:
+          required:
+          - category
+          properties:
+            category: &id001
+              type: string
+              enum:
+              - food
+              - transport
+              - housing
+              - utilities
+              - shopping
+              - entertainment
+              - health
+              - education
+              - salary
+              - bonus
+              - transfer
+              - other
+              title: Category
     Transaction:
       type: object
       additionalProperties: false
@@ -2064,22 +3109,7 @@ components:
           minimum: 1
           title: Amount Vnd
           type: integer
-        category:
-          enum:
-          - food
-          - transport
-          - housing
-          - utilities
-          - shopping
-          - entertainment
-          - health
-          - education
-          - salary
-          - bonus
-          - transfer
-          - other
-          title: Category
-          type: string
+        category: *id001
         is_internal_transfer:
           title: Is Internal Transfer
           type: boolean
@@ -2125,13 +3155,15 @@ components:
           default: null
           title: Provider Content
         classification_source:
-          default: manual
+          type: string
           enum:
           - manual
           - rule
+          - memory
           - default
+          - svm
           title: Classification Source
-          type: string
+          default: manual
         needs_review:
           default: false
           title: Needs Review
@@ -2142,6 +3174,34 @@ components:
           - type: 'null'
           default: null
           title: Transfer Id
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
+        custom_category_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Name
+        custom_category_icon:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Icon
+        custom_category_color:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Color
+        classification_model_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Classification Model Version
       required:
       - transaction_id
       - timestamp
@@ -2206,6 +3266,7 @@ components:
           - bonus
           - transfer
           - other
+          title: Category
         is_internal_transfer:
           type: boolean
         note:
@@ -2214,10 +3275,40 @@ components:
           - 'null'
           maxLength: 2000
           default: null
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
+        classification_fingerprint:
+          anyOf:
+          - type: string
+            pattern: ^[0-9a-f]{64}$
+          - type: 'null'
+          title: Classification Fingerprint
       required: []
       minProperties: 1
       description: Validate the complete transaction after applying this patch, including
         the transfer invariant.
+      allOf:
+      - anyOf:
+        - required:
+          - timestamp
+        - required:
+          - type
+        - required:
+          - amount_vnd
+        - required:
+          - category
+        - required:
+          - is_internal_transfer
+        - required:
+          - note
+        - required:
+          - custom_category_id
     TransactionPage:
       type: object
       additionalProperties: false
@@ -2250,6 +3341,8 @@ components:
           - type: 'null'
           default: null
           title: Next Cursor
+        summary:
+          $ref: '#/components/schemas/TransactionTotals'
       required:
       - items
       - total
@@ -2483,6 +3576,246 @@ components:
       - change_percent
       - status
       - categories
+    SpendingDrivers:
+      properties:
+        as_of_date:
+          type: string
+          format: date
+          title: As Of Date
+        current_period:
+          $ref: '#/components/schemas/Period'
+        previous_period:
+          $ref: '#/components/schemas/Period'
+        comparison_ready:
+          type: boolean
+          title: Comparison Ready
+        summary:
+          $ref: '#/components/schemas/SpendingChange'
+        daily_totals:
+          $ref: '#/components/schemas/DailySpending'
+        drivers:
+          items:
+            $ref: '#/components/schemas/CategoryDriver'
+          type: array
+          title: Drivers
+        revision:
+          type: string
+          title: Revision
+      additionalProperties: false
+      type: object
+      required:
+      - as_of_date
+      - current_period
+      - previous_period
+      - comparison_ready
+      - summary
+      - daily_totals
+      - drivers
+      - revision
+      title: SpendingDrivers
+    CategoryDriver:
+      properties:
+        previous_vnd:
+          type: integer
+          title: Previous Vnd
+        current_vnd:
+          type: integer
+          title: Current Vnd
+        delta_vnd:
+          type: integer
+          title: Delta Vnd
+        change_percent:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Change Percent
+        previous_count:
+          type: integer
+          title: Previous Count
+        current_count:
+          type: integer
+          title: Current Count
+        previous_average_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Previous Average Vnd
+        current_average_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Current Average Vnd
+        frequency_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Frequency Vnd
+        average_effect_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Average Effect Vnd
+        pending_count:
+          type: integer
+          title: Pending Count
+        anomaly:
+          $ref: '#/components/schemas/SpendingSignal'
+        category:
+          type: string
+          title: Category
+        evidence:
+          items:
+            $ref: '#/components/schemas/SpendingEvidence'
+          type: array
+          title: Evidence
+      additionalProperties: false
+      type: object
+      required:
+      - previous_vnd
+      - current_vnd
+      - delta_vnd
+      - change_percent
+      - previous_count
+      - current_count
+      - previous_average_vnd
+      - current_average_vnd
+      - frequency_vnd
+      - average_effect_vnd
+      - pending_count
+      - anomaly
+      - category
+      - evidence
+      title: CategoryDriver
+    SpendingChange:
+      properties:
+        previous_vnd:
+          type: integer
+          title: Previous Vnd
+        current_vnd:
+          type: integer
+          title: Current Vnd
+        delta_vnd:
+          type: integer
+          title: Delta Vnd
+        change_percent:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Change Percent
+        previous_count:
+          type: integer
+          title: Previous Count
+        current_count:
+          type: integer
+          title: Current Count
+        previous_average_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Previous Average Vnd
+        current_average_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Current Average Vnd
+        frequency_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Frequency Vnd
+        average_effect_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Average Effect Vnd
+        pending_count:
+          type: integer
+          title: Pending Count
+        anomaly:
+          $ref: '#/components/schemas/SpendingSignal'
+      additionalProperties: false
+      type: object
+      required:
+      - previous_vnd
+      - current_vnd
+      - delta_vnd
+      - change_percent
+      - previous_count
+      - current_count
+      - previous_average_vnd
+      - current_average_vnd
+      - frequency_vnd
+      - average_effect_vnd
+      - pending_count
+      - anomaly
+      title: SpendingChange
+    DailySpending:
+      properties:
+        previous:
+          items:
+            type: integer
+          type: array
+          title: Previous
+        current:
+          items:
+            type: integer
+          type: array
+          title: Current
+      additionalProperties: false
+      type: object
+      required:
+      - previous
+      - current
+      title: DailySpending
+    SpendingSignal:
+      properties:
+        level:
+          type: string
+          enum:
+          - insufficient
+          - normal
+          - elevated
+          - unusual
+          title: Level
+        history_count:
+          type: integer
+          title: History Count
+        z_score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Z Score
+      additionalProperties: false
+      type: object
+      required:
+      - level
+      - history_count
+      - z_score
+      title: SpendingSignal
+    SpendingEvidence:
+      properties:
+        service:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Service
+        previous_ids:
+          items:
+            type: string
+          type: array
+          title: Previous Ids
+        current_ids:
+          items:
+            type: string
+          type: array
+          title: Current Ids
+      additionalProperties: false
+      type: object
+      required:
+      - service
+      - previous_ids
+      - current_ids
+      title: SpendingEvidence
     StatsResult:
       type: object
       additionalProperties: false
@@ -2626,117 +3959,493 @@ components:
       - model_version
       - transaction_fingerprint
     Health:
-      type: object
       additionalProperties: false
       properties:
         status:
-          type: string
           const: ok
-        contract_version:
-          type: string
-          const: 0.3.0
-          default: 0.3.0
-      required:
-      - status
-      - contract_version
-    ForecastResult:
-      properties:
-        status:
-          enum:
-          - ok
-          - insufficient_data
-          - fallback_baseline
+          default: ok
           title: Status
           type: string
-        user_id:
-          title: User Id
+        contract_version:
           type: string
+          const: 0.19.0
+          title: Contract Version
+          default: 0.19.0
+      title: Health
+      type: object
+      required: []
+    RecurringBill:
+      properties:
+        transaction_id:
+          type: string
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+          description: Latest payment; use it to confirm or dismiss the bill.
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        label:
+          type: string
+          title: Label
+        amount_vnd:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Amount Vnd
+        payments:
+          type: integer
+          minimum: 1.0
+          title: Payments
+        last_date:
+          type: string
+          format: date
+          title: Last Date
+        next_date:
+          type: string
+          format: date
+          title: Next Date
+        status:
+          type: string
+          enum:
+          - confirmed
+          - detected
+          - suggested
+          - dismissed
+          title: Status
+      additionalProperties: false
+      type: object
+      required:
+      - transaction_id
+      - category
+      - label
+      - amount_vnd
+      - payments
+      - last_date
+      - next_date
+      - status
+      title: RecurringBill
+    RecurringResult:
+      properties:
         as_of_date:
+          type: string
           format: date
           title: As Of Date
+        items:
+          items:
+            $ref: '#/components/schemas/RecurringBill'
+          type: array
+          title: Items
+      additionalProperties: false
+      type: object
+      required:
+      - as_of_date
+      - items
+      title: RecurringResult
+    RecurringDecision:
+      properties:
+        status:
           type: string
-        horizon_days:
-          default: 7
-          title: Horizon Days
-          type: integer
-        forecast_start_date:
-          format: date
-          title: Forecast Start Date
-          type: string
-        forecast_end_date:
-          format: date
-          title: Forecast End Date
-          type: string
-        predicted_total_vnd:
-          anyOf:
-          - type: number
-          - type: 'null'
-          default: null
-          title: Predicted Total Vnd
-        unit:
-          const: VND
-          default: VND
-          title: Unit
-          type: string
-        model_name:
-          title: Model Name
-          type: string
-        model_version:
-          title: Model Version
-          type: string
-        days_available:
-          minimum: 0
-          title: Days Available
-          type: integer
-        min_days_required:
-          default: 28
-          title: Min Days Required
-          type: integer
-        limitations_note:
-          title: Limitations Note
-          type: string
+          enum:
+          - confirmed
+          - dismissed
+          title: Status
+      additionalProperties: false
+      type: object
       required:
       - status
-      - user_id
-      - as_of_date
-      - forecast_start_date
-      - forecast_end_date
-      - model_name
-      - model_version
-      - days_available
-      - limitations_note
-      title: ForecastResult
+      title: RecurringDecision
+    SpendingRoom:
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - over
+          - not_configured
+          title: Status
+        days_left:
+          type: integer
+          minimum: 1.0
+          title: Days Left
+        budget_vnd:
+          type: integer
+          minimum: 0.0
+          title: Budget Vnd
+          default: 0
+        spent_vnd:
+          type: integer
+          minimum: 0.0
+          title: Spent Vnd
+          default: 0
+        bills_vnd:
+          type: integer
+          minimum: 0.0
+          title: Bills Vnd
+          default: 0
+        left_vnd:
+          type: integer
+          title: Left Vnd
+          default: 0
+        per_day_vnd:
+          type: integer
+          minimum: 0.0
+          title: Per Day Vnd
+          default: 0
+      additionalProperties: false
       type: object
+      required:
+      - status
+      - days_left
+      title: SpendingRoom
+      description: What is left of this month's budget after the bills that are still
+        to come.
+    UpcomingBill:
+      properties:
+        label:
+          type: string
+          title: Label
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        amount_vnd:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Amount Vnd
+        due_date:
+          type: string
+          format: date
+          title: Due Date
+      additionalProperties: false
+      type: object
+      required:
+      - label
+      - category
+      - amount_vnd
+      - due_date
+      title: UpcomingBill
+    TodayAdvice:
+      properties:
+        as_of_date:
+          type: string
+          format: date
+          title: As Of Date
+        room:
+          $ref: '#/components/schemas/SpendingRoom'
+        bills:
+          items:
+            $ref: '#/components/schemas/UpcomingBill'
+          type: array
+          title: Bills
+        uncategorized:
+          type: integer
+          minimum: 0.0
+          title: Uncategorized
+        alerts:
+          type: integer
+          minimum: 0.0
+          title: Alerts
+        bill_questions:
+          type: integer
+          minimum: 0.0
+          title: Bill Questions
+      additionalProperties: false
+      type: object
+      required:
+      - as_of_date
+      - room
+      - bills
+      - uncategorized
+      - alerts
+      - bill_questions
+      title: TodayAdvice
+    CategoryPlan:
+      properties:
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        usual_vnd:
+          type: integer
+          minimum: 0.0
+          title: Usual Vnd
+        planned_vnd:
+          type: integer
+          minimum: 0.0
+          title: Planned Vnd
+      additionalProperties: false
+      type: object
+      required:
+      - category
+      - usual_vnd
+      - planned_vnd
+      title: CategoryPlan
+    SavingsOption:
+      properties:
+        key:
+          type: string
+          enum:
+          - keep
+          - balanced
+          - thrifty
+          title: Key
+        essential_vnd:
+          type: integer
+          minimum: 0.0
+          title: Essential Vnd
+        optional_vnd:
+          type: integer
+          minimum: 0.0
+          title: Optional Vnd
+        categories:
+          items:
+            $ref: '#/components/schemas/CategoryPlan'
+          type: array
+          title: Categories
+      additionalProperties: false
+      type: object
+      required:
+      - key
+      - essential_vnd
+      - optional_vnd
+      - categories
+      title: SavingsOption
+    SavingsAdvice:
+      properties:
+        status:
+          type: string
+          enum:
+          - ready
+          - short_history
+          - no_income
+          title: Status
+        months_used:
+          type: integer
+          minimum: 0.0
+          title: Months Used
+        months_required:
+          type: integer
+          title: Months Required
+          default: 3
+        first_month:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: First Month
+        last_month:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Last Month
+        income_vnd:
+          type: integer
+          minimum: 0.0
+          title: Income Vnd
+          default: 0
+        options:
+          items:
+            $ref: '#/components/schemas/SavingsOption'
+          type: array
+          title: Options
+        recommended:
+          anyOf:
+          - type: string
+            enum:
+            - keep
+            - balanced
+            - thrifty
+          - type: 'null'
+          title: Recommended
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - months_used
+      title: SavingsAdvice
+    LearningReport:
+      properties:
+        sorting:
+          $ref: '#/components/schemas/SortingReport'
+        alerts:
+          items:
+            $ref: '#/components/schemas/AlertMonth'
+          type: array
+          title: Alerts
+        bills:
+          $ref: '#/components/schemas/BillAnswers'
+      additionalProperties: false
+      type: object
+      required:
+      - sorting
+      - alerts
+      - bills
+      title: LearningReport
+    SortingReport:
+      properties:
+        months:
+          items:
+            $ref: '#/components/schemas/SortingMonth'
+          type: array
+          title: Months
+        from_your_choices:
+          type: integer
+          minimum: 0.0
+          title: From Your Choices
+        choices_kept:
+          type: integer
+          minimum: 0.0
+          title: Choices Kept
+      additionalProperties: false
+      type: object
+      required:
+      - months
+      - from_your_choices
+      - choices_kept
+      title: SortingReport
+      description: '`automatic`: category chosen without asking. `corrected`: of those,
+        the owner picked another one.'
+    SortingMonth:
+      properties:
+        month:
+          type: string
+          format: date
+          title: Month
+        total:
+          type: integer
+          minimum: 1.0
+          title: Total
+        automatic:
+          type: integer
+          minimum: 0.0
+          title: Automatic
+        corrected:
+          type: integer
+          minimum: 0.0
+          title: Corrected
+      additionalProperties: false
+      type: object
+      required:
+      - month
+      - total
+      - automatic
+      - corrected
+      title: SortingMonth
+    AlertMonth:
+      properties:
+        month:
+          type: string
+          format: date
+          title: Month
+        answered:
+          type: integer
+          minimum: 1.0
+          title: Answered
+        useful:
+          type: integer
+          minimum: 0.0
+          title: Useful
+      additionalProperties: false
+      type: object
+      required:
+      - month
+      - answered
+      - useful
+      title: AlertMonth
+    BillAnswers:
+      properties:
+        confirmed:
+          type: integer
+          minimum: 0.0
+          title: Confirmed
+        rejected:
+          type: integer
+          minimum: 0.0
+          title: Rejected
+      additionalProperties: false
+      type: object
+      required:
+      - confirmed
+      - rejected
+      title: BillAnswers
     AnomalyItem:
       properties:
         transaction_id:
-          title: Transaction Id
           type: string
+          title: Transaction Id
         timestamp:
+          type: string
           format: date-time
           title: Timestamp
-          type: string
         amount_vnd:
+          type: number
           exclusiveMinimum: 0.0
           title: Amount Vnd
-          type: number
         category:
-          title: Category
           type: string
+          title: Category
         anomaly_score:
+          type: number
           title: Anomaly Score
-          type: number
         threshold:
-          title: Threshold
           type: number
+          title: Threshold
         is_anomaly:
-          title: Is Anomaly
           type: boolean
+          title: Is Anomaly
         reasons:
           items:
             type: string
-          title: Reasons
           type: array
+          title: Reasons
+        review_group:
+          type: string
+          enum:
+          - review
+          - recurring
+          - known
+          title: Review Group
+          default: review
+      type: object
       required:
       - transaction_id
       - timestamp
@@ -2746,7 +4455,6 @@ components:
       - threshold
       - is_anomaly
       title: AnomalyItem
-      type: object
     AnomalyBatchResult:
       properties:
         status:
@@ -2884,6 +4592,14 @@ components:
             - expense
           - type: 'null'
           title: Type
+        custom_category_id:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          - type: 'null'
+          title: Custom Category Id
       additionalProperties: false
       type: object
       required:
@@ -3076,29 +4792,60 @@ components:
       - complete
       title: Balances
     BankAccount:
+      additionalProperties: false
       properties:
-        id:
-          type: string
-          title: Id
-        name:
-          type: string
-          title: Name
-        bank_code:
-          type: string
-          title: Bank Code
-        account_number:
-          type: string
-          title: Account Number
-        selected:
+        needs_opening_balance:
+          default: false
+          title: Needs Opening Balance
           type: boolean
+        provider_metadata:
+          additionalProperties: true
+          title: Provider Metadata
+          type: object
+        last_attempt_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Last Attempt At
+        last_success_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Last Success At
+        last_transaction_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Last Transaction At
+        sync_error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Sync Error
+        id:
+          title: Id
+          type: string
+        name:
+          title: Name
+          type: string
+        bank_code:
+          title: Bank Code
+          type: string
+        account_number:
+          title: Account Number
+          type: string
+        selected:
           title: Selected
+          type: boolean
         wallet_id:
           anyOf:
           - type: string
           - type: 'null'
           title: Wallet Id
-      additionalProperties: false
-      type: object
       required:
       - id
       - name
@@ -3107,6 +4854,7 @@ components:
       - selected
       - wallet_id
       title: BankAccount
+      type: object
     ConnectionResult:
       properties:
         connection:
@@ -3129,16 +4877,20 @@ components:
       - transfer_id
       title: LinkedTransfer
     QueuedSync:
+      additionalProperties: false
       properties:
+        request_id:
+          default: 0
+          title: Request Id
+          type: integer
         queued:
-          type: boolean
           const: true
           title: Queued
-      additionalProperties: false
-      type: object
+          type: boolean
       required:
       - queued
       title: QueuedSync
+      type: object
     RotatedSecret:
       properties:
         webhook_secret:
@@ -3172,22 +4924,39 @@ components:
       - connection
       title: SavedConnection
     SepayConnection:
+      additionalProperties: false
       properties:
+        setup_status:
+          default: select_accounts
+          title: Setup Status
+          type: string
+        sync_status:
+          default: idle
+          title: Sync Status
+          type: string
+        requested:
+          default: 0
+          title: Requested
+          type: integer
+        completed:
+          default: 0
+          title: Completed
+          type: integer
         connection_id:
-          type: string
           title: Connection Id
-        status:
           type: string
+        status:
           enum:
           - active
           - disconnected
           title: Status
-        environment:
           type: string
+        environment:
           enum:
           - live
           - sandbox
           title: Environment
+          type: string
         webhook_verified_at:
           anyOf:
           - type: string
@@ -3211,10 +4980,8 @@ components:
         accounts:
           items:
             $ref: '#/components/schemas/BankAccount'
-          type: array
           title: Accounts
-      additionalProperties: false
-      type: object
+          type: array
       required:
       - connection_id
       - status
@@ -3225,6 +4992,7 @@ components:
       - webhook_url
       - accounts
       title: SepayConnection
+      type: object
     TransferSuggestion:
       properties:
         outgoing_id:
@@ -3352,6 +5120,311 @@ components:
       required:
       - items
       title: WalletList
+    OnboardingInput:
+      properties:
+        tracking_mode:
+          anyOf:
+          - type: string
+            enum:
+            - cash
+            - bank
+            - both
+          - type: 'null'
+          default: null
+        dismissed:
+          type: boolean
+          title: Dismissed
+          default: false
+      additionalProperties: false
+      type: object
+      title: OnboardingInput
+    PasswordConfirmation:
+      properties:
+        password:
+          type: string
+          maxLength: 256
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - password
+      title: PasswordConfirmation
+    OnboardingStatus:
+      type: object
+      required:
+      - tracking_mode
+      - dismissed
+      - complete
+      - next_step
+      - has_wallets
+      - steps
+      properties:
+        tracking_mode:
+          anyOf:
+          - type: string
+            enum:
+            - cash
+            - bank
+            - both
+          - type: 'null'
+        dismissed:
+          type: boolean
+        complete:
+          type: boolean
+        next_step:
+          type: string
+        has_wallets:
+          type: boolean
+        steps:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - complete
+            properties:
+              id:
+                type: string
+              complete:
+                type: boolean
+    CustomCategoryInput:
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Name
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        type:
+          type: string
+          enum:
+          - income
+          - expense
+          title: Type
+        icon:
+          type: string
+          enum:
+          - category
+          - coffee
+          - food
+          - shopping
+          - transport
+          - home
+          - health
+          - school
+          - gift
+          - work
+          - pets
+          - travel
+          title: Icon
+          default: category
+        color:
+          type: string
+          enum:
+          - blue
+          - teal
+          - rose
+          - amber
+          - violet
+          title: Color
+          default: blue
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      - category
+      - type
+      title: CustomCategoryInput
+    CustomCategoryPatch:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 60
+            minLength: 1
+          - type: 'null'
+          title: Name
+        icon:
+          anyOf:
+          - type: string
+            enum:
+            - category
+            - coffee
+            - food
+            - shopping
+            - transport
+            - home
+            - health
+            - school
+            - gift
+            - work
+            - pets
+            - travel
+          - type: 'null'
+          title: Icon
+        color:
+          anyOf:
+          - type: string
+            enum:
+            - blue
+            - teal
+            - rose
+            - amber
+            - violet
+          - type: 'null'
+          title: Color
+        archived:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Archived
+      additionalProperties: false
+      type: object
+      title: CustomCategoryPatch
+    TransactionTotals:
+      properties:
+        income_vnd:
+          type: string
+          title: Income Vnd
+          default: '0'
+        expense_vnd:
+          type: string
+          title: Expense Vnd
+          default: '0'
+        net_vnd:
+          type: string
+          title: Net Vnd
+          default: '0'
+      additionalProperties: false
+      type: object
+      title: TransactionTotals
+    Candidate:
+      properties:
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        score:
+          type: number
+          title: Score
+      additionalProperties: false
+      type: object
+      required:
+      - category
+      - score
+      title: Candidate
+    ClassificationPreview:
+      properties:
+        type:
+          type: string
+          enum:
+          - income
+          - expense
+          title: Type
+        content:
+          type: string
+          maxLength: 2000
+          title: Content
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      - content
+      title: ClassificationPreview
+    ClassificationResult:
+      properties:
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        source:
+          type: string
+          enum:
+          - rule
+          - memory
+          - svm
+          - default
+          title: Source
+        needs_review:
+          type: boolean
+          title: Needs Review
+        model_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model Version
+        dataset_kind:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Dataset Kind
+        reason:
+          type: string
+          title: Reason
+        custom_category_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Id
+        candidates:
+          items:
+            $ref: '#/components/schemas/Candidate'
+          type: array
+          maxItems: 3
+          title: Candidates
+        fingerprint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Fingerprint
+      additionalProperties: false
+      type: object
+      required:
+      - category
+      - source
+      - needs_review
+      - reason
+      title: ClassificationResult
   responses:
     Error400:
       description: Bad request.
@@ -3495,6 +5568,12 @@ components:
                   code: NOT_AN_ALERT
                   message: Giao dịch hiện không phải cảnh báo.
                   details: []
+    Error403:
+      description: Cookie request origin or CSRF verification failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
   examples:
     transactionCreate:
       value:

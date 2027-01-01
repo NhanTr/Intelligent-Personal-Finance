@@ -1,9 +1,8 @@
 """K3 HTTP inference and persistent feedback against the real demo bundle."""
 
 import csv
-from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from io import StringIO
 import json
 from pathlib import Path
@@ -11,14 +10,12 @@ import sqlite3
 import threading
 
 import joblib
-import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
 from finance_api.app import create_app
 from finance_api.ml_models import transaction_fingerprint
-from finance_ml.inference.loader import LoadedBundle, ModelBundleLoader
-from finance_ml.inference.predictor import predict_next_7d
+from finance_ml.inference.loader import ModelBundleLoader
 from finance_ml.schema import FeedbackRecord
 from test_api_auth import (assert_schema, bearer, clock, db, login, template_db)  # noqa: F401
 
@@ -32,17 +29,12 @@ def client(db, clock):
         yield result
 
 
-def test_real_forecast_anomaly_feedback_export_and_restart(client, db, clock):
+def test_real_anomaly_feedback_export_and_restart(client, db, clock):
     headers = bearer(login(client))
-    forecast = client.get('/forecast?as_of_date=2026-08-21', headers=headers)
-    assert forecast.status_code == 200
-    assert_schema(forecast, 'ForecastResult')
-    assert forecast.json()['status'] == 'ok'
-    assert forecast.json()['predicted_total_vnd'] == pytest.approx(709187.02)
-    assert forecast.json()['forecast_end_date'] == '2026-08-28'
     batch = client.get('/anomalies', headers=headers)
     assert batch.status_code == 200
     assert_schema(batch, 'AnomalyBatchResult')
+    assert all('risk_alert_id' not in item for item in batch.json()['items'])
     alert = next(item for item in batch.json()['items'] if item['is_anomaly'])
     detail = client.get('/anomalies', params={'transaction_id': alert['transaction_id']}, headers=headers)
     payload = {'is_confirmed_anomaly': True, 'model_version': detail.json()['model_version'],
@@ -80,7 +72,7 @@ def feedback_rows(db):
         return [tuple(r) for r in conn.execute('SELECT * FROM anomaly_feedback ORDER BY user_id,transaction_id,model_version')]
 
 
-@pytest.mark.parametrize('url', ['/forecast', '/anomalies', '/feedback/export'])
+@pytest.mark.parametrize('url', ['/advice/today', '/anomalies', '/feedback/export'])
 def test_get_endpoints_require_live_session(client, clock, url):
     for token in [None, 'Bearer invalid']:
         error(client.get(url, headers={'Authorization': token} if token else {}), 401, 'UNAUTHENTICATED')
@@ -103,53 +95,22 @@ def test_feedback_requires_session_and_owner_first(client, db):
     assert feedback_rows(db) == []
 
 
-@pytest.mark.parametrize('origin,days,status', [
-    ('2026-01-27', 27, 'insufficient_data'), ('2026-01-28', 28, 'ok'),
-    ('2025-12-31', 0, 'insufficient_data'), ('2026-08-22', 0, 'insufficient_data'),
-])
-def test_forecast_history_boundaries(client, origin, days, status):
-    reply = client.get('/forecast', params={'as_of_date': origin}, headers=bearer(login(client)))
-    assert reply.status_code == 200
-    assert_schema(reply, 'ForecastResult')
-    result = reply.json()
-    assert (result['status'], result['days_available']) == (status, days)
-    assert (result['predicted_total_vnd'] is None) == (status == 'insufficient_data')
-
-
-@pytest.mark.parametrize('origin', ['garbage', '2026-02-30', '9999-12-25', '9999-12-31',
-                                  '0', '1790006400', '2026-01-28T00:00:00Z'])
-def test_forecast_invalid_dates(client, origin):
-    error(client.get('/forecast', params={'as_of_date': origin}, headers=bearer(login(client))), 422, 'VALIDATION_ERROR')
-
-
-def test_default_forecast_date_is_vietnam_date_and_does_not_use_demo_date(client, clock):
-    clock.instant = datetime(2026, 8, 21, 18, tzinfo=timezone.utc)
-    reply = client.get('/forecast', headers=bearer(login(client)))
-    assert reply.json()['as_of_date'] == '2026-08-22'
-    assert reply.json()['days_available'] == 0
-
-
-def test_forecast_does_not_infer_metadata_from_transactions(client, db):
-    headers = bearer(login(client))
-    with db.connect() as conn, conn:
-        conn.execute('''UPDATE users SET tracking_start_date=NULL,tracking_end_date=NULL,
-            demo_dataset_id=NULL,demo_dataset_version=NULL,demo_forecast_as_of_date=NULL WHERE user_id='user_001' ''')
-    reply = client.get('/forecast?as_of_date=2026-08-21', headers=headers)
-    assert reply.json()['days_available'] == 0
-    assert reply.json()['predicted_total_vnd'] is None
-
-
 def test_confirmed_zero_spending_and_new_user_anomaly(client, db):
     headers = bearer(login(client))
     with db.connect() as conn, conn:
         conn.execute("DELETE FROM transactions WHERE user_id='user_001'")
     assert client.get('/anomalies', headers=headers).json()['items'] == []
-    # A confirmed zero-spending window is valid even without expense rows.
-    fallback = LoadedBundle(None, True, 'fallback-baseline')
-    client.app.state.ml_bundle = fallback
-    reply = client.get('/forecast?as_of_date=2026-01-28', headers=headers)
-    assert reply.json()['status'] == 'fallback_baseline'
-    assert reply.json()['predicted_total_vnd'] == 0
+    assert client.get('/advice/today', headers=headers).json()['room']['spent_vnd'] == 0
+
+
+def test_retired_routes_are_absent_even_for_authenticated_users(client):
+    routes = [('GET', '/forecast'), ('PUT', '/forecast/feedback'), ('GET', '/forecast/month'),
+              ('GET', '/risk-alerts'), ('GET', '/risk-alerts/summary'), ('GET', '/risk-alerts/123'),
+              ('POST', '/risk-alerts/123/read'), ('POST', '/risk-alerts/123/feedback'),
+              ('GET', '/transactions/123/risk')]
+    for headers in ({}, bearer(login(client))):
+        for method, path in routes:
+            assert client.request(method, path, headers=headers).status_code == 404
 
 
 def test_anomaly_new_user_with_one_expense_uses_global_model(client, db):
@@ -163,11 +124,10 @@ def test_anomaly_new_user_with_one_expense_uses_global_model(client, db):
     assert client.post('/transactions', headers=headers, json=payload).status_code == 201
     scored = client.get('/anomalies', headers=headers).json()
     assert scored['status'] == 'ok' and scored['total_evaluated'] == 1
-    assert client.get('/forecast?as_of_date=2026-08-21', headers=headers).json()['predicted_total_vnd'] is None
 
 
 @pytest.mark.parametrize('kind', ['missing', 'bad_json', 'missing_bundle', 'corrupt_joblib', 'wrong_type', 'wrong_version'])
-def test_unavailable_models_preserve_crud_forecast_and_export(db, clock, tmp_path, kind):
+def test_unavailable_models_preserve_crud_and_export(db, clock, tmp_path, kind):
     pointer = tmp_path / 'active.json'
     if kind == 'bad_json':
         pointer.write_text('{', encoding='utf-8')
@@ -184,10 +144,7 @@ def test_unavailable_models_preserve_crud_forecast_and_export(db, clock, tmp_pat
     with TestClient(create_app(db.path, clock=clock, model_pointer=pointer)) as client:
         headers = bearer(login(client))
         assert client.app.state.ml_bundle.fallback_only
-        forecast = client.get('/forecast?as_of_date=2026-01-28', headers=headers)
-        assert forecast.json()['status'] == 'fallback_baseline'
-        assert forecast.json()['predicted_total_vnd'] == 1012000
-        assert client.get('/forecast?as_of_date=2026-01-27', headers=headers).json()['status'] == 'insufficient_data'
+        assert client.get('/advice/today', headers=headers).status_code == 200
         batch = client.get('/anomalies', headers=headers)
         assert batch.json()['status'] == 'model_unavailable'
         assert batch.json()['items'] == [] and 'Transaction-Fingerprint' not in batch.headers
@@ -216,25 +173,11 @@ def test_bundle_loaded_once_and_pointer_change_requires_restart(db, clock, tmp_p
         headers = bearer(login(client))
         pointer.write_text('{')
         for _ in range(2):
-            assert client.get('/forecast?as_of_date=2026-08-21', headers=headers).json()['status'] == 'ok'
             assert client.get('/anomalies', headers=headers).json()['status'] == 'ok'
         assert calls == [pointer]
     with TestClient(create_app(db.path, clock=clock, model_pointer=pointer)) as client:
         assert client.app.state.ml_bundle.fallback_only
     assert calls == [pointer, pointer]
-
-
-def test_forecast_matches_python_and_ignores_future_expenses(client, db):
-    headers = bearer(login(client))
-    before = client.get('/forecast?as_of_date=2026-01-28', headers=headers).json()
-    frame = pd.read_csv(ROOT / 'data/demo/k1_demo_transactions.csv')
-    expected = predict_next_7d(frame[frame.user_id == 'user_001'], 'user_001', date(2026, 1, 28),
-                              client.app.state.ml_bundle, date(2026, 1, 1))
-    assert before == expected.model_dump(mode='json')
-    payload = dict(transaction_id='future', timestamp='2026-01-29T00:00:00+07:00', type='expense',
-                   amount_vnd=9_007_199_254_740_991, category='food', is_internal_transfer=False)
-    assert client.post('/transactions', headers=headers, json=payload).status_code == 201
-    assert client.get('/forecast?as_of_date=2026-01-28', headers=headers).json() == before
 
 
 def test_anomaly_target_filter_preserves_full_causal_history_and_fingerprint_rules(client, db):
@@ -285,7 +228,7 @@ def test_feedback_changes_label_and_keeps_older_version(client, db, clock):
     assert second.json()['created_at'] != first['created_at']
     assert second.json()['created_at'].endswith('+07:00')
     rows = list(csv.DictReader(StringIO(client.get('/feedback/export', headers=headers).text)))
-    assert len(rows) == 2 and {r['model_version'] for r in rows} == {'v1.0.0', 'older'}
+    assert len(rows) == 2 and {r['model_version'] for r in rows} == {payload['model_version'], 'older'}
     assert [FeedbackRecord.model_validate(r).is_confirmed_anomaly for r in rows] == [True, False]
 
 
@@ -427,46 +370,12 @@ def test_concurrent_identical_feedback_is_one_persistent_record(client, db):
     assert len(feedback_rows(db)) == 1
 
 
-def test_forecast_metadata_and_history_share_one_read_snapshot(client, db, monkeypatch):
-    headers = bearer(login(client))
-    expected = client.get('/forecast?as_of_date=2026-08-21', headers=headers).json()
-    with db.connect() as conn:
-        assert conn.execute('PRAGMA journal_mode=WAL').fetchone()[0] == 'wal'
-    original_connect = client.app.state.db.connect
-    writes = []
-    def writer():
-        with db.connect() as conn, conn:
-            conn.execute("UPDATE transactions SET amount_vnd=amount_vnd+10000000 WHERE user_id='user_001'")
-            conn.execute("UPDATE users SET tracking_end_date='2026-08-22' WHERE user_id='user_001'")
-        writes.append(True)
-    @contextmanager
-    def intercepted():
-        with original_connect() as conn:
-            def trace(sql):
-                if 'FROM transactions WHERE user_id=' in sql and not writes:
-                    with ThreadPoolExecutor(max_workers=1) as pool:
-                        pool.submit(writer).result(timeout=5)
-            conn.set_trace_callback(trace)
-            yield conn
-    # The writer uses the original DB wrapper, not the intercepted app wrapper.
-    from finance_api.db import Database
-    app_db = Database(db.path)
-    monkeypatch.setattr(app_db, 'connect', intercepted)
-    from finance_api.ml_service import OwnedMl
-    from finance_api.repository import CurrentUser, public_user
-    with db.connect() as conn:
-        owner = CurrentUser(public_user(conn.execute("SELECT * FROM users WHERE user_id='user_001'").fetchone()), 'unused')
-    actual = OwnedMl(app_db, owner, client.app.state.ml_bundle).forecast(date(2026, 8, 21))
-    assert actual.model_dump(mode='json') == expected
-    assert writes == [True]
-
-
 def test_invalid_database_timestamp_returns_500_without_partial_inference(client, db):
     headers = bearer(login(client))
     with db.connect() as conn, conn:
         conn.execute("UPDATE transactions SET timestamp='invalid' WHERE user_id='user_001'")
     with TestClient(client.app, raise_server_exceptions=False) as safe:
-        for url in ['/anomalies', '/forecast?as_of_date=2026-08-21']:
+        for url in ['/anomalies', '/advice/today']:
             reply = safe.get(url, headers=headers)
             error(reply, 500, 'INTERNAL_ERROR')
             assert 'invalid' not in reply.text
@@ -477,18 +386,17 @@ def test_unexpected_inference_failure_is_error_not_fabricated_fallback(client, m
     headers = bearer(login(client))
     def broken(*args, **kwargs):
         raise RuntimeError('sensitive model path')
-    monkeypatch.setattr(ml_service, 'predict_next_7d', broken)
+    monkeypatch.setattr(ml_service, 'detect_anomalies', broken)
     with TestClient(client.app, raise_server_exceptions=False) as safe:
-        result = safe.get('/forecast?as_of_date=2026-08-21', headers=headers)
+        result = safe.get('/anomalies', headers=headers)
     error(result, 500, 'INTERNAL_ERROR')
     assert 'sensitive' not in result.text
 
 
 @pytest.mark.parametrize('timestamp', ['9999-01-01T12:00:00+07:00', '0001-01-01T07:00:00+07:00',
                                      '0001-01-02T00:00:00+07:00'])
-def test_full_http_timestamp_range_can_be_scored_and_cannot_break_historical_forecast(client, timestamp):
+def test_full_http_timestamp_range_can_be_scored(client, timestamp):
     headers = bearer(login(client))
-    expected = client.get('/forecast?as_of_date=2026-01-28', headers=headers).json()
     tx = dict(transaction_id='extreme', timestamp=timestamp, type='expense',
               amount_vnd=100, category='food', is_internal_transfer=False)
     assert client.post('/transactions', headers=headers, json=tx).status_code == 201
@@ -501,4 +409,3 @@ def test_full_http_timestamp_range_can_be_scored_and_cannot_break_historical_for
         tx.update(transaction_id='early_second', timestamp='0001-01-01T08:00:00+07:00')
         assert client.post('/transactions', headers=headers, json=tx).status_code == 201
         assert client.get('/anomalies?transaction_id=early_second', headers=headers).status_code == 200
-    assert client.get('/forecast?as_of_date=2026-01-28', headers=headers).json() == expected

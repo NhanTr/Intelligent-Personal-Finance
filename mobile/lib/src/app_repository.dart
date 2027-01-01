@@ -10,9 +10,11 @@ import 'demo_repository.dart';
 import 'finance.dart';
 
 class RequestFailure implements Exception {
-  const RequestFailure(this.message, {this.status});
+  const RequestFailure(this.message, {this.status, this.code, this.retryAfter});
   final String message;
   final int? status;
+  final String? code;
+  final int? retryAfter;
 
   @override
   String toString() => message;
@@ -30,7 +32,6 @@ String apiDay(DateTime day) => utcDay(day).toIso8601String().split('T').first;
 
 abstract interface class AppRepository {
   bool get sample;
-  DateTime? get forecastOrigin;
   Map<String, String> get categories;
 
   Future<void> signIn(DemoAccount account, String password);
@@ -40,7 +41,6 @@ abstract interface class AppRepository {
   Future<void> writeEntry(Entry entry, {required bool editing});
   Future<void> deleteEntry(String id);
   Future<LedgerSummary?> stats(Period period);
-  Future<ForecastSample?> forecast(ForecastMode mode);
   Future<AlertBatch?> alerts(AlertMode mode);
   Future<void> reviewAlert(String id, bool value, AlertBatch batch);
   bool? feedback(String id, String version);
@@ -57,8 +57,6 @@ class FixtureRepository implements AppRepository {
   late DemoAccount _account;
   @override
   bool get sample => true;
-  @override
-  DateTime? get forecastOrigin => null;
   @override
   Map<String, String> get categories => const {};
 
@@ -82,9 +80,6 @@ class FixtureRepository implements AppRepository {
   Future<void> deleteEntry(String id) async => data.remove(_account, id);
   @override
   Future<LedgerSummary?> stats(Period period) async => null;
-  @override
-  Future<ForecastSample?> forecast(ForecastMode mode) async =>
-      data.forecast(_account, mode);
   @override
   Future<AlertBatch?> alerts(AlertMode mode) async {
     final source = data.alerts;
@@ -121,7 +116,75 @@ class ApiRepository implements AppRepository {
   final http.Client _client;
   final Uri _base;
   String? _token;
-  DateTime? _forecastOrigin;
+  String? _csrf;
+  bool _cookieSession = false;
+  int _generation = 0;
+  Map<String, dynamic> authConfig = const {};
+  Map<String, dynamic> profile = const {};
+  Map<String, dynamic> onboarding = const {};
+  // OAuth returns to the browser session, not the native bearer session.
+  bool get supportsGoogle =>
+      kIsWeb &&
+      authConfig['mode'] == 'personal' &&
+      authConfig['google_enabled'] == true;
+  bool get canLinkGoogle =>
+      supportsGoogle &&
+      _cookieSession &&
+      profile['password_enabled'] == true &&
+      profile['google_linked'] != true;
+  Uri get googleLoginUrl => _uri('/auth/google/start');
+  bool get signedIn => userId != null;
+  String get displayName =>
+      (profile['display_name'] as String?)?.isNotEmpty == true
+      ? profile['display_name'] as String
+      : userId ?? '';
+
+  Future<void> initialize() async {
+    authConfig = _json(
+      await _request('GET', '/auth/config', authenticated: false),
+    );
+    if (kIsWeb) await restoreSession();
+  }
+
+  Future<bool> restoreSession() async {
+    try {
+      final data = _json(
+        await _request('GET', '/auth/session', authenticated: false),
+      );
+      _cookieSession = true;
+      _csrf = data['csrf_token'] as String?;
+      profile = (data['profile'] as Map<String, dynamic>?) ?? {};
+      await _acceptUser(data['user'] as Map<String, dynamic>);
+      return true;
+    } on RequestFailure catch (e) {
+      if (e.status != 401) rethrow;
+      _clear();
+      return false;
+    }
+  }
+
+  Future<void> refreshOnboarding() async {
+    if (!isDemo) onboarding = await bankingRequest('GET', '/onboarding');
+  }
+
+  Future<Uri> linkGoogle(String password) async {
+    final data = _json(
+      await _request('POST', '/auth/google/link', body: {'password': password}),
+    );
+    return Uri.parse(data['authorization_url'] as String);
+  }
+
+  Future<void> _acceptUser(Map<String, dynamic> user) async {
+    userId = user['user_id'] as String;
+    isDemo = user['demo_context'] != null;
+    final result = _json(await _request('GET', '/categories'));
+    _categories = Map.unmodifiable({
+      for (final row in (result['items'] as List).cast<Map<String, dynamic>>())
+        row['code'] as String: row['label'] as String,
+    });
+    await refreshOnboarding();
+  }
+
   Map<String, String> _categories = const {};
   String? userId;
   bool isDemo = true;
@@ -143,11 +206,9 @@ class ApiRepository implements AppRepository {
   @override
   bool get sample => false;
   @override
-  DateTime? get forecastOrigin => _forecastOrigin;
-  @override
   Map<String, String> get categories => _categories;
 
-  Uri _uri(String path, [Map<String, String>? query]) =>
+  Uri _uri(String path, [Map<String, dynamic>? query]) =>
       _base.resolve(path).replace(queryParameters: query);
 
   Future<http.Response> _send(
@@ -155,10 +216,13 @@ class ApiRepository implements AppRepository {
     bool authenticated = true,
     bool notifyExpired = true,
   }) async {
+    final generation = _generation;
     final token = authenticated ? _token : null;
-    if (authenticated && token == null)
+    if (authenticated && token == null && !_cookieSession)
       throw const RequestFailure('Phiên đã kết thúc.', status: 401);
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    if (authenticated && _cookieSession && _csrf != null)
+      request.headers['X-CSRF-Token'] = _csrf!;
     final http.Response response;
     try {
       response = await _client
@@ -174,7 +238,7 @@ class ApiRepository implements AppRepository {
         'Không kết nối được máy chủ. Kiểm tra kết nối rồi thử lại.',
       );
     }
-    if (authenticated && _token != token) {
+    if (authenticated && (_token != token || generation != _generation)) {
       throw const RequestFailure('Phiên đã thay đổi.', status: 401);
     }
     final status = response.statusCode;
@@ -192,6 +256,14 @@ class ApiRepository implements AppRepository {
     throw RequestFailure(
       error?['message'] as String? ?? 'Máy chủ trả lỗi HTTP $status.',
       status: status,
+      code: error?['code'] as String?,
+      retryAfter: int.tryParse(
+        response.headers.entries
+                .where((entry) => entry.key.toLowerCase() == 'retry-after')
+                .map((entry) => entry.value)
+                .firstOrNull ??
+            '',
+      ),
     );
   }
 
@@ -201,7 +273,7 @@ class ApiRepository implements AppRepository {
   Future<http.Response> _request(
     String method,
     String path, {
-    Map<String, String>? query,
+    Map<String, dynamic>? query,
     Map<String, Object?>? body,
     bool authenticated = true,
     bool notifyExpired = true,
@@ -219,10 +291,14 @@ class ApiRepository implements AppRepository {
   }
 
   void _clear() {
+    _generation++;
+    _cookieSession = false;
+    _csrf = null;
+    profile = const {};
+    onboarding = const {};
     _token = null;
     userId = null;
     isDemo = true;
-    _forecastOrigin = null;
     _categories = const {};
     _responses.clear();
   }
@@ -232,43 +308,31 @@ class ApiRepository implements AppRepository {
       signInPersonal('user_${account.id.substring(1)}', password);
 
   Future<void> signInPersonal(String id, String password) async {
+    _clear();
     final response = await _request(
       'POST',
-      '/auth/login',
+      kIsWeb ? '/auth/web/login' : '/auth/login',
       authenticated: false,
       body: {'user_id': id, 'password': password},
     );
     final data = _json(response);
-    final user = data['user'] as Map<String, dynamic>;
-    final demo = user['demo_context'] as Map<String, dynamic>?;
-    userId = user['user_id'] as String;
-    isDemo = demo != null;
-    _token = data['access_token'] as String;
-    final window = user['tracking_window'] as Map<String, dynamic>?;
-    _forecastOrigin = demo == null
-        ? (window == null ? null : parseDay(window['end_date'] as String))
-        : parseDay(demo['forecast_as_of_date'] as String);
-    try {
-      final result = _json(await _request('GET', '/categories'));
-      _categories = Map.unmodifiable({
-        for (final row
-            in (result['items'] as List).cast<Map<String, dynamic>>())
-          row['code'] as String: row['label'] as String,
-      });
-    } on Exception {
+    if (kIsWeb) {
+      await restoreSession();
+    } else {
+      _token = data['access_token'] as String;
       try {
+        await _acceptUser(data['user'] as Map<String, dynamic>);
+      } on Exception {
         await signOut();
-      } on RequestFailure {
-        // signOut clears local state even if the backend is unavailable.
+        rethrow;
       }
-      rethrow;
     }
   }
 
   @override
   Future<void> signOut() async {
     try {
-      if (_token != null)
+      if (_token != null || _cookieSession)
         await _request('POST', '/auth/logout', notifyExpired: false);
     } finally {
       _clear();
@@ -300,12 +364,48 @@ class ApiRepository implements AppRepository {
           );
           cursor = page['next_cursor'] as String?;
         } while (cursor != null);
+        _revisions[result] = revision;
         return result;
       } on RequestFailure catch (error) {
         if (error.status != 409 || attempt == 2) rethrow;
       }
     }
     throw const RequestFailure('Danh sách đang thay đổi. Hãy tải lại.');
+  }
+
+  final _revisions = Expando<String>();
+  String? revisionOf(List<Entry> entries) => _revisions[entries];
+
+  Future<Map<String, dynamic>> spendingDrivers(DateTime? through) async =>
+      _json(
+        await _request(
+          'GET',
+          '/stats/spending-drivers',
+          query: {if (through != null) 'as_of_date': apiDay(through)},
+        ),
+      );
+
+  Future<Map<String, dynamic>> ledgerPage(Map<String, dynamic> query) async =>
+      _json(await _request('GET', '/transactions', query: query));
+
+  Entry decodeEntry(Map<String, dynamic> row) => _entry(row);
+
+  Future<void> classifyEntry(
+    String id,
+    String category,
+    String? customId, {
+    String? fingerprint,
+  }) async {
+    await _request(
+      'PATCH',
+      '/transactions/${Uri.encodeComponent(id)}',
+      body: {
+        'category': category,
+        if (fingerprint != null) 'classification_fingerprint': fingerprint,
+        'custom_category_id': customId,
+        'is_internal_transfer': category == 'transfer',
+      },
+    );
   }
 
   Entry _entry(Map<String, dynamic> row) {
@@ -334,6 +434,11 @@ class ApiRepository implements AppRepository {
       providerContent: row['provider_content'] as String?,
       needsReview: row['needs_review'] == true,
       transferId: row['transfer_id'] as String?,
+      customCategoryId: row['custom_category_id'] as String?,
+      customCategoryName: row['custom_category_name'] as String?,
+      customCategoryIcon: row['custom_category_icon'] as String?,
+      customCategoryColor: row['custom_category_color'] as String?,
+      classificationSource: row['classification_source'] as String? ?? 'manual',
     );
   }
 
@@ -357,9 +462,28 @@ class ApiRepository implements AppRepository {
             : entry.kind.name,
       if (!entry.bank) 'amount_vnd': entry.amount,
       if (entry.transferId == null) 'category': entry.categoryCode,
+      if (entry.transferId == null)
+        'custom_category_id': entry.customCategoryId,
       if (entry.transferId == null) 'is_internal_transfer': transfer,
       'note': entry.note.isEmpty ? null : entry.note,
     };
+    if (editing && entry.transferId == null) {
+      final current = _json(
+        await _request('GET', '/transactions/${Uri.encodeComponent(entry.id)}'),
+      );
+      if (current['category'] == entry.categoryCode &&
+          current['custom_category_id'] == entry.customCategoryId &&
+          current['is_internal_transfer'] == transfer) {
+        body.remove('category');
+        body.remove('custom_category_id');
+        body.remove('is_internal_transfer');
+      }
+    }
+    if (!editing && entry.classificationMode == 'auto') {
+      body.remove('category');
+      body.remove('custom_category_id');
+      body['classification_mode'] = 'auto';
+    }
     await _request(
       editing ? 'PATCH' : 'POST',
       editing
@@ -380,13 +504,7 @@ class ApiRepository implements AppRepository {
     Map<String, Object?>? body,
   }) async {
     final response = await _request(method, path, body: body);
-    final result = response.statusCode == 204
-        ? <String, dynamic>{}
-        : _json(response);
-    if (method == 'PUT' && path == '/tracking-window') {
-      _forecastOrigin = parseDay(result['end_date'] as String);
-    }
-    return result;
+    return response.statusCode == 204 ? <String, dynamic>{} : _json(response);
   }
 
   @override
@@ -411,20 +529,6 @@ class ApiRepository implements AppRepository {
             row['expense_vnd'] as int,
           ),
       },
-    );
-  }
-
-  @override
-  Future<ForecastSample> forecast(ForecastMode mode) async {
-    final origin = _forecastOrigin;
-    return ForecastSample.fromJson(
-      _json(
-        await _request(
-          'GET',
-          '/forecast',
-          query: origin == null ? null : {'as_of_date': apiDay(origin)},
-        ),
-      ),
     );
   }
 

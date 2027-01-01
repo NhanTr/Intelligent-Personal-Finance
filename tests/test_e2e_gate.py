@@ -1,12 +1,15 @@
 """Release-gate failures must never be mistaken for complete acceptance."""
 
 import json
+from pathlib import Path
 import subprocess
 import sys
 
 import pytest
+import yaml
 
-from scripts.ci.run_e2e import REQUIRED_STAGES, auto_passed, cases_complete, result_code, verify_build
+from scripts.ci.run_e2e import (BROWSER_LANES, REQUIRED_STAGES, auto_passed, cases_complete,
+                                check_receipt, lane_passed, result_code, verify_build)
 
 
 def test_fresh_flutter_sdk_welcome_does_not_hide_pinned_revision():
@@ -38,6 +41,62 @@ def test_full_success_requires_live_and_all_lanes():
     assert result_code("full", "passed", "passed") == 0
     assert result_code("full", "passed", "failed") == 1
     assert result_code("full", "failed", "passed") == 1
+
+
+def test_one_lane_is_never_the_complete_gate():
+    build = {"name": "flutter-build", "status": "passed"}
+    for lane in BROWSER_LANES:
+        stages = [build, {"name": lane, "status": "passed"}]
+        assert lane_passed(lane, stages)
+        assert not auto_passed(stages)
+        assert not lane_passed(lane, stages[1:])
+        assert not lane_passed(lane, [build, {"name": lane, "status": "failed"}])
+    assert not lane_passed("sepay", [build, {"name": "f1-f5", "status": "passed"}])
+    assert not lane_passed("python-tests", [build, {"name": "python-tests", "status": "passed"}])
+    assert result_code("auto", "partial", "pending") == 2
+
+
+@pytest.mark.parametrize("argv", [
+    ["--lane", "sepay"],
+    ["--lane", "sepay", "--web-dir", "web", "--mode", "full"],
+    ["--lane", "sepay", "--web-dir", "web", "--resume", "run"],
+    ["--lane", "python-tests", "--web-dir", "web"],
+])
+def test_lane_cannot_be_combined_with_the_complete_or_live_gate(argv):
+    from scripts.ci.run_e2e import main
+    with pytest.raises(SystemExit) as error:
+        main(argv)
+    assert error.value.code == 2
+
+
+def test_lane_receipts_reject_missing_observations():
+    f1 = {"f4_confirmed": True, "savings_months": [10, 8, 7],
+          "transaction_upload_ui": "absent", "worktree_dirty": False}
+    assert check_receipt("f1-f5", f1, False)
+    assert not check_receipt("f1-f5", f1, True)
+    for key in f1:
+        assert not check_receipt("f1-f5", {k: v for k, v in f1.items() if k != key}, False)
+    assert not check_receipt("sepay", {"personal_login": True}, False)
+
+
+def test_ci_still_covers_every_stage_of_the_complete_gate():
+    from scripts.ci.run_e2e import ROOT
+    jobs = yaml.safe_load((Path(ROOT) / ".github/workflows/ci.yml").read_text(encoding="utf-8"))["jobs"]
+    text = {name: "\n".join(step.get("run", "") for step in job["steps"]) for name, job in jobs.items()}
+    covered = set(jobs["integrated-acceptance"]["strategy"]["matrix"]["lane"])
+    assert covered == set(BROWSER_LANES)
+    assert "--lane ${{ matrix.lane }}" in text["integrated-acceptance"]
+    if "scripts/ci/run_tests.py" in text["python-tests"]:
+        covered.add("python-tests")
+    for stage, needle in (("flutter-analyze", " analyze "), ("flutter-tests", " test --no-pub"),
+                          ("flutter-build", " build web ")):
+        if needle in text["frontend-tests"]:
+            covered.add(stage)
+    assert covered == set(REQUIRED_STAGES)
+    # Required checks must run on every event: GitHub counts a skipped job as passing.
+    assert "if" not in jobs["python-tests"] and "if" not in jobs["frontend-tests"]
+    assert jobs["integrated-acceptance"]["if"] == (
+        "github.event_name != 'push' || github.ref != 'refs/heads/develop'")
 
 
 def test_stale_build_and_bundle_modification_are_rejected(tmp_path):

@@ -13,17 +13,17 @@ import time
 from types import SimpleNamespace
 from uuid import UUID
 
-from fastapi.staticfiles import StaticFiles
 import httpx
 from playwright.sync_api import expect
 import uvicorn
 
 from finance_api.app import create_app
+from finance_api.flutter_web import mount_flutter
 from finance_api.sepay_client import SePayClient
 from finance_api.webhook_gateway import create_gateway
 from qa.e2e.test_banking_runtime import Provider, ACCOUNT, PASSWORD, TOKEN, eventually
 from scripts.ci import e2e_live
-from scripts.ci.run_flutter_acceptance import fill
+from scripts.ci.run_flutter_acceptance import fill, press
 
 
 def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, browser):
@@ -48,15 +48,19 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
                 self.log.write_text(public)
                 return
             db = Path(self.argv[self.argv.index("--db-path") + 1])
+            monkeypatch.setenv("FINANCE_CLASSIFIER_ENABLED", self.env["FINANCE_CLASSIFIER_ENABLED"])
             if "serve-webhooks" in self.argv:
                 monkeypatch.setenv("FINANCE_SEPAY_KEY", self.env["FINANCE_SEPAY_KEY"])
                 app = create_gateway(db)
             else:
                 app = create_app(db, sepay_key=self.env["FINANCE_SEPAY_KEY"],
                                  sepay_client=SePayClient(transport=httpx.MockTransport(provider)))
-                app.mount("/", StaticFiles(directory=web, html=True))
+                mount_flutter(app, web)
             port = int(self.argv[self.argv.index("--port") + 1])
             self.base = f"http://127.0.0.1:{port}"
+            if hasattr(app.state, "settings"):
+                from dataclasses import replace
+                app.state.settings=replace(app.state.settings,app_origin=self.base)
             self.sock = socket.socket()
             self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             self.sock.bind(("127.0.0.1", port))
@@ -110,11 +114,11 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
                         client.put("/wallets/"+wallet["wallet_id"]+"/opening-balance", json={"amount_vnd": 1000000,
                             "as_of": (datetime.now(timezone.utc)-timedelta(days=1)).isoformat()}).raise_for_status()
                 client.post("/integrations/sepay/webhook-url", json={"url": public}).raise_for_status()
-            page.get_by_role("switch", name="Tài khoản cá nhân", exact=True).click(force=True)
+            expect(page.get_by_label("Tên đăng nhập", exact=True)).to_be_visible(timeout=20000)
             fill(page, "Tên đăng nhập", "e2e-live")
             fill(page, "Mật khẩu", PASSWORD)
-            with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/auth/login")) as login:
-                page.get_by_role("button", name="Vào không gian tài chính", exact=True).click(force=True)
+            with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/auth/web/login")) as login:
+                press(page.get_by_role("button", name="Vào không gian tài chính", exact=True))
             assert login.value.status == 200
             expect(page.get_by_text(re.compile(r"^e2e-live(?:\s|$)")).first).to_be_attached(timeout=20000)
             return "ready"
@@ -146,9 +150,9 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
             return "done"
         if prompt.startswith("Trong UI mở đúng"):
             assert attempt["number"] == 1, "Resume must verify completed edits, not rewrite them"
-            page.get_by_text("Thu chi", exact=True).first.click(force=True)
-            page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).click(force=True)
-            page.get_by_role("menuitem", name="Sửa", exact=True).click(force=True)
+            press(page.get_by_text("Thu chi", exact=True).first)
+            press(page.get_by_role("button", name="Thao tác với Ăn uống", exact=True))
+            press(page.get_by_role("menuitem", name="Sửa", exact=True))
             return "ready"
         if prompt.startswith("Số dư MB hiện tại"):
             if attempt["number"] == 1:

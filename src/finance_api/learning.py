@@ -1,0 +1,97 @@
+"""How well the smart features do for one person, month by month, from what they corrected or confirmed.
+
+Every number is counted from stored suggestions and answers. Nothing is estimated,
+and a suggestion the owner never touched is reported as "not corrected", not as "correct".
+"""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from datetime import date, datetime
+import json
+
+from fastapi import Depends, Response
+from pydantic import Field
+
+from finance_ml.schema import VN_TZ
+
+from .models import ErrorResponse, StrictModel
+
+MONTHS = 6
+
+
+class SortingMonth(StrictModel):
+    month: date
+    total: int = Field(ge=1)
+    automatic: int = Field(ge=0)
+    corrected: int = Field(ge=0)
+
+
+class SortingReport(StrictModel):
+    """`automatic`: category chosen without asking. `corrected`: of those, the owner picked another one."""
+
+    months: list[SortingMonth]
+    from_your_choices: int = Field(ge=0)
+    choices_kept: int = Field(ge=0)
+
+
+class AlertMonth(StrictModel):
+    month: date
+    answered: int = Field(ge=1)
+    useful: int = Field(ge=0)
+
+
+class BillAnswers(StrictModel):
+    confirmed: int = Field(ge=0)
+    rejected: int = Field(ge=0)
+
+
+class LearningReport(StrictModel):
+    sorting: SortingReport
+    alerts: list[AlertMonth]
+    bills: BillAnswers
+
+
+def sorting_report(conn, user_id: str) -> SortingReport:
+    rows = conn.execute("""SELECT t.timestamp,p.result_json,f.category AS chosen
+        FROM classification_predictions p JOIN transactions t USING(user_id,transaction_id)
+        LEFT JOIN classification_feedback f ON f.user_id=p.user_id AND f.transaction_id=p.transaction_id
+            AND f.content=p.input_text AND f.type=p.type
+        LEFT JOIN transaction_details d ON d.user_id=p.user_id AND d.transaction_id=p.transaction_id
+        WHERE p.user_id=? AND p.input_text<>'' AND t.type=p.type AND d.transfer_id IS NULL
+        AND (t.is_internal_transfer=0 OR d.source='sepay')""", (user_id,)).fetchall()
+    months, own = defaultdict(Counter), 0
+    for row in rows:
+        suggestion = json.loads(row["result_json"])
+        count = months[date.fromisoformat(row["timestamp"][:10]).replace(day=1)]
+        count["total"] += 1
+        if not suggestion["needs_review"]:
+            count["automatic"] += 1
+            count["corrected"] += row["chosen"] is not None and row["chosen"] != suggestion["category"]
+            own += suggestion["source"] == "memory" or suggestion["reason"] == "personal_rule"
+    kept = conn.execute("SELECT COUNT(*) FROM classification_feedback WHERE user_id=?", (user_id,)).fetchone()[0]
+    return SortingReport(from_your_choices=own, choices_kept=kept, months=[
+        SortingMonth(month=month, total=c["total"], automatic=c["automatic"], corrected=c["corrected"])
+        for month, c in sorted(months.items())[-MONTHS:]])
+
+
+def alert_report(conn, user_id: str) -> list[AlertMonth]:
+    months = defaultdict(list)
+    for row in conn.execute("SELECT created_at,is_confirmed_anomaly FROM anomaly_feedback WHERE user_id=?", (user_id,)):
+        moment = datetime.fromisoformat(row["created_at"]).astimezone(VN_TZ).date()
+        months[moment.replace(day=1)].append(bool(row["is_confirmed_anomaly"]))
+    return [AlertMonth(month=month, answered=len(answers), useful=sum(answers))
+            for month, answers in sorted(months.items())[-MONTHS:]]
+
+
+def register_learning(app, current_user, bearer):
+    @app.get("/learning", response_model=LearningReport, operation_id="getLearningReport", tags=["ML"],
+             responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}}, dependencies=[Depends(bearer)])
+    def learning(response: Response, owner=Depends(current_user)) -> LearningReport:
+        response.headers["Cache-Control"] = "no-store"
+        with app.state.db.connect() as conn, conn:
+            conn.execute("BEGIN")
+            answers = Counter(row[0] for row in conn.execute(
+                "SELECT confirmed FROM recurring_decisions WHERE user_id=?", (owner.user_id,)))
+            return LearningReport(sorting=sorting_report(conn, owner.user_id), alerts=alert_report(conn, owner.user_id),
+                                  bills=BillAnswers(confirmed=answers[1], rejected=answers[0]))

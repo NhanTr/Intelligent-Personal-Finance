@@ -1,6 +1,6 @@
 # Từ điển Dữ liệu (Data Dictionary)
 
-Tài liệu đặc tả schema dữ liệu chuẩn dùng thống nhất cho toàn bộ pipeline làm sạch, tổng hợp ngày, huấn luyện mô hình (`F3`, `F4`), CSV import (`F1`) và API tích hợp (`K2–K3`).
+Tài liệu đặc tả schema dữ liệu chuẩn dùng thống nhất cho toàn bộ pipeline làm sạch, tổng hợp ngày, huấn luyện mô hình (`F4`), CSV import (`F1`) và API tích hợp (`K2–K3`).
 
 ---
 
@@ -46,18 +46,12 @@ Tài liệu đặc tả schema dữ liệu chuẩn dùng thống nhất cho toà
 
 ## 4. Đặc trưng Đầu vào Mô hình
 
-### 4.1. F3 — Dự báo tổng chi 7 ngày tới (`FORECAST_FEATURE_COLUMNS`)
-Tính hoàn toàn nhân quả từ dữ liệu `date <= origin_date` (yêu cầu tối thiểu **28 ngày** lịch sử):
-- `spend_last_7d`, `spend_last_14d`, `spend_last_28d`: Tổng chi 7, 14, 28 ngày gần nhất (VND).
-- `daily_mean_7d`, `daily_std_7d`, `daily_mean_28d`, `daily_std_28d`: Trung bình và độ lệch chuẩn chi tiêu ngày.
-- `tx_count_7d`, `tx_count_28d`: Tổng số giao dịch chi tiêu 7 và 28 ngày qua.
-- `zero_spend_days_28d`: Số ngày không phát sinh chi tiêu trong 28 ngày qua.
-- `essential_share_28d`: Tỷ trọng chi thiết yếu trong 28 ngày qua.
-- `origin_day_of_week`, `origin_day_of_month`, `days_to_month_end`: Đặc trưng lịch tại ngày gốc dự báo.
-- `spans_month_start`, `spans_month_end`: Cờ báo cửa sổ 7 ngày dự báo `[t+1, t+7]` có giao với kỳ đầu tháng (`1..5`) hoặc cuối tháng (`25..31`) hay không.
-- **Nhãn mục tiêu (`target_next_7d_vnd`):** Tổng `total_expense_vnd` trong 7 ngày kế tiếp `[t+1, t+7]`.
+### 4.1. F4 — Phát hiện giao dịch bất thường (`IsolationForest`)
 
-### 4.2. F4 — Phát hiện giao dịch bất thường (`IsolationForest`)
+Bản `v1.1.0` dùng bốn đặc trưng so với lịch sử của chính người dùng gồm `above_usual`, `above_category_usual`, `above_largest` và `busier_than_usual`. Xem [mô hình cảnh báo hiện hành](vietnam-population/ALERTS.md).
+
+Các đặc trưng dưới đây mô tả bản `v1.0.0` dùng cho bộ dữ liệu synthetic.
+
 Tính hoàn toàn nhân quả từ các giao dịch chi tiêu **trước thời điểm hiện tại (`timestamp < current_tx.timestamp`)** của chính người dùng đó (fallback về thống kê `train` nếu `< 5` giao dịch lịch sử):
 - `log_amount`: `ln(1 + amount_vnd)`.
 - `user_amount_ratio`: Tỷ lệ số tiền so với trung vị chi tiêu lịch sử của chính người dùng.

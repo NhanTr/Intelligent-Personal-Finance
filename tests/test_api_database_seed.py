@@ -64,6 +64,54 @@ def counts(db):
                 for t in ("users", "sessions", "transactions", "budgets", "anomaly_feedback")}
 
 
+@pytest.mark.parametrize("version", [0, 7, 8, 9, 10, 11])
+def test_schema_12_preserves_retired_tables_only_when_present(tmp_path, version):
+    retired = {6: ("forecast_log",), 8: ("month_outlook_log",),
+               9: ("assistant_examples", "assistant_questions"),
+               10: ("transaction_risk_jobs", "transaction_risk_feedback",
+                    "transaction_risk_alerts", "transaction_risk_assessments")}
+    triggers = {"risk_job_bank_expense", "risk_job_transfer_changed", "risk_job_category_changed"}
+    from finance_api import db as schema
+
+    path = tmp_path / "upgrade.sqlite3"
+    if version:
+        with closing(sqlite3.connect(path)) as conn, conn:
+            for step in range(1, version + 1):
+                if step in retired:
+                    for table in retired[step]:
+                        conn.execute(f"CREATE TABLE {table} (legacy TEXT)")
+                        conn.execute(f"INSERT INTO {table} VALUES ('keep')")
+                elif step != 11:
+                    for sql in getattr(schema, f"MIGRATION_{step}"):
+                        conn.execute(sql)
+            if version >= 10:
+                for trigger in triggers:
+                    conn.execute(f"""CREATE TRIGGER {trigger} AFTER INSERT ON transactions
+                                     BEGIN INSERT INTO transaction_risk_jobs VALUES ('unexpected'); END""")
+            conn.execute("INSERT INTO users(user_id,password_hash,created_at) VALUES ('old','x','2026-01-01')")
+            conn.execute(f"PRAGMA user_version={version}")
+    db = Database(path)
+    db.initialize()
+    db.initialize()
+    db.validate()
+    with db.connect() as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 12
+        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        assert triggers.isdisjoint(r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='trigger'"))
+        for step, names in retired.items():
+            for table in names:
+                assert (table in tables) == (version >= step)
+                if version >= step:
+                    assert conn.execute(f"SELECT legacy FROM {table}").fetchone()[0] == "keep"
+        if version:
+            assert conn.execute("SELECT user_id FROM users").fetchone()[0] == "old"
+            backups = list(tmp_path.glob(f"upgrade.sqlite3.v{version}-*.bak"))
+            assert len(backups) == 1
+            with closing(sqlite3.connect(backups[0])) as backup:
+                assert backup.execute("PRAGMA user_version").fetchone()[0] == version
+            backups[0].rename(tmp_path / "restorable.bak")  # Windows requires a closed handle.
+
+
 def test_seed_exact_snapshot_metadata_and_non_destructive_reinit(empty_db):
     assert seed_demo(empty_db, ORIGINAL) == 1191
     empty_db.initialize()

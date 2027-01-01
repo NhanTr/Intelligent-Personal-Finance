@@ -12,7 +12,6 @@ import joblib
 import sklearn
 
 from finance_ml.models.anomaly import TrainedAnomalyDetector
-from finance_ml.models.forecast import ForecastSelectionOutput
 from finance_ml.schema import VN_TZ
 
 
@@ -20,9 +19,6 @@ from finance_ml.schema import VN_TZ
 class ModelBundle:
     version: str
     dataset_name: str
-    selected_forecast_name: str
-    forecast_estimator: Any
-    all_forecast_models: dict[str, Any]
     anomaly_detector: TrainedAnomalyDetector
     metadata: dict[str, Any]
 
@@ -30,7 +26,6 @@ class ModelBundle:
 def save_model_bundle(
     dataset_dir: Path,
     version: str,
-    forecast_out: ForecastSelectionOutput,
     anomaly_det: TrainedAnomalyDetector,
     metadata: dict[str, Any],
 ) -> Path:
@@ -44,9 +39,6 @@ def save_model_bundle(
         "dataset_name": dataset_name,
         "trained_at": datetime.now(timezone.utc).astimezone(VN_TZ).isoformat(),
         "sklearn_version": sklearn.__version__,
-        "selected_forecast_name": forecast_out.selected_name,
-        "forecast_fallback_used": forecast_out.fallback_used,
-        "best_rf_params": forecast_out.best_rf_params,
         "anomaly_threshold": anomaly_det.threshold,
         "anomaly_validation_alert_rate": anomaly_det.validation_alert_rate,
         **metadata,
@@ -55,9 +47,6 @@ def save_model_bundle(
     bundle = ModelBundle(
         version=version,
         dataset_name=dataset_name,
-        selected_forecast_name=forecast_out.selected_name,
-        forecast_estimator=forecast_out.selected_estimator,
-        all_forecast_models=forecast_out.all_models,
         anomaly_detector=anomaly_det,
         metadata=full_meta,
     )

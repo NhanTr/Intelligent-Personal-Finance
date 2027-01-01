@@ -217,19 +217,8 @@ void main() {
     expect(unreachable.every((row) => row.months == null), isTrue);
   });
 
-  test('Dự báo và phản hồi cảnh báo dùng dữ liệu đúng phiên demo', () async {
+  test('Phản hồi cảnh báo dùng dữ liệu đúng phiên demo', () async {
     final repository = await DemoRepository.load(rootBundle);
-    final forecast = repository.forecast(
-      DemoAccount.u001,
-      ForecastMode.account,
-    )!;
-    expect(forecast.total.toString(), '845000');
-    expect(forecast.end.difference(forecast.start).inDays + 1, 7);
-    expect(
-      repository.forecast(DemoAccount.u002, ForecastMode.account)!.total,
-      isNull,
-    );
-
     final batch = repository.alerts!;
     expect(batch.evaluated, 2);
     final flagged = batch.items.single.id;
@@ -237,53 +226,4 @@ void main() {
     expect(repository.feedback(DemoAccount.u001, flagged), isTrue);
     expect(repository.feedback(DemoAccount.u002, flagged), isNull);
   });
-
-  test(
-    'Baseline dùng đúng tài khoản, khoảng bảy ngày và chỉ tính chi',
-    () async {
-      final repository = await DemoRepository.load(rootBundle);
-      ForecastSample sample(DemoAccount account) =>
-          repository.forecast(account, ForecastMode.baseline)!;
-
-      expect(sample(DemoAccount.u001).total.toString(), '1100000');
-      expect(sample(DemoAccount.u002).total.toString(), '820000');
-      expect(sample(DemoAccount.u003).insufficient, isTrue);
-      expect(sample(DemoAccount.u003).total, isNull);
-
-      for (final (id, day, kind, amount) in [
-        ('before', 8, EntryKind.expense, 10000),
-        ('start', 9, EntryKind.expense, 1000),
-        ('end', 15, EntryKind.expense, 2000),
-        ('after', 16, EntryKind.expense, 10000),
-        ('move', 15, EntryKind.transfer, 10000),
-        ('income', 15, EntryKind.income, 10000),
-      ]) {
-        repository.save(
-          DemoAccount.u001,
-          Entry(
-            id: id,
-            day: DateTime.utc(2026, 9, day),
-            kind: kind,
-            amount: amount,
-            category: 'Khác',
-          ),
-        );
-      }
-      expect(sample(DemoAccount.u001).total.toString(), '1103000');
-      expect(sample(DemoAccount.u002).total.toString(), '820000');
-
-      repository.save(
-        DemoAccount.u003,
-        Entry(
-          id: 'short',
-          day: DateTime.utc(2026, 9, 14),
-          kind: EntryKind.expense,
-          amount: 500,
-          category: 'Khác',
-        ),
-      );
-      expect(sample(DemoAccount.u003).availableDays, 2);
-      expect(sample(DemoAccount.u003).total, isNull);
-    },
-  );
 }

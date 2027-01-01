@@ -49,15 +49,25 @@ DEFAULT_RULES = {
 }
 
 
-def classify(conn, user_id, content, kind):
+def classify_with_custom(conn, user_id, content, kind):
     text = normalize(content)
-    rules = conn.execute("SELECT * FROM category_rules WHERE user_id=? AND (type IS NULL OR type=?)", (user_id, kind))
-    categories = {r["category"] for r in rules if r["keyword"] in text}
+    rules = conn.execute("""SELECT r.* FROM category_rules r LEFT JOIN custom_categories c
+        ON c.user_id=r.user_id AND c.category_id=r.custom_category_id
+        WHERE r.user_id=? AND (r.type IS NULL OR r.type=?)
+        AND (r.custom_category_id IS NULL OR (c.archived=0 AND c.type=?))""", (user_id, kind, kind))
+    categories = {(r['category'], r['custom_category_id']) for r in rules if r['keyword'] in text}
     if categories:
-        return (next(iter(categories)), "rule", False) if len(categories) == 1 else ("other", "default", True)
+        if len(categories) == 1:
+            category, custom_id = next(iter(categories))
+            return category, 'rule', False, custom_id
+        return 'other', 'default', True, None
     categories = {category for category, words in DEFAULT_RULES.items()
                   if (kind == "income") == (category in ("salary", "bonus")) and any(word in text for word in words)}
-    return (next(iter(categories)), "rule", False) if len(categories) == 1 else ("other", "default", True)
+    return (next(iter(categories)), "rule", False, None) if len(categories) == 1 else ("other", "default", True, None)
+
+
+def classify(conn, user_id, content, kind):
+    return classify_with_custom(conn, user_id, content, kind)[:3]
 
 
 class OwnedWallets:
@@ -107,11 +117,11 @@ class OwnedWallets:
         banks = [w for w in items if w["kind"] == "bank"]
         def total(wallets):
             return sum(w["balance_vnd"] for w in wallets) if all(w["balance_vnd"] is not None for w in wallets) else None
-        complete = bool(cash) and all(w["balance_status"] == "calculated" for w in items)
+        complete = bool(items) and all(w["balance_status"] == "calculated" for w in items)
         cash_total = total(cash) if cash else None
         bank_total = total(banks)
         return {"items": items, "cash_vnd": cash_total, "bank_vnd": bank_total,
-                "total_vnd": total(items) if cash and all(w["balance_vnd"] is not None for w in items) else None,
+                "total_vnd": total(items) if items and all(w["balance_vnd"] is not None for w in items) else None,
                 "complete": complete}
 
     def opening(self, wallet_id, payload):
@@ -167,6 +177,7 @@ class OwnedWallets:
                 raise BankingError(409, "INVALID_TRANSFER", "Chỉ ghép hai giao dịch ngân hàng khác ví, cùng số tiền, ngược chiều và chưa được ghép.")
             identity = uuid4().hex
             for r in records:
+                conn.execute('DELETE FROM transaction_categories WHERE user_id=? AND transaction_id=?', (self.owner.user_id,r['transaction_id']))
                 conn.execute("UPDATE transactions SET category='transfer',is_internal_transfer=1 WHERE user_id=? AND transaction_id=?",
                              (self.owner.user_id, r["transaction_id"]))
                 conn.execute("UPDATE transaction_details SET transfer_id=?,classification_source='manual',needs_review=0 WHERE user_id=? AND transaction_id=?",

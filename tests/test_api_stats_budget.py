@@ -17,7 +17,6 @@ from finance_api.app import create_app
 from finance_api.db import Database, SCHEMA_VERSION
 from finance_api.models import SeedTransaction
 from finance_api.seed import seed_demo
-from frontend.core import savings
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,6 +86,32 @@ def add(db, ident="tx", day="2026-11-09", amount=100, kind="expense", category="
         conn.execute("INSERT INTO transactions VALUES (?,?,?,?,?,?,?,?)", (
             record.user_id, record.transaction_id, record.timestamp, record.type,
             record.amount_vnd, record.category, int(record.is_internal_transfer), record.note))
+
+
+def test_month_drivers_snapshot_and_auth(db, client, headers):
+    url = "/stats/spending-drivers"
+    assert client.get(url).status_code == 401
+    for invalid in ("user_id=user_002", "as_of_date=2026-02-30", "as_of_date=0001-01-01"):
+        assert client.get(url + "?" + invalid, headers=headers).status_code == 422
+    add(db, "a", "2026-07-21", 100)
+    add(db, "b", "2026-08-21", 170)
+    add(db, "c", "2026-08-20", 45, category="shopping")
+    add(db, "old", "2026-07-22")
+    add(db, "other", "2026-08-21", user="user_002")
+    add(db, "income", "2026-08-21", kind="income", category="salary")
+    add(db, "transfer", "2026-08-21", transfer=True, category="transfer")
+    response = client.get(url+"?as_of_date=2027-01-01", headers=headers)
+    assert response.status_code == 200, response.text
+    schema(response, "SpendingDrivers")
+    assert response.headers["cache-control"] == "no-store"
+    body = response.json()
+    assert body["as_of_date"] == "2026-08-21"
+    assert body["summary"]["delta_vnd"] == sum(d["delta_vnd"] for d in body["drivers"]) == 115
+    assert sum(body["daily_totals"]["current"]) == 215
+    assert body["drivers"][0]["evidence"] == [{"service":None, "previous_ids":["a"], "current_ids":["b"]}]
+    assert body["revision"] == client.get("/transactions",headers=headers).json()["revision"]
+    add(db, "new", "2026-08-01", 10)
+    assert body["revision"] != client.get(url,headers=headers).json()["revision"]
 
 
 def load_duy(db):
@@ -289,7 +314,7 @@ def test_all_new_operations_require_live_session(client, headers, clock, method,
     assert response.headers["www-authenticate"] == "Bearer"
 
 
-def test_budget_round_trip_replace_restart_metadata_and_f5(client, headers, db, clock):
+def test_budget_round_trip_replace_restart_and_metadata(client, headers, db, clock):
     load_duy(db)
     metadata = client.get("/auth/me", headers=headers).json()
     before = get_stats(client, headers)
@@ -304,10 +329,6 @@ def test_budget_round_trip_replace_restart_metadata_and_f5(client, headers, db, 
     assert saved.json() == expected
     read = client.get("/budget", headers=headers)
     assert read.json() == expected and read.headers["cache-control"] == "no-store"
-    values = read.json()["budget"]
-    scenarios = savings(values["target_vnd"], values["current_savings_vnd"], values["monthly_income_vnd"],
-                        values["essential_expense_vnd"], values["discretionary_expense_vnd"])
-    assert [row["months"] for row in scenarios] == [10, 8, 7]
     assert get_stats(client, headers) == before
     assert client.get("/auth/me", headers=headers).json() == metadata
     clock.instant += timedelta(seconds=1)
@@ -420,7 +441,7 @@ def test_stats_uses_one_read_snapshot_for_range_and_aggregates(client, headers, 
 
 def test_http_manual_crud_changes_reconcile_statistics_and_budget(client, headers):
     import json
-    rows = json.loads((ROOT / "frontend/fixtures/manual_transactions.json").read_text(encoding="utf-8"))
+    rows = json.loads((ROOT / "qa/fixtures/manual_transactions.json").read_text(encoding="utf-8"))
     for row in rows:
         assert client.post('/transactions',headers=headers,json=row).status_code == 201
     assert get_stats(client, headers)["totals"] == dict(income_vnd=8_000_000, expense_vnd=750_000, balance_vnd=7_250_000)

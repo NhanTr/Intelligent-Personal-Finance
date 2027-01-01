@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 from finance_ml.schema import (
-    AnomalyBatchResult, FeedbackRecord, ForecastResult, TransactionRecord,
+    AnomalyBatchResult, FeedbackRecord, TransactionRecord,
 )
 
 
@@ -67,9 +67,9 @@ def test_each_operation_declares_security_and_errors(contract):
             if method not in HTTP_METHODS:
                 continue
             ids.append(operation["operationId"])
-            is_public = path in {"/health", "/auth/login"} or path.startswith("/webhooks/")
+            is_public = path in {"/health", "/auth/login", "/auth/config", "/auth/web/login", "/auth/google/start", "/auth/google/callback"} or path.startswith("/webhooks/")
             assert operation.get("security", contract["security"]) == (
-                [] if is_public else [{"bearerAuth": []}]
+                [] if is_public else [{"bearerAuth": []}, {"cookieAuth": []}]
             )
             if not is_public:
                 assert "401" in operation["responses"]
@@ -91,20 +91,18 @@ def test_all_embedded_json_examples_validate(contract):
 
 
 def test_ml_response_schemas_are_copied_from_existing_models(contract):
-    for model in (ForecastResult, AnomalyBatchResult, FeedbackRecord):
+    for model in (AnomalyBatchResult, FeedbackRecord):
         schema = model.model_json_schema()
-        definitions = schema.pop("$defs", {})
-        for name, definition in definitions.items():
-            assert contract["components"]["schemas"][name] == definition
         for node in walk(schema):
             if "$ref" in node:
                 node["$ref"] = node["$ref"].replace("#/$defs/", "#/components/schemas/")
+        definitions = schema.pop("$defs", {})
+        for name, definition in definitions.items():
+            assert contract["components"]["schemas"][name] == definition
         assert contract["components"]["schemas"][model.__name__] == schema
 
 
 @pytest.mark.parametrize("filename,schema", [
-    ("forecast_response_ok.json", "ForecastResult"),
-    ("forecast_response_insufficient.json", "ForecastResult"),
     ("anomaly_response.json", "AnomalyBatchResult"),
 ])
 def test_existing_ml_samples_remain_valid(contract, filename, schema):

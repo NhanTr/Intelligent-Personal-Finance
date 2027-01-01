@@ -1,5 +1,9 @@
 # Model Card — Hệ thống Dự báo Chi tiêu (F3) & Cảnh báo Bất thường (F4)
 
+> **Từ 01/01/2027:** ứng dụng dùng F4 `v1.1.0`, xem [kết quả và giới hạn](vietnam-population/ALERTS.md). Các số F4 bên dưới là của
+> `v1.0.0`. Báo cáo dưới đây lưu kết quả lịch sử tại commit `49e85e9`. Từ API `0.16.0`, cả hai gói F4 chỉ chứa bộ phát hiện bất thường.
+> Kết quả F3 bên dưới chỉ là số liệu lịch sử. API 0.19.0 đã gỡ tính năng này.
+
 ## 1. Mục tiêu và Phạm vi Sử dụng
 - **F3 (Hồi quy):** Dự báo tổng chi tiêu (VND) trong **7 ngày tiếp theo** cho người dùng có tối thiểu **28 ngày lịch sử**.
 - **F4 (Isolation Forest):** Chấm điểm mức độ bất thường cho từng giao dịch chi tiêu (không tính chuyển khoản nội bộ) kèm lời giải thích ngữ cảnh để người dùng tự kiểm tra.

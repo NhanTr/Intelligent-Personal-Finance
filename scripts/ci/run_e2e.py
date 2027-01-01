@@ -24,9 +24,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 REQUIRED_STAGES = (
-    "python-tests", "legacy-tests", "flutter-analyze", "flutter-tests",
+    "python-tests", "flutter-analyze", "flutter-tests",
     "flutter-build", "f1-f5", "flutter-regression", "sepay",
 )
+# CI runs these on separate machines; its other jobs cover the remaining stages.
+BROWSER_LANES = ("f1-f5", "flutter-regression", "sepay")
 FLUTTER_REVISION = "7ba05ddf9b7af365a5d690bd7c42718d74a17a75"
 
 
@@ -74,6 +76,13 @@ def cases_complete(expected: list[str], reports: list[dict], deselected=()) -> b
 
 def auto_passed(stages: list[dict]) -> bool:
     return (Counter(stage["name"] for stage in stages) == Counter(REQUIRED_STAGES)
+            and all(stage["status"] == "passed" for stage in stages))
+
+
+def lane_passed(lane: str, stages: list[dict]) -> bool:
+    """One browser lane on a verified build; never evidence for the complete gate."""
+    return (lane in BROWSER_LANES
+            and Counter(stage["name"] for stage in stages) == Counter(("flutter-build", lane))
             and all(stage["status"] == "passed" for stage in stages))
 
 
@@ -204,7 +213,20 @@ def verify_build(web: Path, current: dict) -> bool:
         return False
 
 
-def run_auto(directory: Path, report: dict, prebuilt: Path | None = None) -> Path:
+def check_receipt(lane: str, receipt: dict, dirty: bool) -> bool:
+    """Script exit codes alone cannot substitute for their expected observations."""
+    if lane == "f1-f5":
+        return (receipt.get("f4_confirmed") is True and receipt.get("savings_months") == [10, 8, 7]
+                and receipt.get("transaction_upload_ui") == "absent" and receipt.get("worktree_dirty") is dirty)
+    return all(receipt.get(key) is True for key in (
+        "personal_login", "cash_checkpoint_ui", "v2_sync", "hmac_webhook", "worker_background",
+        "separate_gateway", "bank_editor_locks_ui", "bank_note_edit_ui", "theme_switching_ui",
+        "personal_account_label_ui", "duplicate_webhook", "disconnect_ui"))
+
+
+def run_auto(directory: Path, report: dict, prebuilt: Path | None = None, lane: str | None = None) -> Path:
+    if lane and not prebuilt:
+        raise ValueError("A single lane needs --web-dir with a matching build")
     env = clean_environment()
     web = prebuilt or directory / "web"
 
@@ -237,16 +259,16 @@ def run_auto(directory: Path, report: dict, prebuilt: Path | None = None) -> Pat
             raise RuntimeError(f"{name} failed; see {target / 'run.log'}")
         return target
 
-    stage("python-tests", [sys.executable, "-m", "pytest", "tests", "-v", "-o", "addopts="], pytest=True)
-    stage("legacy-tests", [sys.executable, "-m", "pytest", "-v", "-o", "addopts="], cwd=ROOT / "frontend", pytest=True)
-    flutter = flutter_executable()
-    setup = command([flutter, "--suppress-analytics", "--no-version-check", "pub", "get", "--enforce-lockfile"],
-                    ROOT / "mobile", directory / "flutter-dependencies.log")
-    if setup["exit_code"]:
-        raise RuntimeError("Flutter dependency installation failed")
-    prefix = [flutter, "--suppress-analytics", "--no-version-check"]
-    stage("flutter-analyze", [*prefix, "analyze", "--no-pub", "--no-fatal-infos"], cwd=ROOT / "mobile")
-    stage("flutter-tests", [*prefix, "test", "--no-pub"], cwd=ROOT / "mobile")
+    if not lane:
+        stage("python-tests", [sys.executable, "-m", "pytest", "tests", "-v", "-o", "addopts="], pytest=True)
+        flutter = flutter_executable()
+        setup = command([flutter, "--suppress-analytics", "--no-version-check", "pub", "get", "--enforce-lockfile"],
+                        ROOT / "mobile", directory / "flutter-dependencies.log")
+        if setup["exit_code"]:
+            raise RuntimeError("Flutter dependency installation failed")
+        prefix = [flutter, "--suppress-analytics", "--no-version-check"]
+        stage("flutter-analyze", [*prefix, "analyze", "--no-pub", "--no-fatal-infos"], cwd=ROOT / "mobile")
+        stage("flutter-tests", [*prefix, "test", "--no-pub"], cwd=ROOT / "mobile")
     if prebuilt:
         if not verify_build(web, report["identity"]):
             raise RuntimeError("Prebuilt Flutter artifact does not match this checkout")
@@ -264,27 +286,30 @@ def run_auto(directory: Path, report: dict, prebuilt: Path | None = None) -> Pat
     install = command([sys.executable, "-m", "playwright", "install", "chromium"], ROOT, directory / "chromium.log")
     if install["exit_code"]:
         raise RuntimeError("Chromium installation failed")
-    stage("f1-f5", [sys.executable, "scripts/ci/run_flutter_acceptance.py", "--web-dir", web,
-                     "--output", directory / "f1-f5/evidence"])
-    stage("flutter-regression", [sys.executable, "-m", "pytest", "qa/e2e", "-v", "-o", "addopts="],
-          pytest=True, extra_env={"SOMAY_E2E_WEB_DIR": str(web), "SOMAY_REGRESSION_OUTPUT": str(directory / "flutter-regression/evidence")})
-    stage("sepay", [sys.executable, "scripts/ci/run_sepay_acceptance.py", "--web-dir", web,
-                    "--output", directory / "sepay/evidence"])
-    # Script exit codes alone cannot substitute for their expected observations.
-    f1 = json.loads((directory / "f1-f5/evidence/receipt.json").read_text(encoding="utf-8"))
-    bank = json.loads((directory / "sepay/evidence/receipt.json").read_text(encoding="utf-8"))
-    if (f1["forecast_vnd"] != 709187 or f1["savings_months"] != [10, 8, 7]
-            or f1["transaction_upload_ui"] != "absent" or f1["worktree_dirty"] != report["identity"]["dirty"]
-            or not all(bank.get(key) is True for key in (
-                "personal_login", "cash_checkpoint_ui", "v2_sync", "hmac_webhook", "worker_background",
-                "separate_gateway", "bank_editor_locks_ui", "bank_note_edit_ui", "theme_switching_ui",
-                "personal_account_label_ui", "duplicate_webhook", "disconnect_ui"))):
-        raise RuntimeError("Required browser observations are missing")
-    for lane in ("f1-f5", "sepay"):
-        stage_record = next(stage for stage in report["stages"] if stage["name"] == lane)
-        stage_record["evidence_sha256"] = {"evidence/receipt.json": digest(directory / lane / "evidence/receipt.json")}
+    lanes = (lane,) if lane else BROWSER_LANES
+    if "f1-f5" in lanes:
+        stage("f1-f5", [sys.executable, "scripts/ci/run_flutter_acceptance.py", "--web-dir", web,
+                         "--output", directory / "f1-f5/evidence"])
+    if "flutter-regression" in lanes:
+        stage("flutter-regression", [sys.executable, "-m", "pytest", "qa/e2e", "-v", "-o", "addopts="],
+              pytest=True, extra_env={"SOMAY_E2E_WEB_DIR": str(web), "SOMAY_REGRESSION_OUTPUT": str(directory / "flutter-regression/evidence")})
+    if "sepay" in lanes:
+        stage("sepay", [sys.executable, "scripts/ci/run_sepay_acceptance.py", "--web-dir", web,
+                        "--output", directory / "sepay/evidence"])
+    for name in lanes:
+        if name == "flutter-regression":
+            continue
+        path = directory / name / "evidence/receipt.json"
+        if not check_receipt(name, json.loads(path.read_text(encoding="utf-8")), report["identity"]["dirty"]):
+            raise RuntimeError("Required browser observations are missing")
+        stage_record = next(stage for stage in report["stages"] if stage["name"] == name)
+        stage_record["evidence_sha256"] = {"evidence/receipt.json": digest(path)}
     if identity() != report["identity"] or not verify_build(web, report["identity"]):
         raise RuntimeError("Checkout or Flutter bundle changed during E2E")
+    if lane:
+        # "partial" keeps --resume and the live acceptance from accepting this run.
+        report["summary"].update(auto="partial", lane="passed" if lane_passed(lane, report["stages"]) else "failed")
+        return web
     report["summary"]["auto"] = "passed" if auto_passed(report["stages"]) else "failed"
     report["summary"]["full"] = "pending_live"
     report["automatic_finished_at"] = datetime.now(timezone.utc).isoformat()
@@ -297,10 +322,14 @@ def main(argv=None) -> int:
     parser.add_argument("--mode", choices=["auto", "full"], default="auto")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--web-dir", type=Path, help="Use a build with matching e2e-build.json provenance")
+    parser.add_argument("--lane", choices=BROWSER_LANES,
+                        help="Run one browser lane on a prebuilt bundle (CI); not a complete gate")
     parser.add_argument("--resume", type=Path, help="Resume an unchanged automatic run at its live stage")
     parser.add_argument("--non-interactive", action="store_true", help="Leave live pending without prompting")
     parser.add_argument("--write-build-manifest", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.lane and (args.mode != "auto" or args.resume or not args.web_dir):
+        parser.error("--lane needs --mode auto and --web-dir, without --resume")
     if args.write_build_manifest:
         write_json(args.write_build_manifest / "e2e-build.json", build_manifest(args.write_build_manifest))
         return 0
@@ -336,7 +365,10 @@ def main(argv=None) -> int:
                   "limitations": ["Synthetic automated bank provider; live MB requires local user actions.",
                                   "Mobile browser viewport does not certify native Android."]}
         try:
-            web = run_auto(directory, report, args.web_dir.resolve() if args.web_dir else None)
+            if args.lane:
+                report["lane"] = args.lane
+                report["message"] = f"Chỉ chạy bộ {args.lane}; không thay cho kết quả tự động đầy đủ."
+            web = run_auto(directory, report, args.web_dir.resolve() if args.web_dir else None, args.lane)
             report["web_dir"] = str(web)
         except Exception as error:
             report["summary"].update(auto="failed", full="failed")
@@ -344,6 +376,10 @@ def main(argv=None) -> int:
             render_report(directory, report)
             print(report["message"], flush=True)
             return 1
+    if args.lane:
+        render_report(directory, report)
+        print(json.dumps(report["summary"], ensure_ascii=False), flush=True)
+        return 0 if report["summary"]["lane"] == "passed" else 1
     if args.mode == "full":
         from scripts.ci.e2e_live import clear_live_result, run_live
         clear_live_result(directory, report)

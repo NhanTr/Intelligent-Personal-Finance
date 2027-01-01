@@ -23,7 +23,7 @@ uv run --no-sync python -m finance_api --db-path $somayDb init-db
 uv run --no-sync python -m finance_api --db-path $somayDb seed-qa-accounts
 ```
 
-Bật **Tài khoản cá nhân** khi đăng nhập. Hai tài khoản `qa_a`, `qa_b` dùng mật khẩu
+Dùng biểu mẫu đăng nhập cá nhân. Nếu Google đã bật, chọn **Dùng tài khoản hiện có**. Hai tài khoản `qa_a`, `qa_b` dùng mật khẩu
 demo `123456789123`. Lệnh tạo tài khoản thiếu hoặc đặt lại mật khẩu hai tài khoản
 này, giữ giao dịch/ví/kết nối SePay và các user khác; khi đổi mật khẩu sẽ thu hồi
 phiên cũ của user đó. Chạy lại với mật khẩu đã đúng không thay đổi dữ liệu.
@@ -48,12 +48,12 @@ Pop-Location
 uv run --no-sync python -m finance_api --db-path $somayDb serve --web-dir mobile/build/web
 ```
 
-Mở `http://127.0.0.1:8000`, bật **Tài khoản cá nhân**, đăng nhập tài khoản vừa tạo. Vào **Ví & NH**, tạo ví tiền mặt và xác nhận số dư. Phần dashboard phân biệt số dư hiện có với thu trừ chi trong kỳ. Các giả định tiết kiệm F5 vẫn được nhập riêng.
+Mở `http://127.0.0.1:8000`, đăng nhập tài khoản vừa tạo. Vào **Ví**, tạo ví tiền mặt và xác nhận số dư. Phần dashboard phân biệt số dư hiện có với thu trừ chi trong kỳ. Các giả định tiết kiệm F5 vẫn được nhập riêng.
 
 ## Kết nối SePay và tunnel
 
 1. Kết nối ngân hàng tại SePay; OTP/mật khẩu ngân hàng chỉ nhập trên dịch vụ SePay/ngân hàng.
-2. Tạo token tại API Access của SePay, nhập vào **Ví & NH → Kết nối SePay**. Token có quyền rộng phía nhà cung cấp; ứng dụng chỉ dùng GET danh sách tài khoản/giao dịch. Token được mã hóa trong SQLite, không lưu trình duyệt hoặc trả lại từ API.
+2. Tạo token tại API Access của SePay, nhập vào **Ví → Liên kết ngân hàng** theo hướng dẫn. Nếu đã có kết nối, mở **Quản lý kết nối** để cập nhật mã. Token có quyền rộng phía nhà cung cấp; ứng dụng chỉ dùng GET danh sách tài khoản/giao dịch. Token được mã hóa trong SQLite, không lưu trình duyệt hoặc trả lại từ API.
 3. Chọn các tài khoản cần theo dõi. Việc chọn là bổ sung; lịch sử của tài khoản đã chọn được giữ lại. Xác nhận số dư của từng tài khoản và thời điểm bắt đầu. Mốc đầu kỳ bao gồm mọi giao dịch đến hết thời điểm đó, không tự nhập lịch sử 90 ngày.
 4. Trong cửa sổ PowerShell thứ hai, dùng cùng DB và khóa, chạy cổng chỉ nhận webhook:
 
@@ -63,9 +63,9 @@ $env:FINANCE_SEPAY_KEY = (Get-Content -LiteralPath '.env.sepay.secret' -Raw).Tri
 uv run --no-sync python -m finance_api --db-path $somayDb serve-webhooks --port 8001
 ```
 
-5. Cửa sổ thứ ba, chạy `cloudflared tunnel --url http://127.0.0.1:8001`. Cài `cloudflared` nếu máy chưa có. Sao chép origin HTTPS được cấp, nhập vào ô **Địa chỉ HTTPS tunnel** rồi cập nhật. Cổng này không phục vụ login, dữ liệu tài chính, UI hoặc OpenAPI.
-6. Tạo webhook trên SePay: JSON; HMAC-SHA256; URL và khóa riêng do ứng dụng cung cấp. Khóa hiển thị sau khi tạo/đổi, cần sao chép trước khi rời trang. Chọn đúng tài khoản, cả tiền vào và tiền ra; không lọc mã thanh toán, prefix hoặc nội dung; bật gửi lại khi phản hồi lỗi.
-7. Chạy kiểm tra webhook trên SePay rồi kiểm tra trạng thái trong ứng dụng. Nếu nút test của nhà cung cấp sử dụng tài khoản mẫu khác, dùng sự kiện sandbox đúng tài khoản đã chọn; webhook tài khoản lạ bị từ chối. Bấm **Đồng bộ ngay**, đối chiếu với danh sách SePay.
+5. Cửa sổ thứ ba, chạy `cloudflared tunnel --url http://127.0.0.1:8001`. Cài `cloudflared` nếu máy chưa có. Trong **Ví → Quản lý nâng cao**, bật **Webhook nâng cao**, dán origin HTTPS vào **Địa chỉ HTTPS tunnel** rồi chọn **Cập nhật địa chỉ webhook**. Cổng này không phục vụ login, dữ liệu tài chính, UI hoặc OpenAPI.
+6. Tạo webhook trên SePay: JSON; HMAC-SHA256; URL và khóa riêng do ứng dụng cung cấp. Mở **Khóa webhook mới** sau khi tạo hoặc đổi khóa và sao chép trước khi rời trang. Chọn đúng tài khoản, cả tiền vào và tiền ra; không lọc mã thanh toán, prefix hoặc nội dung; bật gửi lại khi phản hồi lỗi.
+7. Chạy kiểm tra webhook trên SePay rồi kiểm tra trạng thái trong ứng dụng. Nếu nút test của nhà cung cấp sử dụng tài khoản mẫu khác, dùng sự kiện sandbox đúng tài khoản đã chọn; webhook tài khoản lạ bị từ chối. Bấm **Kiểm tra giao dịch mới**, đối chiếu với danh sách SePay.
 
 Quick Tunnel có thể đổi URL mỗi lần chạy. Cập nhật origin trong ứng dụng và callback tại SePay, sau đó kiểm tra lại. Đổi khóa webhook cần cập nhật khóa mới trên SePay. Không đưa cổng ứng dụng `8000` qua tunnel.
 
@@ -75,7 +75,7 @@ Quick Tunnel có thể đổi URL mỗi lần chạy. Cập nhật origin trong 
 - Số dư thiếu mốc đầu kỳ hiển thị chưa xác định; dữ liệu ngắt kết nối, đồng bộ lỗi, đang chờ hoặc quá 120 giây hiển thị đang chờ cập nhật. Tổng tiền có nhãn chưa đầy đủ khi có ví thiếu dữ liệu. Không có tài khoản ngân hàng đã chọn thì tổng ngân hàng là 0; ví chưa biết số dư không được coi là 0.
 - Xác nhận lại số dư ghi một checkpoint có thời điểm, lý do và lịch sử; không tạo thu/chi giả. Không đặt mốc trước thời điểm bắt đầu hoặc ở tương lai.
 - SePay ghi biến động ngân hàng. Tiền mặt vẫn nhập tay, gồm biến động tiền mặt khi người dùng thực tế rút/nộp; không tự tạo giao dịch đối ứng tiền mặt.
-- Chuyển giữa tài khoản cùng chủ: hệ thống gợi ý hai giao dịch cùng số tiền, ngược chiều trong 24 giờ và khác ví. Người dùng xác nhận; không suy đoán chủ sở hữu từ tên hoặc nội dung. Mỗi giao dịch chỉ thuộc một cặp. Hủy liên kết đưa cả hai về Khác/cần xem lại. Có thể đánh dấu danh mục Chuyển nội bộ trên từng giao dịch nếu chỉ theo dõi một phía.
+- Chuyển giữa tài khoản cùng chủ: hệ thống gợi ý hai giao dịch cùng số tiền, ngược chiều trong 24 giờ và khác ví. Người dùng xác nhận; không suy đoán chủ sở hữu từ tên hoặc nội dung (tên trùng chỉ tạo gợi ý, phải xác nhận). Nạp ví điện tử, rút từ ví về và rút tiền mặt có mẫu cố định nên tự vào Chuyển nội bộ, sửa được. Mỗi giao dịch chỉ thuộc một cặp. Hủy liên kết đưa cả hai về Khác/cần xem lại. Có thể đánh dấu danh mục Chuyển nội bộ trên từng giao dịch nếu chỉ theo dõi một phía.
 - Không tự tạo giao dịch ngân hàng hoặc ghép khoản chênh lệch phí. Phí tách riêng là chi tiêu; khoản chuyển gộp phí chưa khớp cần phân loại thủ công.
 - Giao dịch SePay khóa số tiền, thời gian, chiều và thao tác xóa. Danh mục, ghi chú chỉnh được; phân loại đã sửa không bị ghi đè khi đồng bộ. Quy tắc riêng ưu tiên hơn quy tắc mặc định; mâu thuẫn/không khớp chuyển về Khác/cần xem lại. Quy tắc chỉ áp dụng giao dịch nhận mới.
 
@@ -95,7 +95,7 @@ Nếu token mất hiệu lực, trạng thái báo lỗi và giữ lịch sử; 
 
 Database schema v2 tự migration bằng `init-db`; khi nâng từ v1, tự tạo backup `.v1-<timestamp>.bak` bằng SQLite backup. Giao dịch cũ giữ nguyên, nguồn legacy, không tự gán vào ví tiền mặt. Sao lưu dữ liệu khi đã dừng cả hai server. Phục hồi: dừng server, giữ riêng DB hiện tại, copy backup sang đường dẫn DB mới và dùng phiên bản ứng dụng phù hợp (backup v1 cần phiên bản cũ hoặc chạy migration lại). Không xóa database để nâng phiên bản.
 
-ML dùng đúng bộ cột canonical cũ. Trước khi dự báo, chọn **Xác nhận khoảng lịch sử đầy đủ** sau khi kiểm tra cả tiền mặt và ngân hàng. Không tự coi ngày trống là ngày không chi tiêu. F3 vẫn cần ≥28 ngày; F4/ML không tự huấn luyện hoặc thay model từ dữ liệu thật. Dữ liệu nguồn/khóa không trở thành feature.
+Sau khi kiểm tra cả tiền mặt và ngân hàng, chọn **Xác nhận khoảng lịch sử đầy đủ**. Lịch sử này dùng để so sánh chi tiêu và đề xuất tiết kiệm. Không tự coi ngày trống là ngày không chi tiêu. F4 không tự huấn luyện hoặc thay mô hình từ dữ liệu thật. Dữ liệu nguồn và khóa không trở thành đặc trưng.
 
 Kiểm thử không dùng ngân hàng thật:
 
@@ -110,6 +110,6 @@ Pop-Location
 
 API công khai được mô tả trong `contracts/openapi.yaml` (0.3.0), API chạy tại `/openapi.json`. Các nhóm mới: `/wallets`, `/balances`, `/integrations/sepay`, `/category-rules`, `/transfers`, `/tracking-window`. Gỡ `/transactions/import`. Các endpoint dữ liệu xác thực bằng session; webhook xác thực bằng HMAC. Migration, tenant isolation, khóa tiền ngân hàng, gửi trùng, phân trang, restart, sửa phân loại và checkpoint được kiểm tra trong `tests/test_sepay.py`. Kiểm thử adapter dùng HTTP transport giả; nghiệm thu live cần người dùng nhập token an toàn trong ứng dụng và kiểm tra với SePay/MB.
 
-Hồ sơ kiểm chứng: [sepay-validation.json](sepay-validation.json). Ảnh từ dữ liệu giả lập: [desktop 1360px](sepay-settings-1360.png), [mobile 390px](sepay-settings-390.png). Chạy kiểm thử trình duyệt bằng `uv run --no-sync python scripts/ci/run_sepay_acceptance.py --output .cache/sepay-acceptance` sau khi build Flutter Web. Bộ này kiểm tra cấu hình token/tài khoản/số dư, webhook HMAC, đồng bộ API v2, ghép chuyển nội bộ và ngắt kết nối qua giao diện thực; không truy cập ngân hàng thật.
+Hồ sơ kiểm chứng lịch sử theo SHA đã ghi: [sepay-validation.json](sepay-validation.json) (manifest có thể liệt kê file đã được gỡ ở phiên bản mới). Ảnh từ dữ liệu giả lập: [desktop 1360px](sepay-settings-1360.png), [mobile 390px](sepay-settings-390.png). Chạy kiểm thử trình duyệt bằng `uv run --no-sync python scripts/ci/run_sepay_acceptance.py --output .cache/sepay-acceptance` sau khi build Flutter Web. Bộ này kiểm tra cấu hình token/tài khoản/số dư, webhook HMAC, đồng bộ API v2, ghép chuyển nội bộ và ngắt kết nối qua giao diện thực; không truy cập ngân hàng thật.
 
 Tham khảo: [API v2](https://developer.sepay.vn/vi/sepay-api/v2/giao-dich/danh-sach), [HMAC webhook](https://developer.sepay.vn/vi/sepay-webhooks/xac-thuc), [kết nối MB](https://docs.sepay.vn/ket-noi-mb-api.html).

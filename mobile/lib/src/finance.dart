@@ -25,6 +25,12 @@ class Entry {
     this.providerContent,
     this.needsReview = false,
     this.transferId,
+    this.customCategoryId,
+    this.customCategoryName,
+    this.customCategoryIcon,
+    this.customCategoryColor,
+    this.classificationSource = 'manual',
+    this.classificationMode = 'manual',
   });
 
   final String id;
@@ -41,6 +47,13 @@ class Entry {
   final String? providerContent;
   final bool needsReview;
   final String? transferId;
+  final String? customCategoryId;
+  final String? customCategoryName;
+  final String? customCategoryIcon;
+  final String? customCategoryColor;
+  final String classificationSource;
+  final String classificationMode;
+  String get displayCategory => customCategoryName ?? category;
   bool get bank => source == 'sepay';
 
   /// Reads bundled D1 fixture rows.
@@ -83,6 +96,14 @@ String digitsVnd(Object amount) => amount.toString().replaceAllMapped(
 );
 
 String money(Object amount) => '${digitsVnd(amount)} ₫';
+
+/// Đọc số VND có hoặc không có dấu chấm phân cách nghìn.
+int? parseGroupedVnd(String text) {
+  final value = text.trim();
+  return RegExp(r'^\d{1,3}(\.\d{3})+$').hasMatch(value)
+      ? parseVnd(value.replaceAll('.', ''))
+      : parseVnd(value);
+}
 
 DateTime utcDay(DateTime date) => DateTime.utc(date.year, date.month, date.day);
 
@@ -240,6 +261,17 @@ class SavingsScenario {
 BigInt _divideUp(BigInt value, BigInt unit) =>
     (value + unit - BigInt.one) ~/ unit;
 
+/// Whole months until the goal, or null when nothing is left to save each month.
+BigInt? monthsToGoal({
+  required int goal,
+  required int saved,
+  required BigInt monthly,
+}) {
+  final remaining = BigInt.from(goal) - BigInt.from(saved);
+  if (remaining <= BigInt.zero) return BigInt.zero;
+  return monthly > BigInt.zero ? _divideUp(remaining, monthly) : null;
+}
+
 List<SavingsScenario> savings({
   required int goal,
   required int saved,
@@ -247,7 +279,6 @@ List<SavingsScenario> savings({
   required int essential,
   required int optional,
 }) {
-  final remaining = BigInt.from(goal) - BigInt.from(saved);
   return [0, 10, 20]
       .map((discount) {
         final discounted = _divideUp(
@@ -256,12 +287,21 @@ List<SavingsScenario> savings({
         );
         final cost = BigInt.from(essential) + discounted;
         final monthly = BigInt.from(income) - cost;
-        final months = remaining <= BigInt.zero
-            ? BigInt.zero
-            : monthly > BigInt.zero
-            ? _divideUp(remaining, monthly)
-            : null;
-        return SavingsScenario(discount, cost, monthly, months);
+        return SavingsScenario(
+          discount,
+          cost,
+          monthly,
+          monthsToGoal(goal: goal, saved: saved, monthly: monthly),
+        );
       })
       .toList(growable: false);
+}
+
+/// Thời điểm theo giờ Việt Nam, ví dụ 31/12/2026 · 21:08.
+String friendlyTime(Object? value, {String missing = 'Chưa cập nhật'}) {
+  final date = DateTime.tryParse(value?.toString() ?? '')
+      ?.toUtc()
+      .add(const Duration(hours: 7));
+  if (date == null) return missing;
+  return '${dateLabel(date)} · ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 }

@@ -25,20 +25,6 @@ class SyntheticConfig(BaseModel):
     anomaly_injection_rate: float = Field(default=0.035, gt=0.0, lt=0.5)
 
 
-class RFGridConfig(BaseModel):
-    n_estimators: list[int] = Field(default_factory=lambda: [100, 200])
-    max_depth: list[int | None] = Field(default_factory=lambda: [4, 6, 10, None])
-    min_samples_leaf: list[int] = Field(default_factory=lambda: [2, 5, 10])
-
-
-class ForecastConfig(BaseModel):
-    horizon_days: int = Field(default=7, ge=1)
-    min_history_days: int = Field(default=28, ge=7)
-    origin_step_days: int = Field(default=7, ge=7)
-    target_improvement_pct: float = Field(default=10.0, ge=0.0)
-    rf_grid: RFGridConfig = Field(default_factory=RFGridConfig)
-
-
 class AnomalyConfig(BaseModel):
     n_estimators: int = Field(default=200, ge=10)
     validation_quantile: float = Field(default=0.95, gt=0.5, lt=1.0)
@@ -47,7 +33,6 @@ class AnomalyConfig(BaseModel):
 
 
 class RetrainConfig(BaseModel):
-    max_mae_regression_ratio: float = Field(default=1.02, ge=1.0)
     min_val_feedback_rows: int = Field(default=10, ge=1)
 
 
@@ -57,7 +42,6 @@ class PipelineConfig(BaseModel):
     split_ratios: tuple[float, float, float] = (0.6, 0.2, 0.2)
     currency: CurrencyConfig = Field(default_factory=CurrencyConfig)
     synthetic: SyntheticConfig = Field(default_factory=SyntheticConfig)
-    forecast: ForecastConfig = Field(default_factory=ForecastConfig)
     anomaly: AnomalyConfig = Field(default_factory=AnomalyConfig)
     retrain: RetrainConfig = Field(default_factory=RetrainConfig)
 

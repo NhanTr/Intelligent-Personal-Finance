@@ -1,5 +1,7 @@
 # Kịch bản trình bày Flutter trong 10 phút
 
+> **Bản cũ, giữ để tra cứu.** Buổi bảo vệ dùng [kịch bản mới](../issue-29/kich-ban.md): giao diện, mô hình dự báo và tài khoản demo đã thay đổi, và ứng dụng không còn chức năng nhập CSV.
+
 Trình diễn Flutter Web tích hợp tại `5749bc3` với tài khoản U001 và SQLite demo mới. Chuẩn bị [CSV tháng 11](../../contracts/samples/http_stats_duy.csv), slide và video trước khi bấm giờ.
 
 ## 00:00–02:00 · Khoa · Bài toán và kiến trúc

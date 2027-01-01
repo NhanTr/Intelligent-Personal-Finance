@@ -2,7 +2,7 @@
 
 from argparse import ArgumentParser
 from contextlib import closing, contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 import os
@@ -23,9 +23,12 @@ from playwright.sync_api import expect, sync_playwright
 from finance_api.db import Database
 from finance_api.seed import seed_demo
 
+# Shared CI machines are slow at times; waiting longer never turns a wrong result into a pass.
+expect.set_options(timeout=15_000)
+
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "data/demo/k1_demo_manifest.json"
-MANUAL_TRANSACTIONS = ROOT / "frontend/fixtures/manual_transactions.json"
+MANUAL_TRANSACTIONS = ROOT / "qa/fixtures/manual_transactions.json"
 
 
 @contextmanager
@@ -39,7 +42,7 @@ def serve_flutter(web, db, logs, *, model_pointer=ROOT / "artifacts/models/activ
             [sys.executable, "-m", "finance_api", "--db-path", str(db), "serve",
              "--port", str(port), "--web-dir", str(web)],
             cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-            env={**os.environ, "FINANCE_MODEL_POINTER": str(model_pointer)},
+            env={**os.environ, "FINANCE_MODEL_POINTER": str(model_pointer), "FINANCE_APP_ORIGIN": base},
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
         process_record = logs.parent / "processes.jsonl"
@@ -78,12 +81,38 @@ def serve_flutter(web, db, logs, *, model_pointer=ROOT / "artifacts/models/activ
                 ledger.write(json.dumps({"pid": process.pid, "state": "stopped", "exit_code": process.poll()}) + "\n")
 
 
+def vietnam_today():
+    """The app works in Vietnam time; a CI machine in UTC is a day behind for seven hours."""
+    return datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
+
+
+def press(target):
+    """Click a Flutter control once it is ready and no longer moving.
+
+    A forced click skips Playwright's own stability check, so a control that is
+    still moving (screen loading, dialog opening, message appearing) would be missed.
+    """
+    expect(target).to_be_enabled(timeout=30_000)
+    until, previous = time.monotonic() + 5, None
+    while time.monotonic() < until:
+        box = target.bounding_box()
+        if box is not None and box == previous:
+            break
+        previous = box
+        target.page.wait_for_timeout(100)
+    target.click(force=True)
+
+
 def button(page, name):
-    page.get_by_role("button", name=name, exact=True).click(force=True)
+    press(page.get_by_role("button", name=name, exact=True))
 
 
 def nav(page, label):
-    page.get_by_text(label, exact=True).first.click(force=True)
+    if label in ('Cảnh báo', 'Tiết kiệm'):
+        press(page.get_by_text('Phân tích', exact=True).first)
+        press(page.get_by_role('tab', name=label, exact=True))
+        return
+    press(page.get_by_text(label, exact=True).first)
 
 
 def text(page, value):
@@ -98,7 +127,10 @@ def response(page, method, path, action, status):
         action()
     reply = captured.value
     assert reply.status == status, (method, path, reply.status)
-    return None if status == 204 else reply.json()
+    data = None if status == 204 else reply.json()
+    if path == '/auth/web/login' and status == 200:
+        data['access_token'] = next(c['value'] for c in page.context.cookies() if c['name']=='somay_session')
+    return data
 
 
 def fill(page, name, value):
@@ -127,7 +159,6 @@ def screenshot(page, output, name, recording):
             "flutter-login": "Sổ Mây Flutter Web · Dữ liệu demo · Đăng nhập U001",
             "f1-manual": "F1 · Tạo, sửa, xóa giao dịch thủ công · Dữ liệu thống kê qua API",
             "f2-dashboard": "F2 · Thu 8.000.000 ₫, chi 750.000 ₫, chênh lệch 7.250.000 ₫",
-            "f3-forecast": "F3 · Dự báo 709.187 ₫ cho 22–28/08/2026",
             "f4-feedback": "F4 · Xem lý do và lưu xác nhận vào SQLite",
             "f5-savings": "F5 · Ba kịch bản tiết kiệm mất 10, 8 và 7 tháng",
         }
@@ -169,7 +200,7 @@ def measure(base, token):
     timings = {}
     with httpx.Client(base_url=base, headers={"Authorization": f"Bearer {token}"},
                       trust_env=False, timeout=15) as client:
-        for route in ("/forecast?as_of_date=2026-08-21", "/anomalies"):
+        for route in ("/advice/today", "/anomalies"):
             assert client.get(route).status_code == 200
             samples = []
             for _ in range(20):
@@ -191,63 +222,75 @@ def exercise(page, base, db, output, record):
     expect(page.get_by_role("button", name="Vào không gian tài chính")).to_be_attached(timeout=60000)
     screenshot(page, output, "flutter-login", record)
     fill(page, "Mật khẩu demo", "sai")
-    response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 401)
+    response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 401)
     text(page, "Thông tin đăng nhập không hợp lệ.")
     fill(page, "Mật khẩu demo", "demo")
-    signed_in = response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 200)
+    signed_in = response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 200)
     assert signed_in["user"]["user_id"] == "user_001"
     text(page, "Tổng quan tài chính")
 
     nav(page, "Thu chi")
+    # Fixed-date acceptance transactions must remain visible in every calendar month.
+    button(page, "Bỏ lọc")
     button(page, "Thêm giao dịch")
-    timestamp_field = "Thời điểm (ISO-8601)"
-    expect(page.get_by_label(timestamp_field, exact=True)).to_have_count(0)
-    button(page, "Lưu")
-    text(page, "Chọn ngày và giờ giao dịch.")
-    button(page, "Thời điểm nâng cao")
-    expect(page.get_by_label(timestamp_field, exact=True)).to_have_value("")
-    fill(page, timestamp_field, "2026-11-14")
-    page.get_by_role("button", name=re.compile("^Danh mục")).last.click(force=True)
-    page.get_by_role("menuitem", name="Ăn uống", exact=True).click(force=True)
+    # Flutter fills the semantics input only while the field has focus.
+    press(page.get_by_label("Ngày", exact=True))
+    expect(page.get_by_label("Ngày", exact=True)).to_have_value(re.compile(r"^\d\d/\d\d/\d{4}$"))
+    fill(page, "Ngày", "31/02/2026")
+    fill(page, "Giờ", "12:34")
+    press(page.get_by_role("button", name=re.compile("^Danh mục")).last)
+    press(page.get_by_role("menuitem", name="Ăn uống", exact=True))
     fill(page, "Số tiền (VND)", "123456")
     fill(page, "Ghi chú", "QA Flutter")
     button(page, "Lưu")
-    text(page, "Nhập đầy đủ ngày, giờ và múi giờ giao dịch.")
+    text(page, "Nhập ngày dạng 31/12/2026.")
     assert sql(db, "SELECT COUNT(*) FROM transactions WHERE user_id='user_001'") == [(388,)]
     button(page, "Hủy")
     button(page, "Thêm giao dịch")
-    button(page, "Thời điểm nâng cao")
-    fill(page, timestamp_field, "2026-11-14T12:34:56.123456+07:00")
-    page.get_by_role("button", name=re.compile("^Danh mục")).last.click(force=True)
-    page.get_by_role("menuitem", name="Ăn uống", exact=True).click(force=True)
+    fill(page, "Ngày", "14/11/2026")
+    fill(page, "Giờ", "12:34")
+    press(page.get_by_role("button", name=re.compile("^Danh mục")).last)
+    press(page.get_by_role("menuitem", name="Ăn uống", exact=True))
     fill(page, "Số tiền (VND)", "123456")
     fill(page, "Ghi chú", "QA Flutter")
     entry = response(page, "POST", "/transactions", lambda: button(page, "Lưu"), 201)
     entry_id = entry["transaction_id"]
-    assert entry["timestamp"] == "2026-11-14T12:34:56.123456+07:00"
-    text(page, "QA Flutter")
-    page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first.click(force=True)
-    page.get_by_role("menuitem", name="Sửa", exact=True).click(force=True)
+    assert entry["timestamp"] == "2026-11-14T12:34:00.000000+07:00", entry["timestamp"]
+    fill(page, "Tìm giao dịch", "QA Flutter")
+    expect(page.get_by_text(re.compile(r"^QA Flutter(?:\s|$)")).first).to_be_attached()
+    press(page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first)
+    press(page.get_by_role("menuitem", name="Sửa", exact=True))
     text(page, "Sửa giao dịch")
     fill(page, "Ghi chú", "QA Flutter đã sửa")
-    button(page, "Chọn ngày và giờ")
+    button(page, "Chọn ngày")
     button(page, "OK")
+    press(page.get_by_label("Ngày", exact=True))
+    expect(page.get_by_label("Ngày", exact=True)).to_have_value("14/11/2026")
+    button(page, "Chọn giờ")
     dialog = page.get_by_role("dialog")
-    expect(dialog.get_by_role("group", name=re.compile(r"Chọn giờ giao dịch \(UTC\+7\)"))).to_be_attached()
-    dialog.get_by_role("button", name="OK", exact=True).click(force=True)
+    expect(dialog.get_by_role("group", name=re.compile(r"Chọn giờ \(Việt Nam\)"))).to_be_attached()
+    press(dialog.get_by_role("button", name="OK", exact=True))
     expect(dialog).to_be_hidden()
     updated = response(page, "PATCH", f"/transactions/{entry_id}", lambda: button(page, "Lưu"), 200)
+    text(page, "Đã cập nhật giao dịch.")
     assert updated["timestamp"] == entry["timestamp"]
     stored = sql(db, "SELECT timestamp, note FROM transactions WHERE transaction_id=?", (entry_id,))
     assert stored == [(entry["timestamp"], "QA Flutter đã sửa")]
-    text(page, "QA Flutter đã sửa")
-    page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first.click(force=True)
-    page.get_by_role("menuitem", name="Xóa", exact=True).click(force=True)
+    # Reopen the persisted record after refresh before the independent delete check.
+    page.reload()
+    text(page, "Tổng quan tài chính")
+    nav(page, "Thu chi")
+    button(page, "Bỏ lọc")
+    fill(page, "Tìm giao dịch", "QA Flutter")
+    expect(page.get_by_text(re.compile(r"^QA Flutter đã sửa(?:\s|$)")).first).to_be_attached()
+    press(page.get_by_role("button", name="Thao tác với Ăn uống", exact=True).first)
+    page.get_by_role("menuitem", name="Xóa", exact=True).click()
     response(page, "DELETE", f"/transactions/{entry_id}", lambda: button(page, "Xóa"), 204)
     assert sql(db, "SELECT note FROM transactions WHERE transaction_id=?", (entry_id,)) == []
 
     expect(page.get_by_role("button", name="Nhập CSV", exact=True)).to_have_count(0)
     expect(page.locator('input[type="file"]')).to_have_count(0)
+    fill(page, "Tìm giao dịch", "")
     created_fixtures = create_statistics_fixtures(base, signed_in["access_token"])
     assert created_fixtures == 7
     assert sql(db, "SELECT amount_vnd FROM transactions WHERE user_id='user_001' AND transaction_id='GD001'") == [(8000000,)]
@@ -262,23 +305,24 @@ def exercise(page, base, db, output, record):
     text(page, "7.250.000 ₫")
     screenshot(page, output, "f2-dashboard", record)
 
-    nav(page, "Dự báo")
-    text(page, "709.187 ₫")
-    text(page, "22/08/2026 – 28/08/2026")
-    screenshot(page, output, "f3-forecast", record)
-
     nav(page, "Cảnh báo")
     text(page, "Vì sao bị đánh dấu?")
     with page.expect_response(lambda r: r.request.method == "POST" and
                               urlsplit(r.url).path.endswith("/feedback")) as feedback:
         button(page, "Đúng · cần xem xét")
     assert feedback.value.status == 200
-    assert feedback.value.json()["is_confirmed_anomaly"] is True
+    confirmed = feedback.value.json()["is_confirmed_anomaly"]
+    assert confirmed is True
     text(page, "Đã xác nhận cần xem xét")
-    assert sql(db, "SELECT is_confirmed_anomaly, model_version FROM anomaly_feedback") == [(1, "v1.0.0")]
+    assert sql(db, "SELECT is_confirmed_anomaly, model_version FROM anomaly_feedback") == [(1, feedback.value.json()["model_version"])]
     screenshot(page, output, "f4-feedback", record)
 
     nav(page, "Tiết kiệm")
+    text(page, "Đề xuất")
+    press(page.get_by_text("Tự nhập", exact=True))
+    for name, amount in (("Mục tiêu", 12000000), ("Đã tiết kiệm", 2000000), ("Thu nhập mỗi tháng", 8000000),
+                         ("Chi thiết yếu mỗi tháng", 4000000), ("Chi tùy chọn mỗi tháng", 3000000)):
+        fill(page, name, str(amount))
     saved = response(page, "PUT", "/budget", lambda: button(page, "Lưu và so sánh kịch bản"), 200)
     assert saved["budget"]["target_vnd"] == 12000000
     assert sql(db, "SELECT user_id, target_vnd FROM budgets") == [("user_001", 12000000)]
@@ -293,22 +337,24 @@ def exercise(page, base, db, output, record):
                                   urlsplit(r.url).path == "/auth/logout") as logout:
             nav(page, "Đổi tài khoản")
         assert logout.value.status == 204
-        text(page, "Đăng nhập")
+        text(page, "Chào mừng đến Sổ Mây")
         assert sql(db, "SELECT COUNT(*) FROM sessions") == [(0,)]
-        page.get_by_role("button", name=re.compile("^Tài khoản demo")).click(force=True)
-        page.get_by_role("menuitem", name=re.compile("^U002")).click(force=True)
+        press(page.get_by_role("button", name=re.compile("^Tài khoản demo")))
+        press(page.get_by_role("menuitem", name=re.compile("^U002")))
         fill(page, "Mật khẩu demo", "demo")
-        second = response(page, "POST", "/auth/login", lambda: button(page, "Vào không gian tài chính"), 200)
+        second = response(page, "POST", "/auth/web/login", lambda: button(page, "Vào không gian tài chính"), 200)
         assert second["user"]["user_id"] == "user_002"
         nav(page, "Tiết kiệm")
+        press(page.get_by_text("Tự nhập", exact=True))
         text(page, "Chưa thể tính kịch bản")
         assert not sql(db, "SELECT 1 FROM budgets WHERE user_id='user_002'")
         assert httpx.get(base + "/auth/me", headers={"Authorization": "Bearer " + signed_in["access_token"]}).status_code == 401
 
     return {
-        "flows": ["F1 auth and manual UI CRUD", "F2 statistics", "F3 forecast",
+        "flows": ["F1 auth and manual UI CRUD", "F2 statistics",
                   "F4 persistent feedback", "F5 persistent budget"],
-        "statistics_fixtures_created_via_json_api": created_fixtures, "forecast_vnd": 709187, "savings_months": [10, 8, 7],
+        "statistics_fixtures_created_via_json_api": created_fixtures,
+        "f4_confirmed": confirmed, "savings_months": [10, 8, 7],
         "invalid_login": "rejected",
         "date_only_entry": "rejected",
         "timestamp_after_picker": updated["timestamp"],
@@ -375,7 +421,7 @@ def main():
                 assert narrow.goto(base, wait_until="domcontentloaded").ok
                 expect(narrow.get_by_role("button", name="Vào không gian tài chính")).to_be_attached(timeout=60000)
                 fill(narrow, "Mật khẩu demo", "demo")
-                response(narrow, "POST", "/auth/login", lambda: button(narrow, "Vào không gian tài chính"), 200)
+                response(narrow, "POST", "/auth/web/login", lambda: button(narrow, "Vào không gian tài chính"), 200)
                 text(narrow, "Tổng quan tài chính")
                 text(narrow, "7.250.000 ₫")
                 narrow.screenshot(path=output / "flutter-390.png")

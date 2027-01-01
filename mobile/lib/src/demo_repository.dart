@@ -6,23 +6,13 @@ import 'finance.dart';
 
 enum DemoAccount {
   u001('U001', 'Dữ liệu mẫu đầy đủ'),
-  u002('U002', 'Mẫu dự báo thiếu lịch sử'),
+  u002('U002', 'Mẫu có ít lịch sử giao dịch'),
   u003('U003', 'Tài khoản trống');
 
   const DemoAccount(this.id, this.description);
 
   final String id;
   final String description;
-}
-
-enum ForecastMode {
-  account('Theo tài khoản'),
-  model('Mô hình thành công'),
-  baseline('Dự báo cơ sở'),
-  insufficient('Chưa đủ dữ liệu');
-
-  const ForecastMode(this.label);
-  final String label;
 }
 
 enum AlertMode {
@@ -33,54 +23,6 @@ enum AlertMode {
 
   const AlertMode(this.label);
   final String label;
-}
-
-class ForecastSample {
-  const ForecastSample({
-    required this.status,
-    required this.total,
-    required this.horizon,
-    required this.availableDays,
-    required this.minimumDays,
-    required this.asOf,
-    required this.start,
-    required this.end,
-    required this.model,
-    required this.version,
-    required this.explanation,
-  });
-
-  factory ForecastSample.fromJson(Map<String, dynamic> data) {
-    final predicted = data['predicted_total_vnd'] as num?;
-    return ForecastSample(
-      status: data['status'] as String,
-      total: predicted == null ? null : BigInt.from(predicted.round()),
-      horizon: data['horizon_days'] as int,
-      availableDays: data['days_available'] as int,
-      minimumDays: data['min_days_required'] as int,
-      asOf: parseDay(data['as_of_date'] as String)!,
-      start: parseDay(data['forecast_start_date'] as String)!,
-      end: parseDay(data['forecast_end_date'] as String)!,
-      model: data['model_name'] as String,
-      version: data['model_version'] as String,
-      explanation: data['limitations_note'] as String,
-    );
-  }
-
-  final String status;
-  final BigInt? total;
-  final int horizon;
-  final int availableDays;
-  final int minimumDays;
-  final DateTime asOf;
-  final DateTime start;
-  final DateTime end;
-  final String model;
-  final String version;
-  final String explanation;
-
-  bool get baseline => status == 'fallback_baseline';
-  bool get insufficient => status == 'insufficient_data';
 }
 
 const _categoryLabels = {
@@ -133,6 +75,7 @@ class AlertSample {
       category = _categoryLabels[data['category']] ?? 'Chưa phân loại',
       score = (data['anomaly_score'] as num).toDouble(),
       threshold = (data['threshold'] as num).toDouble(),
+      group = data['review_group'] as String? ?? 'review',
       reasons = (data['reasons'] as List)
           .cast<String>()
           .map(_localizeAlertReason)
@@ -146,7 +89,14 @@ class AlertSample {
   final String category;
   final double score;
   final double threshold;
+
+  /// `review`, `recurring` (part of a monthly bill) or `known` (like something
+  /// the owner already called normal).
+  final String group;
   final List<String> reasons;
+
+  DateTime get instant =>
+      DateTime.tryParse(timestamp)?.toUtc() ?? DateTime.utc(1);
 
   bool matches(AlertSample other) =>
       id == other.id &&
@@ -192,8 +142,6 @@ class DemoRepository {
   DemoRepository._(this._entries);
 
   final Map<DemoAccount, Map<String, Entry>> _entries;
-  ForecastSample? _forecast;
-  ForecastSample? _shortForecast;
   AlertBatch? alerts;
   final Map<(DemoAccount, String, String), bool> _feedback = {};
   int _nextId = 1;
@@ -224,20 +172,10 @@ class DemoRepository {
 
   Future<void> _loadMl(AssetBundle bundle) async {
     try {
-      final files = await Future.wait([
-        _read(bundle, 'forecast_response_ok'),
-        _read(bundle, 'forecast_response_insufficient'),
-        _read(bundle, 'anomaly_response'),
-      ]);
-      final incomingAlerts = AlertBatch(files[2] as Map<String, dynamic>);
-      _forecast = ForecastSample.fromJson(files[0] as Map<String, dynamic>);
-      _shortForecast = ForecastSample.fromJson(
-        files[1] as Map<String, dynamic>,
+      alerts = AlertBatch(
+        await _read(bundle, 'anomaly_response') as Map<String, dynamic>,
       );
-      alerts = incomingAlerts;
     } catch (_) {
-      _forecast = null;
-      _shortForecast = null;
       alerts = null;
     }
   }
@@ -267,46 +205,6 @@ class DemoRepository {
 
   void remove(DemoAccount account, String id) {
     _entries[account]!.remove(id);
-  }
-
-  ForecastSample? forecast(DemoAccount account, ForecastMode mode) {
-    final short =
-        mode == ForecastMode.insufficient ||
-        (mode == ForecastMode.account && account != DemoAccount.u001);
-    final sample = short ? _shortForecast : _forecast;
-    if (sample == null || mode != ForecastMode.baseline) return sample;
-
-    final history = _entries[account]!.values.where(
-      (entry) => !entry.day.isAfter(sample.asOf),
-    );
-    final firstDay = history.fold<DateTime?>(
-      null,
-      (first, entry) =>
-          first == null || entry.day.isBefore(first) ? entry.day : first,
-    );
-    final days = firstDay == null
-        ? 0
-        : sample.asOf.difference(firstDay).inDays + 1;
-    final enoughHistory = days >= sample.minimumDays;
-    final start = sample.asOf.subtract(const Duration(days: 6));
-    return ForecastSample(
-      status: enoughHistory ? 'fallback_baseline' : 'insufficient_data',
-      total: enoughHistory
-          ? LedgerSummary(
-              history.where((entry) => !entry.day.isBefore(start)),
-            ).expenses
-          : null,
-      horizon: sample.horizon,
-      availableDays: days,
-      minimumDays: sample.minimumDays,
-      asOf: sample.asOf,
-      start: sample.start,
-      end: sample.end,
-      model: enoughHistory ? 'baseline_last_7d' : 'none',
-      version: sample.version,
-      explanation:
-          'Dự báo cơ sở dùng tổng chi 7 ngày của tài khoản demo đến mốc dữ liệu.',
-    );
   }
 
   bool? feedback(DemoAccount account, String id) {

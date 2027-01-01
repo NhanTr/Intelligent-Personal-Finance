@@ -11,6 +11,7 @@ from finance_ml.config import PipelineConfig
 from finance_ml.data.cleaning import _parse_bool
 from finance_ml.features.anomaly_features import (
     AnomalyFeatureFitState,
+    PERSONAL_ANOMALY_COLS,
     fit_anomaly_feature_state,
     transform_anomaly_features,
 )
@@ -23,26 +24,37 @@ class TrainedAnomalyDetector:
     threshold: float
     validation_alert_rate: float
 
+    @property
+    def personal(self) -> bool:
+        """Judges payments only against the owner's own habits."""
+        return tuple(self.feature_state.feature_names) == PERSONAL_ANOMALY_COLS
 
-def _build_reasons(row: pd.Series, score: float, threshold: float) -> list[str]:
+
+def _vn(value: float) -> str:
+    return f"{value:.1f}".replace(".", ",").removesuffix(",0")
+
+
+def _build_reasons(row: pd.Series, personal: bool = False) -> list[str]:
     reasons: list[str] = []
     u_ratio = float(row["user_amount_ratio"])
     c_ratio = float(row["user_cat_amount_ratio"])
     f24 = float(row["tx_freq_24h"])
     cat = str(row["category"])
-    amt = float(row["amount_vnd"])
 
     if u_ratio >= 2.5:
-        reasons.append(f"Số tiền gấp {u_ratio:.1f} lần mức chi tiêu trung vị lịch sử của bạn")
+        reasons.append(f"Gấp {_vn(u_ratio)} lần một khoản chi thông thường của bạn")
     if c_ratio >= 2.5:
-        reasons.append(f"Cao gấp {c_ratio:.1f} lần mức thường chi cho danh mục '{cat}'")
-    if f24 >= 4.0:
-        reasons.append(f"Tần suất giao dịch dày bất thường ({int(f24) + 1} giao dịch trong 24 giờ qua)")
+        reasons.append(f"Gấp {_vn(c_ratio)} lần mức bạn thường chi cho danh mục '{cat}'")
+    if personal and float(row["above_largest"]) > 0:
+        reasons.append("Lớn hơn mọi khoản chi trước đây của bạn")
+    if f24 >= 4.0 or (personal and f24 >= 2.0 and float(row["busier_than_usual"]) >= 1.5):
+        reasons.append(f"Có {int(f24) + 1} khoản chi trong 24 giờ, nhiều hơn thường lệ")
 
+    if not reasons and personal:
+        reasons.append(f"Số tiền cao hoặc dồn dập hơn thói quen chi '{cat}' của bạn")
     if not reasons:
         reasons.append(
-            f"Tổ hợp mức chi ({amt:,.0f} VND), thời điểm và danh mục '{cat}' lệch khỏi nền lịch sử "
-            f"(điểm {score:.3f} >= ngưỡng {threshold:.3f})"
+            f"Số tiền, thời điểm và danh mục '{cat}' khi xét cùng nhau khác thói quen của bạn"
         )
     return reasons[:3]
 
@@ -53,6 +65,7 @@ def train_anomaly_detector(
     config: PipelineConfig,
     confirmed_anomaly_ids: set[str] | None = None,
     val_feedback_df: pd.DataFrame | None = None,
+    personal: bool = False,
 ) -> TrainedAnomalyDetector:
     if train_expense_df.empty or val_expense_df.empty:
         raise ValueError("train_expense_df and val_expense_df must both be non-empty")
@@ -66,6 +79,7 @@ def train_anomaly_detector(
     state = fit_anomaly_feature_state(
         train_clean,
         min_prior_tx=config.anomaly.min_prior_tx_for_user_stats,
+        personal=personal,
     )
     X_train, _ = transform_anomaly_features(train_clean, state)
 
@@ -135,7 +149,7 @@ def score_expense_anomalies(
     reasons_col: list[list[str]] = []
     for idx, row in out.iterrows():
         if bool(row["is_anomaly"]):
-            reasons_col.append(_build_reasons(row, float(row["anomaly_score"]), float(detector.threshold)))
+            reasons_col.append(_build_reasons(row, detector.personal))
         else:
             reasons_col.append([])
     out["reasons"] = reasons_col
