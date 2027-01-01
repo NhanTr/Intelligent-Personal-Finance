@@ -283,6 +283,8 @@ class AlertBatch {
       items = (data['items'] as List<dynamic>)
           .cast<Map<String, dynamic>>()
           .where((item) => item['is_anomaly'] == true)
+          // F4.1 đã hỏi về khoản này ở phần Giao dịch ngân hàng.
+          .where((item) => item['risk_alert_id'] == null)
           .map(AlertSample.new)
           .toList(growable: false);
 
@@ -408,9 +410,8 @@ class DemoRepository {
     return ForecastSample(
       status: enoughHistory ? 'fallback_baseline' : 'insufficient_data',
       total: enoughHistory
-          ? LedgerSummary(
-              history.where((entry) => !entry.day.isBefore(start)),
-            ).expenses
+          ? LedgerSummary(history.where((entry) => !entry.day.isBefore(start)))
+                .expenses
           : null,
       horizon: sample.horizon,
       availableDays: days,
@@ -420,8 +421,7 @@ class DemoRepository {
       end: sample.end,
       model: enoughHistory ? 'baseline_last_7d' : 'none',
       version: sample.version,
-      explanation:
-          'Dự báo cơ sở dùng tổng chi 7 ngày của tài khoản demo đến mốc dữ liệu.',
+      explanation: 'Dự báo cơ sở dùng tổng chi 7 ngày của tài khoản demo đến mốc dữ liệu.',
     );
   }
 

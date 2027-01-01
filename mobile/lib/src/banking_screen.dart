@@ -1,4 +1,5 @@
 import 'category_manager.dart';
+
 import 'dart:async';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -320,8 +321,7 @@ class _BankingScreenState extends State<BankingScreen>
         final connection = result['connection'] as Map<String, dynamic>?;
         if ((connection?['completed'] as int? ?? 0) >= requested) {
           setState(
-            () => _syncMessage =
-                'Đã kiểm tra giao dịch từ SePay. Nếu chưa thấy khoản mới, kiểm tra giao dịch trên SePay trước.',
+            () => _syncMessage = 'Đã kiểm tra giao dịch từ SePay. Nếu chưa thấy khoản mới, kiểm tra giao dịch trên SePay trước.',
           );
           return;
         }

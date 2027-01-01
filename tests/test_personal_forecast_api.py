@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from finance_api.app import create_app
-from finance_api.db import Database, MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4, MIGRATION_5
+from finance_api.db import Database, MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4, MIGRATION_5, SCHEMA_VERSION
 from finance_api.forecast_learning import FACTOR_LIMITS, History, Period, compare_budget, personalize
 from finance_api.ml_service import record_daily_forecasts
 from finance_api.security import hash_password
@@ -283,7 +283,7 @@ def test_v5_database_is_backed_up_and_keeps_its_rows(tmp_path):
     db.initialize()
     db.validate()
     with db.connect() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         assert conn.execute("SELECT amount_vnd,note FROM transactions").fetchone()[:] == (123, "note")
         assert conn.execute("SELECT COUNT(*) FROM forecast_log").fetchone()[0] == 0
     assert len(list(tmp_path.glob("old.sqlite3.v5-*.bak"))) == 1

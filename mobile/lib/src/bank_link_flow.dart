@@ -715,10 +715,8 @@ class _BankLinkFlowState extends State<BankLinkFlow>
     final error = _error!;
     final help = switch (error.code) {
       'NO_BANK_ACCOUNTS' => 'Mở SePay, liên kết tài khoản chính rồi thử lại.',
-      'SEPAY_TOKEN_INVALID' =>
-        'Kiểm tra mã còn hoạt động và được tạo ở chế độ thật. Bạn có thể lấy mã mới trên SePay.',
-      'ACCOUNT_ALREADY_CONNECTED' =>
-        'Đăng nhập tài khoản Sổ Mây đã sở hữu ví này. Không cần tạo thêm một kết nối.',
+      'SEPAY_TOKEN_INVALID' => 'Kiểm tra mã còn hoạt động và được tạo ở chế độ thật. Bạn có thể lấy mã mới trên SePay.',
+      'ACCOUNT_ALREADY_CONNECTED' => 'Đăng nhập tài khoản Sổ Mây đã sở hữu ví này. Không cần tạo thêm một kết nối.',
       'SEPAY_RATE_LIMITED' =>
         'SePay đang giới hạn truy cập. Vui lòng chờ trước khi thử lại.',
       _ => 'Các bước đã lưu vẫn được giữ. Kiểm tra thông tin rồi thử lại.',

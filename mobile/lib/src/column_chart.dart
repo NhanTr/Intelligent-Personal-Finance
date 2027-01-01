@@ -48,7 +48,11 @@ class ColumnChart extends StatelessWidget {
         tickLabel(step * BigInt.from(tick)),
     ];
     final palette = SomayColor.of(context);
-    final axisStyle = TextStyle(fontSize: 11, color: palette.muted, fontWeight: FontWeight.w500);
+    final axisStyle = TextStyle(
+      fontSize: 11,
+      color: palette.muted,
+      fontWeight: FontWeight.w500,
+    );
     final labelStyle = DefaultTextStyle.of(context).style.merge(axisStyle);
     final axisWidth = labels.fold<double>(0, (width, label) {
       final painter = TextPainter(
@@ -279,5 +283,6 @@ class _Grid extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Grid oldDelegate) => ticks != oldDelegate.ticks || color != oldDelegate.color;
+  bool shouldRepaint(_Grid oldDelegate) =>
+      ticks != oldDelegate.ticks || color != oldDelegate.color;
 }

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.13.0
+  version: 0.15.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.13.0
+                contract_version: 0.15.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -619,6 +619,35 @@ paths:
         schema:
           type: string
           format: date
+  /assistant/ask:
+    post:
+      operationId: askAssistant
+      summary: Ask
+      tags:
+      - Assistant
+      description: Answer one sentence, or offer choices when unsure. Never changes
+        the ledger.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ask'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantReply'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
   /forecast/month:
     get:
       operationId: getMonthOutlook
@@ -1071,6 +1100,228 @@ paths:
         feedback. STALE_TRANSACTION takes precedence over NOT_AN_ALERT when the record
         changed. A mismatch writes nothing. Keep the five-field FeedbackRecord/export
         schema unchanged.
+  /risk-alerts:
+    get:
+      operationId: listRiskAlerts
+      summary: List Alerts
+      tags:
+      - Risk
+      parameters:
+      - name: risk_level
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - MEDIUM
+            - HIGH
+            - CRITICAL
+            type: string
+          - type: 'null'
+          title: Risk Level
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - UNREAD
+            - READ
+            - CONFIRMED_LEGITIMATE
+            - REPORTED_UNAUTHORIZED
+            type: string
+          - type: 'null'
+          title: Status
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskAlertPage'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /risk-alerts/summary:
+    get:
+      operationId: getRiskSummary
+      summary: Summary
+      tags:
+      - Risk
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskSummary'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /risk-alerts/{alert_id}:
+    get:
+      operationId: getRiskAlert
+      summary: Detail
+      tags:
+      - Risk
+      parameters:
+      - name: alert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+          title: Alert Id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskAlertDetail'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /risk-alerts/{alert_id}/read:
+    post:
+      operationId: readRiskAlert
+      summary: Read
+      tags:
+      - Risk
+      description: Mark as seen. Repeating it, or reading an answered alert, changes
+        nothing.
+      parameters:
+      - name: alert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+          title: Alert Id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskAlertDetail'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /risk-alerts/{alert_id}/feedback:
+    post:
+      operationId: answerRiskAlert
+      summary: Feedback
+      tags:
+      - Risk
+      description: Store the owner's answer. The same answer twice is fine; a different
+        one needs `change`.
+      parameters:
+      - name: alert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+          title: Alert Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiskFeedbackInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskAlertDetail'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /transactions/{transaction_id}/risk:
+    get:
+      operationId: getTransactionRisk
+      summary: Transaction Risk
+      tags:
+      - Risk
+      parameters:
+      - name: transaction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionRisk'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
   /learning:
     get:
       operationId: getLearningReport
@@ -3854,9 +4105,9 @@ components:
           type: string
         contract_version:
           type: string
-          const: 0.13.0
+          const: 0.15.0
           title: Contract Version
-          default: 0.13.0
+          default: 0.15.0
       title: Health
       type: object
       required: []
@@ -4474,6 +4725,12 @@ components:
           title: Alerts
         bills:
           $ref: '#/components/schemas/BillAnswers'
+        questions:
+          $ref: '#/components/schemas/QuestionReport'
+        warnings:
+          $ref: '#/components/schemas/WarningReport'
+        risk:
+          $ref: '#/components/schemas/RiskAnswers'
         forecast:
           anyOf:
           - $ref: '#/components/schemas/ForecastReport'
@@ -4484,6 +4741,9 @@ components:
       - sorting
       - alerts
       - bills
+      - questions
+      - warnings
+      - risk
       title: LearningReport
     SortingReport:
       properties:
@@ -4796,6 +5056,766 @@ components:
       - room
       - daily_vnd
       title: MonthOutlook
+    AssistantReply:
+      properties:
+        question_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Question Id
+        status:
+          type: string
+          enum:
+          - answer
+          - draft
+          - choose
+          title: Status
+        meaning:
+          anyOf:
+          - type: string
+            enum:
+            - expense
+            - income
+            - spent
+            - left
+            - balance
+            - forecast
+            - bills
+            - unusual
+            - largest
+            - savings
+            - afford
+            - other
+          - type: 'null'
+          title: Meaning
+        understood_as:
+          type: string
+          title: Understood As
+          default: ''
+        learned:
+          type: boolean
+          title: Learned
+          description: Understood because of what this owner taught.
+          default: false
+        title:
+          type: string
+          title: Title
+          default: ''
+        message:
+          type: string
+          title: Message
+          default: ''
+        warning:
+          type: boolean
+          title: Warning
+          default: false
+        facts:
+          items:
+            $ref: '#/components/schemas/Fact'
+          type: array
+          title: Facts
+        draft:
+          anyOf:
+          - $ref: '#/components/schemas/Draft'
+          - type: 'null'
+        open:
+          anyOf:
+          - type: string
+            enum:
+            - ledger
+            - wallets
+            - forecast
+            - alerts
+            - savings
+          - type: 'null'
+          title: Open
+        choices:
+          items:
+            $ref: '#/components/schemas/Choice'
+          type: array
+          title: Choices
+          description: Other meanings to offer, most likely first.
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      title: AssistantReply
+    Ask:
+      properties:
+        text:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Text
+        meaning:
+          anyOf:
+          - type: string
+            enum:
+            - expense
+            - income
+            - spent
+            - left
+            - balance
+            - forecast
+            - bills
+            - unusual
+            - largest
+            - savings
+            - afford
+            - other
+          - type: 'null'
+          title: Meaning
+          description: What the owner says it means. Remembered for this account.
+        question_id:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Question Id
+          description: The earlier answer that `meaning` corrects.
+      additionalProperties: false
+      type: object
+      required:
+      - text
+      title: Ask
+    Choice:
+      properties:
+        meaning:
+          type: string
+          enum:
+          - expense
+          - income
+          - spent
+          - left
+          - balance
+          - forecast
+          - bills
+          - unusual
+          - largest
+          - savings
+          - afford
+          - other
+          title: Meaning
+        label:
+          type: string
+          title: Label
+      additionalProperties: false
+      type: object
+      required:
+      - meaning
+      - label
+      title: Choice
+    Draft:
+      properties:
+        type:
+          type: string
+          enum:
+          - income
+          - expense
+          title: Type
+        amount_vnd:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Amount Vnd
+        timestamp:
+          type: string
+          title: Timestamp
+        note:
+          type: string
+          title: Note
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      - amount_vnd
+      - timestamp
+      - note
+      title: Draft
+      description: A payment for the owner to check and save. Not in the ledger yet.
+    Fact:
+      properties:
+        label:
+          type: string
+          title: Label
+        value:
+          type: string
+          title: Value
+      additionalProperties: false
+      type: object
+      required:
+      - label
+      - value
+      title: Fact
+    QuestionMonth:
+      properties:
+        month:
+          type: string
+          format: date
+          title: Month
+        total:
+          type: integer
+          minimum: 1.0
+          title: Total
+        understood:
+          type: integer
+          minimum: 0.0
+          title: Understood
+      additionalProperties: false
+      type: object
+      required:
+      - month
+      - total
+      - understood
+      title: QuestionMonth
+      description: '`understood`: answered at once and not corrected afterwards. The rest
+        had to be asked or corrected.'
+    QuestionReport:
+      properties:
+        months:
+          items:
+            $ref: '#/components/schemas/QuestionMonth'
+          type: array
+          title: Months
+        sentences_taught:
+          type: integer
+          minimum: 0.0
+          title: Sentences Taught
+        from_your_sentences:
+          type: integer
+          minimum: 0.0
+          title: From Your Sentences
+          description: Answered at once because of what this owner taught.
+      additionalProperties: false
+      type: object
+      required:
+      - months
+      - sentences_taught
+      - from_your_sentences
+      title: QuestionReport
+    WarningReport:
+      properties:
+        months:
+          type: integer
+          minimum: 0.0
+          title: Months
+        right:
+          type: integer
+          minimum: 0.0
+          title: Right
+      additionalProperties: false
+      type: object
+      required:
+      - months
+      - right
+      title: WarningReport
+      description: Finished months whose budget warning can be compared with what was
+        really spent.
+    RiskRule:
+      properties:
+        code:
+          type: string
+          enum:
+          - R01
+          - R02
+          - R03
+          - R04
+          - R05
+          - R06
+          title: Code
+        status:
+          type: string
+          enum:
+          - triggered
+          - not_triggered
+          - insufficient_history
+          - unavailable
+          title: Status
+        points:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Points
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - status
+      - points
+      title: RiskRule
+    RiskAssessment:
+      properties:
+        risk_score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Risk Score
+        raw_risk_score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Raw Risk Score
+        adjusted_risk_score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Adjusted Risk Score
+        risk_level:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          - CRITICAL
+          title: Risk Level
+        personalization_applied:
+          type: boolean
+          title: Personalization Applied
+        personalization_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Personalization Reason
+        detection_mode:
+          type: string
+          enum:
+          - hybrid
+          - rules_only
+          title: Detection Mode
+        anomaly_score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Anomaly Score
+        anomaly_threshold:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Anomaly Threshold
+        is_ml_anomaly:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Ml Anomaly
+        model_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model Version
+        risk_policy_version:
+          type: string
+          title: Risk Policy Version
+        rules:
+          items:
+            $ref: '#/components/schemas/RiskRule'
+          type: array
+          title: Rules
+        reasons:
+          items:
+            type: string
+          type: array
+          title: Reasons
+        assessed_at:
+          type: string
+          format: date-time
+          title: Assessed At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      additionalProperties: false
+      type: object
+      required:
+      - risk_score
+      - raw_risk_score
+      - adjusted_risk_score
+      - risk_level
+      - personalization_applied
+      - detection_mode
+      - risk_policy_version
+      - rules
+      - reasons
+      - assessed_at
+      - updated_at
+      title: RiskAssessment
+      description: '`risk_score` ranks how carefully to look. It is not the probability
+        of fraud.'
+    RiskAlert:
+      properties:
+        alert_id:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+          title: Alert Id
+        transaction_id:
+          type: string
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+        amount_vnd:
+          type: integer
+          maximum: 9007199254740991.0
+          minimum: 1.0
+          title: Amount Vnd
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        bank_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Bank Name
+        wallet_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Wallet Name
+        account_masked:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Account Masked
+        risk_score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Risk Score
+        risk_level:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          - CRITICAL
+          title: Risk Level
+        status:
+          type: string
+          enum:
+          - UNREAD
+          - READ
+          - CONFIRMED_LEGITIMATE
+          - REPORTED_UNAUTHORIZED
+          title: Status
+        needs_confirmation:
+          type: boolean
+          title: Needs Confirmation
+        monthly_bill:
+          type: boolean
+          title: Monthly Bill
+          description: Looks like a bill this owner pays every month.
+        reasons:
+          items:
+            type: string
+          type: array
+          title: Reasons
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      additionalProperties: false
+      type: object
+      required:
+      - alert_id
+      - transaction_id
+      - amount_vnd
+      - timestamp
+      - category
+      - risk_score
+      - risk_level
+      - status
+      - needs_confirmation
+      - monthly_bill
+      - reasons
+      - created_at
+      title: RiskAlert
+    RiskAlertDetail:
+      properties:
+        alert_id:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+          title: Alert Id
+        transaction_id:
+          type: string
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+        amount_vnd:
+          type: integer
+          maximum: 9007199254740991.0
+          minimum: 1.0
+          title: Amount Vnd
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+        category:
+          type: string
+          enum:
+          - food
+          - transport
+          - housing
+          - utilities
+          - shopping
+          - entertainment
+          - health
+          - education
+          - salary
+          - bonus
+          - transfer
+          - other
+          title: Category
+        bank_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Bank Name
+        wallet_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Wallet Name
+        account_masked:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Account Masked
+        risk_score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Risk Score
+        risk_level:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          - CRITICAL
+          title: Risk Level
+        status:
+          type: string
+          enum:
+          - UNREAD
+          - READ
+          - CONFIRMED_LEGITIMATE
+          - REPORTED_UNAUTHORIZED
+          title: Status
+        needs_confirmation:
+          type: boolean
+          title: Needs Confirmation
+        monthly_bill:
+          type: boolean
+          title: Monthly Bill
+          description: Looks like a bill this owner pays every month.
+        reasons:
+          items:
+            type: string
+          type: array
+          title: Reasons
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        assessment:
+          $ref: '#/components/schemas/RiskAssessment'
+        actions:
+          items:
+            type: string
+          type: array
+          title: Actions
+        read_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Read At
+        resolved_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Resolved At
+      additionalProperties: false
+      type: object
+      required:
+      - alert_id
+      - transaction_id
+      - amount_vnd
+      - timestamp
+      - category
+      - risk_score
+      - risk_level
+      - status
+      - needs_confirmation
+      - monthly_bill
+      - reasons
+      - created_at
+      - assessment
+      - actions
+      title: RiskAlertDetail
+    RiskAlertPage:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/RiskAlert'
+          type: array
+          title: Items
+        total:
+          type: integer
+          minimum: 0.0
+          title: Total
+        limit:
+          type: integer
+          minimum: 1.0
+          title: Limit
+        offset:
+          type: integer
+          minimum: 0.0
+          title: Offset
+      additionalProperties: false
+      type: object
+      required:
+      - items
+      - total
+      - limit
+      - offset
+      title: RiskAlertPage
+    RiskSummary:
+      properties:
+        unread_count:
+          type: integer
+          minimum: 0.0
+          title: Unread Count
+        medium_count:
+          type: integer
+          minimum: 0.0
+          title: Medium Count
+        high_count:
+          type: integer
+          minimum: 0.0
+          title: High Count
+        critical_count:
+          type: integer
+          minimum: 0.0
+          title: Critical Count
+        pending_confirmation_count:
+          type: integer
+          minimum: 0.0
+          title: Pending Confirmation Count
+        pending:
+          items:
+            $ref: '#/components/schemas/RiskAlert'
+          type: array
+          title: Pending
+      additionalProperties: false
+      type: object
+      required:
+      - unread_count
+      - medium_count
+      - high_count
+      - critical_count
+      - pending_confirmation_count
+      - pending
+      title: RiskSummary
+      description: Levels count alerts the owner has not answered. `pending` holds the
+        most urgent few.
+    RiskFeedbackInput:
+      properties:
+        feedback_type:
+          type: string
+          enum:
+          - CONFIRMED_LEGITIMATE
+          - REPORTED_UNAUTHORIZED
+          title: Feedback Type
+        change:
+          type: boolean
+          title: Change
+          description: Must be true to replace a different earlier answer.
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - feedback_type
+      title: RiskFeedbackInput
+    TransactionRisk:
+      properties:
+        transaction_id:
+          type: string
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+          title: Transaction Id
+        status:
+          type: string
+          enum:
+          - assessed
+          - pending
+          - failed
+          - not_applicable
+          title: Status
+        alert_id:
+          anyOf:
+          - type: string
+            pattern: ^[0-9a-f]{32}$
+          - type: 'null'
+          title: Alert Id
+        assessment:
+          anyOf:
+          - $ref: '#/components/schemas/RiskAssessment'
+          - type: 'null'
+      additionalProperties: false
+      type: object
+      required:
+      - transaction_id
+      - status
+      title: TransactionRisk
+      description: '`not_applicable`: cash, money coming in, or a transfer between the
+        owner''s own accounts.'
+    RiskAnswers:
+      properties:
+        confirmed:
+          type: integer
+          minimum: 0.0
+          title: Confirmed
+        reported:
+          type: integer
+          minimum: 0.0
+          title: Reported
+        adjusted:
+          type: integer
+          minimum: 0.0
+          title: Adjusted
+      additionalProperties: false
+      type: object
+      required:
+      - confirmed
+      - reported
+      - adjusted
+      title: RiskAnswers
+      description: 'Bank payments the owner was asked about. `adjusted`: scores lowered
+        by confirmed habits; no model is retrained.'
     ForecastFeedbackInput:
       additionalProperties: false
       properties:
@@ -4943,6 +5963,12 @@ components:
           - known
           title: Review Group
           default: review
+        risk_alert_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Risk Alert Id
       type: object
       required:
       - transaction_id
