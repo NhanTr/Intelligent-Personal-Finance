@@ -27,7 +27,7 @@ Map<String, dynamic> risk(
   'monthly_bill': false,
   'reasons': [
     'Giao dịch phát sinh trong khung giờ 00:00–05:00.',
-    'Số tiền gấp 200 lần mức chi thông thường của bạn (100.000 đ).',
+    'Số tiền gấp 200 lần mức chi thông thường của bạn (100.000 ₫).',
   ],
   'created_at': '2026-12-14T00:03:05+07:00',
 };

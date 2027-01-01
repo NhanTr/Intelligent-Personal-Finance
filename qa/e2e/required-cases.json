@@ -41,6 +41,10 @@
     "qa/e2e/test_guided_bank_flow.py::test_guided_bank_setup_resume_refresh_sync_and_responsive",
     "qa/e2e/test_ledger_categories.py::test_search_filter_classify_custom_category_and_rules",
     "qa/e2e/test_live_runner.py::test_live_runner_observes_outage_and_preserves_edits",
+    "qa/e2e/test_risk_alerts.py::test_owner_reports_a_payment_and_gets_the_protection_steps[desktop-light]",
+    "qa/e2e/test_risk_alerts.py::test_owner_reports_a_payment_and_gets_the_protection_steps[phone-dark]",
+    "qa/e2e/test_risk_alerts.py::test_list_keeps_bank_risks_and_spending_apart",
+    "qa/e2e/test_risk_alerts.py::test_new_payment_is_announced_once_while_the_app_is_open",
     "qa/e2e/test_svm_classification.py::test_svm_preview_save_and_review"
   ]
 }

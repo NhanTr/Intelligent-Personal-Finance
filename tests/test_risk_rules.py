@@ -80,7 +80,7 @@ def test_tc18_level_boundaries(score, level):
 def test_reasons_use_the_real_numbers():
     reasons = [s.reason for s in evaluate(context("00:03:00", 20_000_000), POLICY) if s.reason]
     assert reasons[0] == "Giao dịch phát sinh trong khung giờ 00:00–05:00."
-    assert "gấp 200 lần" in reasons[1] and "100.000 đ" in reasons[1]
+    assert "gấp 200 lần" in reasons[1] and "100.000 ₫" in reasons[1]
     assert not any("hack" in r.lower() for r in reasons)
 
 

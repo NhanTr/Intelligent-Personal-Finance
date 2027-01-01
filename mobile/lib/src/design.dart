@@ -785,6 +785,8 @@ void showNotice(
       SnackBar(
         content: Text(message),
         action: action,
+        // Nút đi kèm không giữ thông báo lại mãi trên màn hình.
+        persist: false,
         duration: duration,
         width: width < 600 ? null : 480,
       ),

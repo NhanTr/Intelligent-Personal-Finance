@@ -36,7 +36,7 @@ class Signal:
 
 
 def money(value: float) -> str:
-    return f"{round(value):,}".replace(",", ".") + " đ"
+    return f"{round(value):,}".replace(",", ".") + " ₫"
 
 
 def times(ratio: float) -> str:
