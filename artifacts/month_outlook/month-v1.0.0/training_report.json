@@ -1,0 +1,690 @@
+{
+  "version": "month-v1.0.0",
+  "warn_at": 0.6,
+  "gate": {
+    "warnings_real": "budget = usual month, with one and with three earlier months: the share of warnings that came true is not below the 80% rule, and months warned five or more days ahead are at least 1.5 times as many",
+    "total_real": "with one and with three earlier months: lower error of the month total than repeating the same days of the earlier months, on days 5, 10, 15 and 20 together",
+    "chance_real": "shown chance within 0.10 of what happened, in each fifth holding 100 forecasts or more, budgets of 0.85, 1.0 and 1.15 usual months together",
+    "warnings_simulated": "neither share below the 80% rule"
+  },
+  "data": {
+    "real": {
+      "source": "https://raw.githubusercontent.com/ldaniel/fgv-exploratory-data-analysis/06f32ce72b1d/data/trans.asc",
+      "sha256": "111c70dc6626411d1d6547245c318b507e0c2892093f092d579468b71619bd3e",
+      "split_by_last_digit": {
+        "train": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "tune": [
+          0,
+          1
+        ],
+        "test": [
+          8,
+          9
+        ]
+      }
+    },
+    "simulated": {
+      "train": {
+        "seed": 20270101,
+        "n_users": 300,
+        "n_days": 260,
+        "start": "2025-05-01"
+      },
+      "tune": {
+        "seed": 51207,
+        "n_users": 200,
+        "n_days": 260,
+        "start": "2025-07-01"
+      },
+      "test": {
+        "seed": 90413,
+        "n_users": 200,
+        "n_days": 260,
+        "start": "2025-09-01"
+      }
+    }
+  },
+  "training_rows": 48435,
+  "tuning_people": {
+    "real_1_months": {
+      "people": 883,
+      "months": 1754,
+      "total_error": {
+        "model": 0.3189,
+        "same_days_of_earlier_months": 0.3514,
+        "spending_pace": 0.778
+      },
+      "range_coverage": 0.7943,
+      "budgets": {
+        "0.85": {
+          "months_over": 0.6562,
+          "chance_0.5": {
+            "months_warned": 1605,
+            "came_true": 0.6891,
+            "over_months_warned_5_days_ahead": 0.874
+          },
+          "chance_0.55": {
+            "months_warned": 1595,
+            "came_true": 0.6897,
+            "over_months_warned_5_days_ahead": 0.8697
+          },
+          "chance_0.6": {
+            "months_warned": 1508,
+            "came_true": 0.7042,
+            "over_months_warned_5_days_ahead": 0.8254
+          },
+          "chance_0.65": {
+            "months_warned": 1280,
+            "came_true": 0.7469,
+            "over_months_warned_5_days_ahead": 0.7185
+          },
+          "chance_0.7": {
+            "months_warned": 1115,
+            "came_true": 0.7695,
+            "over_months_warned_5_days_ahead": 0.629
+          },
+          "spent_80_percent": {
+            "months_warned": 396,
+            "came_true": 0.6162,
+            "over_months_warned_5_days_ahead": 0.1182
+          },
+          "same_days_over": {
+            "months_warned": 1699,
+            "came_true": 0.6592,
+            "over_months_warned_5_days_ahead": 0.8853
+          }
+        },
+        "1.0": {
+          "months_over": 0.4954,
+          "chance_0.5": {
+            "months_warned": 1332,
+            "came_true": 0.5698,
+            "over_months_warned_5_days_ahead": 0.7929
+          },
+          "chance_0.55": {
+            "months_warned": 1221,
+            "came_true": 0.5758,
+            "over_months_warned_5_days_ahead": 0.7192
+          },
+          "chance_0.6": {
+            "months_warned": 885,
+            "came_true": 0.6113,
+            "over_months_warned_5_days_ahead": 0.4879
+          },
+          "chance_0.65": {
+            "months_warned": 778,
+            "came_true": 0.626,
+            "over_months_warned_5_days_ahead": 0.4327
+          },
+          "chance_0.7": {
+            "months_warned": 606,
+            "came_true": 0.6469,
+            "over_months_warned_5_days_ahead": 0.3418
+          },
+          "spent_80_percent": {
+            "months_warned": 601,
+            "came_true": 0.4592,
+            "over_months_warned_5_days_ahead": 0.2025
+          },
+          "same_days_over": {
+            "months_warned": 712,
+            "came_true": 0.5646,
+            "over_months_warned_5_days_ahead": 0.336
+          }
+        },
+        "1.15": {
+          "months_over": 0.3962,
+          "chance_0.5": {
+            "months_warned": 793,
+            "came_true": 0.5334,
+            "over_months_warned_5_days_ahead": 0.4906
+          },
+          "chance_0.55": {
+            "months_warned": 527,
+            "came_true": 0.5693,
+            "over_months_warned_5_days_ahead": 0.3079
+          },
+          "chance_0.6": {
+            "months_warned": 426,
+            "came_true": 0.5939,
+            "over_months_warned_5_days_ahead": 0.246
+          },
+          "chance_0.65": {
+            "months_warned": 351,
+            "came_true": 0.6467,
+            "over_months_warned_5_days_ahead": 0.2101
+          },
+          "chance_0.7": {
+            "months_warned": 260,
+            "came_true": 0.6885,
+            "over_months_warned_5_days_ahead": 0.164
+          },
+          "spent_80_percent": {
+            "months_warned": 604,
+            "came_true": 0.3874,
+            "over_months_warned_5_days_ahead": 0.2072
+          },
+          "same_days_over": {
+            "months_warned": 612,
+            "came_true": 0.5,
+            "over_months_warned_5_days_ahead": 0.3137
+          }
+        }
+      },
+      "chance": [
+        {
+          "from": 0.0,
+          "forecasts": 4261,
+          "shown": 0.1133,
+          "happened": 0.1105
+        },
+        {
+          "from": 0.2,
+          "forecasts": 4717,
+          "shown": 0.3006,
+          "happened": 0.3133
+        },
+        {
+          "from": 0.4,
+          "forecasts": 4150,
+          "shown": 0.4971,
+          "happened": 0.4904
+        },
+        {
+          "from": 0.6,
+          "forecasts": 2760,
+          "shown": 0.686,
+          "happened": 0.6634
+        },
+        {
+          "from": 0.8,
+          "forecasts": 5160,
+          "shown": 0.9862,
+          "happened": 0.9777
+        }
+      ]
+    },
+    "real_3_months": {
+      "people": 889,
+      "months": 1773,
+      "total_error": {
+        "model": 0.2877,
+        "same_days_of_earlier_months": 0.3214,
+        "spending_pace": 0.7782
+      },
+      "range_coverage": 0.8164,
+      "budgets": {
+        "0.85": {
+          "months_over": 0.5612,
+          "chance_0.5": {
+            "months_warned": 1123,
+            "came_true": 0.6768,
+            "over_months_warned_5_days_ahead": 0.6834
+          },
+          "chance_0.55": {
+            "months_warned": 987,
+            "came_true": 0.7133,
+            "over_months_warned_5_days_ahead": 0.6231
+          },
+          "chance_0.6": {
+            "months_warned": 864,
+            "came_true": 0.7384,
+            "over_months_warned_5_days_ahead": 0.5477
+          },
+          "chance_0.65": {
+            "months_warned": 731,
+            "came_true": 0.7962,
+            "over_months_warned_5_days_ahead": 0.4884
+          },
+          "chance_0.7": {
+            "months_warned": 596,
+            "came_true": 0.8389,
+            "over_months_warned_5_days_ahead": 0.401
+          },
+          "spent_80_percent": {
+            "months_warned": 479,
+            "came_true": 0.4697,
+            "over_months_warned_5_days_ahead": 0.1367
+          },
+          "same_days_over": {
+            "months_warned": 1717,
+            "came_true": 0.5614,
+            "over_months_warned_5_days_ahead": 0.8955
+          }
+        },
+        "1.0": {
+          "months_over": 0.4365,
+          "chance_0.5": {
+            "months_warned": 809,
+            "came_true": 0.602,
+            "over_months_warned_5_days_ahead": 0.5439
+          },
+          "chance_0.55": {
+            "months_warned": 641,
+            "came_true": 0.6521,
+            "over_months_warned_5_days_ahead": 0.4432
+          },
+          "chance_0.6": {
+            "months_warned": 535,
+            "came_true": 0.6766,
+            "over_months_warned_5_days_ahead": 0.3592
+          },
+          "chance_0.65": {
+            "months_warned": 410,
+            "came_true": 0.722,
+            "over_months_warned_5_days_ahead": 0.2752
+          },
+          "chance_0.7": {
+            "months_warned": 323,
+            "came_true": 0.7647,
+            "over_months_warned_5_days_ahead": 0.2158
+          },
+          "spent_80_percent": {
+            "months_warned": 500,
+            "came_true": 0.428,
+            "over_months_warned_5_days_ahead": 0.1602
+          },
+          "same_days_over": {
+            "months_warned": 885,
+            "came_true": 0.4904,
+            "over_months_warned_5_days_ahead": 0.4238
+          }
+        },
+        "1.15": {
+          "months_over": 0.3328,
+          "chance_0.5": {
+            "months_warned": 499,
+            "came_true": 0.5431,
+            "over_months_warned_5_days_ahead": 0.3508
+          },
+          "chance_0.55": {
+            "months_warned": 368,
+            "came_true": 0.6196,
+            "over_months_warned_5_days_ahead": 0.2678
+          },
+          "chance_0.6": {
+            "months_warned": 305,
+            "came_true": 0.6459,
+            "over_months_warned_5_days_ahead": 0.2203
+          },
+          "chance_0.65": {
+            "months_warned": 248,
+            "came_true": 0.7016,
+            "over_months_warned_5_days_ahead": 0.1831
+          },
+          "chance_0.7": {
+            "months_warned": 197,
+            "came_true": 0.7563,
+            "over_months_warned_5_days_ahead": 0.1508
+          },
+          "spent_80_percent": {
+            "months_warned": 467,
+            "came_true": 0.3726,
+            "over_months_warned_5_days_ahead": 0.1695
+          },
+          "same_days_over": {
+            "months_warned": 760,
+            "came_true": 0.4079,
+            "over_months_warned_5_days_ahead": 0.3831
+          }
+        }
+      },
+      "chance": [
+        {
+          "from": 0.0,
+          "forecasts": 6724,
+          "shown": 0.109,
+          "happened": 0.1191
+        },
+        {
+          "from": 0.2,
+          "forecasts": 5998,
+          "shown": 0.2999,
+          "happened": 0.3293
+        },
+        {
+          "from": 0.4,
+          "forecasts": 3007,
+          "shown": 0.4797,
+          "happened": 0.5052
+        },
+        {
+          "from": 0.6,
+          "forecasts": 1225,
+          "shown": 0.6787,
+          "happened": 0.7061
+        },
+        {
+          "from": 0.8,
+          "forecasts": 4322,
+          "shown": 0.9855,
+          "happened": 0.9894
+        }
+      ]
+    },
+    "simulated_1_months": {
+      "people": 200,
+      "months": 800,
+      "total_error": {
+        "model": 0.1622,
+        "same_days_of_earlier_months": 0.167,
+        "spending_pace": 0.4292
+      },
+      "range_coverage": 0.7731,
+      "budgets": {
+        "0.85": {
+          "months_over": 0.73,
+          "chance_0.5": {
+            "months_warned": 795,
+            "came_true": 0.7321,
+            "over_months_warned_5_days_ahead": 0.9914
+          },
+          "chance_0.55": {
+            "months_warned": 791,
+            "came_true": 0.7358,
+            "over_months_warned_5_days_ahead": 0.9914
+          },
+          "chance_0.6": {
+            "months_warned": 787,
+            "came_true": 0.7395,
+            "over_months_warned_5_days_ahead": 0.9914
+          },
+          "chance_0.65": {
+            "months_warned": 767,
+            "came_true": 0.7549,
+            "over_months_warned_5_days_ahead": 0.9795
+          },
+          "chance_0.7": {
+            "months_warned": 732,
+            "came_true": 0.7801,
+            "over_months_warned_5_days_ahead": 0.9469
+          },
+          "spent_80_percent": {
+            "months_warned": 582,
+            "came_true": 0.7887,
+            "over_months_warned_5_days_ahead": 0.4572
+          },
+          "same_days_over": {
+            "months_warned": 798,
+            "came_true": 0.7318,
+            "over_months_warned_5_days_ahead": 0.9949
+          }
+        },
+        "1.0": {
+          "months_over": 0.515,
+          "chance_0.5": {
+            "months_warned": 660,
+            "came_true": 0.6152,
+            "over_months_warned_5_days_ahead": 0.949
+          },
+          "chance_0.55": {
+            "months_warned": 621,
+            "came_true": 0.6457,
+            "over_months_warned_5_days_ahead": 0.9223
+          },
+          "chance_0.6": {
+            "months_warned": 561,
+            "came_true": 0.6916,
+            "over_months_warned_5_days_ahead": 0.8689
+          },
+          "chance_0.65": {
+            "months_warned": 506,
+            "came_true": 0.7451,
+            "over_months_warned_5_days_ahead": 0.8301
+          },
+          "chance_0.7": {
+            "months_warned": 472,
+            "came_true": 0.7797,
+            "over_months_warned_5_days_ahead": 0.7718
+          },
+          "spent_80_percent": {
+            "months_warned": 553,
+            "came_true": 0.6347,
+            "over_months_warned_5_days_ahead": 0.5243
+          },
+          "same_days_over": {
+            "months_warned": 707,
+            "came_true": 0.5728,
+            "over_months_warned_5_days_ahead": 0.9466
+          }
+        },
+        "1.15": {
+          "months_over": 0.3075,
+          "chance_0.5": {
+            "months_warned": 386,
+            "came_true": 0.5959,
+            "over_months_warned_5_days_ahead": 0.8333
+          },
+          "chance_0.55": {
+            "months_warned": 328,
+            "came_true": 0.6707,
+            "over_months_warned_5_days_ahead": 0.7602
+          },
+          "chance_0.6": {
+            "months_warned": 295,
+            "came_true": 0.7186,
+            "over_months_warned_5_days_ahead": 0.6951
+          },
+          "chance_0.65": {
+            "months_warned": 265,
+            "came_true": 0.766,
+            "over_months_warned_5_days_ahead": 0.6341
+          },
+          "chance_0.7": {
+            "months_warned": 238,
+            "came_true": 0.8025,
+            "over_months_warned_5_days_ahead": 0.5732
+          },
+          "spent_80_percent": {
+            "months_warned": 443,
+            "came_true": 0.4898,
+            "over_months_warned_5_days_ahead": 0.4919
+          },
+          "same_days_over": {
+            "months_warned": 351,
+            "came_true": 0.6353,
+            "over_months_warned_5_days_ahead": 0.7764
+          }
+        }
+      },
+      "chance": [
+        {
+          "from": 0.0,
+          "forecasts": 2192,
+          "shown": 0.0957,
+          "happened": 0.1332
+        },
+        {
+          "from": 0.2,
+          "forecasts": 1917,
+          "shown": 0.3016,
+          "happened": 0.313
+        },
+        {
+          "from": 0.4,
+          "forecasts": 1631,
+          "shown": 0.4986,
+          "happened": 0.512
+        },
+        {
+          "from": 0.6,
+          "forecasts": 1639,
+          "shown": 0.706,
+          "happened": 0.7206
+        },
+        {
+          "from": 0.8,
+          "forecasts": 2221,
+          "shown": 0.9288,
+          "happened": 0.9275
+        }
+      ]
+    },
+    "simulated_3_months": {
+      "people": 200,
+      "months": 800,
+      "total_error": {
+        "model": 0.1347,
+        "same_days_of_earlier_months": 0.1384,
+        "spending_pace": 0.4292
+      },
+      "range_coverage": 0.7566,
+      "budgets": {
+        "0.85": {
+          "months_over": 0.76,
+          "chance_0.5": {
+            "months_warned": 797,
+            "came_true": 0.7616,
+            "over_months_warned_5_days_ahead": 0.9901
+          },
+          "chance_0.55": {
+            "months_warned": 793,
+            "came_true": 0.7629,
+            "over_months_warned_5_days_ahead": 0.9852
+          },
+          "chance_0.6": {
+            "months_warned": 783,
+            "came_true": 0.7688,
+            "over_months_warned_5_days_ahead": 0.9688
+          },
+          "chance_0.65": {
+            "months_warned": 761,
+            "came_true": 0.7806,
+            "over_months_warned_5_days_ahead": 0.9556
+          },
+          "chance_0.7": {
+            "months_warned": 732,
+            "came_true": 0.806,
+            "over_months_warned_5_days_ahead": 0.9359
+          },
+          "spent_80_percent": {
+            "months_warned": 625,
+            "came_true": 0.7936,
+            "over_months_warned_5_days_ahead": 0.4984
+          },
+          "same_days_over": {
+            "months_warned": 800,
+            "came_true": 0.76,
+            "over_months_warned_5_days_ahead": 0.9984
+          }
+        },
+        "1.0": {
+          "months_over": 0.4763,
+          "chance_0.5": {
+            "months_warned": 650,
+            "came_true": 0.5738,
+            "over_months_warned_5_days_ahead": 0.9239
+          },
+          "chance_0.55": {
+            "months_warned": 585,
+            "came_true": 0.6188,
+            "over_months_warned_5_days_ahead": 0.8793
+          },
+          "chance_0.6": {
+            "months_warned": 543,
+            "came_true": 0.6575,
+            "over_months_warned_5_days_ahead": 0.853
+          },
+          "chance_0.65": {
+            "months_warned": 485,
+            "came_true": 0.7113,
+            "over_months_warned_5_days_ahead": 0.7979
+          },
+          "chance_0.7": {
+            "months_warned": 437,
+            "came_true": 0.7574,
+            "over_months_warned_5_days_ahead": 0.7454
+          },
+          "spent_80_percent": {
+            "months_warned": 584,
+            "came_true": 0.5651,
+            "over_months_warned_5_days_ahead": 0.5486
+          },
+          "same_days_over": {
+            "months_warned": 700,
+            "came_true": 0.5357,
+            "over_months_warned_5_days_ahead": 0.9475
+          }
+        },
+        "1.15": {
+          "months_over": 0.2487,
+          "chance_0.5": {
+            "months_warned": 309,
+            "came_true": 0.5663,
+            "over_months_warned_5_days_ahead": 0.7688
+          },
+          "chance_0.55": {
+            "months_warned": 272,
+            "came_true": 0.6324,
+            "over_months_warned_5_days_ahead": 0.7337
+          },
+          "chance_0.6": {
+            "months_warned": 242,
+            "came_true": 0.6901,
+            "over_months_warned_5_days_ahead": 0.7035
+          },
+          "chance_0.65": {
+            "months_warned": 218,
+            "came_true": 0.7339,
+            "over_months_warned_5_days_ahead": 0.6533
+          },
+          "chance_0.7": {
+            "months_warned": 195,
+            "came_true": 0.7795,
+            "over_months_warned_5_days_ahead": 0.593
+          },
+          "spent_80_percent": {
+            "months_warned": 437,
+            "came_true": 0.4027,
+            "over_months_warned_5_days_ahead": 0.5829
+          },
+          "same_days_over": {
+            "months_warned": 304,
+            "came_true": 0.5691,
+            "over_months_warned_5_days_ahead": 0.7638
+          }
+        }
+      },
+      "chance": [
+        {
+          "from": 0.0,
+          "forecasts": 2837,
+          "shown": 0.096,
+          "happened": 0.1389
+        },
+        {
+          "from": 0.2,
+          "forecasts": 1630,
+          "shown": 0.2942,
+          "happened": 0.3288
+        },
+        {
+          "from": 0.4,
+          "forecasts": 1353,
+          "shown": 0.5024,
+          "happened": 0.4908
+        },
+        {
+          "from": 0.6,
+          "forecasts": 1296,
+          "shown": 0.6962,
+          "happened": 0.6628
+        },
+        {
+          "from": 0.8,
+          "forecasts": 2484,
+          "shown": 0.9285,
+          "happened": 0.9255
+        }
+      ]
+    }
+  },
+  "model_sha256": "aee0be8158edfb9c42afb38a15fd6bdaf1ff4e3822da9e34fec2363a11f1df1f"
+}
