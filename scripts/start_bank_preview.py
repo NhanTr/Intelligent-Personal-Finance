@@ -66,10 +66,10 @@ def main():
     os.environ['FINANCE_DB_PATH'] = str(target)
     os.environ['FINANCE_APP_ORIGIN'] = f'http://localhost:{args.port}'
     from finance_api.app import create_app
-    from fastapi.staticfiles import StaticFiles
+    from finance_api.flutter_web import mount_flutter
     import uvicorn
     app = create_app(target)
-    app.mount('/', StaticFiles(directory=args.web_dir.resolve(), html=True))
+    mount_flutter(app, args.web_dir.resolve())
     print(f'So May: http://localhost:{args.port} (SePay live; source database unchanged)', flush=True)
     uvicorn.run(app, host='127.0.0.1', port=args.port, access_log=False, log_level='warning')
 
