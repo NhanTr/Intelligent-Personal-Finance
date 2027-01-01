@@ -19,6 +19,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from threadpoolctl import ThreadpoolController
 
 from finance_ml.models.personal_forecast import BILL_HISTORY_DAYS, bills_due, from_share
 from finance_ml.recurring import Bill, Decision, Payment, find_bills
@@ -111,11 +112,14 @@ class MonthForecaster:
         self.warn_at = bundle["warn_at"]
         # A model that failed its final test may still give the total, but never a chance.
         self.gives_chance = bool(bundle.get("gives_chance", True))
+        self._threads = ThreadpoolController()
 
     def rest(self, features: pd.DataFrame) -> np.ndarray:
         """Points of the spending after today, as shares of the usual month: one row each, rising."""
         table = features[list(FEATURES)]
-        points = np.column_stack([from_share(np.asarray(model.predict(table), dtype=float)) for model in self.bundle["models"]])
+        # One row needs no thread pool; on a busy computer the pool made this five times slower.
+        with self._threads.limit(limits=1, user_api="openmp"):
+            points = np.column_stack([from_share(np.asarray(model.predict(table), dtype=float)) for model in self.bundle["models"]])
         return np.where(features["days_left"].to_numpy()[:, None] > 0, np.sort(points, axis=1), 0.0)
 
     def chance_over(self, rest: np.ndarray, room: np.ndarray | float) -> np.ndarray:
