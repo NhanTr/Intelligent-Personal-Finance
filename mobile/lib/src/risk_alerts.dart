@@ -284,12 +284,16 @@ class AlertsHub extends StatefulWidget {
   final Widget spending;
 
   @override
-  State<AlertsHub> createState() => _AlertsHubState();
+  State<AlertsHub> createState() => AlertsHubState();
 }
 
-class _AlertsHubState extends State<AlertsHub> {
+class AlertsHubState extends State<AlertsHub> {
   bool _any = false;
   bool? _bank;
+
+  void showSpending() {
+    setState(() => _bank = false);
+  }
 
   @override
   void initState() {

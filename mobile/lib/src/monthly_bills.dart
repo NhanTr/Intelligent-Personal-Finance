@@ -113,7 +113,12 @@ class _MonthlyBillsPanelState extends State<MonthlyBillsPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final bills = _bills;
+    final bills = _bills == null
+        ? null
+        : [
+            ..._bills!.where((b) => b.status == 'suggested'),
+            ..._bills!.where((b) => b.status != 'suggested'),
+          ];
     return Panel(
       title: 'Khoản định kỳ',
       icon: Icons.event_repeat_outlined,
@@ -162,12 +167,22 @@ class _MonthlyBillsPanelState extends State<MonthlyBillsPanel> {
         '${bill.category} · đã trả ${bill.payments} lần · lần tới khoảng ${dateLabel(bill.nextDate)}',
         style: TextStyle(color: SomayColor.of(context).muted),
       ),
-      Text(switch (bill.status) {
-        'confirmed' => 'Bạn đã xác nhận',
-        'dismissed' => 'Bạn đã bỏ qua',
-        'suggested' => 'Có phải khoản định kỳ không?',
-        _ => 'Hệ thống tự nhận diện',
-      }, style: TextStyle(color: SomayColor.of(context).muted)),
+      Text(
+        switch (bill.status) {
+          'confirmed' => 'Bạn đã xác nhận',
+          'dismissed' => 'Bạn đã bỏ qua',
+          'suggested' => 'Cần xác nhận · Có phải khoản định kỳ không?',
+          _ => 'Hệ thống tự nhận diện',
+        },
+        style: TextStyle(
+          color: bill.status == 'suggested'
+              ? SomayColor.of(context).amber
+              : SomayColor.of(context).muted,
+          fontWeight: bill.status == 'suggested'
+              ? FontWeight.w700
+              : FontWeight.w400,
+        ),
+      ),
       const SizedBox(height: SomayGap.control),
       Wrap(
         spacing: SomayGap.control,
