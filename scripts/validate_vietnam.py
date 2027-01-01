@@ -1,7 +1,6 @@
 """Check the sample Vietnamese spenders against numbers and people that were not used to make them.
 
   uv run python scripts/prepare_sber_data.py           # once: public card payments into data/raw
-  uv run python scripts/prepare_bank_data.py           # once: public bank data into data/raw
   uv run python scripts/validate_vietnam.py measure    # daily rhythm of real people -> data/reference
   uv run python scripts/validate_vietnam.py check      # development people, as often as needed
   uv run python scripts/validate_vietnam.py final      # people never used by this generator, one run
@@ -30,24 +29,18 @@ from sklearn.metrics import roc_auc_score
 
 from finance_ml.data import vietnam
 from finance_ml.data.population import simulate_payments
-from finance_ml.models.personal_forecast import FEATURES_V3
-import prepare_bank_data as berka
 import prepare_sber_data as sber
-import train_personal_forecast as forecast
 
 REPORT = ROOT / "docs/vietnam-population"
 # Two-digit endings of Sber customer numbers. 0-15 were used by the separate v4 experiment.
-# Berka accounts ending in 8 or 9 are new to this generator, but earlier forecasts were tested on them.
 RHYTHM = tuple(range(20, 30))
-PEOPLE = {"check": {"sber": tuple(range(40, 44)), "berka": (2,), "seed": 11}, "final": {"sber": tuple(range(30, 36)), "berka": (8, 9), "seed": 7301}}
+PEOPLE = {"check": {"sber": tuple(range(40, 44)), "seed": 11}, "final": {"sber": tuple(range(30, 36)), "seed": 7301}}
 # Written before the first check. Every condition is reported, passed or not.
 GATE = {
     "1_survey": {"largest_block_error_percent": 2.0},
     "2_regions": {"mean_share_error_points": 1.5, "and": "smaller than using the national shares everywhere"},
     "2_health": {"households_over_10_percent": [4.5, 18.0], "and": "more often in the poorest fifth than in the richest"},
     "3_rhythm": {"auc_max": 0.80, "and": "lower than the earlier generator"},
-    "4_forecast": {"sber": "trained on samples only, lower WAPE than the average and than the earlier generator",
-                   "berka": "lower WAPE than the average and than the earlier generator"},
 }
 START, N_DAYS = date(2025, 1, 6), 364
 KINDS = {"food": "food", "transport": "transport", "shopping": "shopping", "health": "health", "entertainment": "entertainment", "other": "other"}
@@ -215,54 +208,6 @@ def check_rhythm(seed: int, buckets: tuple[int, ...], n_users: int) -> dict:
     return {"people": len(real), "auc": auc(mine), "auc_earlier_generator": auc(earlier), "medians_real_sample_earlier": medians}
 
 
-# ---- 4: learn from samples only, then forecast real people ---------------------------------------
-def samples(maker, seed: int, n_users: int):
-    daily, payments = maker(seed, n_users, N_DAYS, START)
-    for index, (user, frame) in enumerate(daily.groupby("user_id")):
-        yield "simulated", user, index, frame.reset_index(drop=True), payments[user]
-
-
-TRAINING_SEEDS = 5  # One training run is not enough: results on bank accounts differ by a third between seeds.
-
-
-def forecast_rows(people: list) -> pd.DataFrame:
-    return pd.DataFrame([row for person in people for row in forecast.person_rows(person)])
-
-
-def real_rows(source: str, endings: tuple[int, ...]) -> pd.DataFrame:
-    debits = sber.load_card_payments(endings) if source == "sber" else berka.load_debits(endings)
-    return forecast_rows(list(forecast.daily_people(debits))[:800])
-
-
-def learned(task: tuple[str, int]):
-    name, seed = task
-    maker, n_users = {"sample": (vietnam.simulate_vietnam, 60), "earlier": (simulate_payments, 600)}[name]
-    fit = forecast_rows(list(samples(maker, seed, n_users)))
-    level = fit.groupby("user")["actual"].transform("mean")
-    weight = np.clip((fit["scale"] / level.where(level > 0, fit["scale"])).to_numpy(), 0.02, 5)
-    return forecast.boosted(0.55).fit(fit[list(FEATURES_V3)], (fit["actual"] / fit["scale"]).to_numpy(), weight)
-
-
-def check_forecast(seed: int, people: dict) -> dict:
-    """Average error over several training runs, for 600 people from each generator."""
-    tasks = [(name, seed + number) for name in ("sample", "earlier") for number in range(TRAINING_SEEDS)]
-    with ProcessPoolExecutor(6) as pool:
-        tables = {source: pool.submit(real_rows, source, people[source]) for source in ("sber", "berka")}
-        models = list(zip(tasks, pool.map(learned, tasks)))
-        tables = {source: table.result() for source, table in tables.items()}
-    result = {}
-    for source, table in tables.items():
-        scale = table["scale"].to_numpy()
-        answers = [(name, np.maximum(0, model.predict(table[list(FEATURES_V3)])) * scale) for (name, _), model in models]
-        for stage, mask in (("early", (table["length"] < 28).to_numpy()), ("full", (table["length"] >= 28).to_numpy())):
-            rows = table[mask]
-            wapes = {name: [forecast.errors(rows, values[mask])["wape"] for other, values in answers if other == name] for name in ("sample", "earlier")}
-            result[f"{source}_{stage}"] = {
-                "people": int(rows["user"].nunique()), "average": forecast.errors(rows, rows["month_scale"].to_numpy())["wape"],
-                **{name: round(float(np.mean(values)), 4) for name, values in wapes.items()}, "each_run": wapes}
-    return result
-
-
 # ---- everything together ---------------------------------------------------------------------------
 def fingerprint() -> str:
     files = ("src/finance_ml/data/vietnam.py", "scripts/validate_vietnam.py", "data/reference/ksms_2024.csv", "data/reference/spending_rhythm.json")
@@ -276,13 +221,12 @@ def survey_parts(seed: int) -> dict:
 
 def run(stage: str) -> dict:
     people = PEOPLE[stage]
-    with ProcessPoolExecutor(3) as pool:
+    with ProcessPoolExecutor(2) as pool:
         survey = pool.submit(survey_parts, people["seed"])
         cards = pool.submit(check_rhythm, people["seed"], people["sber"], 800)
-        ahead = pool.submit(check_forecast, people["seed"], people)
         report = {"stage": stage, "fingerprint": fingerprint(), "gate": GATE, "people": people, **survey.result(),
-                  "3_rhythm": cards.result(), "4_forecast": ahead.result()}
-    regions, health, rhythm, results = report["2_regions"], report["2_health"]["sample"], report["3_rhythm"], report["4_forecast"]
+                  "3_rhythm": cards.result()}
+    regions, health, rhythm = report["2_regions"], report["2_health"]["sample"], report["3_rhythm"]
     low, high = GATE["2_health"]["households_over_10_percent"]
     report["checks"] = {
         "1_survey": report["1_survey"]["largest_error_percent"] <= GATE["1_survey"]["largest_block_error_percent"],
@@ -290,7 +234,7 @@ def run(stage: str) -> dict:
         "2_regions_better_than_national": regions["error_points"] < regions["national_shares_error_points"],
         "2_health_level": low <= health["all"] <= high, "2_health_poorest_over_richest": health["quintile_1"] > health["quintile_5"],
         "3_rhythm_auc": rhythm["auc"] <= GATE["3_rhythm"]["auc_max"], "3_rhythm_better_than_earlier": rhythm["auc"] < rhythm["auc_earlier_generator"],
-        **{f"4_{name}_better_than_{other}": row["sample"] < row[other] for name, row in results.items() for other in ("average", "earlier")}}
+    }
     report["checks"] = {name: bool(passed) for name, passed in report["checks"].items()}
     return report
 
@@ -310,7 +254,7 @@ def final() -> None:
         raise SystemExit("The final people were already used once; this must not be run again.")
     report = run("final")
     write(target, report)
-    print(json.dumps({key: report[key] for key in ("4_forecast", "checks")}, indent=1))
+    print(json.dumps(report["checks"], indent=1))
 
 
 def export() -> None:

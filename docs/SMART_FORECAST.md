@@ -3,7 +3,7 @@
 > **Không còn trong ứng dụng từ hợp đồng API 0.16.0.** Ứng dụng chỉ dự báo **cuối tháng** (màn Phân tích → Dự báo, `GET /forecast/month`,
 > `src/finance_api/month_outlook.py`, `src/finance_ml/models/month_outlook.py`). Lý do: số của 7 ngày dao động quá mạnh, sai 74,7% trên tài
 > khoản thật (xem Kết quả), nên không đủ tin để ra quyết định. Tài liệu này giữ cách làm và số đo đã báo cáo của mô hình 7 ngày. Các phần nói về
-> màn hình, phản hồi và vòng tự điều chỉnh mô tả bản cũ. Quy tắc khoản định kỳ vẫn được dùng. Mô hình và kết quả trong `artifacts/forecast/` không đổi.
+> màn hình, phản hồi và vòng tự điều chỉnh mô tả bản cũ. Quy tắc khoản định kỳ vẫn được dùng. Mã, model và báo cáo tuần cũ có thể tra cứu tại commit `49e85e9`. Các lệnh bên dưới chỉ áp dụng cho phiên bản đó.
 
 Chức năng trả lời một câu hỏi: **trong 7 ngày tới tôi sẽ chi khoảng bao nhiêu, và có vượt ngân sách không?**
 Tài liệu này mô tả cách làm, số đo và giới hạn.

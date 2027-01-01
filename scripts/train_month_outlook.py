@@ -5,7 +5,7 @@
   uv run python scripts/train_month_outlook.py holdout     # one run, needs a committed model
   uv run python scripts/train_month_outlook.py standing    # tuning people: warnings that stayed on
 
-People are split exactly as for the seven-day forecast: real accounts by the last digit of the
+People are split by account: real accounts by the last digit of the
 account number, simulated people by seed. The model is fitted on the training people; the point
 where the app starts to warn comes from the tuning people.
 
@@ -33,12 +33,12 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 from finance_ml.models.month_outlook import (
-    FEATURES, HIGH, LEVELS, LOW, MAX_MONTHS, MIDDLE, MonthForecaster, bills_known, month_length, month_so_far, warning_level,
+    BILL_HISTORY_DAYS, FEATURES, HIGH, LEVELS, LOW, MAX_MONTHS, MIDDLE, MonthForecaster,
+    bills_known, month_length, month_so_far, to_share, warning_level,
 )
-from finance_ml.models.personal_forecast import BILL_HISTORY_DAYS, to_share
 from finance_ml.recurring import Payment
 from prepare_bank_data import SHA256, URL
-from train_personal_forecast import REAL, SIMULATED, equal_domains, real_people, simulated_people, write
+from month_training_data import REAL, SIMULATED, equal_domains, real_people, simulated_people, write
 
 VERSION = "month-v1.0.0"
 OUTPUT = ROOT / "artifacts/month_outlook"
@@ -205,7 +205,7 @@ def holdout() -> None:
     target, model_path = folder / "holdout_report.json", folder / "model.joblib"
     if target.exists():
         raise SystemExit("The final test was already opened once; it must not be run again.")
-    tracked = ["scripts/train_month_outlook.py", "scripts/train_personal_forecast.py", "scripts/prepare_bank_data.py",
+    tracked = ["scripts/train_month_outlook.py", "scripts/month_training_data.py", "scripts/prepare_bank_data.py",
                "src/finance_ml", str(folder.relative_to(ROOT))]
 
     def git(*command: str) -> str:
@@ -219,7 +219,7 @@ def holdout() -> None:
     checks = gate_checks(report, model.warn_at)
     passed = all(checks.values())
     write(target, {"version": VERSION, "opened": 1, "frozen_commit": git("rev-parse", "HEAD"),
-                   "data": "accounts and simulated people never used for this model; the same people judged the seven-day forecast",
+                   "data": "accounts and simulated people never used for this model",
                    "model_sha256": hashlib.sha256(model_path.read_bytes()).hexdigest(), "warn_at": model.warn_at,
                    "gate": GATE, "checks": checks, "passed": passed, **report})
     (OUTPUT / "active.json").write_text(json.dumps({"version": VERSION, "bundle": f"{VERSION}/model.joblib", "gives_chance": passed}) + "\n",

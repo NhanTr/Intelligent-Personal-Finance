@@ -68,7 +68,7 @@ issue mở đến khi đủ mục nghiệm thu. Không ghi nhận thay xác nh�
 - JSON request từ chối trường lạ, không ép boolean thành số tiền. Lỗi request là
   `422`; trùng khóa/tình trạng thay đổi là `409`. Không trả traceback ra client.
 - Giới hạn số dòng/dung lượng CSV trả `413 CSV_TOO_LARGE`; không có model để
-  xác nhận feedback trả `503 MODEL_UNAVAILABLE`. F3 fallback và F4
+  xác nhận feedback trả `503 MODEL_UNAVAILABLE`. F3 và F4 khi trả
   `model_unavailable` vẫn là kết quả nghiệp vụ `200` theo contract ML.
 
 Cấu trúc lỗi chung (trừ phản hồi CSV có bảng dòng lỗi riêng):
@@ -280,8 +280,8 @@ Không sửa CSV mẫu của Duy rồi gọi đó là dữ liệu thật; giữ 
 
 ## 6. Tích hợp ML, khoảng theo dõi và feedback
 
-Các mẫu `forecast_request.json`/`anomaly_request.json` hiện có là đầu vào Python
-ML của Nhân, có `user_id`/metadata do backend cung cấp; không gửi nguyên chúng
+Mẫu `anomaly_request.json` là đầu vào Python
+ML của Nhân, có `user_id`/metadata do backend cung cấp; không gửi nguyên mẫu này
 làm HTTP request. HTTP lấy owner và khoảng theo dõi từ DB/session theo OpenAPI.
 
 FastAPI nạp `ModelBundleLoader` một lần ở lifespan, giữ `LoadedBundle` trong app

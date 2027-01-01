@@ -374,7 +374,6 @@ def test_end_to_end_backend_http_feedback_csv_export_retrain_and_api_reload(
         new_version="v1.1.0",
     )
     assert report["promoted"] is True
-    assert report["f3_gate_ok"] is True
     assert report["f4_gate_ok"] is True
     assert report["smoke_test_passed"] is True
 

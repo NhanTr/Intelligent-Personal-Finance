@@ -297,7 +297,21 @@ uv run pytest -v
 
 ---
 
-## 2. Quy trình Tái lập Toàn bộ Kết quả (Validation Ready — Giữ khóa Test theo `2A`)
+## 2. Mô hình đang dùng và quy trình đánh giá
+
+| Chức năng | Phiên bản mặc định | Tệp cấu hình |
+|---|---|---|
+| Phân loại thu chi | `svm-demo-v2` | `artifacts/categorization/active.json` |
+| Dự báo cuối tháng | `month-v1.0.0` | `artifacts/month_outlook/active.json` |
+| Cảnh báo bất thường | `v1.1.0` | `artifacts/models/active.json` |
+| Hỏi Sổ Mây | `assistant-v1.1.0` | `artifacts/assistant/active.json` |
+
+Từ API `0.16.0`, tài khoản cá nhân và demo chỉ dùng dự báo cuối tháng. Các khoản đến hạn trong bảy ngày vẫn được liệt kê theo lịch.
+Bảng `forecast_log` giữ dữ liệu cũ. Ứng dụng không ghi thêm dự báo tuần.
+
+### Đánh giá trên dữ liệu mô phỏng
+
+Thực hiện trong bản sao thử nghiệm. Bước huấn luyện bên dưới thay đổi mô hình cảnh báo đang kích hoạt sang bản synthetic. Để dùng ứng dụng với các phiên bản mặc định, bỏ qua quy trình này.
 
 ```bash
 # Bước 1: Sinh dữ liệu mô phỏng đa người dùng VND (seed=42) + CSV demo cho Khoa & Duy
@@ -309,10 +323,10 @@ uv run python scripts/prepare_public_data.py
 # Bước 3: Xuất báo cáo EDA & biểu đồ vào docs/eda_report.md và artifacts/synthetic/figures/
 uv run python scripts/run_eda.py --dataset synthetic
 
-# Bước 4: Huấn luyện F3 (Baseline, LinearRegression, RandomForestRegressor) & F4 (IsolationForest)
+# Bước 4: Huấn luyện F4 (IsolationForest) trên dữ liệu mô phỏng
 uv run python scripts/train.py --dataset synthetic --version v1.0.0
 
-# Bước 5: Đánh giá Validation, Rolling CV, Benchmark bất thường mô phỏng, Độ trễ <=3s & cập nhật Model Card
+# Bước 5: Đánh giá Validation, Benchmark bất thường mô phỏng, Độ trễ <=3s & cập nhật Model Card
 uv run python scripts/evaluate.py --dataset synthetic
 
 # Bước 6: Đóng gói Notebook mỏng & gói mã nguồn cho Google Colab
@@ -413,7 +427,7 @@ uv run --python 3.12 --frozen python -m pytest tests/test_api_ml.py tests/test_a
 
 - `docs/data_dictionary.md` — Từ điển dữ liệu và đặc trưng.
 - `docs/eda_report.md` — Báo cáo EDA tách riêng 2 luồng `synthetic` và `real_public`.
-- `docs/SMART_FORECAST.md` — Mô hình dự báo 7 ngày v3 (đã bỏ khỏi ứng dụng): phương pháp, số đo và giới hạn.
+- `docs/SMART_FORECAST.md` — Mô hình dự báo 7 ngày v3 (đã gỡ, chỉ giữ tài liệu lịch sử): phương pháp, số đo và giới hạn.
 - `docs/issue-29/README.md` — Hồ sơ bảo vệ: bảng tiêu chí, kịch bản, hỏi đáp, nội dung slide và chương báo cáo.
 - `docs/model_card.md` — Model Card cập nhật trực tiếp từ kết quả thực đo.
 - `contracts/ML_INTEGRATION_CONTRACT.md` & `contracts/samples/` — Hợp đồng tích hợp FastAPI/Flutter và JSON mẫu.

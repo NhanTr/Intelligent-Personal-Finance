@@ -14,7 +14,7 @@ Tài liệu này khóa giao diện giữa package `finance_ml` (Nhân), backend 
 from pathlib import Path
 from finance_ml.inference.loader import ModelBundleLoader
 
-# Nạp 1 lần trong lifespan/startup của FastAPI; tự động fallback về Baseline nếu thiếu file model
+# Nạp 1 lần trong lifespan/startup của FastAPI; F4 trả model_unavailable nếu thiếu model
 ML_BUNDLE = ModelBundleLoader(Path("artifacts/models/active.json"), allow_baseline_fallback=True).load()
 ```
 
@@ -22,47 +22,17 @@ ML_BUNDLE = ModelBundleLoader(Path("artifacts/models/active.json"), allow_baseli
 
 ## 2. API Python Suy luận cho Khoa (`FastAPI`)
 
-### 2.1. F3 — Dự báo tổng chi 7 ngày tiếp theo (chỉ còn trong gói Python)
+### 2.1. F3 — Dự báo chi tiêu cuối tháng
 
-> **Từ hợp đồng HTTP 0.16.0, ứng dụng chỉ dự báo theo tháng** (`finance_ml.models.month_outlook`, `GET /forecast/month`).
-> Hàm dưới đây không còn được API hay giao diện gọi; giữ lại để chạy lại các kết quả đánh giá đã báo cáo.
+FastAPI nạp `month-v1.0.0` từ `artifacts/month_outlook/active.json` bằng
+`finance_ml.models.month_outlook.load_month_forecaster`. Bộ dự báo tháng hoạt động độc lập với F4.
+`GET /forecast/month` dùng tài khoản của phiên đăng nhập và mốc ngày do máy chủ xác định.
+Khi đủ lịch sử, `expected` chứa tổng chi dự kiến, khoảng thấp và cao, cùng khả năng vượt ngân sách nếu có.
+Các trạng thái `short_history`, `no_spending` và `model_unavailable` giữ nguyên phần thông tin ngân sách.
 
-```python
-from datetime import date
-import json
-from pathlib import Path
-import pandas as pd
-from finance_ml.inference.predictor import predict_next_7d
+Phiên bản HTTP 0.16.0 ngừng dự báo tuần cho cả tài khoản cá nhân và demo.
+Dữ liệu cũ trong `forecast_log` được giữ lại. Không còn hàm dự báo tuần trong gói Python.
 
-manifest = json.loads(Path("data/demo/k1_demo_manifest.json").read_text(encoding="utf-8"))
-profile = next(p for p in manifest["profiles"] if p["user_id"] == "user_001")
-as_of = date.fromisoformat(manifest["forecast_as_of_date"])
-tracking_start = date.fromisoformat(profile["tracking_start_date"])
-tracking_end = date.fromisoformat(profile["tracking_end_date"])
-# Backend kiểm tra metadata đã xác nhận trước khi gọi predictor.
-# Thiếu khoảng hoặc as_of ngoài khoảng: trả insufficient_data, không suy từ min/max giao dịch.
-assert tracking_start <= as_of <= tracking_end
-
-result = predict_next_7d(
-    transactions_df=user_tx_df,          # DataFrame giao dịch của user_id lấy từ SQLite
-    user_id="user_001",
-    as_of_date=as_of,                    # Demo: 2026-08-21, dự báo 22–28/08 trước tập test
-    bundle=ML_BUNDLE,
-    tracking_start_date=tracking_start,  # Lịch sử đầy đủ từ manifest/DB; KHÔNG dùng ngày tạo tài khoản
-)
-payload_dict = result.model_dump(mode="json")
-```
-
-Metadata seed dùng [manifest demo chung](../data/demo/k1_demo_manifest.json); HTTP
-login và `/auth/me` công khai `demo_context.forecast_as_of_date` để UI gửi cùng ngày
-gốc. CSV demo 200 dòng cũ không xác nhận lịch sử đầy đủ đến ngày cuối file. Phần
-kiểm tra khoảng thuộc HTTP adapter; predictor Python hiện có không tự biết ngày
-kết thúc đã xác nhận. Hợp đồng HTTP 0.2.0 quy định việc kiểm tra này và cách seed.
-
-**Các trạng thái `status` trả về cho UI của Duy (`D3`):**
-- `"ok"`: Dự báo thành công từ mô hình đã chọn trên validation (`predicted_total_vnd` là số thực `>= 0`, đơn vị `"VND"`).
-- `"fallback_baseline"`: Đang trả dự báo bằng tổng chi 7 ngày gần nhất (`baseline_last_7d`) do chưa có file model hoặc mô hình ML không vượt baseline.
-- `"insufficient_data"`: Người dùng có `< 28` ngày lịch sử (`predicted_total_vnd = null`, kèm `days_available` và `min_days_required = 28`). UI hiển thị rõ thông báo chưa đủ lịch sử thay vì vẽ số `0`.
 
 ### 2.2. F4 — Chấm điểm bất thường giao dịch & Giải thích ngữ cảnh
 
@@ -116,15 +86,12 @@ uv run python scripts/retrain.py \
   --feedback-csv path/to/feedback.csv
 ```
 
-Script tự động kiểm định phiên bản mới so với phiên bản đang chạy trên **cùng cửa sổ validation mới** và chỉ cập nhật `artifacts/models/active.json` nếu vượt qua cổng chất lượng.
+Mặc định, ứng viên phải nạp được, chấm điểm thành công và đạt giới hạn tỷ lệ cảnh báo trên tập validation. Huấn luyện lại trên synthetic không thay thế mô hình Vietnam đang phục vụ ứng dụng.
 
 ---
 
 ## 4. Tệp JSON Mẫu (`contracts/samples/`)
 
 Duy (`D1–D3`) và Khoa (`K1–K3`) có thể dùng trực tiếp các mẫu JSON đã kiểm tra hợp lệ bằng Pydantic tại:
-- `contracts/samples/forecast_request.json`
-- `contracts/samples/forecast_response_ok.json`
-- `contracts/samples/forecast_response_insufficient.json`
 - `contracts/samples/anomaly_request.json`
 - `contracts/samples/anomaly_response.json`

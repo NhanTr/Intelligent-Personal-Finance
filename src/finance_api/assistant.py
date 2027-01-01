@@ -21,11 +21,10 @@ from fastapi import Depends, Request, Response
 from pydantic import Field, field_validator
 
 from finance_ml.models.assistant import (
-    MAX_OWN, MEANINGS, OUTSIDE, Assistant, Period, Understood, clean, mask, plain, read_amounts, read_day, read_hour, read_note,
+    MAX_OWN, MEANINGS, OUTSIDE, Assistant, Understood, clean, mask, plain, read_amounts, read_day, read_hour, read_note,
     read_period,
 )
-from finance_ml.models.personal_forecast import bills_due
-from finance_ml.recurring import Payment
+from finance_ml.recurring import Payment, bills_due
 from finance_ml.schema import CANONICAL_CATEGORIES, VN_TZ
 
 from .advice import SavingsAdvice, read_incomes, savings_advice

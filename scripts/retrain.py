@@ -1,4 +1,4 @@
-"""Feedback-aware retraining pipeline with same-window validation comparison and atomic promotion gate."""
+"""Feedback-aware retraining pipeline with anomaly validation and smoke checks."""
 
 from __future__ import annotations
 
@@ -14,12 +14,10 @@ from finance_ml.config import PipelineConfig, load_config
 from finance_ml.data.cleaning import _parse_vn_timestamp, clean_transactions
 from finance_ml.data.daily import aggregate_daily_spending
 from finance_ml.data.io import filter_eligible_windows
-from finance_ml.evaluation.split import assign_forecast_origins, assign_transaction_splits, compute_time_cutoffs
-from finance_ml.features.forecast_features import FORECAST_FEATURE_COLUMNS, build_forecast_dataset
+from finance_ml.evaluation.split import assign_transaction_splits, compute_time_cutoffs
 from finance_ml.inference.loader import ModelBundleLoader
-from finance_ml.inference.predictor import detect_anomalies, predict_next_7d
+from finance_ml.inference.predictor import detect_anomalies
 from finance_ml.models.anomaly import train_anomaly_detector
-from finance_ml.models.forecast import train_and_select_forecast_models
 from finance_ml.models.registry import save_model_bundle, set_active_pointer
 from finance_ml.schema import FeedbackRecord, ProfileWindow
 
@@ -191,24 +189,6 @@ def retrain_and_maybe_promote(
     daily_df = aggregate_daily_spending(core_df, core_windows)
     cutoffs = compute_time_cutoffs(daily_df, config.split_ratios)
 
-    f_raw = build_forecast_dataset(
-        daily_df,
-        core_windows,
-        horizon_days=config.forecast.horizon_days,
-        min_history_days=config.forecast.min_history_days,
-    )
-    f_split = assign_forecast_origins(
-        f_raw,
-        cutoffs,
-        horizon_days=config.forecast.horizon_days,
-        min_step_days=config.forecast.origin_step_days,
-    )
-    train_f = f_split[f_split["split"] == "train"]
-    val_f = f_split[f_split["split"] == "validation"]
-
-    cand_f_out = train_and_select_forecast_models(train_f, val_f, config)
-    cand_val_mae = float(cand_f_out.val_comparison[cand_f_out.selected_name]["mae_vnd"])
-
     exp_df = core_df[(core_df["type"] == "expense") & (~core_df["is_internal_transfer"])].copy()
     exp_split = assign_transaction_splits(exp_df, cutoffs)
     train_exp = exp_split[exp_split["split"] == "train"]
@@ -240,7 +220,6 @@ def retrain_and_maybe_promote(
     cand_dir = save_model_bundle(
         dataset_dir,
         new_version,
-        cand_f_out,
         cand_det,
         {
             "seed": config.seed,
@@ -255,28 +234,13 @@ def retrain_and_maybe_promote(
     try:
         cand_loaded = ModelBundleLoader(cand_dir, allow_baseline_fallback=False).load()
         smoke_uid = sorted(core_windows.keys())[0]
-        smoke_f3 = predict_next_7d(core_df, smoke_uid, cutoffs.val_end, cand_loaded)
         smoke_f4 = detect_anomalies(core_df, smoke_uid, cand_loaded)
-        smoke_test_passed = (
-            smoke_f3.predicted_total_vnd is not None
-            and math.isfinite(float(smoke_f3.predicted_total_vnd))
-            and smoke_f4.status == "ok"
-        )
+        smoke_test_passed = smoke_f4.status == "ok"
     except Exception:
         smoke_test_passed = False
-
-    active_val_mae: float | None = None
-    f3_gate_ok = True
-    if loaded_active is not None and loaded_active.bundle is not None:
-        X_val = val_f[list(FORECAST_FEATURE_COLUMNS)]
-        y_val = val_f["target_next_7d_vnd"].to_numpy(dtype=float)
-        active_pred = loaded_active.bundle.forecast_estimator.predict(X_val)
-        active_val_mae = float(np.mean(np.abs(y_val - active_pred)))
-        f3_gate_ok = cand_val_mae <= active_val_mae * config.retrain.max_mae_regression_ratio
-
     lo, hi = config.anomaly.alert_rate_bounds
     f4_gate_ok = lo <= cand_det.validation_alert_rate <= hi
-    promoted = bool((f3_gate_ok and f4_gate_ok and smoke_test_passed) or force_promote)
+    promoted = bool((f4_gate_ok and smoke_test_passed) or force_promote)
 
     if promoted:
         set_active_pointer(ds_active_ptr, cand_dir, new_version, dataset_dir.name)
@@ -287,12 +251,8 @@ def retrain_and_maybe_promote(
         "new_version": new_version,
         "promoted": promoted,
         "force_promote": force_promote,
-        "f3_gate_ok": f3_gate_ok,
         "f4_gate_ok": f4_gate_ok,
         "smoke_test_passed": smoke_test_passed,
-        "candidate_selected_forecast": cand_f_out.selected_name,
-        "candidate_val_mae": cand_val_mae,
-        "active_val_mae_on_new_window": active_val_mae,
         "candidate_anomaly_alert_rate": cand_det.validation_alert_rate,
         "excluded_confirmed_train_anomalies": len(confirmed_train_ids),
         "bundle_dir": str(cand_dir),
@@ -335,7 +295,7 @@ def serves_dataset(pointer: Path, dataset: str) -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Retrain F3 & F4 models with updated transactions and feedback.")
+    parser = argparse.ArgumentParser(description="Retrain anomaly detectors with updated transactions and feedback.")
     parser.add_argument("--dataset", choices=["synthetic", "real_public"], default="synthetic")
     parser.add_argument("--version", required=True, help="New candidate semantic version (e.g. v1.1.0)")
     parser.add_argument("--feedback-csv", type=Path, default=None, help="Optional CSV of user anomaly feedback.")

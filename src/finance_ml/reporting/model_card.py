@@ -9,33 +9,6 @@ from typing import Any
 from finance_ml.models.registry import resolve_pointer_bundle_dir
 
 
-def _append_per_user_table(lines: list[str], split_label: str, models_dict: dict[str, Any], selected_model: str) -> None:
-    sel = models_dict.get(selected_model, {})
-    per_user = sel.get("per_user") or {}
-    base_per_user = (models_dict.get("baseline_last_7d") or {}).get("per_user") or {}
-    lr_per_user = (models_dict.get("linear_regression") or {}).get("per_user") or {}
-    if not per_user:
-        return
-    lines.extend(
-        [
-            "",
-            f"#### Chi tiết F3 theo từng hồ sơ trên {split_label} (Đơn vị: VND)",
-            "",
-            f"| Hồ sơ | Số mẫu | Baseline MAE | LinearReg MAE | `{selected_model}` MAE | `{selected_model}` RMSE |",
-            "| :--- | ---: | ---: | ---: | ---: | ---: |",
-        ]
-    )
-    for uid in sorted(per_user.keys()):
-        u_sel = per_user[uid]
-        b_mae = base_per_user.get(uid, {}).get("mae_vnd")
-        lr_mae = lr_per_user.get(uid, {}).get("mae_vnd")
-        b_str = f"{float(b_mae):,.0f}" if b_mae is not None else "—"
-        lr_str = f"{float(lr_mae):,.0f}" if lr_mae is not None else "—"
-        lines.append(
-            f"| `{uid}` | {int(u_sel['n_samples'])} | {b_str} | {lr_str} | {float(u_sel['mae_vnd']):,.0f} | {float(u_sel['rmse_vnd']):,.0f} |"
-        )
-
-
 def _format_stream_card(dataset_name: str, ds_dir: Path) -> str:
     label = (
         "Luồng A — Mô phỏng Đa người dùng VND (`synthetic` — Minh họa kỹ thuật)"
@@ -62,48 +35,7 @@ def _format_stream_card(dataset_name: str, ds_dir: Path) -> str:
         f"- **Phiên bản đang kích hoạt (`active`):** `{ptr['version']}`",
         f"- **Thời điểm huấn luyện:** `{meta.get('trained_at')}` | **scikit-learn:** `{meta.get('sklearn_version')}` | **Seed:** `{meta.get('seed')}` | **Config hash:** `{meta.get('config_hash', 'n/a')}`",
         f"- **Mốc chia tập (60/20/20):** `{json.dumps(meta.get('cutoffs', {}), ensure_ascii=False)}`",
-        f"- **Mô hình F3 được chọn trên Validation:** `{val['selected_forecast_model']}` (Fallback cơ sở: `{meta.get('forecast_fallback_used')}`)",
-        "",
-        "### Kết quả F3 trên Validation (Đơn vị: VND — Không dùng MAPE)",
-        "",
-        "| Mô hình | MAE (VND) | RMSE (VND) | Số mẫu | Cải thiện vs Baseline (%) | Đạt mục tiêu >= 10%? |",
-        "| :--- | ---: | ---: | ---: | ---: | :---: |",
     ]
-
-    for m_name, m_val in val["forecast_validation"].items():
-        imp = m_val.get("improvement_vs_baseline_pct")
-        imp_str = f"{imp:+.2f}%" if imp is not None else "—"
-        target_ok = m_val.get("meets_10pct_target")
-        ok_str = "Đạt" if target_ok is True else ("Chưa đạt" if target_ok is False else "—")
-        lines.append(
-            f"| `{m_name}` | {float(m_val['mae_vnd']):,.0f} | {float(m_val['rmse_vnd']):,.0f} | {int(m_val['n_samples'])} | {imp_str} | {ok_str} |"
-        )
-
-    _append_per_user_table(lines, "Validation", val["forecast_validation"], val["selected_forecast_model"])
-
-    rolling_cv = val.get("rolling_cv") or []
-    if rolling_cv:
-        lines.extend(
-            [
-                "",
-                "#### Kiểm chứng chéo cửa sổ mở rộng (Expanding-Window Rolling CV trong Train+Validation)",
-                "",
-                "| Fold | Train kết thúc | Cửa sổ CV | Số mẫu | Baseline MAE | LinearReg MAE | RandomForest MAE |",
-                "| :---: | :---: | :---: | ---: | ---: | ---: | ---: |",
-            ]
-        )
-        for fold in rolling_cv:
-            f_models = fold.get("models") or {}
-            b_m = f_models.get("baseline_last_7d") or {}
-            lr_m = f_models.get("linear_regression") or {}
-            rf_m = f_models.get("random_forest") or {}
-            n_s = int(rf_m.get("n_samples") or b_m.get("n_samples") or 0)
-            b_s = f"{float(b_m['mae_vnd']):,.0f}" if "mae_vnd" in b_m else "—"
-            lr_s = f"{float(lr_m['mae_vnd']):,.0f}" if "mae_vnd" in lr_m else "—"
-            rf_s = f"{float(rf_m['mae_vnd']):,.0f}" if "mae_vnd" in rf_m else "—"
-            lines.append(
-                f"| {fold['fold']} | `{fold['train_end']}` | `{fold['val_start']}` → `{fold['val_end']}` | {n_s} | {b_s} | {lr_s} | {rf_s} |"
-            )
 
     anom_v: dict[str, Any] = val["anomaly_validation"]
     lines.extend(
@@ -160,25 +92,6 @@ def _format_stream_card(dataset_name: str, ds_dir: Path) -> str:
             lines.append(
                 f"- **Dấu vết kiểm toán (`test_evaluation_lock.json`):** thời điểm `{last_hist.get('timestamp', 'n/a')}` | `config_hash = {last_hist.get('config_hash', 'n/a')}` | lý do: `{last_hist.get('reason', 'n/a')}`"
             )
-        lines.extend(
-            [
-                "",
-                "| Mô hình | Test MAE (VND) | Test RMSE (VND) | Số mẫu | Cải thiện vs Baseline (%) |",
-                "| :--- | ---: | ---: | ---: | ---: |",
-            ]
-        )
-        for m_name, m_val in t_data["forecast_test"].items():
-            imp = m_val.get("improvement_vs_baseline_pct")
-            imp_str = f"{imp:+.2f}%" if imp is not None else "—"
-            lines.append(
-                f"| `{m_name}` | {float(m_val['mae_vnd']):,.0f} | {float(m_val['rmse_vnd']):,.0f} | {int(m_val['n_samples'])} | {imp_str} |"
-            )
-        _append_per_user_table(
-            lines,
-            "Test Độc lập",
-            t_data["forecast_test"],
-            t_data.get("selected_forecast_model", val["selected_forecast_model"]),
-        )
         anom_t = t_data.get("anomaly_test")
         if anom_t:
             lines.extend(
@@ -204,14 +117,11 @@ def render_model_card(out_path: Path, artifacts_root: Path) -> Path:
 
     content = "\n".join(
         [
-            "# Model Card — Hệ thống Dự báo Chi tiêu (F3) & Cảnh báo Bất thường (F4)",
+            "# Model Card — Cảnh báo giao dịch bất thường (F4)",
             "",
             "## 1. Mục tiêu và Phạm vi Sử dụng",
-            "- **F3 (Hồi quy):** Dự báo tổng chi tiêu (VND) trong **7 ngày tiếp theo** cho người dùng có tối thiểu **28 ngày lịch sử**.",
             "- **F4 (Isolation Forest):** Chấm điểm mức độ bất thường cho từng giao dịch chi tiêu (không tính chuyển khoản nội bộ) kèm lời giải thích ngữ cảnh để người dùng tự kiểm tra.",
             "- **Giới hạn quan trọng:**",
-            "  - Không dự đoán cho người dùng `< 28 ngày` lịch sử (`status = insufficient_data`).",
-            "  - Không tự động quy đổi dự báo 7 ngày thành dự báo tháng.",
             "  - Điểm bất thường **không phải** xác suất gian lận; hệ thống tuyệt đối không tự xóa hay chặn giao dịch.",
             "  - Kết quả trên dữ liệu mô phỏng (`synthetic`) chỉ mang tính minh họa kỹ thuật, không chứng minh hiệu quả thực tế bên ngoài.",
             "",

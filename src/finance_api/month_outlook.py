@@ -23,8 +23,7 @@ from pydantic import Field
 from finance_ml.models.month_outlook import (
     HIGH, LOW, MAX_MONTHS, MIDDLE, MonthForecaster, MonthSoFar, month_so_far, warning_level,
 )
-from finance_ml.models.personal_forecast import bills_due
-from finance_ml.recurring import Bill, Payment, find_bills
+from finance_ml.recurring import Bill, Payment, bills_due, find_bills
 from finance_ml.schema import VN_TZ
 
 from .models import ErrorResponse, StrictModel, User

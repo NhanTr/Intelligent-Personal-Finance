@@ -288,7 +288,16 @@ def test_daily_job_covers_personal_accounts_only_and_survives_one_failure(env): 
 def test_the_seven_day_forecast_is_gone_but_its_old_rows_are_kept(env):  # noqa: F811
     db, clock, client, sign_in = env
     headers = sign_in()
+    with db.connect() as conn, conn:
+        conn.execute("""INSERT INTO forecast_log(
+            user_id, as_of_date, model_version, stage, history_days, history_source, usual_week_vnd,
+            model_vnd, predicted_vnd, low_vnd, high_vnd, method, correction_factor, created_at)
+            VALUES ('alice','2026-11-12','legacy','full',42,'confirmed',100,110,110,80,130,'model',1,?)""",
+            (clock.now().isoformat(),))
+        before = tuple(conn.execute("SELECT * FROM forecast_log").fetchone())
+    record_daily_outlooks(db, client.app.state.month_forecaster, clock.now())
+    assert client.get("/forecast/month", headers=headers).status_code == 200
     assert client.get("/forecast", headers=headers).status_code == 404
     assert client.put("/forecast/feedback", headers=headers, json={}).status_code == 404
     with db.connect() as conn:
-        assert conn.execute("SELECT COUNT(*) FROM forecast_log").fetchone()[0] == 0
+        assert [tuple(row) for row in conn.execute("SELECT * FROM forecast_log")] == [before]

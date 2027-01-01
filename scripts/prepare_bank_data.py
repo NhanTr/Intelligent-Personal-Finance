@@ -1,4 +1,4 @@
-"""Download the public Berka / PKDD'99 bank data used to train and judge the forecast (F3 v3).
+"""Download the public Berka / PKDD'99 bank data used to train and judge the month outlook.
 
   uv run python scripts/prepare_bank_data.py
 

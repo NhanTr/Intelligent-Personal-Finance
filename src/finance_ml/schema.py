@@ -183,22 +183,6 @@ class ProfileWindow(BaseModel):
         return self
 
 
-class ForecastResult(BaseModel):
-    status: Literal["ok", "insufficient_data", "fallback_baseline"]
-    user_id: str
-    as_of_date: date
-    horizon_days: int = 7
-    forecast_start_date: date
-    forecast_end_date: date
-    predicted_total_vnd: float | None = None
-    unit: Literal["VND"] = "VND"
-    model_name: str
-    model_version: str
-    days_available: int = Field(ge=0)
-    min_days_required: int = 28
-    limitations_note: str
-
-
 class AnomalyItem(BaseModel):
     transaction_id: str
     timestamp: datetime
