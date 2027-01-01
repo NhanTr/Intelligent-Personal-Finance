@@ -8,6 +8,79 @@ import 'design.dart';
 import 'entry_amount.dart';
 import 'finance.dart';
 
+Future<void> showEntryDetails(BuildContext context, Entry e, String walletName) => showLedgerSheet<void>(
+    context,
+    Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 8, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Chi tiết giao dịch',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Đóng',
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: EntryAmount(e, size: 28),
+              ),
+              const SizedBox(height: SomayGap.block),
+              for (final (label, value) in [
+                ('Danh mục', e.displayCategory),
+                ('Ví', walletName),
+                (
+                  'Thời gian',
+                  e.timestamp == null
+                      ? dateLabel(e.day)
+                      : friendlyTime(e.timestamp),
+                ),
+                if (e.note.isNotEmpty) ('Ghi chú', e.note),
+                if (e.providerContent != null)
+                  ('Nội dung ngân hàng', e.providerContent!),
+                ('Mã giao dịch', e.id),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: SomayGap.field),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: SomayColor.of(context).muted,
+                          fontSize: 13,
+                        ),
+                      ),
+                      SelectableText(value),
+                    ],
+                  ),
+                ),
+              if (e.bank)
+                Text(
+                  'Số tiền, thời gian và chiều giao dịch được giữ nguyên theo ngân hàng.',
+                  style: TextStyle(color: SomayColor.of(context).muted),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
 class LedgerFilter {
   LedgerFilter({
     this.period,
@@ -382,78 +455,7 @@ class LedgerBrowserState extends State<LedgerBrowser> {
       _changed();
     },
   );
-  Future<void> _details(Entry e) => showLedgerSheet<void>(
-    context,
-    Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 8, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Chi tiết giao dịch',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Đóng',
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: EntryAmount(e, size: 28),
-              ),
-              const SizedBox(height: SomayGap.block),
-              for (final (label, value) in [
-                ('Danh mục', e.displayCategory),
-                ('Ví', _walletName(e.walletId)),
-                (
-                  'Thời gian',
-                  e.timestamp == null
-                      ? dateLabel(e.day)
-                      : friendlyTime(e.timestamp),
-                ),
-                if (e.note.isNotEmpty) ('Ghi chú', e.note),
-                if (e.providerContent != null)
-                  ('Nội dung ngân hàng', e.providerContent!),
-                ('Mã giao dịch', e.id),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: SomayGap.field),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: TextStyle(
-                          color: SomayColor.of(context).muted,
-                          fontSize: 13,
-                        ),
-                      ),
-                      SelectableText(value),
-                    ],
-                  ),
-                ),
-              if (e.bank)
-                Text(
-                  'Số tiền, thời gian và chiều giao dịch được giữ nguyên theo ngân hàng.',
-                  style: TextStyle(color: SomayColor.of(context).muted),
-                ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+  Future<void> _details(Entry e) => showEntryDetails(context, e, _walletName(e.walletId));
   bool _handleScroll(ScrollNotification notification) {
     if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
       return false;

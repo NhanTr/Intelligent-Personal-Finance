@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.17.0
+  version: 0.18.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.17.0
+                contract_version: 0.18.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -676,6 +676,54 @@ paths:
           $ref: '#/components/responses/Error401'
         '403':
           $ref: '#/components/responses/Error403'
+  /stats/spending-drivers:
+    get:
+      tags:
+      - Statistics
+      summary: Explain Spending
+      operationId: getSpendingDrivers
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: as_of_date
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: As Of Date
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpendingDrivers'
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal Server Error
+        '401':
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
   /budget:
     get:
       operationId: getBudget
@@ -3769,6 +3817,246 @@ components:
       - change_percent
       - status
       - categories
+    SpendingDrivers:
+      properties:
+        as_of_date:
+          type: string
+          format: date
+          title: As Of Date
+        current_period:
+          $ref: '#/components/schemas/Period'
+        previous_period:
+          $ref: '#/components/schemas/Period'
+        comparison_ready:
+          type: boolean
+          title: Comparison Ready
+        summary:
+          $ref: '#/components/schemas/SpendingChange'
+        daily_totals:
+          $ref: '#/components/schemas/DailySpending'
+        drivers:
+          items:
+            $ref: '#/components/schemas/CategoryDriver'
+          type: array
+          title: Drivers
+        revision:
+          type: string
+          title: Revision
+      additionalProperties: false
+      type: object
+      required:
+      - as_of_date
+      - current_period
+      - previous_period
+      - comparison_ready
+      - summary
+      - daily_totals
+      - drivers
+      - revision
+      title: SpendingDrivers
+    CategoryDriver:
+      properties:
+        previous_vnd:
+          type: integer
+          title: Previous Vnd
+        current_vnd:
+          type: integer
+          title: Current Vnd
+        delta_vnd:
+          type: integer
+          title: Delta Vnd
+        change_percent:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Change Percent
+        previous_count:
+          type: integer
+          title: Previous Count
+        current_count:
+          type: integer
+          title: Current Count
+        previous_average_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Previous Average Vnd
+        current_average_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Current Average Vnd
+        frequency_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Frequency Vnd
+        average_effect_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Average Effect Vnd
+        pending_count:
+          type: integer
+          title: Pending Count
+        anomaly:
+          $ref: '#/components/schemas/SpendingSignal'
+        category:
+          type: string
+          title: Category
+        evidence:
+          items:
+            $ref: '#/components/schemas/SpendingEvidence'
+          type: array
+          title: Evidence
+      additionalProperties: false
+      type: object
+      required:
+      - previous_vnd
+      - current_vnd
+      - delta_vnd
+      - change_percent
+      - previous_count
+      - current_count
+      - previous_average_vnd
+      - current_average_vnd
+      - frequency_vnd
+      - average_effect_vnd
+      - pending_count
+      - anomaly
+      - category
+      - evidence
+      title: CategoryDriver
+    SpendingChange:
+      properties:
+        previous_vnd:
+          type: integer
+          title: Previous Vnd
+        current_vnd:
+          type: integer
+          title: Current Vnd
+        delta_vnd:
+          type: integer
+          title: Delta Vnd
+        change_percent:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Change Percent
+        previous_count:
+          type: integer
+          title: Previous Count
+        current_count:
+          type: integer
+          title: Current Count
+        previous_average_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Previous Average Vnd
+        current_average_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Current Average Vnd
+        frequency_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Frequency Vnd
+        average_effect_vnd:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Average Effect Vnd
+        pending_count:
+          type: integer
+          title: Pending Count
+        anomaly:
+          $ref: '#/components/schemas/SpendingSignal'
+      additionalProperties: false
+      type: object
+      required:
+      - previous_vnd
+      - current_vnd
+      - delta_vnd
+      - change_percent
+      - previous_count
+      - current_count
+      - previous_average_vnd
+      - current_average_vnd
+      - frequency_vnd
+      - average_effect_vnd
+      - pending_count
+      - anomaly
+      title: SpendingChange
+    DailySpending:
+      properties:
+        previous:
+          items:
+            type: integer
+          type: array
+          title: Previous
+        current:
+          items:
+            type: integer
+          type: array
+          title: Current
+      additionalProperties: false
+      type: object
+      required:
+      - previous
+      - current
+      title: DailySpending
+    SpendingSignal:
+      properties:
+        level:
+          type: string
+          enum:
+          - insufficient
+          - normal
+          - elevated
+          - unusual
+          title: Level
+        history_count:
+          type: integer
+          title: History Count
+        z_score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Z Score
+      additionalProperties: false
+      type: object
+      required:
+      - level
+      - history_count
+      - z_score
+      title: SpendingSignal
+    SpendingEvidence:
+      properties:
+        service:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Service
+        previous_ids:
+          items:
+            type: string
+          type: array
+          title: Previous Ids
+        current_ids:
+          items:
+            type: string
+          type: array
+          title: Current Ids
+      additionalProperties: false
+      type: object
+      required:
+      - service
+      - previous_ids
+      - current_ids
+      title: SpendingEvidence
     StatsResult:
       type: object
       additionalProperties: false
@@ -3921,9 +4209,9 @@ components:
           type: string
         contract_version:
           type: string
-          const: 0.17.0
+          const: 0.18.0
           title: Contract Version
-          default: 0.17.0
+          default: 0.18.0
       title: Health
       type: object
       required: []

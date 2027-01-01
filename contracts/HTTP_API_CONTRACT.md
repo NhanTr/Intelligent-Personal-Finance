@@ -298,6 +298,17 @@ mới có `expected`, các trạng thái khác để null, không vẽ 0. HTTP `
 gian phản hồi, `as_of_date` là mốc dữ liệu. Anomaly giữ nguyên `AnomalyBatchResult`,
 `ok/model_unavailable`, ngưỡng, lý do và disclaimer; điểm không là xác suất gian lận.
 
+**Cập nhật 0.18.0** — F2.1 thêm `GET /stats/spending-drivers?as_of_date=YYYY-MM-DD`.
+Ngày tùy chọn được chặn ở ngày hiện tại của tài khoản theo giờ Việt Nam.
+Hai kỳ bắt đầu từ ngày 1 và có cùng số ngày. `comparison_ready=false` khi thiếu
+mốc theo dõi từ đầu tháng trước. Thống kê chỉ tính khoản chi ngoài chuyển nội bộ.
+`summary` và từng dòng `drivers` có tổng, số lần, trung bình, hai phần đóng góp tính
+bằng VND và điểm bất thường riêng. `daily_totals` là số tiền từng ngày, chưa cộng dồn.
+`drivers[].evidence` nhóm mã giao dịch theo dịch vụ nhận diện được hoặc `null`.
+Chỉ đối chiếu với dữ liệu `GET /transactions` cùng `revision` và cùng chủ sổ.
+API dùng phiên đăng nhập hiện tại và không lưu bộ đệm. Quy ước chi tiết nằm trong
+[hướng dẫn F2.1](../docs/SPENDING_DRIVERS.md).
+
 **Cập nhật 0.17.0** — Gỡ luồng hội thoại và thống kê câu hỏi. `GET /learning` trả `sorting`, `alerts`, `bills`, `warnings` và `risk`.
 Cập nhật ứng dụng Flutter đồng thời với API và chạy `init-db` để nâng cơ sở dữ liệu cũ lên phiên bản 11. Các bảng lịch sử vẫn được giữ nguyên.
 
