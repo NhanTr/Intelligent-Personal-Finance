@@ -114,6 +114,14 @@ def savings_advice(start: date | None, today: date, incomes: list[tuple[date, in
                          recommended=possible[0] if possible else None, **used)
 
 
+def read_incomes(conn, user_id: str, until: date) -> list[tuple[date, int, str]]:
+    """Day, amount and category of everything received."""
+    rows = conn.execute("SELECT timestamp,amount_vnd,category FROM transactions WHERE user_id=? AND type='income' "
+                        "AND is_internal_transfer=0", (user_id,))
+    incomes = [(date.fromisoformat(row["timestamp"][:10]), row["amount_vnd"], row["category"]) for row in rows]
+    return [income for income in incomes if income[0] <= until]
+
+
 def register_advice(app, current_user, bearer):
     errors = {401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}}
 
@@ -143,7 +151,5 @@ def register_advice(app, current_user, bearer):
         response.headers["Cache-Control"] = "no-store"
         with app.state.db.connect() as conn:
             today, start = day_and_start(conn, owner.user, app.state.clock.now())
-            incomes = [(date.fromisoformat(row["timestamp"][:10]), row["amount_vnd"]) for row in conn.execute(
-                "SELECT timestamp,amount_vnd FROM transactions WHERE user_id=? AND type='income' AND is_internal_transfer=0",
-                (owner.user_id,))]
+            incomes = [(day, amount) for day, amount, _ in read_incomes(conn, owner.user_id, today)]
             return savings_advice(start, today, incomes, read_payments(conn, owner.user_id, today))

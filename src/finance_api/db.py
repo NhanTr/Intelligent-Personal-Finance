@@ -6,7 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 # Presence is required even for nullable columns used by auth/seed/storage.
 REQUIRED_COLUMNS = {
     "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
@@ -267,6 +267,21 @@ MIGRATION_8 = (
 )
 REQUIRED_COLUMNS['month_outlook_log'] = {'user_id','as_of_date','model_version','budget_vnd','spent_vnd','predicted_vnd',
     'low_vnd','high_vnd','chance_over','level','created_at'}
+MIGRATION_9 = (
+    # What the owner said a sentence means, without accents, amounts and dates. Used for this account only.
+    '''CREATE TABLE assistant_examples (
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        sentence TEXT NOT NULL, meaning TEXT NOT NULL, taught_at TEXT NOT NULL, PRIMARY KEY(user_id,sentence))''',
+    # How often a question was understood at once. The sentence itself is not kept.
+    '''CREATE TABLE assistant_questions (
+        question_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE, asked_at TEXT NOT NULL, meaning TEXT,
+        source TEXT NOT NULL CHECK(source IN ('shared','personal','memory')),
+        outcome TEXT NOT NULL CHECK(outcome IN ('direct','asked','corrected')))''',
+    "CREATE INDEX assistant_questions_owner ON assistant_questions(user_id,asked_at)",
+)
+REQUIRED_COLUMNS['assistant_examples'] = {'user_id','sentence','meaning','taught_at'}
+REQUIRED_COLUMNS['assistant_questions'] = {'question_id','user_id','asked_at','meaning','source','outcome'}
 
 
 class Database:
@@ -331,6 +346,9 @@ class Database:
                     conn.execute(statement)
             if version < 8:
                 for statement in MIGRATION_8:
+                    conn.execute(statement)
+            if version < 9:
+                for statement in MIGRATION_9:
                     conn.execute(statement)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.commit()

@@ -1,0 +1,29 @@
+{
+  "version": "assistant-v1.0.0",
+  "sure_at": 0.46,
+  "train_sentences": 366,
+  "cross_validation": {
+    "sentences": 1098,
+    "right": 0.949,
+    "acts": 0.9381,
+    "right_when_acting": 0.9709,
+    "wrong_when_acting": 30,
+    "right_in_three_when_asking": 1.0
+  },
+  "without_idea_features": {
+    "sentences": 1098,
+    "right": 0.8279,
+    "acts": 0.7851,
+    "right_when_acting": 0.9084,
+    "wrong_when_acting": 79,
+    "right_in_three_when_asking": 0.928
+  },
+  "comparison_sentences": {
+    "sentences": 87,
+    "right": 0.9655,
+    "acts": 0.931,
+    "right_when_acting": 0.963,
+    "wrong_when_acting": 3,
+    "right_in_three_when_asking": 1.0
+  }
+}

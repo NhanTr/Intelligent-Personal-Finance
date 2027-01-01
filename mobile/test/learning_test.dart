@@ -42,6 +42,15 @@ final full = {
     {'month': '2026-12-01', 'answered': 5, 'useful': 3},
   ],
   'bills': {'confirmed': 2, 'rejected': 1},
+  'questions': {
+    'months': [
+      {'month': '2026-11-01', 'total': 8, 'understood': 5},
+      {'month': '2026-12-01', 'total': 9, 'understood': 9},
+    ],
+    'sentences_taught': 3,
+    'from_your_sentences': 4,
+  },
+  'warnings': {'months': 3, 'right': 2},
   'forecast': {
     'method': 'model',
     'correction_factor': 1.12,
@@ -62,6 +71,12 @@ const empty = {
   'sorting': {'months': [], 'from_your_choices': 0, 'choices_kept': 0},
   'alerts': [],
   'bills': {'confirmed': 0, 'rejected': 0},
+  'questions': {
+    'months': [],
+    'sentences_taught': 0,
+    'from_your_sentences': 0,
+  },
+  'warnings': {'months': 0, 'right': 0},
   'forecast': null,
 };
 
@@ -107,6 +122,9 @@ void main() {
       'Đang tăng dự báo 12% theo các tuần trước của bạn.',
       '3/5 đáng xem',
       'Khoản định kỳ: bạn xác nhận 2, loại bỏ 1.',
+      '5/8 câu hiểu ngay',
+      'Đang nhớ 3 câu bạn đã chỉ, nhờ đó hiểu ngay thêm 4 câu.',
+      'Báo trước vượt ngân sách: đúng 2/3 tháng đã qua.',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }

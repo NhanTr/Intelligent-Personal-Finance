@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'advice.dart';
 import 'app_repository.dart';
+import 'assistant.dart';
 import 'banking_screen.dart';
 import 'column_chart.dart';
 import 'design.dart';
@@ -19,6 +20,8 @@ class DashboardScreen extends StatefulWidget {
     this.openAlerts,
     this.openSavings,
     this.openForecast,
+    this.openWallets,
+    this.recordDraft,
     super.key,
   });
 
@@ -29,6 +32,8 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback? openAlerts;
   final VoidCallback? openSavings;
   final VoidCallback? openForecast;
+  final VoidCallback? openWallets;
+  final Future<bool> Function(Entry entry, {required bool edit})? recordDraft;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -119,6 +124,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       children: [
+        if ((widget.repository, widget.recordDraft) case (
+          final ApiRepository repository,
+          final record?,
+        ))
+          AssistantCard(
+            repository: repository,
+            record: record,
+            open: (screen) => switch (screen) {
+              'wallets' => widget.openWallets,
+              'forecast' => widget.openForecast,
+              'alerts' => widget.openAlerts,
+              'savings' => widget.openSavings,
+              _ => widget.openLedger,
+            }?.call(),
+          ),
         if (_today != null)
           FutureBuilder<TodayAdvice>(
             future: _today,

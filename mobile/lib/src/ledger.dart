@@ -66,12 +66,23 @@ class LedgerScreenState extends State<LedgerScreen> {
   }
 
   Future<void> addEntry() async {
+    if (await _ready()) await _edit();
+  }
+
+  /// A payment prepared by "Hỏi Sổ Mây". True: it is now in the ledger.
+  Future<bool> addDraft(Entry draft, {required bool edit}) async {
+    if (!await _ready()) return false;
+    return edit ? _edit(draft: draft) : _save(draft);
+  }
+
+  /// Bank-only accounts need a cash wallet before anything can be typed in.
+  Future<bool> _ready() async {
     final repo = widget.repository;
     if (repo is ApiRepository && !repo.isDemo) {
       try {
         final setup = await repo.bankingRequest('GET', '/onboarding');
         final wallets = await repo.bankingRequest('GET', '/wallets');
-        if (!mounted) return;
+        if (!mounted) return false;
         if (setup['tracking_mode'] == 'bank' &&
             !(wallets['items'] as List).cast<Map>().any(
               (w) => w['kind'] == 'cash',
@@ -91,33 +102,40 @@ class LedgerScreenState extends State<LedgerScreen> {
               ],
             ),
           );
-          return;
+          return false;
         }
       } on RequestFailure catch (error) {
         if (mounted) showNotice(context, error.message);
-        return;
+        return false;
       }
     }
-    await _edit();
+    return true;
   }
 
-  Future<void> _edit([Entry? existing]) async {
-    if (_writing) return;
-    final draft = await showDialog<Entry>(
+  Future<bool> _save(Entry entry) => _write(
+    () => widget.repository.writeEntry(entry, editing: false),
+    'Đã thêm giao dịch.',
+  );
+
+  Future<bool> _edit({Entry? existing, Entry? draft}) async {
+    if (_writing) return false;
+    final edited = await showDialog<Entry>(
       context: context,
       builder: (context) => _EntryEditor(
         original: existing,
+        draft: draft,
         repository: widget.repository is ApiRepository
             ? widget.repository as ApiRepository
             : null,
-        id: existing?.id ?? widget.repository.newEntryId(),
+        id: existing?.id ?? draft?.id ?? widget.repository.newEntryId(),
         apiCategories: widget.repository.categories,
       ),
     );
-    if (draft == null || !mounted) return;
-    await _write(
-      () => widget.repository.writeEntry(draft, editing: existing != null),
-      existing == null ? 'Đã thêm giao dịch.' : 'Đã cập nhật giao dịch.',
+    if (edited == null || !mounted) return false;
+    if (existing == null) return _save(edited);
+    return _write(
+      () => widget.repository.writeEntry(edited, editing: true),
+      'Đã cập nhật giao dịch.',
     );
   }
 
@@ -160,16 +178,18 @@ class LedgerScreenState extends State<LedgerScreen> {
     );
   }
 
-  Future<void> _write(Future<void> Function() request, String message) async {
-    if (_writing) return;
+  Future<bool> _write(Future<void> Function() request, String message) async {
+    if (_writing) return false;
     setState(() => _writing = true);
     try {
       await request();
-      if (!mounted) return;
+      if (!mounted) return true;
       widget.onChange();
       _notify(message);
+      return true;
     } on RequestFailure catch (error) {
       if (mounted) _notify(error.message);
+      return false;
     } finally {
       if (mounted) setState(() => _writing = false);
     }
@@ -345,7 +365,7 @@ class LedgerScreenState extends State<LedgerScreen> {
                   _EntryRow(
                     entry: entry,
                     walletName: _walletNames[entry.walletId],
-                    edit: () => _edit(entry),
+                    edit: () => _edit(existing: entry),
                     remove: () => _remove(entry),
                     unlink: () => _unlink(entry),
                   ),
@@ -509,11 +529,15 @@ class _EntryEditor extends StatefulWidget {
     required this.id,
     required this.apiCategories,
     this.original,
+    this.draft,
     this.repository,
   });
   final Map<String, String> apiCategories;
   final String id;
   final Entry? original;
+
+  /// Values to start from for a payment that is not in the ledger yet.
+  final Entry? draft;
   final ApiRepository? repository;
 
   @override
@@ -522,18 +546,19 @@ class _EntryEditor extends StatefulWidget {
 
 class _EntryEditorState extends State<_EntryEditor> {
   final _form = GlobalKey<FormState>();
+  late final Entry? _start = widget.original ?? widget.draft;
   late final _amount = TextEditingController(
-    text: widget.original?.amount.toString() ?? '',
+    text: _start?.amount.toString() ?? '',
   );
-  late final _note = TextEditingController(text: widget.original?.note ?? '');
+  late final _note = TextEditingController(text: _start?.note ?? '');
   static const _utcPlus7 = Duration(hours: 7);
   late DateTime _day =
-      widget.original?.day ?? utcDay(DateTime.now().toUtc().add(_utcPlus7));
+      _start?.day ?? utcDay(DateTime.now().toUtc().add(_utcPlus7));
   late final _timestamp = TextEditingController(
-    text: widget.original?.timestamp ?? (_live ? currentTimestamp() : ''),
+    text: _start?.timestamp ?? (_live ? currentTimestamp() : ''),
   );
   late bool _incoming = widget.original?.incomingTransfer ?? false;
-  late EntryKind _kind = widget.original?.kind ?? EntryKind.expense;
+  late EntryKind _kind = _start?.kind ?? EntryKind.expense;
   late String? _category = _live
       ? (widget.original?.categoryCode ??
             (widget.repository != null ? '__auto__' : null))
