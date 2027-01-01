@@ -83,12 +83,10 @@ def test_missing_or_mismatched_artifact_is_not_loaded(tmp_path):
     assert load_personal_forecaster(str(tmp_path / "active.json")) is None
 
 
-V3 = DEFAULT_POINTER.parent / "personal-v3.0.0/model.joblib"
-
-
-@pytest.fixture(scope="module")
-def v3():
-    return PersonalForecaster(joblib.load(V3))
+@pytest.fixture(scope="module", params=["personal-v3.0.0", "personal-v4.0.0"])
+def v3(request):
+    """v4 has the same inputs as v3 and must keep every promise v3 made."""
+    return PersonalForecaster(joblib.load(DEFAULT_POINTER.parent / request.param / "model.joblib"))
 
 
 def person_with_rent(days=100, rent_day=5, rent=3_000_000.0):

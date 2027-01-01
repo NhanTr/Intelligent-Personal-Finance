@@ -117,13 +117,56 @@ Quy tắc nhận diện khoản định kỳ, so với lệnh chuyển định k
 - Ngày hôm nay thường chưa ghi hết nên dự báo buổi sáng có thể khác buổi tối.
 - Cần ít nhất 4 tuần vận hành mới có điều chỉnh cá nhân.
 
+## Bản v4 (đang chờ kiểm tra cuối, ứng dụng vẫn dùng v3)
+
+**Lý do.** Berka chỉ có khoảng 3,6 khoản chi mỗi tháng (trung vị), thưa hơn nhiều so với người ghi chi tiêu hằng ngày. v4 học thêm từ một nguồn thật dày hơn.
+
+**Nguồn mới:** [Sber Age Group](https://huggingface.co/datasets/pytorch-lifestream/age-group-prediction), 26 triệu giao dịch thẻ ẩn danh của 30.000 khách
+hàng cá nhân tại một ngân hàng Nga; trung vị 36 khoản chi mỗi tháng. `scripts/prepare_sber_data.py` tải đúng một phiên bản và kiểm tra mã băm.
+
+- **Ngày thật.** Bộ gốc chỉ đánh số ngày 0–729. Ngày 0 là 01/01/2017: lượng mua hoa đạt đỉnh đúng 14/2, 8/3 và Ngày của Mẹ ở Nga trong cả hai năm,
+  hai ngày vắng nhất là hai ngày 1/1. Đây là suy luận của nhóm, không phải thông tin do nguồn công bố.
+- **Danh mục.** 204 nhóm chi được ánh xạ sang danh mục của ứng dụng. Mua ngoại tệ và giao dịch chứng khoán bị loại vì là tiền của chính người đó.
+- **Giấy phép.** Nguồn không ghi, nên dữ liệu gốc chỉ nằm trong `data/raw/` như Berka.
+
+| Nhóm | Berka (chữ số cuối) | Sber (hai chữ số cuối) | Người mô phỏng |
+|---|---|---|---:|
+| Huấn luyện | 2–7 | 00–09 | 300 |
+| Tinh chỉnh | 0, 1 | 10–12 | 200 |
+| Kiểm tra cuối | 8, 9 (**đã mở một lần cho v3**) | 13–15 (chưa dùng) | 200 (hạt giống mới) |
+
+Vì nhóm Berka 8, 9 đã được xem khi đánh giá v3, với v4 nó chỉ dùng để kiểm tra không bị kém đi, không phải bằng chứng mới.
+
+**Khác v3:** cùng 25 đặc trưng; cây lớn hơn (63 lá) cho giá trị dự báo; người mô phỏng có trọng số 1,5 vì dữ liệu thẻ gần như không có tiền thuê nhà.
+Các lựa chọn này chỉ dựa trên nhóm tinh chỉnh.
+
+Kết quả trên **nhóm tinh chỉnh**. Đây chưa phải kết quả cuối, vì nhóm này đã được dùng để chọn mô hình:
+
+| WAPE | Lấy trung bình 28 ngày | v3 | v4 | Độ phủ của v4 |
+|---|---:|---:|---:|---:|
+| Sber, từ 28 ngày | 69,8% | 70,3% | **63,3%** | 76,9% |
+| Sber, 7–14 ngày | 79,5% | 68,3% | **66,7%** | 79,3% |
+| Berka, từ 28 ngày | 127,7% | 72,6% | 72,0% | 82,4% |
+| Berka, 7–14 ngày | 170,0% | 99,9% | 101,1% | 77,9% |
+| Mô phỏng, từ 28 ngày | 67,4% | **41,8%** | 43,0% | 81,7% |
+| Mô phỏng, 7–14 ngày | 86,5% | 64,3% | 64,5% | 79,3% |
+
+v3 không hơn cách lấy trung bình trên khách Sber từ 28 ngày, tức lợi thế của v3 không tự chuyển sang người chi tiêu dày. v4 sửa được điểm này,
+đổi lại kém v3 khoảng 1 điểm ở hai nhóm. v4 vẫn dự báo thấp: 23% trên Sber và 48% trên Berka (từ 28 ngày).
+
+**Điều kiện để thay v3**, viết trước khi huấn luyện: trên Sber phải tốt hơn cả cách lấy trung bình và v3; trên Berka và mô phỏng không kém v3 quá
+2 điểm phần trăm; độ phủ 70–90% ở cả sáu nhóm. Thiếu một điều kiện thì ứng dụng giữ v3.
+
+**Giới hạn của Sber:** chỉ gồm khách có từ 700 giao dịch trong hai năm, nên không đại diện cho người ít dùng thẻ; không có thu nhập, tiền mặt hay nội dung giao dịch; là người Nga, không phải người Việt.
+
 ## Chạy lại
 
 ```bash
 uv run python scripts/prepare_bank_data.py                 # tải dữ liệu công khai vào data/raw
-uv run python scripts/train_personal_forecast.py train     # khoảng 1,5 phút, không đọc tập kiểm tra cuối
+uv run python scripts/prepare_sber_data.py                 # khoảng 150 MB, vào data/raw
+uv run python scripts/train_personal_forecast.py train     # khoảng 2 phút, không đọc tập kiểm tra cuối
 ```
 
 Lệnh `holdout` từ chối chạy lần thứ hai vì báo cáo đã tồn tại. Muốn đánh giá mô hình mới, hãy đặt phiên bản mới, hạt giống mới và một
-phần tài khoản khác; không xóa báo cáo cũ để chạy lại. Mã huấn luyện v2 nằm ở commit `ec6ba30`.
-Test: `tests/test_personal_forecast_model.py`, `tests/test_personal_forecast_api.py`, `mobile/test/personal_forecast_test.dart`.
+phần tài khoản khác; không xóa báo cáo cũ để chạy lại. Mã huấn luyện v2 nằm ở commit `ec6ba30`, v3 ở `0625c64`.
+Test: `tests/test_personal_forecast_model.py`, `tests/test_sber_data.py`, `tests/test_personal_forecast_api.py`, `mobile/test/personal_forecast_test.dart`.
