@@ -113,12 +113,7 @@ class _MonthlyBillsPanelState extends State<MonthlyBillsPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final bills = _bills == null
-        ? null
-        : [
-            ..._bills!.where((b) => b.status == 'suggested'),
-            ..._bills!.where((b) => b.status != 'suggested'),
-          ];
+    final bills = _bills;
     return Panel(
       title: 'Khoản định kỳ',
       icon: Icons.event_repeat_outlined,

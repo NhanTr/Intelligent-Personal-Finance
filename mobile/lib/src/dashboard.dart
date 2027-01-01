@@ -924,20 +924,22 @@ class _AttentionCard extends StatelessWidget {
       );
     }
 
-    if (advice.month case final month?
-        when month.level != null && month.level != 'over') {
-      rows.add(
-        _AttentionRow(
+    final monthCard = switch (advice.month) {
+      final month? when month.level != null && month.level != 'over' =>
+        InformationPanel(
+          title: month.title,
+          message: 'Dự kiến cả tháng ${month.range}, ${month.chanceText}.',
+          warning: month.warning,
           icon: month.warning
               ? Icons.warning_amber_rounded
               : Icons.calendar_month_outlined,
-          iconColor: month.warning ? palette.amber : palette.accent,
-          label:
-              '${month.title} · Dự kiến cả tháng ${month.range}, ${month.chanceText}',
-          onTap: openForecast,
+          action: OutlinedButton(
+            onPressed: openForecast,
+            child: const Text('Xem vì sao'),
+          ),
         ),
-      );
-    }
+      _ => null,
+    };
 
     if (advice.status == 'not_configured') {
       rows.add(
@@ -978,16 +980,21 @@ class _AttentionCard extends StatelessWidget {
     return Panel(
       title: 'Cần chú ý',
       icon: Icons.notifications_none_rounded,
-      child: rows.isEmpty
+      child: rows.isEmpty && monthCard == null
           ? Text(
               'Mọi khoản chi đều gọn gàng hôm nay.',
               style: TextStyle(color: palette.muted),
             )
           : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (index, row) in rows.indexed) ...[
                   if (index > 0) Divider(height: 1, color: palette.line),
                   row,
+                ],
+                if (monthCard != null) ...[
+                  if (rows.isNotEmpty) const SizedBox(height: SomayGap.field),
+                  monthCard,
                 ],
               ],
             ),
