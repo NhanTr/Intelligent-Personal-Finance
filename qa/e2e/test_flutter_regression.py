@@ -125,7 +125,9 @@ def nav(page, destination):
     if destination in ("Dự báo", "Cảnh báo", "Tiết kiệm"):
         press(page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True))
     target = page.get_by_role("heading", name=heading, exact=True)
-    press(page.get_by_role('tab', name=destination, exact=True) if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm') else page.get_by_text(destination, exact=True).first)
+    # The bottom bar on a phone consists of tabs; the sidebar on a wide screen shows plain text.
+    is_tab = destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm') or page.viewport_size['width'] < 900
+    press(page.get_by_role('tab', name=destination, exact=True) if is_tab else page.get_by_text(destination, exact=True).first)
     try:
         expect(target).to_be_attached(timeout=3000)
     except AssertionError:
@@ -500,7 +502,8 @@ def test_month_outlook_warns_before_the_budget_is_exceeded(make_page, base, evid
 
 
 def say(page, sentence):
-    fill(page, "Hỏi hoặc ghi một khoản", sentence)
+    # While focused and empty, the field also announces its example after the label.
+    fill(page, re.compile("^Hỏi hoặc ghi một khoản"), sentence)
     return response(page, "POST", "/assistant/ask", lambda: button(page, "Gửi câu hỏi"), 200)
 
 
@@ -518,6 +521,9 @@ def test_assistant_records_only_after_saving(make_page, base, demo_db, evidence)
     text(page, "Đã ghi vào sổ")
     assert user_count(demo_db) == before + 1
     nav(page, "Thu chi")
+    # Tài khoản mẫu có ngày riêng (08/2026), còn sổ mặc định lọc tháng hiện tại.
+    press(page.get_by_role("button", name=re.compile("^Chọn thời gian")))
+    press(page.get_by_role("menuitem", name="Tất cả thời gian"))
     fill(page, "Tìm giao dịch", "bún riêu")
     expect(page.get_by_role("button", name=re.compile("^Ăn bún riêu "))).to_be_attached()
 
