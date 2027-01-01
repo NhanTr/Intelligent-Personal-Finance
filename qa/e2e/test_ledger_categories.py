@@ -100,7 +100,7 @@ def test_search_filter_classify_custom_category_and_rules(browser, tmp_path, mon
             page.set_viewport_size({'width':1360,'height':1000})
             button('Danh mục & quy tắc')
             button('Lưu trữ danh mục')
-            expect(page.get_by_role('button',name=re.compile('^Cà phê cá nhân Ăn uống · Đã lưu trữ'))).to_be_attached()
+            expect(page.get_by_role('button',name=re.compile('^Cà phê cá nhân Chi · Nhóm Ăn uống · Đã lưu trữ'))).to_be_attached()
             button('Đóng')
             page.reload();button('Thu chi')
             expect(page.get_by_role('checkbox',name='Phân loại giao dịch Cà phê cá nhân',exact=True)).to_be_attached()

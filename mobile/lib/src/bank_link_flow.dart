@@ -752,7 +752,7 @@ class _BankLinkFlowState extends State<BankLinkFlow>
         ),
         const SizedBox(height: 12),
         Text(
-          'Tự kiểm tra khoảng 60 giây/lần khi máy chủ hoạt động. '
+          'Tự kiểm tra khoảng 15–60 giây/lần khi máy chủ hoạt động. '
           'Thời gian nhận giao dịch còn phụ thuộc ngân hàng và SePay.',
           style: TextStyle(color: SomayColor.of(context).muted),
         ),

@@ -485,4 +485,62 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     repo.dispose();
   });
+
+  testWidgets('Nhãn máy tự gán có nền xanh nhạt, nhãn tự chọn giữ nền cũ', (
+    tester,
+  ) async {
+    final repo = LabelledRepository();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: somayTheme(),
+        home: Scaffold(
+          body: LedgerBrowser(
+            repository: repo,
+            entries: const [],
+            onChange: () {},
+            add: () async {},
+            edit: (_) async {},
+            remove: (_) async {},
+            unlink: (_) async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Color? background(String name) => tester
+        .widget<ActionChip>(find.widgetWithText(ActionChip, name))
+        .backgroundColor;
+    expect(background('svm'), SomayColor.light.autoWash);
+    expect(background('memory'), SomayColor.light.autoWash);
+    expect(background('rule'), SomayColor.light.autoWash);
+    expect(background('manual'), SomayColor.light.input);
+    expect(background('default'), SomayColor.light.amberWash);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+}
+
+/// One row per way a category can be filed, named after it.
+class LabelledRepository extends LedgerTestRepository {
+  @override
+  Map<String, dynamic> page(int total) => {
+    ...super.page(5),
+    'items': [
+      for (final source in ['svm', 'memory', 'rule', 'manual', 'default'])
+        {
+          'transaction_id': source,
+          'timestamp': '2026-12-01T10:00:00+07:00',
+          'type': 'expense',
+          'amount_vnd': 50000,
+          'category': 'other',
+          'custom_category_id': source,
+          'custom_category_name': source,
+          'is_internal_transfer': false,
+          'note': 'Ghi chú',
+          'source': 'cash',
+          'classification_source': source,
+          'needs_review': source == 'default',
+        },
+    ],
+  };
 }

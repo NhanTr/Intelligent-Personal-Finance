@@ -2712,6 +2712,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags:
+      - Categories
+      summary: Delete
+      description: Transactions stay, filed under the category's group; rules that used
+        it go with it.
+      operationId: deleteCustomCategory
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: category_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Category Id
+      responses:
+        '204':
+          description: Successful Response
+        '500':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /classification/preview:
     post:
       tags:
@@ -5226,10 +5282,13 @@ components:
           - shopping
           - transport
           - home
+          - utilities
+          - entertainment
           - health
           - school
           - gift
           - work
+          - money
           - pets
           - travel
           title: Icon
@@ -5270,10 +5329,13 @@ components:
             - shopping
             - transport
             - home
+            - utilities
+            - entertainment
             - health
             - school
             - gift
             - work
+            - money
             - pets
             - travel
           - type: 'null'
@@ -5335,6 +5397,16 @@ components:
         score:
           type: number
           title: Score
+        custom_category_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Id
+        custom_category_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Name
       additionalProperties: false
       type: object
       required:
@@ -5406,6 +5478,11 @@ components:
           - type: string
           - type: 'null'
           title: Custom Category Id
+        custom_category_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Custom Category Name
         candidates:
           items:
             $ref: '#/components/schemas/Candidate'

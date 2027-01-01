@@ -6,16 +6,21 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, Response
 from pydantic import Field, model_validator
 
+from .classification import settle_pending
 from .models import CategoryCode, StrictModel
 from .sepay_client import BankingError
-from .wallets import normalize
+from .wallets import audit, normalize
+
+
+Icon = Literal['category', 'coffee', 'food', 'shopping', 'transport', 'home', 'utilities', 'entertainment',
+               'health', 'school', 'gift', 'work', 'money', 'pets', 'travel']
 
 
 class CustomCategoryInput(StrictModel):
     name: str = Field(min_length=1, max_length=60)
     category: CategoryCode
     type: Literal['income', 'expense']
-    icon: Literal['category', 'coffee', 'food', 'shopping', 'transport', 'home', 'health', 'school', 'gift', 'work', 'pets', 'travel'] = 'category'
+    icon: Icon = 'category'
     color: Literal['blue', 'teal', 'rose', 'amber', 'violet'] = 'blue'
 
     @model_validator(mode='after')
@@ -28,7 +33,7 @@ class CustomCategoryInput(StrictModel):
 
 class CustomCategoryPatch(StrictModel):
     name: str | None = Field(default=None, min_length=1, max_length=60)
-    icon: Literal['category', 'coffee', 'food', 'shopping', 'transport', 'home', 'health', 'school', 'gift', 'work', 'pets', 'travel'] | None = None
+    icon: Icon | None = None
     color: Literal['blue', 'teal', 'rose', 'amber', 'violet'] | None = None
     archived: bool | None = None
 
@@ -68,7 +73,11 @@ def register_categories(app, current_user, bearer):
     def listing(owner=Depends(current_user)):
         with app.state.db.connect() as conn:
             return {'items': [dict(r) | {'archived': bool(r['archived'])} for r in conn.execute(
-                'SELECT * FROM custom_categories WHERE user_id=? ORDER BY archived,name', (owner.user_id,))]}
+                '''SELECT c.*,(SELECT COUNT(*) FROM transaction_categories t
+                    WHERE t.user_id=c.user_id AND t.custom_category_id=c.category_id) AS transaction_count,
+                    (SELECT COUNT(*) FROM category_rules r
+                    WHERE r.user_id=c.user_id AND r.custom_category_id=c.category_id) AS rule_count
+                    FROM custom_categories c WHERE c.user_id=? ORDER BY c.archived,c.name''', (owner.user_id,))]}
 
     @router.post('/custom-categories', status_code=201, operation_id='createCustomCategory')
     def create(payload: CustomCategoryInput, owner=Depends(current_user)):
@@ -80,6 +89,7 @@ def register_categories(app, current_user, bearer):
                      payload.type, payload.icon, payload.color))
         except sqlite3.IntegrityError:
             raise BankingError(409, 'DUPLICATE_CATEGORY', 'Tên danh mục đã tồn tại trong nhóm Thu/Chi này.') from None
+        settle_pending(app.state.db, owner.user_id)
         return {'category_id': cid, **payload.model_dump(), 'archived': False}
 
     @router.patch('/custom-categories/{category_id}', operation_id='updateCustomCategory')
@@ -97,8 +107,33 @@ def register_categories(app, current_user, bearer):
                     + ' WHERE user_id=? AND category_id=?', [*changes.values(), owner.user_id, category_id])
                 row = dict(conn.execute('SELECT * FROM custom_categories WHERE user_id=? AND category_id=?',
                                         (owner.user_id, category_id)).fetchone())
-                return row | {'archived': bool(row['archived'])}
         except sqlite3.IntegrityError:
             raise BankingError(409, 'DUPLICATE_CATEGORY', 'Tên danh mục đã tồn tại trong nhóm Thu/Chi này.') from None
+        settle_pending(app.state.db, owner.user_id)
+        return row | {'archived': bool(row['archived'])}
+
+    @router.delete('/custom-categories/{category_id}', status_code=204, operation_id='deleteCustomCategory')
+    def delete(category_id: str, owner=Depends(current_user)):
+        """Transactions stay, filed under the category's group; rules that used it go with it."""
+        key = (owner.user_id, category_id)
+        with app.state.db.connect() as conn, conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = conn.execute('SELECT * FROM custom_categories WHERE user_id=? AND category_id=?', key).fetchone()
+            if row is None:
+                raise BankingError(404, 'NOT_FOUND', 'Không tìm thấy danh mục.')
+            used = [r[0] for r in conn.execute(
+                'SELECT transaction_id FROM transaction_categories WHERE user_id=? AND custom_category_id=?', key)]
+            for tid in used:
+                audit(conn, owner.user_id, tid, {'custom_category_id': category_id, 'custom_category_name': row['name']},
+                      {'custom_category_id': None, 'custom_category_name': None})
+            if row['category'] == 'other':
+                # Without the name, "other" no longer says what the person chose, so it must not be remembered.
+                conn.execute('''DELETE FROM classification_feedback WHERE user_id=? AND transaction_id IN
+                    (SELECT transaction_id FROM transaction_categories WHERE user_id=? AND custom_category_id=?)''',
+                    (owner.user_id, *key))
+            conn.execute('DELETE FROM transaction_categories WHERE user_id=? AND custom_category_id=?', key)
+            conn.execute('DELETE FROM category_rules WHERE user_id=? AND custom_category_id=?', key)
+            conn.execute('DELETE FROM custom_categories WHERE user_id=? AND category_id=?', key)
+        return Response(status_code=204)
 
     app.include_router(router)

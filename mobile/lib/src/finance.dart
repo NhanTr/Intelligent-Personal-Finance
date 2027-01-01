@@ -56,6 +56,11 @@ class Entry {
   String get displayCategory => customCategoryName ?? category;
   bool get bank => source == 'sepay';
 
+  /// Filed without asking, and not yet confirmed or changed by the owner.
+  bool get autoFiled =>
+      !needsReview &&
+      const {'rule', 'memory', 'svm'}.contains(classificationSource);
+
   /// Reads bundled D1 fixture rows.
   factory Entry.fromJson(Map<String, dynamic> json) => Entry(
     id: json['transaction_id'] as String,
@@ -299,9 +304,9 @@ List<SavingsScenario> savings({
 
 /// Thời điểm theo giờ Việt Nam, ví dụ 31/12/2026 · 21:08.
 String friendlyTime(Object? value, {String missing = 'Chưa cập nhật'}) {
-  final date = DateTime.tryParse(value?.toString() ?? '')
-      ?.toUtc()
-      .add(const Duration(hours: 7));
+  final date = DateTime.tryParse(
+    value?.toString() ?? '',
+  )?.toUtc().add(const Duration(hours: 7));
   if (date == null) return missing;
   return '${dateLabel(date)} · ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 }

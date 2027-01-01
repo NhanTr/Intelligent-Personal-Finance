@@ -129,6 +129,8 @@ def register_banking(app, current_user, bearer):
             else:
                 conn.execute('INSERT INTO category_rules(rule_id,user_id,keyword,category,type,custom_category_id) VALUES (?,?,?,?,?,?)',
                     (rid,owner.user_id,keyword,payload.category,payload.type,payload.custom_category_id))
+        from .classification import settle_pending
+        settle_pending(app.state.db, owner.user_id)
         return {'rule_id':rid, 'keyword':keyword, 'category':payload.category, 'type':payload.type, 'custom_category_id':payload.custom_category_id}
 
     @router.post('/category-rules', dependencies=dependencies, operation_id='createCategoryRule', status_code=201)

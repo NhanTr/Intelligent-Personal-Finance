@@ -34,7 +34,7 @@ Mỗi dòng liệt kê các phương thức theo đường dẫn. `{id}` đại 
 | Tổng quan, hạn mức, thay đổi chi tiêu | `GET /stats`, `GET /advice/today`, `GET /stats/spending-drivers` |
 | Thu chi, tìm kiếm, lọc, thêm, xem, sửa, xóa | `GET POST /transactions`, `GET PATCH DELETE /transactions/{id}` |
 | Gợi ý và phân loại giao dịch | `GET /categories`, `POST /classification/preview`, `GET /transactions/{id}/classification` |
-| Tạo, sửa, lưu trữ hoặc khôi phục danh mục | `GET POST /custom-categories`, `PATCH /custom-categories/{id}` |
+| Tạo, sửa, lưu trữ, khôi phục hoặc xóa danh mục | `GET POST /custom-categories`, `PATCH DELETE /custom-categories/{id}` |
 | Quản lý quy tắc cá nhân | `GET POST /category-rules`, `PATCH DELETE /category-rules/{id}` |
 | Ví, tạo ví tiền mặt, xem số dư | `GET POST /wallets`, `GET /balances` |
 | Xác nhận số dư và xem lịch sử | `PUT /wallets/{id}/opening-balance`, `GET /wallets/{id}/checkpoints` |

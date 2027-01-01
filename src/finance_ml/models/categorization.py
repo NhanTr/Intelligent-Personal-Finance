@@ -51,8 +51,9 @@ class Categorizer:
             label = labels[order[0]]
             margin, gap = float(row[order[0]]), float(row[order[0]] - row[order[1]])
             threshold = head['thresholds'].get(label)
-            informative = len(re.findall(r'[a-z]{2,}', text)) >= 2
-            accepted = bool(informative and label != 'other' and threshold
+            # The thresholds were checked on phrases, so one word alone is only ever a suggestion here.
+            words = len(re.findall(r'[a-z]{2,}', text))
+            accepted = bool(words >= 2 and label != 'other' and threshold
                             and margin >= threshold['margin'] and gap >= threshold['gap'])
             output.append({
                 'category': label if accepted else 'other', 'source': 'svm',
@@ -60,7 +61,7 @@ class Categorizer:
                 'dataset_kind': self.bundle.get('dataset_kind', 'authored_demo'),
                 'reason': 'confident' if accepted else 'insufficient_evidence',
                 'custom_category_id': None,
-                'candidates': [{'category': labels[i], 'score': round(float(row[i]), 6)} for i in order[:3]] if informative else [],
+                'candidates': [{'category': labels[i], 'score': round(float(row[i]), 6)} for i in order[:3]] if words else [],
             })
         return output
 

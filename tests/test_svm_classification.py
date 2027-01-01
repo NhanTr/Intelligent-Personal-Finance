@@ -67,6 +67,29 @@ def test_auto_manual_filter_and_feedback(env):
     assert uncertain['needs_review'] and uncertain['category']=='other'
 
 
+@pytest.mark.parametrize('content,kind,category',[('lương','income','salary'),('Cafe 30k','expense','food')])
+def test_one_clear_word_is_filed_when_model_and_keyword_agree(env,content,kind,category):
+    result=preview(env,content,kind)
+    assert (result['category'],result['source'],result['needs_review'])==(category,'svm',False)
+
+
+@pytest.mark.parametrize('content,kind,first',[('thuốc','expense','health'),('khoa','expense',None),('Thương','income','bonus')])
+def test_one_word_without_a_keyword_only_gets_suggestions(env,content,kind,first):
+    """"Khoa" and "Thương" are also names, so the model alone must not decide."""
+    result=preview(env,content,kind)
+    assert result['category']=='other' and result['needs_review'] and len(result['candidates'])==3
+    assert first is None or result['candidates'][0]['category']==first
+    assert preview(env,'123456',kind)['candidates']==[]
+
+
+def test_bank_line_with_a_reference_code_is_labelled(env):
+    setup(env)
+    env[1].rows=[tx(content='MBCT giai tri S2AAAAA5/123456')]
+    env[4].state.banking.tick()
+    row=env[5].get('/transactions',headers=env[6]).json()['items'][0]
+    assert (row['category'],row['classification_source'],row['needs_review'])==('entertainment','svm',False)
+
+
 def test_personal_rules_conflict_and_model_fallback(env):
     client,headers=env[5:]
     rule={'keyword':'khám bệnh','category':'other','type':'expense'}
@@ -264,3 +287,90 @@ def test_a_typed_note_is_never_filed_as_moved_money(env):
     # The form for typing an expense has no such category, and its wording is the owner's own description.
     note=create_auto(env,note='Gửi tiết kiệm online')
     assert note['category']!='transfer' and not note['is_internal_transfer'] and note['classification_source']!='memory'
+
+
+def label(env, name, group='other', **changes):
+    from test_ledger_categories import category
+    return category(env[5],env[6],name=name,category=group,**changes)
+
+
+def test_a_category_added_later_is_suggested_and_files_what_was_waiting(env):
+    setup(env)
+    client,headers=env[5:]
+    first,second=bank_rows(env,('MBCT tra no S2AAAA9A/112244','out',10000),('MBCT tra no tien an S2AAAT7F/112255','out',20000))
+    assert first['needs_review'] and second['needs_review']
+    cid=label(env,'Trả nợ')
+    rows={r['transaction_id']:r for r in client.get('/transactions',headers=headers).json()['items']}
+    for row in (first,second):
+        row=rows[row['transaction_id']]
+        assert (row['custom_category_name'],row['classification_source'],row['needs_review'])==('Trả nợ','rule',False)
+    new,=bank_rows(env,('MBCT tra no S2AAAA8B/112233','out',30000))
+    assert new['custom_category_id']==cid and not new['needs_review']
+    answer=client.get(f"/transactions/{new['transaction_id']}/classification",headers=headers).json()
+    assert (answer['reason'],answer['custom_category_name'])==('category_name','Trả nợ')
+    # Confirming by hand makes it the owner's own choice.
+    saved=client.patch('/transactions/'+new['transaction_id'],headers=headers,json={'category':'other','custom_category_id':cid}).json()
+    assert saved['classification_source']=='manual'
+
+
+def test_waiting_rows_follow_a_choice_or_rule_but_answered_rows_stay(env):
+    setup(env)
+    client,headers=env[5:]
+    a,b,c=bank_rows(env,('ZUKA LAM VY','out',10000),('ZUKA LAM VY','out',20000),('BOXO NARI','out',30000))
+    assert a['needs_review'] and b['needs_review'] and c['needs_review']
+    choose(env,a,'food')
+    get=lambda row: client.get('/transactions/'+row['transaction_id'],headers=headers).json()
+    assert (get(b)['category'],get(b)['classification_source'])==('food','memory') and get(c)['needs_review']
+    for word in ('boxo','zuka'):
+        assert client.post('/category-rules',headers=headers,json={'keyword':word,'category':'shopping','type':'expense'}).status_code==201
+    assert (get(c)['category'],get(c)['classification_source'])==('shopping','rule')
+    assert (get(a)['category'],get(a)['classification_source'],get(b)['category'])==('food','manual','food')
+    # Another person's rows are never touched.
+    from finance_api.classification import settle_pending
+    assert settle_pending(env[0],'bob')==0
+
+
+@pytest.mark.parametrize('name,content,kind',[('Chi tiền','chi tiền cho bạn','expense'),('Nợ','nợ lan','expense'),
+                                              ('Trả nợ','tranh noi bat','expense'),('Thu nợ','thu nợ lan','income')])
+def test_a_vague_short_or_other_direction_name_does_not_decide(env,name,content,kind):
+    cid=label(env,name)
+    assert preview(env,content,kind)['custom_category_id']!=cid
+
+
+def test_partial_or_competing_names_are_only_suggested(env):
+    electric=label(env,'Tiền điện nước','utilities')
+    partial=preview(env,'nuoc lavie')
+    assert electric in [c['custom_category_id'] for c in partial['candidates']] and partial['custom_category_id'] is None
+    debt,bank=label(env,'Trả nợ'),label(env,'Trả nợ ngân hàng')
+    assert preview(env,'trả nợ ngân hàng tháng 5')['custom_category_id']==bank
+    label(env,'Ăn trưa','food')
+    both=preview(env,'trả nợ ăn trưa')
+    assert both['needs_review'] and {c['custom_category_name'] for c in both['candidates']}=={'Trả nợ','Ăn trưa'}
+    assert client_archive(env,debt)==200
+    assert preview(env,'trả nợ lan')['custom_category_id']!=debt
+
+
+def client_archive(env, cid):
+    return env[5].patch('/custom-categories/'+cid,headers=env[6],json={'archived':True}).status_code
+
+
+def test_a_new_category_beats_an_older_plain_choice_until_it_is_undone(env):
+    client,headers=env[5:]
+    create_auto(env,'old','trả nợ lan')
+    assert client.patch('/transactions/old',headers=headers,json={'category':'other'}).status_code==200
+    assert preview(env,'trả nợ lan')['source']=='memory'
+    cid=label(env,'Trả nợ')
+    row=create_auto(env,'new','trả nợ lan')
+    assert row['custom_category_id']==cid
+    assert client.patch('/transactions/new',headers=headers,json={'category':'other'}).status_code==200
+    again=preview(env,'trả nợ lan')
+    assert (again['source'],again['custom_category_id'])==('memory',None)
+
+
+def test_close_wording_suggests_the_personal_category(env):
+    client,headers=env[5:]
+    cid=label(env,'Quỹ lớp')
+    create_auto(env,'one','Zuka Lam Vy Tay')
+    assert client.patch('/transactions/one',headers=headers,json={'category':'other','custom_category_id':cid}).status_code==200
+    near=preview(env,'zuka lam vy hue')
+    assert near['needs_review'] and near['candidates'][0]['custom_category_name']=='Quỹ lớp'
