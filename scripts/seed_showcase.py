@@ -46,6 +46,10 @@ MONTHLY = (
 PLACES = (("Quán", "food"), ("Tiệm bánh", "food"), ("Shop", "shopping"), ("Nhà sách", "shopping"))
 OWNERS = ("Hoa", "Minh", "Bà Tư", "Phương", "Hải", "Cô Ba", "Tâm", "Lộc", "Thảo", "Đức", "Ngọc", "Bình")
 INCOME = ("Lương tháng", "salary", 5, 14_500_000)
+BUDGET = {"monthly_income_vnd": 14_500_000, "essential_expense_vnd": 9_000_000, "discretionary_expense_vnd": 4_500_000,
+          "target_vnd": 30_000_000, "current_savings_vnd": 8_000_000}
+# A written story: in the last finished month everyday spending grows from the second week on.
+SPLURGE_FROM, SPLURGE = 8, 1.5
 
 
 class Clock:
@@ -66,12 +70,17 @@ def first_day(today: date) -> date:
     return date(month // 12, month % 12 + 1, 1)
 
 
+def splurge(day: date, today: date) -> float:
+    last_month = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+    return SPLURGE if day.replace(day=1) == last_month and day.day >= SPLURGE_FROM else 1
+
+
 def purchases(today: date, seed: int) -> list[tuple[datetime, str, str, str, int]]:
     """(moment, wording, type, true category, amount), oldest first; nothing later than today."""
     rng, rows, day = np.random.default_rng(seed), [], first_day(today)
     while day <= today:
         weekend = day.weekday() >= 5
-        names = [(name, category, max(5_000, round(amount * rng.lognormal(0, 0.22), -3)))
+        names = [(name, category, max(5_000, round(amount * splurge(day, today) * rng.lognormal(0, 0.22), -3)))
                  for name, category, amount, weekday_rate, weekend_rate in EVERYDAY
                  if rng.random() < (weekend_rate if weekend else weekday_rate)]
         if rng.random() < 0.3:
@@ -157,7 +166,11 @@ def build(target: Path, today: date, seed: int, password: str) -> dict:
         person.call("PUT", f"/wallets/{wallet['wallet_id']}/opening-balance",
                     json={"amount_vnd": OPENING, "as_of": opened.isoformat()})
         odd, day, position = set(), start, 0
+        budget_day = (start + timedelta(days=32)).replace(day=1)  # after seeing one full month
         while day <= today:
+            if day == budget_day:
+                clock.value = datetime.combine(day, time(6), VN)
+                person.call("PUT", "/budget", json=BUDGET)
             while position < len(rows) and rows[position][0].date() == day:
                 row, key = rows[position], f"sim-{position:04d}"
                 clock.value = row[0]
@@ -167,14 +180,14 @@ def build(target: Path, today: date, seed: int, password: str) -> dict:
                 position += 1
             clock.value = datetime.combine(day, time(22), VN)
             app = client.app
-            record_daily_forecasts(db, app.state.ml_bundle, app.state.forecaster, clock.value)
+            record_daily_forecasts(db, app.state.ml_bundle, app.state.forecaster, clock.value, app.state.month_forecaster)
             if day.weekday() == 6:
                 person.answer_alerts(min(day, today - timedelta(days=7)), odd)
             day += timedelta(days=1)
         clock.value = datetime.combine(today, time(22), VN)
         summary = {"transactions": len(rows), "from": start.isoformat(), "to": today.isoformat(),
                    "today": person.call("GET", "/advice/today").json(), "savings": person.call("GET", "/advice/savings").json(),
-                   "learning": person.call("GET", "/learning").json()}
+                   "learning": person.call("GET", "/learning").json(), "month": person.call("GET", "/forecast/month").json()}
     return summary
 
 
@@ -188,7 +201,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, default=ROOT / "data/runtime/showcase.sqlite3")
     parser.add_argument("--today", type=date.fromisoformat, default=datetime.now(VN).date())
-    parser.add_argument("--seed", type=int, default=2027)
+    parser.add_argument("--seed", type=int, default=2028)
     parser.add_argument("--password", default="trinhdien")
     parser.add_argument("--reset", action="store_true", help="rebuild an existing showcase database")
     parser.add_argument("--serve", action="store_true")

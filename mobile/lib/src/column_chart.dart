@@ -41,11 +41,11 @@ class ColumnChart extends StatelessWidget {
         .fold(BigInt.zero, (max, value) => value > max ? value : max);
     if (maximum == BigInt.zero) return Text(emptyMessage);
 
-    final (step, tickCount) = _scale(maximum);
+    final (step, tickCount) = scale(maximum);
     final ceiling = (step * BigInt.from(tickCount)).toDouble();
     final labels = [
       for (var tick = 0; tick <= tickCount; tick++)
-        _tickLabel(step * BigInt.from(tick)),
+        tickLabel(step * BigInt.from(tick)),
     ];
     final palette = SomayColor.of(context);
     final axisStyle = TextStyle(fontSize: 11, color: palette.muted, fontWeight: FontWeight.w500);
@@ -154,7 +154,7 @@ class ColumnChart extends StatelessWidget {
     );
   }
 
-  static (BigInt, int) _scale(BigInt max) {
+  static (BigInt, int) scale(BigInt max) {
     final four = BigInt.from(4);
     final target = (max + four - BigInt.one) ~/ four;
     final magnitude = BigInt.from(10).pow(target.toString().length - 1);
@@ -164,7 +164,7 @@ class ColumnChart extends StatelessWidget {
     return (step, ((max + step - BigInt.one) ~/ step).toInt());
   }
 
-  static String _tickLabel(BigInt value) {
+  static String tickLabel(BigInt value) {
     const units = [(1000000000, 'tỷ'), (1000000, 'triệu'), (1000, 'nghìn')];
     for (final (unit, suffix) in units) {
       final divisor = BigInt.from(unit);

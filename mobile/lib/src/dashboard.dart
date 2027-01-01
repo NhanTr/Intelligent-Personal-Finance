@@ -18,6 +18,7 @@ class DashboardScreen extends StatefulWidget {
     required this.addEntry,
     this.openAlerts,
     this.openSavings,
+    this.openForecast,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback addEntry;
   final VoidCallback? openAlerts;
   final VoidCallback? openSavings;
+  final VoidCallback? openForecast;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -128,6 +130,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   openLedger: widget.openLedger,
                   openAlerts: widget.openAlerts ?? () {},
                   openSavings: widget.openSavings ?? () {},
+                  openForecast: widget.openForecast ?? () {},
                 );
               }
               return snapshot.hasError

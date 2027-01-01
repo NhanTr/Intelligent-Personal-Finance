@@ -5,7 +5,8 @@ from datetime import date
 
 import pytest
 
-from finance_api.advice import full_months, savings_advice, savings_options, spending_room
+from finance_api.advice import savings_advice, savings_options
+from finance_api.month_outlook import full_months, spending_room
 from finance_ml.recurring import Payment
 from test_personal_forecast_api import OPENED, add_wallet, env, spend  # noqa: F401
 from test_api_auth import assert_schema

@@ -464,6 +464,41 @@ def test_forecast_boundaries(make_page, base, demo_db, user, origin, days):
         text(page, "Tổng chi dự kiến trong 7 ngày")
 
 
+def test_month_outlook_warns_before_the_budget_is_exceeded(make_page, base, evidence):
+    page = make_page()
+    with client(base, login(page, base)) as api:
+        def dong(amount):
+            return f"{amount:,} ₫".replace(",", ".")
+
+        before = api.get("/forecast/month").json()
+        assert before["status"] == "ok" and before["expected"]["level"] is None
+        # Between what is spent and what is expected: not exceeded yet, but likely.
+        spent, low = before["room"]["spent_vnd"], before["expected"]["low_vnd"]
+        budget = (spent + low) // 2 // 1000 * 1000
+        assert spent < budget < low
+        plan = dict(zip(BUDGET_FIELDS, (12000000, 0, budget + 1000000, budget, 0), strict=True))
+        assert api.put("/budget", json=plan).status_code == 200
+        outlook = api.get("/forecast/month").json()
+        assert outlook["expected"]["level"] == "likely" and outlook["expected"]["chance_over"] >= .6
+        page.reload()
+        text(page, "Nhiều khả năng vượt ngân sách tháng này")
+        button(page, "Xem vì sao")
+        text(page, "Cuối tháng này")
+        text(page, dong((outlook["expected"]["predicted_vnd"] + 500) // 1000 * 1000))
+        page.screenshot(path=evidence / "likely.png")
+
+        # A demo account stays on its own day, so the payment must be on that day.
+        payment = transaction("txn_month_over", note="Khoản làm vượt ngân sách", amount=budget - spent + 1000,
+                              date=outlook["as_of_date"])
+        assert api.post("/transactions", json=payment).status_code == 201
+        assert api.get("/forecast/month").json()["expected"]["level"] == "over"
+        page.reload()
+        text(page, "Tổng quan tài chính")
+        nav(page, "Dự báo")
+        text(page, "Đã vượt ngân sách tháng này")
+        page.screenshot(path=evidence / "over.png")
+
+
 @pytest.mark.parametrize("variant", ("missing", "corrupt"))
 def test_T23_T40_model_fallback(make_page, web_dir, demo_db, evidence, tmp_path, variant):
     pointer = tmp_path / "active.json"

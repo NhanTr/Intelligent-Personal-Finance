@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intelligent Personal Finance HTTP Contract
-  version: 0.12.0
+  version: 0.13.0
   description: 'Implemented Flutter/FastAPI contract: manual cash and SePay read-only
     bank synchronization. See SEPAY.md.'
 servers:
@@ -33,7 +33,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 status: ok
-                contract_version: 0.12.0
+                contract_version: 0.13.0
         '500':
           $ref: '#/components/responses/Error500'
       security: []
@@ -619,6 +619,25 @@ paths:
         schema:
           type: string
           format: date
+  /forecast/month:
+    get:
+      operationId: getMonthOutlook
+      summary: Tổng chi dự kiến cuối tháng, khả năng vượt ngân sách và đối chiếu các tháng đã qua
+      tags:
+      - ML
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonthOutlook'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
   /advice/today:
     get:
       operationId: getTodayAdvice
@@ -3835,9 +3854,9 @@ components:
           type: string
         contract_version:
           type: string
-          const: 0.12.0
+          const: 0.13.0
           title: Contract Version
-          default: 0.12.0
+          default: 0.13.0
       title: Health
       type: object
       required: []
@@ -4296,6 +4315,10 @@ components:
           title: As Of Date
         room:
           $ref: '#/components/schemas/SpendingRoom'
+        month:
+          anyOf:
+          - $ref: '#/components/schemas/MonthExpectation'
+          - type: 'null'
         bills:
           items:
             $ref: '#/components/schemas/UpcomingBill'
@@ -4616,6 +4639,163 @@ components:
       title: ForecastTrack
       description: '`live`: issued before the week happened. `replay`: today''s model
         run again on past weeks.'
+    MonthExpectation:
+      properties:
+        predicted_vnd:
+          type: integer
+          minimum: 0.0
+          title: Predicted Vnd
+        low_vnd:
+          type: integer
+          minimum: 0.0
+          title: Low Vnd
+        high_vnd:
+          type: integer
+          minimum: 0.0
+          title: High Vnd
+        level:
+          anyOf:
+          - type: string
+            enum:
+            - over
+            - likely
+            - watch
+            - unsure
+            - unlikely
+          - type: 'null'
+          title: Level
+        chance_over:
+          anyOf:
+          - type: number
+            maximum: 1.0
+            minimum: 0.0
+          - type: 'null'
+          title: Chance Over
+          description: To the nearest 0.05.
+      additionalProperties: false
+      type: object
+      required:
+      - predicted_vnd
+      - low_vnd
+      - high_vnd
+      title: MonthExpectation
+      description: The total to expect at the end of this month. Level and chance need
+        a budget.
+    MonthReview:
+      properties:
+        month:
+          type: string
+          format: date
+          title: Month
+        budget_vnd:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Budget Vnd
+        total_vnd:
+          type: integer
+          minimum: 0.0
+          title: Total Vnd
+        warned_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Warned On
+        over_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Over On
+        result:
+          type: string
+          enum:
+          - warned
+          - missed
+          - false_alarm
+          - calm
+          title: Result
+      additionalProperties: false
+      type: object
+      required:
+      - month
+      - budget_vnd
+      - total_vnd
+      - warned_on
+      - over_on
+      - result
+      title: MonthReview
+      description: 'One finished month: what the app said, and when the budget was really
+        exceeded.
+
+
+        `warned_on` starts the warning that still stood when the budget was exceeded.
+        An earlier
+
+        warning that was withdrawn does not count.'
+    MonthOutlook:
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - short_history
+          - no_spending
+          - model_unavailable
+          title: Status
+        as_of_date:
+          type: string
+          format: date
+          title: As Of Date
+        months_used:
+          type: integer
+          maximum: 3.0
+          minimum: 0.0
+          title: Months Used
+        room:
+          $ref: '#/components/schemas/SpendingRoom'
+        daily_vnd:
+          items:
+            type: integer
+          type: array
+          title: Daily Vnd
+          description: Spending of each day of this month, up to today.
+        usual_vnd:
+          type: integer
+          minimum: 0.0
+          title: Usual Vnd
+          description: Average total of the finished months that were used.
+          default: 0
+        usual_by_now_vnd:
+          type: integer
+          minimum: 0.0
+          title: Usual By Now Vnd
+          description: Usually spent by this day of the month.
+          default: 0
+        expected:
+          anyOf:
+          - $ref: '#/components/schemas/MonthExpectation'
+          - type: 'null'
+        warned_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Warned On
+        reviews:
+          items:
+            $ref: '#/components/schemas/MonthReview'
+          type: array
+          title: Reviews
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - as_of_date
+      - months_used
+      - room
+      - daily_vnd
+      title: MonthOutlook
     ForecastFeedbackInput:
       additionalProperties: false
       properties:
