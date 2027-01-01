@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 import pytest
 from finance_api.app import create_app
-from finance_api.db import Database
+from finance_api.db import Database, SCHEMA_VERSION
 from finance_api.security import hash_password
 
 @pytest.fixture

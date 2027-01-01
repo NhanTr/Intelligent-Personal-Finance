@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from finance_api.app import create_app
-from finance_api.db import Database, MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4, MIGRATION_5
+from finance_api.db import Database, MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4, MIGRATION_5, SCHEMA_VERSION
 from finance_api.forecast_learning import FACTOR_LIMITS, History, Period, compare_budget, personalize
 from finance_api.ml_service import record_daily_forecasts
 from finance_api.security import hash_password

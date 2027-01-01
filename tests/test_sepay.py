@@ -13,7 +13,7 @@ import httpx
 import pytest
 
 from finance_api.app import create_app
-from finance_api.db import Database, MIGRATION_1
+from finance_api.db import Database, MIGRATION_1, SCHEMA_VERSION
 from finance_api.security import hash_password
 from finance_api.sepay_client import BankingError, SePayClient, SecretStore
 from finance_api.webhook_gateway import create_gateway
