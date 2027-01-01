@@ -19,6 +19,7 @@ from .forecast_learning import personal_forecast, read_history, save_feedback as
 from .ml_models import FeedbackInput, ForecastFeedbackInput, transaction_fingerprint
 from .ml_runtime import validate_anomalies, validate_forecast
 from .models import Transaction
+from .month_outlook import month_outlook
 from .recurring import read_bills, read_payments
 from .repository import CurrentUser, public_user, transaction_record
 
@@ -188,12 +189,13 @@ class OwnedMl:
         return output.getvalue()
 
 
-def record_daily_forecasts(db: Database, bundle: LoadedBundle, forecaster, now: datetime) -> None:
-    """Issue today's forecast for every personal account, so learning does not depend on opening the screen."""
+def record_daily_forecasts(db: Database, bundle: LoadedBundle, forecaster, now: datetime, month_forecaster=None) -> None:
+    """Issue today's forecasts for every personal account, so learning does not depend on opening the screen."""
     with db.connect() as conn:
         users = [public_user(row) for row in conn.execute("SELECT * FROM users WHERE demo_dataset_id IS NULL")]
     for user in users:
         try:
             OwnedMl(db, CurrentUser(user, ""), bundle, forecaster).forecast(now.astimezone(VN_TZ).date(), now)
+            month_outlook(db, user, month_forecaster, now)
         except Exception:
             logger.exception("Daily forecast failed for one account")

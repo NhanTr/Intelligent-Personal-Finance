@@ -167,7 +167,7 @@ def build(target: Path, today: date, seed: int, password: str) -> dict:
                 position += 1
             clock.value = datetime.combine(day, time(22), VN)
             app = client.app
-            record_daily_forecasts(db, app.state.ml_bundle, app.state.forecaster, clock.value)
+            record_daily_forecasts(db, app.state.ml_bundle, app.state.forecaster, clock.value, app.state.month_forecaster)
             if day.weekday() == 6:
                 person.answer_alerts(min(day, today - timedelta(days=7)), odd)
             day += timedelta(days=1)

@@ -123,12 +123,15 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
         from finance_ml.models.personal_forecast import load_personal_forecaster, DEFAULT_POINTER as FORECAST_POINTER
         app.state.forecaster = await run_in_threadpool(
             load_personal_forecaster, os.environ.get('FINANCE_FORECAST_POINTER', str(FORECAST_POINTER)))
+        from finance_ml.models.month_outlook import load_month_forecaster, DEFAULT_POINTER as MONTH_POINTER
+        app.state.month_forecaster = await run_in_threadpool(
+            load_month_forecaster, os.environ.get('FINANCE_MONTH_POINTER', str(MONTH_POINTER)))
         stop = asyncio.Event()
 
         async def daily_forecasts():
             while not stop.is_set():
                 await run_in_threadpool(record_daily_forecasts, db, app.state.ml_bundle, app.state.forecaster,
-                                        app.state.clock.now())
+                                        app.state.clock.now(), app.state.month_forecaster)
                 try:
                     await asyncio.wait_for(stop.wait(), timeout=1800)
                 except TimeoutError:
@@ -405,6 +408,8 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     register_categories(app, current_user, bearer)
     from .recurring import register_recurring
     register_recurring(app, current_user, bearer)
+    from .month_outlook import register_month_outlook
+    register_month_outlook(app, current_user, bearer)
     from .advice import register_advice
     register_advice(app, current_user, bearer)
     from .learning import register_learning

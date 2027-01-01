@@ -6,7 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 # Presence is required even for nullable columns used by auth/seed/storage.
 REQUIRED_COLUMNS = {
     "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
@@ -255,6 +255,20 @@ MIGRATION_7 = (
 REQUIRED_COLUMNS['recurring_decisions'] = {'user_id','bill_key','amount_vnd','confirmed','decided_at'}
 
 
+MIGRATION_8 = (
+    # What the app expected for the month on each day, later compared with the finished month.
+    """CREATE TABLE month_outlook_log (
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        as_of_date TEXT NOT NULL, model_version TEXT NOT NULL,
+        budget_vnd INTEGER NOT NULL CHECK(budget_vnd>0), spent_vnd INTEGER NOT NULL,
+        predicted_vnd INTEGER NOT NULL, low_vnd INTEGER NOT NULL, high_vnd INTEGER NOT NULL,
+        chance_over REAL, level TEXT NOT NULL CHECK(level IN ('over','likely','unsure','unlikely')),
+        created_at TEXT NOT NULL, PRIMARY KEY(user_id,as_of_date))""",
+)
+REQUIRED_COLUMNS['month_outlook_log'] = {'user_id','as_of_date','model_version','budget_vnd','spent_vnd','predicted_vnd',
+    'low_vnd','high_vnd','chance_over','level','created_at'}
+
+
 class Database:
     def __init__(self, path: Path):
         self.path = Path(path)
@@ -314,6 +328,9 @@ class Database:
                     conn.execute(statement)
             if version < 7:
                 for statement in MIGRATION_7:
+                    conn.execute(statement)
+            if version < 8:
+                for statement in MIGRATION_8:
                     conn.execute(statement)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.commit()
