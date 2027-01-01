@@ -108,6 +108,8 @@ def test_label_file_is_never_overwritten_and_never_guesses(tmp_path, statement):
     incoming = [row.number for row in statement.rows if row.kind == "income"]
     assert answers[1] == ("other", False) and all(answers[number][0] == "other" for number in incoming)
     assert renamed == {"tiền ra 'Trả nợ' → Khác": 1, "tiền vào 'Ăn uống' → Khác": len(incoming)}
+    path.write_text(filled.replace("an uong", "Đầu tư"), encoding="utf-8")
+    assert read_labels(path, statement)[1] == ("transfer", False)  # still the owner's money
     path.write_text(filled.replace("an uong", "Lương"), encoding="utf-8")
     with pytest.raises(StatementError, match="tiền ra chỉ nhận Ăn uống"):
         read_labels(path, statement)

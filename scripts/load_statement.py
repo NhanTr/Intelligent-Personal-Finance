@@ -43,9 +43,10 @@ CATEGORIES = {
     "entertainment": "Giải trí", "health": "Sức khỏe", "education": "Giáo dục", "salary": "Lương", "bonus": "Thưởng",
     "transfer": "Chuyển nội bộ", "other": "Khác"}
 UNKNOWN = "khong_nho"
-# What people naturally write, as the app files it. The app has no category for debts or investments.
+# What people naturally write, as the app files it. The app has no category for debts or investments;
+# the owner decided that invested money is still their own, like a wallet top-up, so it is not spending.
 ALIASES = {"hoa don": "utilities", "hoc tap": "education", "noi bo": "transfer", "tra no": "other", "thu hoi no": "other",
-           "cho vay": "other", "dau tu": "other"}
+           "cho vay": "other", "dau tu": "transfer"}
 LABEL_COLUMNS = ("ma", "ngay_gio", "chieu", "so_tien", "noi_dung", "nguoi_nhan_hoac_gui", "danh_muc", "dien_san")
 
 
