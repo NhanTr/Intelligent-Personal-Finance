@@ -21,12 +21,12 @@ import time
 from uuid import UUID
 
 from cryptography.fernet import Fernet
-from fastapi.staticfiles import StaticFiles
 import httpx
 from playwright.sync_api import expect, sync_playwright
 import uvicorn
 
 from finance_api.app import create_app
+from finance_api.flutter_web import mount_flutter
 from finance_api.db import Database
 from finance_api.security import hash_password
 from finance_api.sepay_client import SePayClient
@@ -95,7 +95,7 @@ def main():
                          ('personal-demo', hash_password('local-test-password'), datetime.now(timezone.utc).isoformat()))
         adapter = SePayClient(transport=httpx.MockTransport(provider), limiter=NoWait())
         app = create_app(db.path, sepay_key=key, sepay_client=adapter, start_worker=True)
-        app.mount('/', StaticFiles(directory=args.web_dir, html=True))
+        mount_flutter(app, args.web_dir)
         previous_key = os.environ.get('FINANCE_SEPAY_KEY')
         os.environ['FINANCE_SEPAY_KEY'] = key
         gateway = create_gateway(db.path)

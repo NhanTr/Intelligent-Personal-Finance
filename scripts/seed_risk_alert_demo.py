@@ -228,11 +228,11 @@ def main() -> None:
     if not args.serve:
         return
     os.environ["FINANCE_APP_ORIGIN"] = f"http://localhost:{args.port}"
-    from fastapi.staticfiles import StaticFiles
+    from finance_api.flutter_web import mount_flutter
     import uvicorn
     from finance_api.app import create_app
     app = create_app(database, sepay_client=DemoBank(folder / "bank.json"), sepay_key=(folder / "demo.key").read_text(encoding="ascii"))
-    app.mount("/", StaticFiles(directory=args.web_dir.resolve(), html=True))
+    mount_flutter(app, args.web_dir.resolve())
     print(f"Mở http://localhost:{args.port} · tên đăng nhập {USER} · mật khẩu {PASSWORD} · {NAME}", flush=True)
     uvicorn.run(app, host="127.0.0.1", port=args.port, access_log=False, log_level="warning")
 

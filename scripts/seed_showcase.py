@@ -211,11 +211,11 @@ def publish(draft: Path, target: Path):
 
 def serve(target: Path, web_dir: Path, port: int, line: str, **options):
     os.environ["FINANCE_APP_ORIGIN"] = f"http://localhost:{port}"
-    from fastapi.staticfiles import StaticFiles
+    from finance_api.flutter_web import mount_flutter
     import uvicorn
     from finance_api.app import create_app
     app = create_app(target, **options)
-    app.mount("/", StaticFiles(directory=web_dir.resolve(), html=True))
+    mount_flutter(app, web_dir.resolve())
     print(f"Mở http://localhost:{port} · {line}", flush=True)
     uvicorn.run(app, host="127.0.0.1", port=port, access_log=False, log_level="warning")
 

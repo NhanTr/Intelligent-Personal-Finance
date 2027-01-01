@@ -13,12 +13,12 @@ import time
 from types import SimpleNamespace
 from uuid import UUID
 
-from fastapi.staticfiles import StaticFiles
 import httpx
 from playwright.sync_api import expect
 import uvicorn
 
 from finance_api.app import create_app
+from finance_api.flutter_web import mount_flutter
 from finance_api.sepay_client import SePayClient
 from finance_api.webhook_gateway import create_gateway
 from qa.e2e.test_banking_runtime import Provider, ACCOUNT, PASSWORD, TOKEN, eventually
@@ -55,7 +55,7 @@ def test_live_runner_observes_outage_and_preserves_edits(tmp_path, monkeypatch, 
             else:
                 app = create_app(db, sepay_key=self.env["FINANCE_SEPAY_KEY"],
                                  sepay_client=SePayClient(transport=httpx.MockTransport(provider)))
-                app.mount("/", StaticFiles(directory=web, html=True))
+                mount_flutter(app, web)
             port = int(self.argv[self.argv.index("--port") + 1])
             self.base = f"http://127.0.0.1:{port}"
             if hasattr(app.state, "settings"):

@@ -4,6 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import shutil
+import sys
+from unittest.mock import Mock
 
 from fastapi.testclient import TestClient
 import jsonschema
@@ -98,6 +100,31 @@ def test_health_and_only_implemented_operations(client):
     assert spec["paths"]["/auth/me"]["get"]["security"]
     assert spec["paths"]["/auth/logout"]["post"]["security"]
     assert not spec["paths"]["/auth/login"]["post"].get("security")
+
+
+def test_serve_web_preserves_api_routing(db, tmp_path, monkeypatch):
+    from finance_api.__main__ import main
+
+    web = tmp_path / "web"
+    web.mkdir()
+    (web / "index.html").write_text("Flutter app", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [
+        "finance_api", "--db-path", str(db.path), "serve", "--web-dir", str(web),
+    ])
+
+    run = Mock()
+    monkeypatch.setattr("uvicorn.run", run)
+    assert main() == 0
+    run.assert_called_once()
+    app = run.call_args.args[0]
+    with TestClient(app) as client:
+        assert client.get("/").text == "Flutter app"
+        assert client.head("/index.html").status_code == 200
+        assert client.get("/missing.js").status_code == 404
+        assert client.post("/assistant/ask", json={}).status_code == 404
+        assert client.post("/health").status_code == 405
+        assert client.get("/health").status_code == 200
+        assert login(client).status_code == 200
 
 
 @pytest.mark.parametrize("uid", ["user_001", "user_002", "user_003"])
