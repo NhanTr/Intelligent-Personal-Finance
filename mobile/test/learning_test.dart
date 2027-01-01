@@ -22,13 +22,6 @@ class LearningRepository extends ApiRepository {
   Future<Uint8List> exportFeedback() async => utf8.encode('user_id');
 }
 
-Map<String, dynamic> week(String day, bool within) => {
-  'as_of_date': day,
-  'predicted_total_vnd': 1200000,
-  'actual_total_vnd': 1000000,
-  'within_range': within,
-};
-
 final full = {
   'sorting': {
     'months': [
@@ -51,20 +44,6 @@ final full = {
     'from_your_sentences': 4,
   },
   'warnings': {'months': 3, 'right': 2},
-  'forecast': {
-    'method': 'model',
-    'correction_factor': 1.12,
-    'weeks_needed': 0,
-    'tracks': [
-      {
-        'source': 'live',
-        'error_percent': 20.4,
-        'usual_error_percent': 41.0,
-        'within_range': 1,
-        'weeks': [week('2026-12-14', false), week('2026-12-21', true)],
-      },
-    ],
-  },
 };
 
 const empty = {
@@ -73,7 +52,6 @@ const empty = {
   'bills': {'confirmed': 0, 'rejected': 0},
   'questions': {'months': [], 'sentences_taught': 0, 'from_your_sentences': 0},
   'warnings': {'months': 0, 'right': 0},
-  'forecast': null,
 };
 
 void main() {
@@ -113,9 +91,6 @@ void main() {
       '4/20 tự chọn · bạn sửa 1',
       '16/20 tự chọn',
       'Đang nhớ 12 lựa chọn của bạn, đã dùng lại 9 lần để không phải hỏi.',
-      'Lệch trung bình 20%. Nếu chỉ lấy mức chi trung bình: 41%.',
-      'Thực tế nằm trong khoảng dự báo 1/2 tuần.',
-      'Đang tăng dự báo 12% theo các tuần trước của bạn.',
       '3/5 đáng xem',
       'Khoản định kỳ: bạn xác nhận 2, loại bỏ 1.',
       '5/8 câu hiểu ngay',
@@ -144,7 +119,7 @@ void main() {
   ) async {
     await show(tester, empty, width: 360, text: 2);
     expect(
-      find.text('Chưa có tuần nào để so dự báo với chi tiêu thật.'),
+      find.text('Chưa có tháng nào để so dự báo với chi tiêu thật.'),
       findsOneWidget,
     );
     expect(find.text('Bạn chưa đánh giá cảnh báo nào.'), findsOneWidget);

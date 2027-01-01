@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 from finance_ml.schema import (
-    AnomalyBatchResult, FeedbackRecord, ForecastResult, TransactionRecord,
+    AnomalyBatchResult, FeedbackRecord, TransactionRecord,
 )
 
 
@@ -91,7 +91,7 @@ def test_all_embedded_json_examples_validate(contract):
 
 
 def test_ml_response_schemas_are_copied_from_existing_models(contract):
-    for model in (ForecastResult, AnomalyBatchResult, FeedbackRecord):
+    for model in (AnomalyBatchResult, FeedbackRecord):
         schema = model.model_json_schema()
         for node in walk(schema):
             if "$ref" in node:
@@ -103,8 +103,6 @@ def test_ml_response_schemas_are_copied_from_existing_models(contract):
 
 
 @pytest.mark.parametrize("filename,schema", [
-    ("forecast_response_ok.json", "ForecastResult"),
-    ("forecast_response_insufficient.json", "ForecastResult"),
     ("anomaly_response.json", "AnomalyBatchResult"),
 ])
 def test_existing_ml_samples_remain_valid(contract, filename, schema):

@@ -1,6 +1,6 @@
 """How well the smart features do for one person, month by month, from what they corrected or confirmed.
 
-Every number is counted from stored suggestions, answers and finished forecasts. Nothing is estimated,
+Every number is counted from stored suggestions, answers and finished months. Nothing is estimated,
 and a suggestion the owner never touched is reported as "not corrected", not as "correct".
 """
 
@@ -9,14 +9,12 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from datetime import date, datetime
 import json
-from typing import Literal
 
 from fastapi import Depends, Request, Response
 from pydantic import Field
 
-from finance_ml.schema import VN_TZ, ForecastPeriod
+from finance_ml.schema import VN_TZ
 
-from .forecast_learning import MIN_PERIODS, live_periods, personalize, read_history, replay_periods
 from .models import ErrorResponse, StrictModel
 from .month_outlook import month_reviews, read_log
 from .recurring import read_payments
@@ -48,23 +46,6 @@ class AlertMonth(StrictModel):
 class BillAnswers(StrictModel):
     confirmed: int = Field(ge=0)
     rejected: int = Field(ge=0)
-
-
-class ForecastTrack(StrictModel):
-    """`live`: issued before the week happened. `replay`: today's model run again on past weeks."""
-
-    source: Literal["live", "replay"]
-    error_percent: float | None = Field(default=None, ge=0)
-    usual_error_percent: float | None = Field(default=None, ge=0)
-    within_range: int = Field(ge=0)
-    weeks: list[ForecastPeriod]
-
-
-class ForecastReport(StrictModel):
-    method: Literal["model", "usual_week"]
-    correction_factor: float = Field(gt=0)
-    weeks_needed: int = Field(ge=0)
-    tracks: list[ForecastTrack]
 
 
 class QuestionMonth(StrictModel):
@@ -103,7 +84,6 @@ class LearningReport(StrictModel):
     questions: QuestionReport
     warnings: WarningReport
     risk: RiskAnswers
-    forecast: ForecastReport | None = None
 
 
 def sorting_report(conn, user_id: str) -> SortingReport:
@@ -163,49 +143,18 @@ def risk_answers(conn, user_id: str) -> RiskAnswers:
     return RiskAnswers(confirmed=said["CONFIRMED_LEGITIMATE"], reported=said["REPORTED_UNAUTHORIZED"], adjusted=adjusted)
 
 
-def track(source: str, periods: list) -> ForecastTrack:
-    spent = sum(p.actual for p in periods)
-
-    def percent(errors) -> float | None:
-        return round(100 * sum(errors) / spent, 1) if spent > 0 else None
-
-    return ForecastTrack(
-        source=source, error_percent=percent(abs(p.predicted - p.actual) for p in periods),
-        usual_error_percent=percent(abs(p.usual_week - p.actual) for p in periods),
-        within_range=sum(p.low <= p.actual <= p.high for p in periods),
-        weeks=[ForecastPeriod(as_of_date=p.as_of, predicted_total_vnd=round(p.predicted), actual_total_vnd=round(p.actual),
-                              within_range=p.low <= p.actual <= p.high) for p in sorted(periods, key=lambda p: p.as_of)])
-
-
-def forecast_report(history, forecaster) -> ForecastReport | None:
-    if forecaster is None or history.daily is None:
-        return None
-    live = live_periods(history, forecaster.version)
-    method, factor = personalize(live)
-    tracks = [track(name, periods) for name, periods in (("live", live), ("replay", replay_periods(history, forecaster)))
-              if periods]
-    return ForecastReport(method=method, correction_factor=round(factor, 3),
-                          weeks_needed=max(0, MIN_PERIODS - len(live)), tracks=tracks)
-
-
 def register_learning(app, current_user, bearer):
     @app.get("/learning", response_model=LearningReport, operation_id="getLearningReport", tags=["ML"],
              responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}}, dependencies=[Depends(bearer)])
     def learning(request: Request, response: Response, owner=Depends(current_user)) -> LearningReport:
-        from .ml_service import history_frame
         response.headers["Cache-Control"] = "no-store"
-        today, history = app.state.clock.now().astimezone(VN_TZ).date(), None
+        today = app.state.clock.now().astimezone(VN_TZ).date()
         with app.state.db.connect() as conn, conn:
             conn.execute("BEGIN")
-            if owner.user.demo_context is None:
-                history = read_history(conn, owner.user_id, owner.user.tracking_window, today, today, history_frame)
             answers = Counter(row[0] for row in conn.execute(
                 "SELECT confirmed FROM recurring_decisions WHERE user_id=?", (owner.user_id,)))
-            report = LearningReport(sorting=sorting_report(conn, owner.user_id), alerts=alert_report(conn, owner.user_id),
-                                    bills=BillAnswers(confirmed=answers[1], rejected=answers[0]),
-                                    questions=question_report(conn, owner.user_id),
-                                    warnings=warning_report(conn, owner.user_id, today),
-                                    risk=risk_answers(conn, owner.user_id))
-        if history is not None:
-            report.forecast = forecast_report(history, request.app.state.forecaster)
-        return report
+            return LearningReport(sorting=sorting_report(conn, owner.user_id), alerts=alert_report(conn, owner.user_id),
+                                  bills=BillAnswers(confirmed=answers[1], rejected=answers[0]),
+                                  questions=question_report(conn, owner.user_id),
+                                  warnings=warning_report(conn, owner.user_id, today),
+                                  risk=risk_answers(conn, owner.user_id))

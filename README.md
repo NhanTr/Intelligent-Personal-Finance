@@ -2,7 +2,7 @@
 
 # Intelligent Personal Finance Decision Support System — Data & ML Package (`N1–N4`)
 
-Gói dữ liệu, đặc trưng nhân quả, huấn luyện/đánh giá mô hình (`F3` Dự báo chi tiêu 7 ngày & `F4` Phát hiện giao dịch bất thường bằng `IsolationForest`) và hợp đồng tích hợp cho dự án môn **Phát triển hệ thống thông minh**.
+Gói dữ liệu, đặc trưng nhân quả, huấn luyện/đánh giá mô hình (`F3` Dự báo chi tiêu cuối tháng & `F4` Phát hiện giao dịch bất thường bằng `IsolationForest`) và hợp đồng tích hợp cho dự án môn **Phát triển hệ thống thông minh**.
 
 **Quy trình nhóm:** nhánh công việc → `develop` → `main`. Đọc
 [hướng dẫn cộng tác](CONTRIBUTING.md) trước khi tạo nhánh hoặc PR;
@@ -347,7 +347,7 @@ uv run --python 3.12 --frozen python -m finance_api serve
 ```
 
 Đổi pointer cần restart. Bundle thiếu/hỏng hoặc không suy luận được chuyển sang
-baseline F3 và `model_unavailable` F4; auth/CRUD/SePay/stats/budget vẫn hoạt động.
+`model_unavailable` F4 (dự báo tháng có tệp mô hình riêng); auth/CRUD/SePay/stats/budget vẫn hoạt động.
 Log server ghi version và nguyên nhân fallback; không train/promote trong request.
 `/health` giữ nguyên schema 0.2.0. DB schema v1 đã có bảng feedback nên không cần migration.
 
@@ -359,8 +359,7 @@ $loginBody = @{ user_id = "user_001"; password = "demo" } | ConvertTo-Json
 $session = Invoke-RestMethod "$base/auth/login" -Method Post -ContentType "application/json" -Body $loginBody
 $headers = @{ Authorization = "Bearer $($session.access_token)" }
 $me = Invoke-RestMethod "$base/auth/me" -Headers $headers
-$origin = $me.demo_context.forecast_as_of_date
-$forecast = Invoke-RestMethod "$base/forecast?as_of_date=$origin" -Headers $headers
+$forecast = Invoke-RestMethod "$base/forecast/month" -Headers $headers
 $batch = Invoke-RestMethod "$base/anomalies" -Headers $headers
 $alert = $batch.items | Where-Object is_anomaly | Select-Object -First 1
 if ($null -ne $alert) {
@@ -378,12 +377,9 @@ Invoke-WebRequest "$base/feedback/export" -Headers $headers -OutFile "feedback.c
 Invoke-RestMethod "$base/auth/logout" -Method Post -Headers $headers
 ```
 
-F3 trả tổng chi **7 ngày** bằng VND, không phải dự báo tháng. Demo lấy ngày gốc
-21/08/2026 từ `/auth/me`, dự báo 22–28/08 trước final test. Thiếu khoảng lịch sử
-đã xác nhận/ngoài khoảng trả `insufficient_data`, `days_available=0`, giá trị null.
-Trong khoảng, dưới 28 ngày vẫn null; đủ 28 ngày mới có `ok` hoặc `fallback_baseline`.
-Quy tắc này dành cho tài khoản demo; tài khoản cá nhân có [dự báo sớm từ 7 ngày](docs/SMART_FORECAST.md).
-Không truyền ngày dùng hôm nay Việt Nam. Import/CRUD không tự xác nhận lịch sử.
+F3 trả tổng chi dự kiến **cả tháng** bằng VND (giữa, thấp, cao) và khả năng vượt ngân sách. Tài khoản demo
+lấy 21/08/2026 làm "hôm nay"; tài khoản khác dùng hôm nay Việt Nam. Chưa có tháng nào ghi đủ từ ngày 1 thì trả
+`short_history` và `expected` null. Import/CRUD không tự xác nhận lịch sử.
 
 F4 dùng toàn bộ lịch sử riêng của user để tính đặc trưng nhân quả, rồi mới lọc
 ID. User mới có giao dịch vẫn dùng thống kê nền đã học. Điểm không phải xác suất
@@ -417,7 +413,7 @@ uv run --python 3.12 --frozen python -m pytest tests/test_api_ml.py tests/test_a
 
 - `docs/data_dictionary.md` — Từ điển dữ liệu và đặc trưng.
 - `docs/eda_report.md` — Báo cáo EDA tách riêng 2 luồng `synthetic` và `real_public`.
-- `docs/SMART_FORECAST.md` — Dự báo cá nhân v3: tiêu chí thông minh, phương pháp, số đo và giới hạn.
+- `docs/SMART_FORECAST.md` — Mô hình dự báo 7 ngày v3 (đã bỏ khỏi ứng dụng): phương pháp, số đo và giới hạn.
 - `docs/issue-29/README.md` — Hồ sơ bảo vệ: bảng tiêu chí, kịch bản, hỏi đáp, nội dung slide và chương báo cáo.
 - `docs/model_card.md` — Model Card cập nhật trực tiếp từ kết quả thực đo.
 - `contracts/ML_INTEGRATION_CONTRACT.md` & `contracts/samples/` — Hợp đồng tích hợp FastAPI/Flutter và JSON mẫu.

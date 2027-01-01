@@ -388,9 +388,6 @@ def test_end_to_end_backend_http_feedback_csv_export_retrain_and_api_reload(
         create_app(db.path, clock=clock, model_pointer=global_ptr, start_worker=False)
     ) as reloaded_client:
         headers = bearer(login(reloaded_client, "user_001"))
-        f3 = reloaded_client.get("/forecast?as_of_date=2026-08-21", headers=headers).json()
         f4 = reloaded_client.get("/anomalies", headers=headers).json()
-        assert f3["status"] == "ok"
-        assert f3["model_version"] == "v1.1.0"
         assert f4["status"] == "ok"
         assert f4["model_version"] == "v1.1.0"

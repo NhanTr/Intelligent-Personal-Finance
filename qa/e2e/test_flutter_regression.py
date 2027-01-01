@@ -358,7 +358,7 @@ def test_T13_T14_T42_account_isolation(make_page, base, demo_db):
 
 def test_T15_requires_session(base):
     with client(base) as api:
-        for path in ("/transactions", "/stats", "/forecast?as_of_date=2026-08-21", "/anomalies"):
+        for path in ("/transactions", "/stats", "/forecast/month", "/anomalies"):
             rejected = api.get(path)
             assert rejected.status_code == 401
             assert rejected.json()["error"]["code"] == "UNAUTHENTICATED"
@@ -430,40 +430,33 @@ def test_savings_boundaries(make_page, base, changes, label, count):
         assert api.get("/budget").json()["budget"] == saved["budget"]
 
 
-@pytest.mark.parametrize(("user", "origin", "days"), [
-    ("U001", "2026-01-27", 27),
-    ("U001", "2026-01-28", 28),
+@pytest.mark.parametrize(("user", "today", "months"), [
+    ("U001", "2026-01-28", 0),
+    ("U001", "2026-02-20", 1),
     ("U003", None, 0),
-], ids=["T21-T40-day-27", "T40-day-28", "T21-empty"])
-def test_forecast_boundaries(make_page, base, demo_db, user, origin, days):
-    if origin:
+], ids=["T21-T40-first-month", "T40-one-full-month", "T21-empty"])
+def test_forecast_boundaries(make_page, base, demo_db, user, today, months):
+    if today:
         with sqlite3.connect(demo_db) as connection:
             connection.execute(
-                "UPDATE users SET demo_forecast_as_of_date=? WHERE user_id='user_001'", (origin,),
+                "UPDATE users SET demo_forecast_as_of_date=? WHERE user_id='user_001'", (today,),
             )
     else:
         erase_demo_history(demo_db)
     page = make_page()
-    _, result = login_with_response(page, base, "/forecast", user)
+    _, result = login_with_response(page, base, "/forecast/month", user)
     nav(page, "Dự báo")
-    # Without demo metadata this is a personal account, which needs seven days and a wallet balance.
-    assert result["days_available"] == days and result["min_days_required"] == (28 if origin else 7)
-    if origin:
-        assert result["as_of_date"] == origin
-    if days < 28:
-        assert result["status"] == "insufficient_data" and result["predicted_total_vnd"] is None
-        if origin:
-            text(page, "Chưa đủ lịch sử để dự báo")
-            text(page, f"Hiện có {days} ngày. Cần ít nhất 28 ngày để có kết quả.")
-        else:
-            assert result["personal"]["next_step"] == "set_opening_balance"
-            text(page, "Chưa bắt đầu tính lịch sử")
-        expect(page.get_by_text("Tổng chi dự kiến trong 7 ngày", exact=True)).to_have_count(0)
+    assert result["months_used"] == months
+    if months:
+        assert result["status"] == "ok" and result["expected"]["predicted_vnd"] > 0
+        text(page, "Dự kiến chi cả tháng 2")
     else:
-        assert result["status"] == "ok" and result["predicted_total_vnd"] is not None
-        press(page.get_by_role("button", name="Nguồn kết quả", exact=True))
-        text(page, "28 ngày lịch sử")
-        text(page, "Tổng chi dự kiến trong 7 ngày")
+        assert result["status"] == "short_history" and result["expected"] is None
+        text(page, "Chưa ước tính được cuối tháng này")
+        expect(page.get_by_text(re.compile("^Dự kiến chi cả tháng"))).to_have_count(0)
+        button(page, "Mở Ví")
+        text(page, "Ví & ngân hàng")
+    expect(page.get_by_text(re.compile("7 ngày"))).to_have_count(0)
 
 
 def test_month_outlook_warns_before_the_budget_is_exceeded(make_page, base, evidence):
@@ -551,12 +544,11 @@ def test_T23_T40_model_fallback(make_page, web_dir, demo_db, evidence, tmp_path,
         pointer.write_text("invalid model pointer", encoding="utf-8")
     with serve_flutter(web_dir, demo_db, evidence / "api.log", model_pointer=pointer) as base:
         page = make_page()
-        _, result = login_with_response(page, base, "/forecast")
+        # The month outlook has its own model file, so it keeps working.
+        _, result = login_with_response(page, base, "/forecast/month")
         nav(page, "Dự báo")
-        assert result["status"] == "fallback_baseline" and result["predicted_total_vnd"] == 679000
-        press(page.get_by_text("Nguồn kết quả", exact=True))
-        text(page, "Dự báo cơ sở")
-        text(page, "679.000 ₫")
+        assert result["status"] == "ok"
+        text(page, "Dự kiến chi cả tháng 8")
         nav(page, "Cảnh báo")
         result = response(page, "GET", "/anomalies", lambda: button(page, "Tải lại cảnh báo"), 200)
         assert result["status"] == "model_unavailable"

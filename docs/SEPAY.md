@@ -95,7 +95,7 @@ Nếu token mất hiệu lực, trạng thái báo lỗi và giữ lịch sử; 
 
 Database schema v2 tự migration bằng `init-db`; khi nâng từ v1, tự tạo backup `.v1-<timestamp>.bak` bằng SQLite backup. Giao dịch cũ giữ nguyên, nguồn legacy, không tự gán vào ví tiền mặt. Sao lưu dữ liệu khi đã dừng cả hai server. Phục hồi: dừng server, giữ riêng DB hiện tại, copy backup sang đường dẫn DB mới và dùng phiên bản ứng dụng phù hợp (backup v1 cần phiên bản cũ hoặc chạy migration lại). Không xóa database để nâng phiên bản.
 
-ML dùng đúng bộ cột canonical cũ. Trước khi dự báo, chọn **Xác nhận khoảng lịch sử đầy đủ** sau khi kiểm tra cả tiền mặt và ngân hàng. Không tự coi ngày trống là ngày không chi tiêu. Dự báo sớm cần 7 ngày, dự báo đầy đủ cần 28 ngày ([chi tiết](SMART_FORECAST.md)); F4/ML không tự huấn luyện hoặc thay model từ dữ liệu thật. Dữ liệu nguồn/khóa không trở thành feature.
+ML dùng đúng bộ cột canonical cũ. Trước khi dự báo, chọn **Xác nhận khoảng lịch sử đầy đủ** sau khi kiểm tra cả tiền mặt và ngân hàng. Không tự coi ngày trống là ngày không chi tiêu. Dự báo cuối tháng cần ít nhất một tháng ghi đủ, từ ngày 1; F4/ML không tự huấn luyện hoặc thay model từ dữ liệu thật. Dữ liệu nguồn/khóa không trở thành feature.
 
 Kiểm thử không dùng ngân hàng thật:
 

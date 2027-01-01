@@ -80,12 +80,7 @@ void main() {
       Brightness.dark,
     );
     await open('Dự báo');
-    expect(find.text('845.000 ₫'), findsOneWidget);
-    await tester.tap(find.byType(DropdownButtonFormField<ForecastMode>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Dự báo cơ sở').last);
-    await tester.pumpAndSettle();
-    expect(find.text('1.100.000 ₫'), findsOneWidget);
+    expect(find.text('Dự báo cần máy chủ'), findsOneWidget);
     await open('Cảnh báo');
     expect(find.text('Vì sao bị đánh dấu?'), findsOneWidget);
     await open('Tiết kiệm');

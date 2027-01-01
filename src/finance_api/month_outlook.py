@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import calendar
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from functools import cached_property
 import logging
 import sqlite3
@@ -27,8 +27,8 @@ from finance_ml.models.personal_forecast import bills_due
 from finance_ml.recurring import Bill, Payment, find_bills
 from finance_ml.schema import VN_TZ
 
-from .forecast_learning import tracking
 from .models import ErrorResponse, StrictModel, User
+from .repository import public_user
 from .recurring import read_decisions, read_payments, today_for
 
 logger = logging.getLogger(__name__)
@@ -119,12 +119,29 @@ def full_months(start: date, today: date) -> list[date]:
     return months[::-1]
 
 
+def first_full_day(opening_at: str) -> date:
+    moment = datetime.fromisoformat(opening_at.replace("Z", "+00:00")).astimezone(VN_TZ)
+    return moment.date() if moment.time() == time.min else moment.date() + timedelta(days=1)
+
+
+def first_tracked_day(conn: sqlite3.Connection, user: User, today: date) -> date | None:
+    """The confirmed window, else the last opening balance entered. Never guessed from the transactions."""
+    opened = max((first_full_day(row["opening_at"]) for row in conn.execute(
+        "SELECT opening_at FROM wallets WHERE user_id=? AND active=1 AND opening_at IS NOT NULL", (user.user_id,))), default=None)
+    window = user.tracking_window
+    if window is None or today < window.start_date:
+        return opened
+    # A finished window still counts when the opening balances carry on without a gap.
+    continues = opened is not None and opened <= window.end_date + timedelta(days=1)
+    return window.start_date if today <= window.end_date or continues else opened
+
+
 def day_and_start(conn: sqlite3.Connection, user: User, now: datetime) -> tuple[date, date | None]:
     """Today for this account, and the first day it tracked everything."""
     today = today_for(user, now)
     if user.demo_context:
         return today, user.tracking_window.start_date
-    return today, tracking(conn, user.user_id, user.tracking_window, today, today)[0]
+    return today, first_tracked_day(conn, user, today)
 
 
 def shown_chance(chance: float, warn_at: float) -> float:
@@ -284,6 +301,17 @@ def month_outlook(db, user: User, forecaster: MonthForecaster | None, now: datet
         usual_by_now_vnd=round(view.seen.spent_by_now) if view.seen else 0, expected=expected,
         warned_on=standing_warning([row for row in log if row["as_of_date"] >= first.isoformat()]),
         reviews=month_reviews(log, view.payments, view.today))
+
+
+def record_daily_outlooks(db, forecaster: MonthForecaster | None, now: datetime) -> None:
+    """Store today's outlook of every personal account, so later reviews do not depend on opening the screen."""
+    with db.connect() as conn:
+        users = [public_user(row) for row in conn.execute("SELECT * FROM users WHERE demo_dataset_id IS NULL")]
+    for user in users:
+        try:
+            month_outlook(db, user, forecaster, now)
+        except Exception:
+            logger.exception("Daily outlook failed for one account")
 
 
 def register_month_outlook(app, current_user, bearer):

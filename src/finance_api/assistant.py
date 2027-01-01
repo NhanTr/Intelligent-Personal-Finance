@@ -314,12 +314,13 @@ class Answers:
                     + (f", khả năng vượt khoảng {round(self.view.shown() * 100)}%." if level else "."))
 
     def _forecast(self) -> dict:
-        if re.search(r"\btuan\b|\b(?:7|bay|may) ngay\b", self.flat):
-            return self._week()
+        # A few days swing too much for a useful number, so only the month is forecast.
+        only = "Sổ Mây chỉ dự báo cả tháng, không dự báo vài ngày. " if re.search(
+            r"\btuan\b|\b(?:7|bay|may) ngay\b", self.flat) else ""
         expected, room = self.view.expected(), self.view.room
         if expected is None:
             return dict(title="Chưa ước tính được cuối tháng này", open="forecast",
-                        message="Cần ghi đủ ít nhất một tháng, từ ngày 1, để so với tháng này.")
+                        message=only + "Cần ghi đủ ít nhất một tháng, từ ngày 1, để so với tháng này.")
         facts = [Fact(label="Có thể từ", value=f"{about(expected.low_vnd)} đến {about(expected.high_vnd)}"),
                  Fact(label="Đã chi", value=money(room.spent_vnd))]
         message = "Đặt ngân sách để biết khả năng vượt."
@@ -329,19 +330,8 @@ class Answers:
                        "likely": "Nhiều khả năng vượt ngân sách", "unlikely": "Nhiều khả năng trong ngân sách"}[expected.level]
             if expected.level != "over":
                 message += f": khả năng vượt khoảng {round(expected.chance_over * 100)}%."
-        return dict(title=f"Cả tháng {self.today.month} dự kiến chi {about(expected.predicted_vnd)}", message=message, facts=facts,
+        return dict(title=f"Cả tháng {self.today.month} dự kiến chi {about(expected.predicted_vnd)}", message=only + message, facts=facts,
                     warning=expected.level in ("over", "likely", "watch"), open="forecast")
-
-    def _week(self) -> dict:
-        result = OwnedMl(self.db, self.owner, self.app.state.ml_bundle, self.app.state.forecaster).forecast(self.today, self.now)
-        if result.predicted_total_vnd is None:
-            return dict(title="Chưa đủ lịch sử để dự báo 7 ngày", open="forecast",
-                        message="Ghi thu chi thêm vài ngày nữa để hệ thống có dữ liệu.")
-        personal, facts = result.personal, []
-        if personal and personal.low_vnd is not None and personal.high_vnd is not None:
-            facts.append(Fact(label="Có thể từ", value=f"{about(personal.low_vnd)} đến {about(personal.high_vnd)}"))
-        return dict(title=f"7 ngày tới dự kiến chi {about(result.predicted_total_vnd)}", facts=facts, open="forecast",
-                    message=f"Từ {short_day(result.forecast_start_date)} đến {short_day(result.forecast_end_date)}.")
 
     def _bills(self) -> dict:
         days = 1 if re.search(r"\b(?:hom nay|mai)\b", self.flat) else 7 if re.search(r"\btuan\b|\b7 ngay\b", self.flat) else 30

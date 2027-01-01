@@ -22,7 +22,10 @@ ML_BUNDLE = ModelBundleLoader(Path("artifacts/models/active.json"), allow_baseli
 
 ## 2. API Python Suy luận cho Khoa (`FastAPI`)
 
-### 2.1. F3 — Dự báo tổng chi 7 ngày tiếp theo
+### 2.1. F3 — Dự báo tổng chi 7 ngày tiếp theo (chỉ còn trong gói Python)
+
+> **Từ hợp đồng HTTP 0.16.0, ứng dụng chỉ dự báo theo tháng** (`finance_ml.models.month_outlook`, `GET /forecast/month`).
+> Hàm dưới đây không còn được API hay giao diện gọi; giữ lại để chạy lại các kết quả đánh giá đã báo cáo.
 
 ```python
 from datetime import date
@@ -60,9 +63,6 @@ kết thúc đã xác nhận. Hợp đồng HTTP 0.2.0 quy định việc kiểm
 - `"ok"`: Dự báo thành công từ mô hình đã chọn trên validation (`predicted_total_vnd` là số thực `>= 0`, đơn vị `"VND"`).
 - `"fallback_baseline"`: Đang trả dự báo bằng tổng chi 7 ngày gần nhất (`baseline_last_7d`) do chưa có file model hoặc mô hình ML không vượt baseline.
 - `"insufficient_data"`: Người dùng có `< 28` ngày lịch sử (`predicted_total_vnd = null`, kèm `days_available` và `min_days_required = 28`). UI hiển thị rõ thông báo chưa đủ lịch sử thay vì vẽ số `0`.
-
-**Tài khoản cá nhân (0.8.0):** HTTP adapter dùng mô hình cá nhân (v3 từ 0.10.0) với tối thiểu 7 ngày và trả thêm `personal`;
-hàm `predict_next_7d` cùng ba trạng thái trên giữ nguyên cho tài khoản demo. Chi tiết: [SMART_FORECAST](../docs/SMART_FORECAST.md).
 
 ### 2.2. F4 — Chấm điểm bất thường giao dịch & Giải thích ngữ cảnh
 

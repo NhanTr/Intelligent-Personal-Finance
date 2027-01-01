@@ -1,6 +1,5 @@
 """Load and smoke-check the trusted local bundle once per application lifespan."""
 
-from datetime import date
 import json
 import logging
 import math
@@ -10,22 +9,12 @@ import pandas as pd
 
 from finance_ml.data.cleaning import CANONICAL_TX_COLUMNS
 from finance_ml.inference.loader import LoadedBundle, ModelBundleLoader
-from finance_ml.inference.predictor import detect_anomalies, predict_next_7d
+from finance_ml.inference.predictor import detect_anomalies
 from finance_ml.models.registry import ModelBundle
-from finance_ml.schema import AnomalyBatchResult, ForecastResult, CANONICAL_CATEGORIES
+from finance_ml.schema import AnomalyBatchResult, CANONICAL_CATEGORIES
 
 
 logger = logging.getLogger(__name__)
-
-
-def validate_forecast(result: ForecastResult) -> ForecastResult:
-    value = result.predicted_total_vnd
-    if result.status == "insufficient_data":
-        if value is not None:
-            raise ValueError("Insufficient forecast must not contain a prediction")
-    elif value is None or not math.isfinite(value) or value < 0:
-        raise ValueError("Forecast must be finite nonnegative VND")
-    return result
 
 
 def validate_anomalies(result: AnomalyBatchResult) -> AnomalyBatchResult:
@@ -60,12 +49,11 @@ def load_bundle(pointer: Path) -> LoadedBundle:
                 if declared["version"] != bundle.version:
                     raise ValueError("Pointer and model bundle versions differ")
             validate_feature_state(bundle)
-            # Exercise both public inference paths without training or touching the DB.
+            # Exercise the public inference path without training or touching the DB.
             probe = pd.DataFrame([{"transaction_id": "probe", "user_id": "probe",
                 "timestamp": "2026-01-28T12:00:00+07:00", "type": "expense", "amount_vnd": 100,
                 "category": "food", "is_internal_transfer": False, "note": None}],
                 columns=list(CANONICAL_TX_COLUMNS))
-            validate_forecast(predict_next_7d(probe, "probe", date(2026, 1, 28), loaded, date(2026, 1, 1)))
             # Cover the full category vocabulary, not only the sample category.
             for category in CANONICAL_CATEGORIES:
                 if category == "transfer":
@@ -79,5 +67,5 @@ def load_bundle(pointer: Path) -> LoadedBundle:
     if loaded.fallback_only:
         logger.warning("ML baseline fallback: version=%s reason=%s", loaded.version, loaded.error_message)
     else:
-        logger.info("ML bundle ready: version=%s forecast=%s", loaded.version, loaded.bundle.selected_forecast_name)
+        logger.info("ML bundle ready: version=%s", loaded.version)
     return loaded

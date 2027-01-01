@@ -8,7 +8,7 @@ import pytest
 from finance_api.advice import savings_advice, savings_options
 from finance_api.month_outlook import full_months, spending_room
 from finance_ml.recurring import Payment
-from test_personal_forecast_api import OPENED, add_wallet, env, spend  # noqa: F401
+from personal_accounts import OPENED, add_wallet, env, spend  # noqa: F401
 from test_api_auth import assert_schema
 
 
@@ -76,7 +76,7 @@ def test_plan_uses_real_averages_and_recommends_only_what_saves_money():
 
 
 def test_today_over_http_is_private_and_follows_the_ledger(env):  # noqa: F811
-    db, clock, client, ask = env
+    db, clock, client, sign_in = env
     clock.on(date(2027, 1, 22))
     add_wallet(db, "alice", "cash", OPENED)
     for day, name in ((date(2026, 11, 28), "a"), (date(2026, 12, 28), "b")):
@@ -84,8 +84,8 @@ def test_today_over_http_is_private_and_follows_the_ledger(env):  # noqa: F811
     spend(db, "alice", date(2027, 1, 10), 1_000_000)
     with db.connect() as conn, conn:
         conn.execute("UPDATE transactions SET category='housing', note='Tien nha' WHERE amount_vnd=3000000")
-    _, headers = ask()
-    _, other = ask("bob")
+    headers = sign_in()
+    other = sign_in("bob")
     assert client.put("/budget", headers=headers, json={
         "monthly_income_vnd": 12_000_000, "essential_expense_vnd": 6_000_000, "discretionary_expense_vnd": 3_000_000,
         "target_vnd": 0, "current_savings_vnd": 0}).status_code == 200

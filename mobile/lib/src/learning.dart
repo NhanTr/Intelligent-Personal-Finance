@@ -67,7 +67,6 @@ class _LearningPanelState extends State<LearningPanel> {
                   const Divider(height: SomayGap.section * 2),
                   ..._questions(report['questions'] as Map),
                   const Divider(height: SomayGap.section * 2),
-                  ..._forecast(context, report['forecast'] as Map?),
                   ..._warnings(report['warnings'] as Map),
                   ..._risk(report['risk'] as Map?),
                   const Divider(height: SomayGap.section * 2),
@@ -161,61 +160,12 @@ class _LearningPanelState extends State<LearningPanel> {
   List<Widget> _warnings(Map data) {
     final months = data['months'] as int;
     return [
-      if (months > 0)
-        _Muted(
-          'Báo trước vượt ngân sách: đúng ${data['right']}/$months tháng đã qua.',
-        ),
-    ];
-  }
-
-  List<Widget> _forecast(BuildContext context, Map? data) {
-    final tracks = (data?['tracks'] as List? ?? []).cast<Map>();
-    final factor = (data?['correction_factor'] as num? ?? 1).toDouble();
-    final needed = data?['weeks_needed'] as int? ?? 0;
-    return [
-      const _Heading('Dự báo 7 ngày'),
-      if (tracks.isEmpty)
-        const _Muted('Chưa có tuần nào để so dự báo với chi tiêu thật.'),
-      for (final track in tracks) ..._track(track),
-      if (tracks.isNotEmpty)
-        _Muted(
-          needed > 0
-              ? 'Cần thêm $needed tuần dự báo trước để hệ thống tự điều chỉnh cho riêng bạn.'
-              : data!['method'] == 'usual_week'
-              ? 'Đang dùng mức chi trung bình, vì với bạn cách này sát hơn mô hình.'
-              : factor == 1
-              ? 'Chưa thấy độ lệch đều đặn nên dự báo chưa cần điều chỉnh riêng.'
-              : 'Đang ${factor > 1 ? 'tăng' : 'giảm'} dự báo ${_percent((factor - 1).abs() * 100)} theo các tuần trước của bạn.',
-        ),
-    ];
-  }
-
-  List<Widget> _track(Map track) {
-    final live = track['source'] == 'live';
-    final weeks = (track['weeks'] as List).cast<Map>();
-    final error = track['error_percent'] as num?;
-    final usual = track['usual_error_percent'] as num?;
-    return [
-      Text(
-        live
-            ? 'Dự báo trước khi tuần diễn ra'
-            : 'Chạy lại mô hình trên tuần cũ (để tham khảo)',
-        style: const TextStyle(fontWeight: FontWeight.w700),
+      const _Heading('Dự báo cuối tháng'),
+      _Muted(
+        months == 0
+            ? 'Chưa có tháng nào để so dự báo với chi tiêu thật.'
+            : 'Báo trước vượt ngân sách: đúng ${data['right']}/$months tháng đã qua.',
       ),
-      const SizedBox(height: SomayGap.line),
-      if (error != null && usual != null)
-        Text(
-          'Lệch trung bình ${_percent(error)}. Nếu chỉ lấy mức chi trung bình: ${_percent(usual)}.',
-        ),
-      Text(
-        'Thực tế nằm trong khoảng dự báo ${track['within_range']}/${weeks.length} tuần.',
-      ),
-      if (live)
-        for (final week in weeks.reversed.take(4))
-          _Muted(
-            '7 ngày sau ${dateLabel(parseDay(week['as_of_date'] as String)!)}: dự báo ${_vnd(week['predicted_total_vnd'])}, thực tế ${_vnd(week['actual_total_vnd'])}',
-          ),
-      const SizedBox(height: SomayGap.field),
     ];
   }
 
@@ -243,10 +193,6 @@ String monthLabel(String day) {
   final month = parseDay(day)!;
   return 'Tháng ${month.month}/${month.year}';
 }
-
-String _percent(num value) => '${value.round()}%';
-String _vnd(Object? value) =>
-    money(BigInt.from(((value as num) / 1000).round() * 1000));
 
 class _Heading extends StatelessWidget {
   const _Heading(this.text);

@@ -114,11 +114,13 @@ class MonthOutlookPanel extends StatefulWidget {
   const MonthOutlookPanel({
     required this.repository,
     required this.entries,
+    this.onOpenWallets,
     super.key,
   });
 
   final ApiRepository repository;
   final List<Entry> entries;
+  final VoidCallback? onOpenWallets;
 
   @override
   State<MonthOutlookPanel> createState() => _MonthOutlookPanelState();
@@ -152,12 +154,20 @@ class _MonthOutlookPanelState extends State<MonthOutlookPanel> {
           title: 'Chưa ước tính được cuối tháng này',
           message: switch (outlook.status) {
             'short_history' =>
-              'Cần ghi đủ ít nhất một tháng, từ ngày 1, để so với tháng này.',
+              'Cần ghi đủ ít nhất một tháng, từ ngày 1, để so với tháng này. '
+                  'Trong Ví, đặt số dư đầu kỳ, hoặc xác nhận lịch sử nếu bạn đã ghi đủ từ trước.',
             'no_spending' =>
               'Các tháng trước chưa có khoản chi nào để so với tháng này.',
             _ => 'Mô hình chưa sẵn sàng. Các con số khác vẫn dùng được.',
           },
           icon: Icons.calendar_month_outlined,
+          action:
+              outlook.status == 'short_history' && widget.onOpenWallets != null
+              ? OutlinedButton(
+                  onPressed: widget.onOpenWallets,
+                  child: const Text('Mở Ví'),
+                )
+              : null,
         );
       }
       return _panel(context, outlook, expected);

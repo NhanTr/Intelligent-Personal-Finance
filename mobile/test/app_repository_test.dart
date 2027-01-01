@@ -91,7 +91,6 @@ void main() {
     await expectLater(repository.entries(), throwsA(isA<RequestFailure>()));
     expect(expired, 1);
     expect(repository.userId, isNull);
-    expect(repository.forecastOrigin, isNull);
     expect(repository.categories, isEmpty);
     await expectLater(repository.entries(), throwsA(isA<RequestFailure>()));
     expect(protectedRequests, 1);
@@ -129,6 +128,5 @@ void main() {
     await repository.signIn(DemoAccount.u002, 'demo');
     expect(repository.userId, 'user_002');
     expect(repository.isDemo, isTrue);
-    expect(repository.forecastOrigin, DateTime.utc(2026, 8, 21));
   });
 }

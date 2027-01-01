@@ -32,7 +32,6 @@ String apiDay(DateTime day) => utcDay(day).toIso8601String().split('T').first;
 
 abstract interface class AppRepository {
   bool get sample;
-  DateTime? get forecastOrigin;
   Map<String, String> get categories;
 
   Future<void> signIn(DemoAccount account, String password);
@@ -42,7 +41,6 @@ abstract interface class AppRepository {
   Future<void> writeEntry(Entry entry, {required bool editing});
   Future<void> deleteEntry(String id);
   Future<LedgerSummary?> stats(Period period);
-  Future<ForecastSample?> forecast(ForecastMode mode);
   Future<AlertBatch?> alerts(AlertMode mode);
   Future<void> reviewAlert(String id, bool value, AlertBatch batch);
   bool? feedback(String id, String version);
@@ -59,8 +57,6 @@ class FixtureRepository implements AppRepository {
   late DemoAccount _account;
   @override
   bool get sample => true;
-  @override
-  DateTime? get forecastOrigin => null;
   @override
   Map<String, String> get categories => const {};
 
@@ -84,9 +80,6 @@ class FixtureRepository implements AppRepository {
   Future<void> deleteEntry(String id) async => data.remove(_account, id);
   @override
   Future<LedgerSummary?> stats(Period period) async => null;
-  @override
-  Future<ForecastSample?> forecast(ForecastMode mode) async =>
-      data.forecast(_account, mode);
   @override
   Future<AlertBatch?> alerts(AlertMode mode) async {
     final source = data.alerts;
@@ -173,12 +166,7 @@ class ApiRepository implements AppRepository {
 
   Future<void> _acceptUser(Map<String, dynamic> user) async {
     userId = user['user_id'] as String;
-    final demo = user['demo_context'] as Map<String, dynamic>?;
-    isDemo = demo != null;
-    // Only demo data has a fixed origin; the server uses today for everyone else.
-    _forecastOrigin = demo == null
-        ? null
-        : parseDay(demo['forecast_as_of_date'] as String);
+    isDemo = user['demo_context'] != null;
     final result = _json(await _request('GET', '/categories'));
     _categories = Map.unmodifiable({
       for (final row in (result['items'] as List).cast<Map<String, dynamic>>())
@@ -187,7 +175,6 @@ class ApiRepository implements AppRepository {
     await refreshOnboarding();
   }
 
-  DateTime? _forecastOrigin;
   Map<String, String> _categories = const {};
   String? userId;
   bool isDemo = true;
@@ -208,8 +195,6 @@ class ApiRepository implements AppRepository {
 
   @override
   bool get sample => false;
-  @override
-  DateTime? get forecastOrigin => _forecastOrigin;
   @override
   Map<String, String> get categories => _categories;
 
@@ -304,7 +289,6 @@ class ApiRepository implements AppRepository {
     _token = null;
     userId = null;
     isDemo = true;
-    _forecastOrigin = null;
     _categories = const {};
     _responses.clear();
   }
@@ -524,45 +508,6 @@ class ApiRepository implements AppRepository {
       },
     );
   }
-
-  @override
-  Future<ForecastSample> forecast(ForecastMode mode) async {
-    final origin = _forecastOrigin;
-    return ForecastSample.fromJson(
-      _json(
-        await _request(
-          'GET',
-          '/forecast',
-          query: origin == null ? null : {'as_of_date': apiDay(origin)},
-        ),
-      ),
-    );
-  }
-
-  Future<void> rateForecast(
-    ForecastSample forecast,
-    String rating,
-    String? reason,
-  ) => bankingRequest(
-    'PUT',
-    '/forecast/feedback',
-    body: {
-      'as_of_date': apiDay(forecast.asOf),
-      'model_version': forecast.version,
-      'rating': rating,
-      'reason': reason,
-    },
-  );
-
-  Future<void> confirmHistory(DateTime start, DateTime end) => bankingRequest(
-    'PUT',
-    '/tracking-window',
-    body: {
-      'start_date': apiDay(start),
-      'end_date': apiDay(end),
-      'confirmed': true,
-    },
-  );
 
   @override
   Future<AlertBatch> alerts(AlertMode mode) async {

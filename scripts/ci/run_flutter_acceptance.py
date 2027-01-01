@@ -159,7 +159,7 @@ def screenshot(page, output, name, recording):
             "flutter-login": "Sổ Mây Flutter Web · Dữ liệu demo · Đăng nhập U001",
             "f1-manual": "F1 · Tạo, sửa, xóa giao dịch thủ công · Dữ liệu thống kê qua API",
             "f2-dashboard": "F2 · Thu 8.000.000 ₫, chi 750.000 ₫, chênh lệch 7.250.000 ₫",
-            "f3-forecast": "F3 · Dự báo 709.187 ₫ cho 22–28/08/2026",
+            "f3-forecast": "F3 · Dự kiến chi cả tháng 08/2026 khoảng 4.960.000 ₫",
             "f4-feedback": "F4 · Xem lý do và lưu xác nhận vào SQLite",
             "f5-savings": "F5 · Ba kịch bản tiết kiệm mất 10, 8 và 7 tháng",
         }
@@ -201,7 +201,7 @@ def measure(base, token):
     timings = {}
     with httpx.Client(base_url=base, headers={"Authorization": f"Bearer {token}"},
                       trust_env=False, timeout=15) as client:
-        for route in ("/forecast?as_of_date=2026-08-21", "/anomalies"):
+        for route in ("/forecast/month", "/anomalies"):
             assert client.get(route).status_code == 200
             samples = []
             for _ in range(20):
@@ -307,8 +307,8 @@ def exercise(page, base, db, output, record):
     screenshot(page, output, "f2-dashboard", record)
 
     nav(page, "Dự báo")
-    text(page, "709.187 ₫")
-    text(page, "22/08/2026 – 28/08/2026")
+    text(page, "Dự kiến chi cả tháng 8")
+    text(page, "4.960.000 ₫")
     screenshot(page, output, "f3-forecast", record)
 
     nav(page, "Cảnh báo")
@@ -358,7 +358,7 @@ def exercise(page, base, db, output, record):
     return {
         "flows": ["F1 auth and manual UI CRUD", "F2 statistics", "F3 forecast",
                   "F4 persistent feedback", "F5 persistent budget"],
-        "statistics_fixtures_created_via_json_api": created_fixtures, "forecast_vnd": 709187, "savings_months": [10, 8, 7],
+        "statistics_fixtures_created_via_json_api": created_fixtures, "forecast_vnd": 4960000, "savings_months": [10, 8, 7],
         "invalid_login": "rejected",
         "date_only_entry": "rejected",
         "timestamp_after_picker": updated["timestamp"],

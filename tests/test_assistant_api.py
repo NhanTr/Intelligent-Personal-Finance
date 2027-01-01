@@ -10,7 +10,7 @@ from finance_api.assistant import LABELS, months_to_goal
 from finance_api.db import Database
 from finance_ml.models.assistant import MEANINGS
 from test_api_auth import assert_schema
-from test_personal_forecast_api import OPENED, add_wallet, env, spend  # noqa: F401
+from personal_accounts import OPENED, add_wallet, env, spend  # noqa: F401
 
 TODAY = date(2027, 1, 12)
 BUDGET = {"monthly_income_vnd": 9_000_000, "essential_expense_vnd": 3_000_000, "discretionary_expense_vnd": 2_000_000,
@@ -19,14 +19,14 @@ BUDGET = {"monthly_income_vnd": 9_000_000, "essential_expense_vnd": 3_000_000, "
 
 @pytest.fixture
 def chat(env):  # noqa: F811
-    db, clock, client, ask = env
+    db, clock, client, sign_in = env
     add_wallet(db, "alice", "cash", OPENED)
     day = date(2026, 12, 1)
     while day <= TODAY:
         spend(db, "alice", day, 100_000 + day.day % 5 * 10_000)
         day += timedelta(days=1)
     clock.on(TODAY)
-    headers = {uid: ask(uid)[1] for uid in ("alice", "bob")}
+    headers = {uid: sign_in(uid) for uid in ("alice", "bob")}
     client.put("/budget", headers=headers["alice"], json=BUDGET)
 
     def say(text, uid="alice", **extra):
@@ -91,7 +91,8 @@ def test_looking_ahead_uses_the_same_numbers_as_the_other_screens(chat):
     forecast = chat("cuối tháng này hết khoảng bao nhiêu", meaning="forecast")
     assert f"{round(month['predicted_vnd'] / 1000) * 1000:,}".replace(",", ".") in forecast["title"]
     week = chat("tuần tới sẽ tiêu bao nhiêu", meaning="forecast")
-    assert week["title"].startswith("7 ngày tới")
+    assert week["title"] == forecast["title"] and week["message"].startswith("Sổ Mây chỉ dự báo cả tháng")
+    assert not forecast["message"].startswith("Sổ Mây chỉ")
     assert chat("số dư hiện tại")["open"] == "wallets"
 
 

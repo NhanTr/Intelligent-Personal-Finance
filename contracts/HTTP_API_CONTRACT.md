@@ -18,7 +18,7 @@ và đồng bộ ngân hàng qua SePay theo hướng dẫn đầu tài liệu. C
 |---|---|---|
 | F1 | Đăng nhập demo; CRUD/lọc và CSV, tách dữ liệu người dùng | Khoa / Duy |
 | F2 | Thu/chi/chênh lệch, danh mục, xu hướng và so sánh kỳ | Duy / API Khoa |
-| F3 | Tổng chi 7 ngày tới, baseline và trạng thái thiếu lịch sử | Nhân / Khoa, Duy |
+| F3 | Tổng chi dự kiến cuối tháng, khả năng vượt ngân sách và trạng thái thiếu lịch sử | Nhân / Khoa, Duy |
 | F4 | Điểm bất thường, lý do và phản hồi đúng/sai | Nhân / Khoa, Duy |
 | F5 | Ba kịch bản tiết kiệm và thời gian đạt mục tiêu | Duy / dữ liệu Khoa |
 
@@ -198,7 +198,7 @@ không được dùng thay ngày bắt đầu lịch sử đầy đủ.
 | `GET /stats` | Thu/chi/chênh lệch, danh mục, tuần, so sánh kỳ; 200. |
 | `GET /budget` | Giả định F5 đã lưu, hoặc null và status `not_configured`; 200. |
 | `PUT /budget` | Lưu đủ năm giá trị F5 không âm; 200; không biến giả định thành giao dịch thu chi. |
-| `GET /forecast` | `as_of_date` tùy chọn (mặc định hôm nay Việt Nam); trả nguyên `ForecastResult`, 200. |
+| `GET /forecast/month` | Tổng chi dự kiến cuối tháng của người dùng phiên; không có tham số; 200. |
 | `GET /anomalies` | Query lặp `transaction_id` tùy chọn để chọn giao dịch; trả nguyên `AnomalyBatchResult`, 200. |
 | `POST /anomalies/{transaction_id}/feedback` | Boolean xác nhận + model_version + transaction_fingerprint; trả `FeedbackRecord`, 200. |
 | `GET /feedback/export` | CSV 5 trường của người dùng hiện tại; 200, kể cả chỉ header nếu chưa có. |
@@ -239,7 +239,7 @@ tiền chi tùy chọn sau giảm làm tròn lên tới 1 VND. Tiết kiệm = t
 tùy chọn sau giảm. Đã đủ mục tiêu → 0 tháng; thiếu mục tiêu và tiết kiệm<=0 →
 chưa thể đạt; còn lại `ceil((mục tiêu−đã có)/tiết kiệm)`, không lãi suất.
 Ví dụ D1: mục tiêu 12 triệu, đã có 2 triệu, thu 8 triệu, thiết yếu 4 triệu,
-tùy chọn 3 triệu → 10/8/7 tháng. Dự báo F3 7 ngày hiển thị riêng.
+tùy chọn 3 triệu → 10/8/7 tháng. Dự báo F3 cuối tháng hiển thị riêng.
 
 ## 5. CSV atomic và mapping D1
 
@@ -293,19 +293,17 @@ canonical sang DataFrame, không đổi tiền hoặc timezone. F4 dùng lịch 
 đặc trưng trước giao dịch; chỉ lọc target IDs sau bước đó như predictor hiện có.
 ID được yêu cầu mà không thuộc user → 404, không cho biết owner thực.
 
-Forecast giữ nguyên các trường/mã `ForecastResult`: `ok`, `fallback_baseline`,
-`insufficient_data`, tổng VND trong [as_of+1,as_of+7]. Dưới 28 ngày phải null,
-không vẽ 0. Không thêm trường `generated_at` vào contract ML; HTTP `Date` là thời
+Dự báo tháng trả `ok`, `short_history`, `no_spending` hoặc `model_unavailable`; chỉ `ok`
+mới có `expected`, các trạng thái khác để null, không vẽ 0. HTTP `Date` là thời
 gian phản hồi, `as_of_date` là mốc dữ liệu. Anomaly giữ nguyên `AnomalyBatchResult`,
 `ok/model_unavailable`, ngưỡng, lý do và disclaimer; điểm không là xác suất gian lận.
 
-**Cập nhật 0.8.0 — tài khoản cá nhân:** phần trên và đoạn kế tiếp vẫn áp dụng cho ba tài
-khoản demo. Tài khoản cá nhân có thêm đối tượng `personal` (giai đoạn, khoảng thấp/cao, độ tin
-cậy, lý do, đối chiếu, ngân sách) và `min_days_required=7`. Nếu chưa có khoảng xác nhận,
-lịch sử bắt đầu từ ngày trọn vẹn đầu tiên sau số dư đầu kỳ muộn nhất của ví đang dùng và
-mang nhãn `estimated`; vẫn không suy từ min/max giao dịch. `GET /forecast` cho hôm nay lưu
-một dòng `forecast_log`; `PUT /forecast/feedback` lưu ý kiến của chính chủ, 404 nếu không có
-dự báo đó. Xem [SMART_FORECAST](../docs/SMART_FORECAST.md).
+**Cập nhật 0.16.0 — chỉ dự báo theo tháng:** bỏ `GET /forecast`, `PUT /forecast/feedback` và trường `forecast` của
+`GET /learning`. Dự báo 7 ngày sai nhiều trên người thật nên không còn hiển thị, tính hay lưu. Bảng `forecast_log` và các dòng
+đã có được giữ nguyên, không ghi thêm. `GET /forecast/month` không đổi. Client cũ gọi hai đường dẫn đã bỏ nhận 404.
+
+**Lịch sử của tài khoản cá nhân (0.8.0):** lịch sử bắt đầu từ khoảng đã xác nhận; nếu chưa có, từ ngày trọn vẹn đầu tiên
+sau số dư đầu kỳ muộn nhất của ví đang dùng. Không suy từ min/max giao dịch.
 
 **Cập nhật 0.9.0 — khoản định kỳ:** `GET /recurring` trả các khoản chi hằng tháng hệ thống tìm thấy trong
 sổ của chính người dùng, kèm ngày trả kế tiếp; `PUT /recurring/{transaction_id}` lưu câu trả lời "đúng" hoặc
@@ -317,18 +315,13 @@ gốc của mô hình.
 nhận cho cùng nội dung (`source: memory`), rồi mô hình SVM. Ba lần gần nhất phải giống nhau thì hệ thống mới tự
 gán; khác nhau thì hỏi lại. Nội dung chỉ gần giống được đưa lên đầu gợi ý, không tự gán.
 
-**Cập nhật 0.10.0 — dự báo v3:** `personal.bills` liệt kê khoản định kỳ dự kiến đến hạn trong 7 ngày tới, với số
-tiền của lần trả trước; `effects` có thêm `factor: bills`, so với tuần trung bình của chính người dùng. Khoản
-người dùng trả lời "không phải" không được tính.
-
 **Cập nhật 0.11.0 — gợi ý:** `GET /advice/today` trả số còn được tiêu mỗi ngày = (ngân sách tháng − đã chi − khoản
 định kỳ chưa trả) / số ngày còn lại kể cả hôm nay, khoản đến hạn trong 7 ngày và số việc cần xem. Tháng mới ghi từ giữa
 chừng thì ngân sách tính theo tỷ lệ ngày. `GET /advice/savings` trả ba phương án chi linh hoạt (giữ nguyên, vừa sức, bằng tháng
 thấp nhất, không cắt quá một nửa) từ ba tháng gần nhất đã ghi đủ; dưới ba tháng trả `short_history`. Cả hai chỉ đọc, không tự đổi ngân sách.
 
 **Cập nhật 0.12.0 — hệ thống đã học gì:** `GET /learning` đếm theo tháng, chỉ từ dữ liệu của chính người dùng: số giao dịch
-được tự chọn danh mục và số lần bị sửa; cảnh báo được đánh giá là đáng xem; khoản định kỳ đã xác nhận hoặc loại; sai số dự
-báo so với chi tiêu thật. Dự báo phát hành trước (`live`) và chạy lại trên tuần cũ (`replay`) luôn tách riêng. Giao dịch người dùng
+được tự chọn danh mục và số lần bị sửa; cảnh báo được đánh giá là đáng xem; khoản định kỳ đã xác nhận hoặc loại. Giao dịch người dùng
 tự chọn danh mục cũng lưu gợi ý của hệ thống tại thời điểm đó để so sánh; danh mục đã chọn không đổi.
 
 **Cập nhật 0.14.0 — Hỏi Sổ Mây:** `POST /assistant/ask` nhận một câu (`text`, tối đa 200 ký tự) và trả `answer`, `draft` hoặc
@@ -352,10 +345,8 @@ là điểm nghiệp vụ 0–100, không phải xác suất. Gửi lại cùng 
 
 **Không tự xác nhận ngày không giao dịch là ngày chi 0.** Khoảng lịch sử đầy đủ
 start/end phải được xác nhận trong metadata seed demo (từ manifest/profile window
-của Nhân), không suy từ min/max giao dịch hay ngày tạo tài khoản. Chỉ forecast khi
-as_of nằm trong khoảng đã xác nhận. Nếu không có khoảng, hoặc mốc ở ngoài khoảng,
-HTTP adapter trả `insufficient_data`, days_available=0 và lý do rõ ràng. Trong
-khoảng, truyền tracking_start_date cho predictor và chỉ dùng dữ liệu tới as_of.
+của Nhân), không suy từ min/max giao dịch hay ngày tạo tài khoản. Dự báo tháng chỉ so
+với các tháng nằm trọn trong khoảng đó; chưa có tháng nào thì trả `short_history`.
 `/auth/me` công khai metadata này cho chính user. Thêm giao dịch/import thông thường
 không tự kéo dài khoảng đầy đủ; quy trình xác nhận bổ sung phải có bàn giao riêng.
 
@@ -364,7 +355,7 @@ không tự kéo dài khoảng đầy đủ; quy trình xác nhận bổ sung ph
 Nguồn cố định là [k1_demo_manifest.json](../data/demo/k1_demo_manifest.json) và
 [k1_demo_transactions.csv](../data/demo/k1_demo_transactions.csv): synthetic
 `k1_synthetic_three_users` phiên bản `1.0.0`, ba tài khoản `user_001/002/003`,
-khoảng đầy đủ **01/01–21/08/2026**. Ngày gốc **21/08/2026**, dự báo **22–28/08**,
+khoảng đầy đủ **01/01–21/08/2026**. Ngày "hôm nay" của demo là **21/08/2026**,
 trước tập test bắt đầu **29/08/2026** theo metadata model v1.0.0. Snapshot chứa
 mọi giao dịch của ba user trong khoảng, gồm chuyển nội bộ; ngày chi 0 được xác
 nhận từ profile window của generator, không suy từ ngày giao dịch cuối.
@@ -401,10 +392,8 @@ có giá trị. Login và `/auth/me` trả:
 }
 ```
 
-User không seed demo có `demo_context=null`. UI lấy ngày từ metadata này và gửi
-`GET /forecast?as_of_date=2026-08-21` khi chạy demo; không hardcode một ngày khác.
-Không truyền ngày thì API vẫn dùng hôm nay Việt Nam, ngoài khoảng đầy đủ sẽ trả
-`insufficient_data`. Nhân review nguồn/manifest tại #10, Duy nối adapter tại #21.
+User không seed demo có `demo_context=null`. Với tài khoản demo, máy chủ dùng `forecast_as_of_date`
+làm "hôm nay" cho dự báo tháng và thẻ gợi ý; tài khoản khác dùng hôm nay Việt Nam. Nhân review nguồn/manifest tại #10, Duy nối adapter tại #21.
 Flutter tích hợp suy luận qua `mobile/lib/src/app_repository.dart`; xem các luồng
 hiện hành trong [hướng dẫn Flutter](../mobile/README.md).
 
@@ -482,7 +471,7 @@ manifest để tái lập ngày demo. Không ghi nhận các ca DB/API này đã
 | CRUD/lọc/owner | #8 | T01–T07, T13–T14; PATCH không đổi ID/owner |
 | Stats/ngân sách | #9 | T16–T20, T31, T37–T39; số liệu tính tay |
 | CSV atomic | #15 | T08–T10, T29, T32–T36; rollback và race trùng |
-| Forecast/anomaly/feedback | #16 | T21–T26, T30, T40–T41; 27/28 ngày, thiếu model |
+| Forecast/anomaly/feedback | #16 | T21–T26, T30, T40–T41; chưa đủ/đủ một tháng, thiếu model |
 | Adapter HTTP/UI thật | #20, #12, #13, #21 | Thay mock có kiểm soát, lỗi mạng không giả thành dữ liệu thật |
 | Tích hợp/cài sạch/QA | #22, #23, #24, #26 | F1–F5, >=95% ca, 100% ca quan trọng, >=20 phép đo |
 

@@ -9,9 +9,8 @@ import 'design.dart';
 import 'finance.dart';
 import 'month_outlook.dart';
 import 'monthly_bills.dart';
-import 'personal_forecast.dart';
 
-class ForecastScreen extends StatefulWidget {
+class ForecastScreen extends StatelessWidget {
   const ForecastScreen({
     required this.repository,
     required this.entries,
@@ -23,225 +22,24 @@ class ForecastScreen extends StatefulWidget {
   final VoidCallback? onOpenWallets;
 
   @override
-  State<ForecastScreen> createState() => _ForecastScreenState();
-}
-
-class _ForecastScreenState extends State<ForecastScreen> {
-  ForecastMode _mode = ForecastMode.account;
-  late Future<ForecastSample?> _request = widget.repository.forecast(_mode);
-
-  void _reload(ForecastMode mode) => setState(() {
-    _mode = mode;
-    _request = widget.repository.forecast(mode);
-  });
-
-  @override
-  void didUpdateWidget(ForecastScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.entries, widget.entries)) {
-      _request = widget.repository.forecast(_mode);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<ForecastSample?>(
-    future: _request,
-    builder: (context, snapshot) {
-      // Keep the current result visible while a background refresh runs.
-      if (snapshot.connectionState != ConnectionState.done &&
-          !snapshot.hasData) {
-        return const Center(child: CircularProgressIndicator());
-      }
-      final forecast = snapshot.data;
-      if (forecast == null) {
-        return ScreenContent(
-          title: 'Dự báo chi tiêu',
-          description: 'Không tải được dự báo.',
-          children: [RetryPanel(retry: () => _reload(_mode))],
-        );
-      }
-      return _result(context, forecast);
-    },
+  Widget build(BuildContext context) => ScreenContent(
+    title: 'Dự báo chi tiêu',
+    description: 'Xem tổng chi dự kiến tới cuối tháng để cân đối kế hoạch.',
+    children: [
+      if (repository case final ApiRepository repository)
+        MonthOutlookPanel(
+          repository: repository,
+          entries: entries,
+          onOpenWallets: onOpenWallets,
+        )
+      else
+        const InformationPanel(
+          title: 'Dự báo cần máy chủ',
+          message: 'Bản xem thử này chỉ dùng dữ liệu mẫu trên máy.',
+          icon: Icons.calendar_month_outlined,
+        ),
+    ],
   );
-
-  Widget _result(BuildContext context, ForecastSample forecast) {
-    final daily = <DateTime, BigInt>{
-      for (var offset = 6; offset >= 0; offset--)
-        forecast.asOf.subtract(Duration(days: offset)): BigInt.zero,
-    };
-    for (final entry in widget.entries.where(
-      (entry) => entry.kind == EntryKind.expense,
-    )) {
-      final current = daily[entry.day];
-      if (current != null)
-        daily[entry.day] = current + BigInt.from(entry.amount);
-    }
-    final pastTotal = daily.values.fold(
-      BigInt.zero,
-      (sum, value) => sum + value,
-    );
-    final total = forecast.total;
-    final horizon = BigInt.from(forecast.horizon);
-    return ScreenContent(
-      title: 'Dự báo chi tiêu',
-      description:
-          'Xem tổng chi dự kiến cho 7 ngày và cuối tháng để cân đối kế hoạch.',
-      children: [
-        if (widget.repository case final ApiRepository repository)
-          MonthOutlookPanel(repository: repository, entries: widget.entries),
-        if (widget.repository.sample)
-          _ScenarioPicker<ForecastMode>(
-            label: 'Kịch bản dự báo mẫu',
-            current: _mode,
-            modes: ForecastMode.values,
-            title: (mode) => mode.label,
-            onChanged: _reload,
-          ),
-        if (forecast.personal case final detail?) ...[
-          PersonalForecastView(
-            forecast: forecast,
-            detail: detail,
-            repository: widget.repository as ApiRepository,
-            onOpenWallets: widget.onOpenWallets,
-            onChanged: () => _reload(_mode),
-          ),
-          if (total != null && pastTotal > BigInt.zero)
-            _ForecastHistory(daily: daily, total: pastTotal, prediction: total),
-        ] else if (forecast.insufficient || total == null)
-          InformationPanel(
-            title: 'Chưa đủ lịch sử để dự báo',
-            message:
-                'Hiện có ${forecast.availableDays} ngày. '
-                'Cần ít nhất ${forecast.minimumDays} ngày để có kết quả.',
-            icon: Icons.history,
-          )
-        else ...[
-          ResponsivePair(
-            firstFlex: 3,
-            secondFlex: 2,
-            first: Panel(
-              icon: Icons.timeline,
-              title: 'Tổng chi dự kiến trong ${forecast.horizon} ngày',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    money(total),
-                    style: numberStyle(
-                      context,
-                      size: 36,
-                      color: SomayColor.of(context).accent,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${dateLabel(forecast.start)} – ${dateLabel(forecast.end)}',
-                  ),
-                  const SizedBox(height: SomayGap.field),
-                  Text(
-                    'Khoảng ${money((total + horizon ~/ BigInt.two) ~/ horizon)} mỗi ngày',
-                    style: TextStyle(color: SomayColor.of(context).muted),
-                  ),
-                ],
-              ),
-            ),
-            second: DetailPanel(
-              title: 'Nguồn kết quả',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(forecast.baseline ? 'Dự báo cơ sở' : forecast.model),
-                  const SizedBox(height: 6),
-                  Text('Phiên bản ${forecast.version}'),
-                  Text('Mốc dữ liệu ${dateLabel(forecast.asOf)}'),
-                  Text('${forecast.availableDays} ngày lịch sử'),
-                ],
-              ),
-            ),
-          ),
-          if (pastTotal > BigInt.zero)
-            _ForecastHistory(daily: daily, total: pastTotal, prediction: total),
-          InformationPanel(
-            title: 'Cách đọc dự báo',
-            message: forecast.explanation,
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _ForecastHistory extends StatelessWidget {
-  const _ForecastHistory({
-    required this.daily,
-    required this.total,
-    required this.prediction,
-  });
-  final Map<DateTime, BigInt> daily;
-  final BigInt total;
-  final BigInt prediction;
-
-  @override
-  Widget build(BuildContext context) {
-    final max = daily.values.fold(
-      BigInt.zero,
-      (max, value) => value > max ? value : max,
-    );
-    final delta = (prediction - total).toDouble() * 100 / total.toDouble();
-    final percent = delta.abs().toStringAsFixed(1).replaceAll('.', ',');
-    return Panel(
-      title: 'Đối chiếu với 7 ngày lịch sử',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Tổng chi lịch sử ${money(total)} · '
-            '${delta == 0 ? 'bằng dự báo' : 'dự báo ${delta.isNegative ? 'giảm' : 'tăng'} $percent%'}',
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (final row in daily.entries)
-                Expanded(
-                  child: Tooltip(
-                    message: '${dateLabel(row.key)} · ${money(row.value)}',
-                    child: Semantics(
-                      label: '${dateLabel(row.key)} · ${money(row.value)}',
-                      excludeSemantics: true,
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 16,
-                            height: row.value == BigInt.zero
-                                ? 2.0
-                                : 5.0 +
-                                      55.0 *
-                                          row.value.toDouble() /
-                                          max.toDouble(),
-                            decoration: BoxDecoration(
-                              color: row.value == BigInt.zero
-                                  ? SomayColor.of(context).line
-                                  : SomayColor.of(context).accent,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            shortDate(row.key),
-                            style: const TextStyle(fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 enum AlertGroup {
@@ -415,7 +213,8 @@ class AlertsScreenState extends State<AlertsScreen> {
         if (batch.unavailable)
           const InformationPanel(
             title: 'Mô hình chưa sẵn sàng',
-            message: 'Hiện chưa thể đánh giá giao dịch. Bạn vẫn có thể sử dụng các luồng thu chi.',
+            message:
+                'Hiện chưa thể đánh giá giao dịch. Bạn vẫn có thể sử dụng các luồng thu chi.',
             icon: Icons.model_training_outlined,
             warning: true,
           )
@@ -498,8 +297,9 @@ class AlertsScreenState extends State<AlertsScreen> {
                               for (final item in alerts)
                                 ListTile(
                                   selected: item.id == selected.id,
-                                  selectedTileColor: SomayColor.of(context)
-                                      .wash,
+                                  selectedTileColor: SomayColor.of(
+                                    context,
+                                  ).wash,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(
                                       SomayRadius.control,
@@ -508,8 +308,9 @@ class AlertsScreenState extends State<AlertsScreen> {
                                   leading: IconTile(
                                     Icons.flag_outlined,
                                     foreground: SomayColor.of(context).amber,
-                                    background: SomayColor.of(context)
-                                        .amberWash,
+                                    background: SomayColor.of(
+                                      context,
+                                    ).amberWash,
                                   ),
                                   title: Text(_wording(item) ?? item.category),
                                   subtitle: Text(
