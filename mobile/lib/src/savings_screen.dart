@@ -284,7 +284,8 @@ class _SavingsScreenState extends State<SavingsScreen> {
                   )
                 : const InformationPanel(
                     title: 'Chưa thể tính kịch bản',
-                    message: 'Điền đủ năm khoản tiền rồi bấm “Lưu và so sánh kịch bản”.',
+                    message:
+                        'Điền đủ năm khoản tiền rồi bấm “Lưu và so sánh kịch bản”.',
                     warning: true,
                   ),
           ),
@@ -376,34 +377,66 @@ class _SavingsScreenState extends State<SavingsScreen> {
           ),
         ),
       ),
-      for (final option in advice.options)
-        _OptionCard(
-          option: option,
-          income: advice.income,
-          goal: goal ?? 0,
-          saved: saved ?? 0,
-          recommended: option.key == advice.recommended,
-          applied:
-              _saved != null &&
-              goal != null &&
-              saved != null &&
-              listEquals(_saved, [
-                goal,
-                saved,
-                advice.income,
-                option.essential,
-                option.optional,
-              ]),
-          apply: _busy || goal == null || saved == null
-              ? null
-              : () => _save([
-                  goal,
-                  saved,
-                  advice.income,
-                  option.essential,
-                  option.optional,
-                ]),
-        ),
+      LayoutBuilder(
+        builder: (context, bounds) {
+          final wide =
+              bounds.maxWidth >= 960 &&
+              MediaQuery.textScalerOf(context).scale(14) <= 16;
+          final cards = [
+            for (final option in advice.options)
+              _OptionCard(
+                wide: wide,
+                option: option,
+                income: advice.income,
+                goal: goal ?? 0,
+                saved: saved ?? 0,
+                recommended: option.key == advice.recommended,
+                applied:
+                    _saved != null &&
+                    goal != null &&
+                    saved != null &&
+                    listEquals(_saved, [
+                      goal,
+                      saved,
+                      advice.income,
+                      option.essential,
+                      option.optional,
+                    ]),
+                apply: _busy || goal == null || saved == null
+                    ? null
+                    : () => _save([
+                        goal,
+                        saved,
+                        advice.income,
+                        option.essential,
+                        option.optional,
+                      ]),
+              ),
+          ];
+          if (wide) {
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, card) in cards.indexed) ...[
+                    if (i > 0) const SizedBox(width: SomayGap.block),
+                    Expanded(child: card),
+                  ],
+                ],
+              ),
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, card) in cards.indexed) ...[
+                if (i > 0) const SizedBox(height: SomayGap.block),
+                card,
+              ],
+            ],
+          );
+        },
+      ),
       const DetailPanel(
         title: 'Cách tính',
         child: Column(
@@ -434,6 +467,7 @@ class _OptionCard extends StatelessWidget {
     required this.option,
     required this.income,
     required this.goal,
+    required this.wide,
     required this.saved,
     required this.recommended,
     required this.applied,
@@ -444,6 +478,7 @@ class _OptionCard extends StatelessWidget {
   final int income;
   final int goal;
   final int saved;
+  final bool wide;
   final bool recommended;
   final bool applied;
   final VoidCallback? apply;
@@ -455,65 +490,65 @@ class _OptionCard extends StatelessWidget {
     final monthly = BigInt.from(income) - cost;
     final months = monthsToGoal(goal: goal, saved: saved, monthly: monthly);
     return Panel(
+      blur: recommended,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
             spacing: SomayGap.control,
-            runSpacing: SomayGap.line,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Wrap(
-                spacing: SomayGap.control,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    option.label,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  if (recommended)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: palette.wash,
-                        borderRadius: BorderRadius.circular(SomayRadius.card),
-                      ),
-                      child: Text(
-                        'Đề xuất',
-                        style: TextStyle(
-                          color: palette.onWash,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                ],
+              Text(
+                option.label,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-              if (goal > 0)
-                Text(
-                  months == null
-                      ? 'Chưa thể đạt'
-                      : '${digitsVnd(months)} tháng',
-                  style: numberStyle(
-                    context,
-                    size: months == null ? 17 : 25,
-                    color: palette.accent,
+              if (recommended)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: palette.wash,
+                    borderRadius: BorderRadius.circular(SomayRadius.card),
+                  ),
+                  child: Text(
+                    'Đề xuất',
+                    style: TextStyle(
+                      color: palette.onWash,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: SomayGap.line),
+          if (goal > 0) ...[
+            const SizedBox(height: SomayGap.control),
+            Text(
+              months == null ? 'Chưa thể đạt' : '${digitsVnd(months)} tháng',
+              style: numberStyle(
+                context,
+                size: months == null ? 17 : 25,
+                color: palette.accent,
+              ),
+            ),
+          ],
+          const SizedBox(height: SomayGap.control),
+          Text('Chi ${money(cost)}/tháng'),
           Text(
             monthly < BigInt.zero
-                ? 'Chi ${money(cost)}/tháng · Vượt thu nhập ${money(-monthly)}/tháng'
-                : 'Chi ${money(cost)}/tháng · Để dành ${money(monthly)}/tháng',
+                ? 'Vượt thu nhập ${money(-monthly)}/tháng'
+                : 'Để dành ${money(monthly)}/tháng',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: monthly < BigInt.zero ? palette.rose : palette.positive,
+            ),
           ),
+          if (recommended || option.changes.isNotEmpty)
+            const SizedBox(height: SomayGap.control),
           if (recommended)
             Text(
               option.key == 'balanced'
@@ -528,6 +563,7 @@ class _OptionCard extends StatelessWidget {
                 style: TextStyle(color: palette.muted),
               ),
             ),
+          if (wide) const Spacer(),
           const SizedBox(height: SomayGap.field),
           Align(
             alignment: Alignment.centerLeft,
@@ -636,7 +672,10 @@ class _ScenarioResult extends StatelessWidget {
           const SizedBox(height: SomayGap.control),
           LinearProgressIndicator(
             value: months.toDouble() / max.toDouble(),
-            minHeight: 5,
+            minHeight: 8,
+            color: saved != null && saved > BigInt.zero
+                ? SomayColor.of(context).positive
+                : SomayColor.of(context).accent,
             borderRadius: BorderRadius.circular(4),
             backgroundColor: SomayColor.of(context).wash,
             semanticsLabel: '${scenario.label} · ${digitsVnd(months)} tháng',

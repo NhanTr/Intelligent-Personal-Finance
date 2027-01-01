@@ -1,7 +1,10 @@
 import 'dart:ui';
 
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+
+import 'motion.dart';
+
+export 'motion.dart';
 
 enum SomayColor {
   light(
@@ -94,7 +97,7 @@ enum SomayColor {
 }
 
 abstract final class SomayRadius {
-  static const control = 12.0;
+  static const control = 14.0;
   static const card = 20.0;
   static const dialog = 24.0;
 }
@@ -165,6 +168,16 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
     colorScheme: colors,
     scaffoldBackgroundColor: Colors.transparent,
     dividerColor: palette.line,
+    focusColor: palette.accent.withValues(alpha: .18),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: palette.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(SomayRadius.dialog),
+        ),
+      ),
+    ),
     appBarTheme: AppBarThemeData(
       backgroundColor: palette.surface,
       foregroundColor: palette.ink,
@@ -218,7 +231,7 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
       selectedColor: palette.wash,
       checkmarkColor: palette.onWash,
       side: BorderSide(color: palette.line),
-      shape: shape,
+      shape: const StadiumBorder(),
       labelStyle: buttonText.copyWith(
         color: palette.ink,
         fontWeight: FontWeight.w600,
@@ -279,9 +292,9 @@ ThemeData somayTheme({Brightness brightness = Brightness.light}) {
     navigationBarTheme: NavigationBarThemeData(
       height: 68,
       elevation: 0,
-      backgroundColor: palette.surface,
+      backgroundColor: Colors.transparent,
       indicatorColor: palette.wash,
-      indicatorShape: shape,
+      indicatorShape: const StadiumBorder(),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           size: 22,
@@ -384,11 +397,19 @@ class Brand extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconTile(
-          Icons.account_balance_wallet_outlined,
-          size: 36,
-          foreground: onAccent ? palette.accentPanel : palette.onAccent,
-          background: onAccent ? Colors.white : palette.accent,
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF238EDC), Color(0xFF2346C3)],
+            ),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: Colors.white54),
+          ),
+          child: const Icon(Icons.cloud_rounded, size: 25, color: Colors.white),
         ),
         const SizedBox(width: 10),
         Flexible(
@@ -414,30 +435,87 @@ class AccentPanel extends StatelessWidget {
   final double padding;
 
   @override
-  Widget build(BuildContext context) => Container(
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      color: SomayColor.of(context).accentPanel,
-      border: Border.all(color: SomayColor.of(context).line),
-      borderRadius: BorderRadius.circular(SomayRadius.dialog),
-    ),
-    child: Stack(
-      children: [
-        const Positioned(
-          right: -30,
-          bottom: -66,
-          child: ExcludeSemantics(
-            child: Icon(
-              Icons.cloud_outlined,
-              size: 214,
-              color: Color(0x28FFFFFF),
-            ),
-          ),
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: reducedGlass,
+    child: Padding(padding: EdgeInsets.all(padding), child: child),
+    builder: (context, reduced, content) {
+      final plain = reduced || MediaQuery.highContrastOf(context);
+      return Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: const Color(0xFF122E5D),
+          gradient: plain
+              ? null
+              : const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF101F48),
+                    Color(0xFF173E87),
+                    Color(0xFF0D5069),
+                  ],
+                ),
+          borderRadius: BorderRadius.circular(SomayRadius.dialog),
+          boxShadow: plain
+              ? null
+              : const [
+                  BoxShadow(
+                    color: Color(0x20234282),
+                    offset: Offset(0, 8),
+                    blurRadius: 22,
+                  ),
+                ],
         ),
-        Padding(padding: EdgeInsets.all(padding), child: child),
-      ],
-    ),
+        child: CustomPaint(
+          painter: plain ? null : const _GlassWaves(),
+          child: Material(type: MaterialType.transparency, child: content),
+        ),
+      );
+    },
   );
+}
+
+/// Thin translucent waves drawn once behind the balance or welcome panel.
+class _GlassWaves extends CustomPainter {
+  const _GlassWaves();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    for (var index = 0; index < 3; index++) {
+      final y = index * .15;
+      final wave = Path()
+        ..moveTo(0, h * (.72 + y))
+        ..cubicTo(
+          w * .42,
+          h * (1.52 - y),
+          w * .78,
+          h * (-.56 + y),
+          w,
+          h * (.2 + y),
+        )
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close();
+      canvas.drawPath(
+        wave,
+        Paint()
+          ..shader = const LinearGradient(
+            colors: [Color(0x03297FFF), Color(0x1849A1FF), Color(0x126AFDE3)],
+          ).createShader(Offset.zero & size),
+      );
+      canvas.drawPath(
+        wave,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0x24E0FAFF),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlassWaves oldDelegate) => false;
 }
 
 class ScreenContent extends StatelessWidget {
@@ -458,7 +536,7 @@ class ScreenContent extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
       final wide = bounds.maxWidth >= 720;
-      final padding = wide ? 32.0 : 16.0;
+      final padding = wide ? SomayGap.section : SomayGap.block;
       final heading = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -482,7 +560,7 @@ class ScreenContent extends StatelessWidget {
           ],
         ],
       );
-      return SingleChildScrollView(
+      return SmoothScrollView(
         padding: EdgeInsets.fromLTRB(padding, wide ? 28 : 18, padding, 32),
         child: Center(
           child: ConstrainedBox(
@@ -657,7 +735,8 @@ class ResponsivePair extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
-      if (bounds.maxWidth < 620) {
+      if (bounds.maxWidth < 620 ||
+          MediaQuery.textScalerOf(context).scale(14) > 20) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -819,60 +898,79 @@ class RetryPanel extends StatelessWidget {
   );
 }
 
-final reducedGlass = ValueNotifier<bool>(false);
-Future<void> setReducedGlass(bool value) async {
-  reducedGlass.value = value;
-  try {
-    await SharedPreferencesAsync().setBool('somay.reducedGlass', value);
-  } catch (_) {}
-}
-
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     required this.child,
     this.padding = const EdgeInsets.all(20),
     this.blur = false,
+    this.radius = SomayRadius.card,
     super.key,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
   final bool blur;
+  final double radius;
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: reducedGlass,
-    builder: (context, reduced, _) {
-      final dark = Theme.of(context).brightness == Brightness.dark;
+    child: Material(type: MaterialType.transparency, child: child),
+    builder: (context, reduced, content) {
+      final palette = SomayColor.of(context);
+      final dark = palette == SomayColor.dark;
+      final plain = reduced || MediaQuery.highContrastOf(context);
+      final glass = blur && !plain;
+      final corners = BorderRadius.circular(radius);
+      final tint = palette.surface;
       final surface = Container(
         padding: padding,
         decoration: BoxDecoration(
-          color: SomayColor.of(context).surface.withValues(
-            alpha: reduced
-                ? 1
-                : dark
-                ? .94
-                : .82,
-          ),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: corners,
+          color: plain ? tint : null,
+          gradient: plain
+              ? null
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    tint.withValues(alpha: glass ? .88 : .98),
+                    tint.withValues(alpha: glass ? (dark ? .80 : .65) : .91),
+                  ],
+                ),
           border: Border.all(
-            color: dark ? const Color(0xFF40516C) : Colors.white,
+            color: plain
+                ? palette.line
+                : dark
+                ? const Color(0xFF394A66)
+                : const Color(0xEDFFFFFF),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF23569A).withValues(alpha: .05),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
-        child: Material(type: MaterialType.transparency, child: child),
+        child: content,
       );
-      if (!blur || reduced) return surface;
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: surface,
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: corners,
+          boxShadow: plain
+              ? null
+              : [
+                  BoxShadow(
+                    color: const Color(
+                      0xFF153969,
+                    ).withValues(alpha: glass ? .10 : .055),
+                    blurRadius: glass ? 28 : 18,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
         ),
+        child: glass
+            ? ClipRRect(
+                borderRadius: corners,
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  child: surface,
+                ),
+              )
+            : surface,
       );
     },
   );
@@ -883,18 +981,37 @@ class GlassBackground extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: dark
-              ? const [Color(0xFF101B30), Color(0xFF142A3B), Color(0xFF101827)]
-              : const [Color(0xFFE4EEFF), Color(0xFFF5F8FF), Color(0xFFE1F4F2)],
-        ),
-      ),
+    final palette = SomayColor.of(context);
+    final dark = palette == SomayColor.dark;
+    return ValueListenableBuilder<bool>(
+      valueListenable: reducedGlass,
       child: child,
+      builder: (context, reduced, content) {
+        final plain = reduced || MediaQuery.highContrastOf(context);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.canvas,
+            gradient: plain
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: dark
+                        ? const [
+                            Color(0xFF182F55),
+                            Color(0xFF0B1220),
+                            Color(0xFF0F3039),
+                          ]
+                        : const [
+                            Color(0xFFD0E4FF),
+                            Color(0xFFF2F6FF),
+                            Color(0xFFD2F4EE),
+                          ],
+                  ),
+          ),
+          child: content,
+        );
+      },
     );
   }
 }

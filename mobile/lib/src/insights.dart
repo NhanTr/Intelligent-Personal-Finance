@@ -151,8 +151,7 @@ class AlertsScreenState extends State<AlertsScreen> {
         alerts.where((item) => item.id == _selection).firstOrNull ??
         alerts.firstOrNull;
     final repository = widget.repository;
-    final monthly =
-        _group == AlertGroup.monthly && repository is ApiRepository;
+    final monthly = _group == AlertGroup.monthly && repository is ApiRepository;
     return ScreenContent(
       title: 'Cảnh báo bất thường',
       description:
@@ -186,29 +185,39 @@ class AlertsScreenState extends State<AlertsScreen> {
             warning: true,
           )
         else ...[
-          Wrap(
-            spacing: SomayGap.control,
-            runSpacing: SomayGap.control,
-            children: [
-              for (final group in AlertGroup.values)
-                ChoiceChip(
-                  label: Text('${group.label} (${counts[group]})'),
-                  selected: _group == group,
-                  onSelected: (_) => setState(() {
-                    _group = group;
-                    _selection = null;
-                  }),
+          GlassSurface(
+            blur: true,
+            padding: const EdgeInsets.all(SomayGap.field),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: SomayGap.control,
+                  runSpacing: SomayGap.control,
+                  children: [
+                    for (final group in AlertGroup.values)
+                      ChoiceChip(
+                        label: Text('${group.label} (${counts[group]})'),
+                        selected: _group == group,
+                        onSelected: (_) => setState(() {
+                          _group = group;
+                          _selection = null;
+                        }),
+                      ),
+                  ],
                 ),
-            ],
+                const SizedBox(height: SomayGap.control),
+                Text(switch (_group) {
+                  AlertGroup.review =>
+                    '${counts[_group]} giao dịch khác thói quen của bạn, trong ${batch.evaluated} giao dịch đã kiểm tra.',
+                  AlertGroup.monthly =>
+                    '${counts[_group]} lần trả định kỳ có số tiền lớn nhưng đều đặn hằng tháng, nên không cần xem từng lần.',
+                  AlertGroup.done =>
+                    'Giao dịch bạn đã đánh giá, và giao dịch giống khoản bạn từng đánh dấu bình thường.',
+                }, style: TextStyle(color: SomayColor.of(context).muted)),
+              ],
+            ),
           ),
-          Text(switch (_group) {
-            AlertGroup.review =>
-              '${counts[_group]} giao dịch khác thói quen của bạn, trong ${batch.evaluated} giao dịch đã kiểm tra.',
-            AlertGroup.monthly =>
-              '${counts[_group]} lần trả định kỳ có số tiền lớn nhưng đều đặn hằng tháng, nên không cần xem từng lần.',
-            AlertGroup.done =>
-              'Giao dịch bạn đã đánh giá, và giao dịch giống khoản bạn từng đánh dấu bình thường.',
-          }),
           if (monthly)
             MonthlyBillsPanel(
               repository: repository,
@@ -258,7 +267,7 @@ class AlertsScreenState extends State<AlertsScreen> {
                       type: MaterialType.transparency,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxHeight: 560),
-                        child: SingleChildScrollView(
+                        child: SmoothScrollView(
                           child: Column(
                             children: [
                               for (final item in alerts)
@@ -300,7 +309,11 @@ class AlertsScreenState extends State<AlertsScreen> {
                 children: [
                   Text(
                     money(selected.amount),
-                    style: numberStyle(context, size: 30),
+                    style: numberStyle(
+                      context,
+                      size: 30,
+                      color: SomayColor.of(context).rose,
+                    ),
                   ),
                   if (_wording(selected) case final wording?) Text(wording),
                   Text(

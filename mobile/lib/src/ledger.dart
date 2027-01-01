@@ -308,156 +308,157 @@ class LedgerScreenState extends State<LedgerScreen> {
         return false;
       },
       child: ScreenContent(
-      title: 'Thu chi',
-      description: 'Tiền mặt nhập tay · Ngân hàng tự cập nhật qua SePay.',
-      actions: ActionRow(
-        primary: FilledButton.icon(
-          onPressed: _writing ? null : addEntry,
-          icon: const Icon(Icons.add),
-          label: const Text('Thêm giao dịch'),
+        title: 'Thu chi',
+        description: 'Tiền mặt nhập tay · Ngân hàng tự cập nhật qua SePay.',
+        actions: ActionRow(
+          primary: FilledButton.icon(
+            onPressed: _writing ? null : addEntry,
+            icon: const Icon(Icons.add),
+            label: const Text('Thêm giao dịch'),
+          ),
         ),
-      ),
-      children: [
-        if (widget.entries.isNotEmpty)
-          Panel(
-            child: LayoutBuilder(
-              builder: (context, bounds) {
-                final filterWidth = bounds.maxWidth < 420
-                    ? (bounds.maxWidth - 12) / 2
-                    : 184.0;
-                return Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: filterWidth,
-                      child: DropdownButtonFormField<EntryKind?>(
-                        key: ValueKey(_kind),
-                        initialValue: _kind,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Loại giao dịch',
-                        ),
-                        items: [
-                          const DropdownMenuItem(
-                            value: null,
-                            child: Text('Tất cả'),
-                          ),
-                          for (final kind in EntryKind.values)
-                            DropdownMenuItem(
-                              value: kind,
-                              child: Text(kind.label),
-                            ),
-                        ],
-                        onChanged: (value) => setState(() {
-                          _kind = value;
-                          _visible = _pageSize;
-                        }),
-                        hint: const Text('Tất cả'),
-                      ),
-                    ),
-                    SizedBox(
-                      width: filterWidth,
-                      child: DropdownButtonFormField<String?>(
-                        key: ValueKey((category, categories.join('|'))),
-                        initialValue: category,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Danh mục',
-                        ),
-                        items: [
-                          const DropdownMenuItem(
-                            value: null,
-                            child: Text('Tất cả'),
-                          ),
-                          for (final option in categories)
-                            DropdownMenuItem(
-                              value: option,
-                              child: Text(
-                                option,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged: (value) => setState(() {
-                          _category = value;
-                          _visible = _pageSize;
-                        }),
-                        hint: const Text('Tất cả'),
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: _choosePeriod,
-                      icon: const Icon(Icons.date_range_outlined),
-                      label: Text(_period?.label ?? 'Khoảng ngày'),
-                    ),
-                    if (_period != null || _kind != null || category != null)
-                      TextButton(
-                        onPressed: () => setState(_clearFilters),
-                        child: const Text('Bỏ lọc'),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
-        if (filtered.isEmpty)
-          InformationPanel(
-            title: widget.entries.isEmpty
-                ? 'Chưa có giao dịch'
-                : 'Không có giao dịch phù hợp',
-            message: widget.entries.isEmpty
-                ? 'Nhập giao dịch tiền mặt hoặc kết nối SePay để bắt đầu.'
-                : 'Bạn có thể đổi khoảng ngày, loại hoặc danh mục để xem giao dịch khác.',
-            icon: Icons.receipt_long_outlined,
-          )
-        else
-          Panel(
-            title: 'Giao dịch',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final entry in filtered.take(_visible))
-                  _EntryRow(
-                    entry: entry,
-                    walletName: _walletNames[entry.walletId],
-                    edit: () => _edit(existing: entry),
-                    remove: () => _remove(entry),
-                    unlink: () => _unlink(entry),
-                  ),
-                if (filtered.length > _visible)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: () => setState(() => _visible += _pageSize),
-                      child: Text(
-                        'Xem thêm · Đang hiển thị $_visible/${filtered.length}',
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                DefaultTextStyle.merge(
-                  style: TextStyle(
-                    color: SomayColor.of(context).muted,
-                    fontSize: 12,
-                  ),
-                  child: Wrap(
-                    spacing: 14,
-                    runSpacing: 6,
+        children: [
+          if (widget.entries.isNotEmpty)
+            Panel(
+              blur: true,
+              child: LayoutBuilder(
+                builder: (context, bounds) {
+                  final filterWidth = bounds.maxWidth < 420
+                      ? (bounds.maxWidth - 12) / 2
+                      : 184.0;
+                  return Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text('${filtered.length} giao dịch'),
-                      Text('Thu ${money(summary.income)}'),
-                      Text('Chi ${money(summary.expenses)}'),
-                      Text('Chênh ${money(summary.balance)}'),
+                      SizedBox(
+                        width: filterWidth,
+                        child: DropdownButtonFormField<EntryKind?>(
+                          key: ValueKey(_kind),
+                          initialValue: _kind,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Loại giao dịch',
+                          ),
+                          items: [
+                            const DropdownMenuItem(
+                              value: null,
+                              child: Text('Tất cả'),
+                            ),
+                            for (final kind in EntryKind.values)
+                              DropdownMenuItem(
+                                value: kind,
+                                child: Text(kind.label),
+                              ),
+                          ],
+                          onChanged: (value) => setState(() {
+                            _kind = value;
+                            _visible = _pageSize;
+                          }),
+                          hint: const Text('Tất cả'),
+                        ),
+                      ),
+                      SizedBox(
+                        width: filterWidth,
+                        child: DropdownButtonFormField<String?>(
+                          key: ValueKey((category, categories.join('|'))),
+                          initialValue: category,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Danh mục',
+                          ),
+                          items: [
+                            const DropdownMenuItem(
+                              value: null,
+                              child: Text('Tất cả'),
+                            ),
+                            for (final option in categories)
+                              DropdownMenuItem(
+                                value: option,
+                                child: Text(
+                                  option,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                          onChanged: (value) => setState(() {
+                            _category = value;
+                            _visible = _pageSize;
+                          }),
+                          hint: const Text('Tất cả'),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _choosePeriod,
+                        icon: const Icon(Icons.date_range_outlined),
+                        label: Text(_period?.label ?? 'Khoảng ngày'),
+                      ),
+                      if (_period != null || _kind != null || category != null)
+                        TextButton(
+                          onPressed: () => setState(_clearFilters),
+                          child: const Text('Bỏ lọc'),
+                        ),
                     ],
-                  ),
-                ),
-              ],
+                  );
+                },
+              ),
             ),
-          ),
-      ],
+          if (filtered.isEmpty)
+            InformationPanel(
+              title: widget.entries.isEmpty
+                  ? 'Chưa có giao dịch'
+                  : 'Không có giao dịch phù hợp',
+              message: widget.entries.isEmpty
+                  ? 'Nhập giao dịch tiền mặt hoặc kết nối SePay để bắt đầu.'
+                  : 'Bạn có thể đổi khoảng ngày, loại hoặc danh mục để xem giao dịch khác.',
+              icon: Icons.receipt_long_outlined,
+            )
+          else
+            Panel(
+              title: 'Giao dịch',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final entry in filtered.take(_visible))
+                    _EntryRow(
+                      entry: entry,
+                      walletName: _walletNames[entry.walletId],
+                      edit: () => _edit(existing: entry),
+                      remove: () => _remove(entry),
+                      unlink: () => _unlink(entry),
+                    ),
+                  if (filtered.length > _visible)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () => setState(() => _visible += _pageSize),
+                        child: Text(
+                          'Xem thêm · Đang hiển thị $_visible/${filtered.length}',
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  DefaultTextStyle.merge(
+                    style: TextStyle(
+                      color: SomayColor.of(context).muted,
+                      fontSize: 12,
+                    ),
+                    child: Wrap(
+                      spacing: 14,
+                      runSpacing: 6,
+                      children: [
+                        Text('${filtered.length} giao dịch'),
+                        Text('Thu ${money(summary.income)}'),
+                        Text('Chi ${money(summary.expenses)}'),
+                        Text('Chênh ${money(summary.balance)}'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -728,15 +729,6 @@ class _EntryEditorState extends State<_EntryEditor> {
                       : null;
                 },
               ),
-              const SizedBox(height: 12),
-              if (_live)
-                MomentField(timestamp: _timestamp, readOnly: _bank)
-              else
-                OutlinedButton.icon(
-                  onPressed: _bank ? null : _selectDay,
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  label: Text('Ngày ${dateLabel(_day)}'),
-                ),
               const SizedBox(height: SomayGap.field),
               DropdownButtonFormField<EntryKind>(
                 key: ValueKey(_kind),
@@ -816,6 +808,16 @@ class _EntryEditorState extends State<_EntryEditor> {
                       : (value) => setState(() => _incoming = value),
                 ),
               const SizedBox(height: 12),
+              if (_live)
+                MomentField(timestamp: _timestamp, readOnly: _bank)
+              else
+                OutlinedButton.icon(
+                  onPressed: _bank ? null : _selectDay,
+                  icon: const Icon(Icons.calendar_today_outlined),
+                  label: Text('Ngày ${dateLabel(_day)}'),
+                ),
+              const SizedBox(height: SomayGap.field),
+              const SizedBox(height: SomayGap.field),
               TextFormField(
                 controller: _note,
                 decoration: const InputDecoration(labelText: 'Ghi chú'),

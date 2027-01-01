@@ -118,7 +118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           })
           .catchError((Object _) {
             if (!mounted || gen != _loadGen) return;
-            if (_balancesData == null) setState(() => _balancesError = true);
+            setState(() => _balancesError = true);
           });
       if (_todayData == null) _todayError = false;
       loadTodayAdvice(repository)
@@ -131,12 +131,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           })
           .catchError((Object _) {
             if (!mounted || gen != _loadGen) return;
-            if (_todayData == null) setState(() => _todayError = true);
+            setState(() => _todayError = true);
           });
       repository
           .budget()
           .then((amounts) {
-            if (!mounted || gen != _loadGen || amounts == null || amounts.length < 5) {
+            if (!mounted ||
+                gen != _loadGen ||
+                amounts == null ||
+                amounts.length < 5) {
               return;
             }
             final monthly = BigInt.from(amounts[3] + amounts[4]);
@@ -209,26 +212,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return ScreenContent(
       title: 'Tổng quan tài chính',
-      actions: ActionRow(
-        primary: FilledButton.icon(
-          onPressed: widget.addEntry,
-          icon: const Icon(Icons.add, size: 20),
-          label: const Text('Thêm giao dịch'),
-        ),
-        secondary: [
-          if (_selected != null)
-            TextButton(
-              onPressed: () => _changePeriod(null),
-              child: const Text('Về kỳ mặc định'),
-            ),
-          OutlinedButton.icon(
-            onPressed: () => _choosePeriod(period),
-            icon: const Icon(Icons.date_range_outlined, size: 18),
-            label: Text(period.label),
+      actions: widget.repository is ApiRepository
+          ? null
+          : ActionRow(primary: _addButton()),
+      children: [
+        if (widget.repository is ApiRepository) ...[
+          _TodayPanel(
+            balance: _balancesData,
+            balanceError: _balancesError,
+            advice: _todayData,
+            adviceError: _todayError,
+            expanded: _balanceExpanded,
+            toggle: () => setState(() => _balanceExpanded = !_balanceExpanded),
+            openSavings: widget.openSavings ?? () {},
+            addButton: _addButton(onDark: true),
+            retry: () => setState(() => _loadStats(resetPeriod: false)),
           ),
         ],
-      ),
-      children: [
+        if (!widget.repository.sample && _statsData == null)
+          _periodActions(period),
         if (widget.repository.sample)
           _buildOverviewBody(
             period: period,
@@ -256,6 +258,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ],
     );
   }
+
+  Widget _addButton({bool onDark = false}) => FilledButton.icon(
+    onPressed: widget.addEntry,
+    style: onDark
+        ? FilledButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: const Color(0xFF133D82),
+          )
+        : null,
+    icon: const Icon(Icons.add_rounded, size: 22),
+    label: const Text('Thêm giao dịch'),
+  );
+
+  Widget _periodActions(Period period) => Wrap(
+    spacing: SomayGap.control,
+    runSpacing: SomayGap.control,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      OutlinedButton.icon(
+        onPressed: () => _choosePeriod(period),
+        icon: const Icon(Icons.date_range_outlined, size: 18),
+        label: Text(period.label),
+      ),
+      if (_selected != null)
+        TextButton(
+          onPressed: () => _changePeriod(null),
+          child: const Text('Về kỳ mặc định'),
+        ),
+    ],
+  );
 
   Widget _buildOverviewBody({
     required Period period,
@@ -322,6 +354,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final summaryCard = _OverviewSummaryCard(
       totals: totals,
       hasEntries: current.isNotEmpty,
+      periodActions: _periodActions(period),
     );
 
     final recentList =
@@ -368,38 +401,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           );
 
-    final isApi = widget.repository is ApiRepository;
-    final attentionCard = !isApi
+    final drivers = displayEntries.isEmpty
         ? null
-        : _todayData != null
+        : SpendingDriversCard(
+            repository: widget.repository,
+            entries: displayEntries,
+            through: _selected == null ? null : period.end,
+          );
+    final advice = _todayData;
+    final attentionCard =
+        advice != null &&
+            (advice.bills.isNotEmpty ||
+                advice.alerts + advice.uncategorized + advice.billQuestions > 0)
         ? _AttentionCard(
-            advice: _todayData!,
+            advice: advice,
             billsExpanded: _billsExpanded,
             onToggleBills: () =>
                 setState(() => _billsExpanded = !_billsExpanded),
-            openLedger: widget.openLedger,
             openNeedsReview: widget.openNeedsReview ?? widget.openLedger,
             openAlerts: widget.openAlerts ?? () {},
             openRecurringAlerts:
                 widget.openRecurringAlerts ?? widget.openAlerts ?? () {},
-            openSavings: widget.openSavings ?? () {},
           )
-        : _todayError
-        ? RetryPanel(retry: () => setState(() => _loadStats(resetPeriod: false)))
-        : const LinearProgressIndicator();
-
-    final balanceBar = !isApi
-        ? null
-        : _balancesData != null
-        ? _CurrentBalanceBar(
-            data: _balancesData!,
-            expanded: _balanceExpanded,
-            onToggle: () =>
-                setState(() => _balanceExpanded = !_balanceExpanded),
-          )
-        : _balancesError
-        ? RetryPanel(retry: () => setState(() => _loadStats(resetPeriod: false)))
-        : const LinearProgressIndicator();
+        : null;
 
     final blocks = <Widget>[
       if (_statsRefreshFailed)
@@ -422,31 +446,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               OutlinedButton(
-                onPressed: () =>
-                    setState(() => _loadStats(resetPeriod: false)),
+                onPressed: () => setState(() => _loadStats(resetPeriod: false)),
                 child: const Text('Thử lại'),
               ),
             ],
           ),
         ),
+      summaryCard,
+      if (attentionCard != null && drivers != null)
+        ResponsivePair(first: attentionCard, second: drivers)
+      else ...[
+        ?attentionCard,
+        ?drivers,
+      ],
       ResponsivePair(
         firstFlex: 11,
         secondFlex: 10,
         first: spendingCard,
         second: categoryCard,
       ),
-      if (displayEntries.isNotEmpty)
-        SpendingDriversCard(
-          repository: widget.repository,
-          entries: displayEntries,
-          through: _selected == null ? null : period.end,
-        ),
-      if (recentCard != null)
-        ResponsivePair(first: summaryCard, second: recentCard)
-      else
-        summaryCard,
-      ?attentionCard,
-      ?balanceBar,
+      ?recentCard,
       if (displayEntries.isNotEmpty)
         _CalendarComparison(entries: displayEntries, through: period.end),
     ];
@@ -485,13 +504,14 @@ class _SpendingTrendCard extends StatelessWidget {
     final palette = SomayColor.of(context);
     final endWeek = weekStart(period.end);
     final periodFirstWeek = weekStart(period.start);
-    final capStart = endWeek.subtract(const Duration(days: 7 * 25)); // up to 26 weeks
+    final capStart = endWeek.subtract(
+      const Duration(days: 7 * 25),
+    ); // up to 26 weeks
     final truncatedToCap = periodFirstWeek.isBefore(capStart);
     final startWeek = truncatedToCap ? capStart : periodFirstWeek;
 
     final periodExpenses = allEntries.where(
-      (entry) =>
-          entry.kind == EntryKind.expense && period.contains(entry.day),
+      (entry) => entry.kind == EntryKind.expense && period.contains(entry.day),
     );
 
     final weekTotals = <DateTime, BigInt>{
@@ -515,7 +535,11 @@ class _SpendingTrendCard extends StatelessWidget {
     final pct = hasBaseline
         ? delta.toDouble() / previous.expenses.toDouble() * 100
         : 0.0;
-    final arrow = delta.isNegative ? '↓' : delta > BigInt.zero ? '↑' : '';
+    final arrow = delta.isNegative
+        ? '↓'
+        : delta > BigInt.zero
+        ? '↑'
+        : '';
 
     final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
     final rangeLabel = Text(
@@ -538,10 +562,7 @@ class _SpendingTrendCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (largeText) ...[
-            rangeLabel,
-            const SizedBox(height: 4),
-          ],
+          if (largeText) ...[rangeLabel, const SizedBox(height: 4)],
           Align(
             alignment: Alignment.centerLeft,
             child: FittedBox(
@@ -614,7 +635,12 @@ class _SpendingTrendCard extends StatelessWidget {
 }
 
 class _OverviewSummaryCard extends StatelessWidget {
-  const _OverviewSummaryCard({required this.totals, required this.hasEntries});
+  const _OverviewSummaryCard({
+    required this.totals,
+    required this.hasEntries,
+    required this.periodActions,
+  });
+  final Widget periodActions;
 
   final LedgerSummary totals;
   final bool hasEntries;
@@ -629,50 +655,52 @@ class _OverviewSummaryCard extends StatelessWidget {
         : palette.accent;
 
     return Panel(
-      title: 'Thu chi trong kỳ',
-      icon: Icons.payments_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _SummaryLine(
-            icon: Icons.north_east,
-            iconColor: palette.positive,
-            iconBackground: palette.positiveWash,
-            label: 'Tổng thu',
-            value: hasEntries ? money(totals.income) : '—',
-            valueColor: palette.ink,
-          ),
-          const SizedBox(height: SomayGap.field),
-          _SummaryLine(
-            icon: Icons.south_west,
-            iconColor: palette.rose,
-            iconBackground: palette.roseWash,
-            label: 'Tổng chi',
-            value: hasEntries ? money(totals.expenses) : '—',
-            valueColor: palette.rose,
-          ),
-          const SizedBox(height: SomayGap.field),
-          Divider(height: 1, color: palette.line),
-          const SizedBox(height: SomayGap.field),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: SomayGap.control,
+            runSpacing: SomayGap.control,
             children: [
-              Expanded(
-                child: Text(
-                  'Chênh lệch',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: palette.ink,
-                    fontWeight: FontWeight.w700,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const IconTile(Icons.payments_outlined),
+                  const SizedBox(width: SomayGap.field),
+                  Flexible(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        'Thu chi trong kỳ',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(width: SomayGap.field),
-              Flexible(
-                child: Text(
-                  hasEntries ? money(totals.balance) : '—',
-                  textAlign: TextAlign.end,
-                  style: numberStyle(context, size: 18, color: balanceColor),
-                ),
+              periodActions,
+            ],
+          ),
+          const SizedBox(height: SomayGap.field),
+          AmountSummary(
+            items: [
+              (
+                label: 'Tổng thu',
+                value: hasEntries ? money(totals.income) : '—',
+                color: palette.positive,
+              ),
+              (
+                label: 'Tổng chi',
+                value: hasEntries ? money(totals.expenses) : '—',
+                color: palette.rose,
+              ),
+              (
+                label: 'Chênh lệch',
+                value: hasEntries ? money(totals.balance) : '—',
+                color: balanceColor,
               ),
             ],
           ),
@@ -680,50 +708,6 @@ class _OverviewSummaryCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SummaryLine extends StatelessWidget {
-  const _SummaryLine({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBackground,
-    required this.label,
-    required this.value,
-    required this.valueColor,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBackground;
-  final String label;
-  final String value;
-  final Color valueColor;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      IconTile(icon, foreground: iconColor, background: iconBackground, size: 32),
-      const SizedBox(width: SomayGap.field),
-      Expanded(
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            color: SomayColor.of(context).muted,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-      const SizedBox(width: SomayGap.field),
-      Flexible(
-        child: Text(
-          value,
-          textAlign: TextAlign.end,
-          style: numberStyle(context, size: 16, color: valueColor),
-        ),
-      ),
-    ],
-  );
 }
 
 class _RecentEntry extends StatelessWidget {
@@ -742,11 +726,7 @@ class _RecentEntry extends StatelessWidget {
       return (Icons.swap_horiz, p.accent, p.wash);
     }
     return switch (entry.category) {
-      'food' => (
-        Icons.restaurant_outlined,
-        p.positive,
-        p.positiveWash,
-      ),
+      'food' => (Icons.restaurant_outlined, p.positive, p.positiveWash),
       'transport' => (Icons.directions_car_outlined, p.accent, p.wash),
       'housing' => (
         Icons.home_outlined,
@@ -810,21 +790,17 @@ class _AttentionCard extends StatelessWidget {
     required this.advice,
     required this.billsExpanded,
     required this.onToggleBills,
-    required this.openLedger,
     required this.openNeedsReview,
     required this.openAlerts,
     required this.openRecurringAlerts,
-    required this.openSavings,
   });
 
   final TodayAdvice advice;
   final bool billsExpanded;
   final VoidCallback onToggleBills;
-  final VoidCallback openLedger;
   final VoidCallback openNeedsReview;
   final VoidCallback openAlerts;
   final VoidCallback openRecurringAlerts;
-  final VoidCallback openSavings;
 
   @override
   Widget build(BuildContext context) {
@@ -896,42 +872,6 @@ class _AttentionCard extends StatelessWidget {
       );
     }
 
-    if (advice.status == 'not_configured') {
-      rows.add(
-        _AttentionRow(
-          icon: Icons.savings_outlined,
-          iconColor: palette.positive,
-          label: 'Đặt ngân sách tháng để biết hạn mức/ngày',
-          onTap: openSavings,
-        ),
-      );
-    } else if (advice.status == 'ok') {
-      rows.add(
-        _AttentionRow(
-          icon: Icons.check_circle_outline,
-          iconColor: palette.positive,
-          label: 'Còn được tiêu mỗi ngày',
-          trailing: Text(
-            money(advice.perDay),
-            style: numberStyle(context, size: 14, color: palette.positive),
-          ),
-        ),
-      );
-    } else if (advice.status == 'over') {
-      rows.add(
-        _AttentionRow(
-          icon: Icons.warning_amber_rounded,
-          iconColor: palette.rose,
-          label: 'Vượt ngân sách tháng',
-          trailing: Text(
-            money(advice.left.abs()),
-            style: numberStyle(context, size: 14, color: palette.rose),
-          ),
-          onTap: openSavings,
-        ),
-      );
-    }
-
     return Panel(
       title: 'Cần chú ý',
       icon: Icons.notifications_none_rounded,
@@ -971,30 +911,38 @@ class _AttentionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = SomayColor.of(context);
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: iconColor),
-          const SizedBox(width: SomayGap.field),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                color: palette.ink,
-                fontWeight: FontWeight.w500,
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: iconColor),
+            const SizedBox(width: SomayGap.field),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: palette.ink,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-          ),
-          if (trailing != null) ...[
-            const SizedBox(width: SomayGap.control),
-            trailing!,
-          ] else if (onTap != null) ...[
-            const SizedBox(width: SomayGap.control),
-            Icon(Icons.chevron_right_rounded, size: 20, color: palette.muted),
+            if (trailing != null) ...[
+              const SizedBox(width: SomayGap.control),
+              Flexible(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: trailing!,
+                ),
+              ),
+            ] else if (onTap != null) ...[
+              const SizedBox(width: SomayGap.control),
+              Icon(Icons.chevron_right_rounded, size: 20, color: palette.muted),
+            ],
           ],
-        ],
+        ),
       ),
     );
     if (onTap == null) return content;
@@ -1006,105 +954,180 @@ class _AttentionRow extends StatelessWidget {
   }
 }
 
-class _CurrentBalanceBar extends StatelessWidget {
-  const _CurrentBalanceBar({
-    required this.data,
+/// Account values always refer to today, independently of the selected report period.
+class _TodayPanel extends StatelessWidget {
+  const _TodayPanel({
+    required this.balance,
+    required this.balanceError,
+    required this.advice,
+    required this.adviceError,
     required this.expanded,
-    required this.onToggle,
+    required this.toggle,
+    required this.openSavings,
+    required this.addButton,
+    required this.retry,
   });
+  final Map<String, dynamic>? balance;
+  final TodayAdvice? advice;
+  final bool balanceError, adviceError, expanded;
+  final VoidCallback toggle, openSavings, retry;
+  final Widget addButton;
 
-  final Map<String, dynamic> data;
-  final bool expanded;
-  final VoidCallback onToggle;
+  String amount(String key) {
+    if (balance == null) return balanceError ? 'Chưa tải được' : 'Đang tải…';
+    final value = balance![key];
+    return value == null ? 'Chưa xác định' : money(value as int);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final palette = SomayColor.of(context);
-    String fmt(String key) =>
-        data[key] == null ? 'Chưa xác định' : money(data[key] as int);
-
-    return Material(
-      color: palette.accentPanel,
-      borderRadius: BorderRadius.circular(SomayRadius.card),
+    final today = advice;
+    final daily = switch (today?.status) {
+      'over' =>
+        today!.left == BigInt.zero ? 'Đã hết hạn mức' : 'Vượt ngân sách tháng',
+      'not_configured' => 'Chưa đặt ngân sách',
+      _ => 'Hạn mức hôm nay',
+    };
+    final value = switch (today?.status) {
+      'ok' => money(today!.perDay),
+      'over' => money(today!.left.abs()),
+      'not_configured' => 'Lập ngân sách',
+      _ => adviceError ? 'Chưa tải được' : 'Đang tải…',
+    };
+    const label = TextStyle(
+      color: Color(0xFFF2F8FF),
+      fontWeight: FontWeight.w600,
+    );
+    final balances = Semantics(
+      expanded: expanded,
+      button: true,
       child: InkWell(
-        onTap: onToggle,
-        borderRadius: BorderRadius.circular(SomayRadius.card),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.account_balance_wallet_outlined,
-                    size: 20,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      'Số dư hiện tại',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      fmt('total_vnd'),
-                      textAlign: TextAlign.end,
-                      style: numberStyle(
-                        context,
-                        size: 18,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    expanded
-                        ? Icons.expand_less_rounded
-                        : Icons.chevron_right_rounded,
-                    color: const Color(0xFFB8C7E0),
-                    size: 20,
-                  ),
-                ],
-              ),
-              if (expanded) ...[
-                const SizedBox(height: 12),
-                Divider(height: 1, color: Colors.white.withValues(alpha: 0.14)),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 6,
-                  alignment: WrapAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Tiền mặt · ${fmt('cash_vnd')}',
-                      style: const TextStyle(
-                        color: Color(0xFFD6E3FA),
-                        fontSize: 13,
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    Text(
-                      'Ngân hàng · ${fmt('bank_vnd')}',
-                      style: const TextStyle(
-                        color: Color(0xFFD6E3FA),
-                        fontSize: 13,
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
+        onTap: balance == null ? null : toggle,
+        borderRadius: BorderRadius.circular(SomayRadius.control),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 19,
+                  color: Colors.white,
+                ),
+                const SizedBox(width: SomayGap.control),
+                const Flexible(child: Text('Số dư hiện tại', style: label)),
+                Icon(
+                  expanded ? Icons.expand_less : Icons.expand_more,
+                  color: Colors.white,
                 ),
               ],
-            ],
-          ),
+            ),
+            const SizedBox(height: SomayGap.line),
+            Text(
+              amount('total_vnd'),
+              style: numberStyle(context, size: 30, color: Colors.white),
+            ),
+          ],
         ),
+      ),
+    );
+    final limit = InkWell(
+      onTap: today == null ? null : openSavings,
+      borderRadius: BorderRadius.circular(SomayRadius.control),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(daily, style: label),
+            const SizedBox(height: SomayGap.line),
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    value,
+                    style: numberStyle(
+                      context,
+                      size: today?.status == 'ok' ? 22 : 17,
+                      color: today?.status == 'over'
+                          ? const Color(0xFFFFD6B4)
+                          : Colors.white,
+                    ),
+                  ),
+                ),
+                if (today != null)
+                  const Icon(Icons.chevron_right, color: Colors.white),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return AccentPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, bounds) {
+              final wide =
+                  bounds.maxWidth >= 720 &&
+                  MediaQuery.textScalerOf(context).scale(14) <= 18;
+              if (wide) {
+                return Row(
+                  children: [
+                    Expanded(flex: 6, child: balances),
+                    const SizedBox(width: SomayGap.block),
+                    Expanded(flex: 5, child: limit),
+                    const SizedBox(width: SomayGap.block),
+                    addButton,
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  balances,
+                  const SizedBox(height: SomayGap.field),
+                  limit,
+                  const SizedBox(height: SomayGap.block),
+                  addButton,
+                ],
+              );
+            },
+          ),
+          if (expanded) ...[
+            const Divider(height: 32, color: Colors.white38),
+            Wrap(
+              spacing: SomayGap.section,
+              runSpacing: SomayGap.control,
+              children: [
+                Text("Tiền mặt · ${amount('cash_vnd')}", style: label),
+                Text("Ngân hàng · ${amount('bank_vnd')}", style: label),
+              ],
+            ),
+          ],
+          if ((balanceError && balance != null) ||
+              (adviceError && advice != null) ||
+              (balance?['complete'] == false && balance?['total_vnd'] != null))
+            const Padding(
+              padding: EdgeInsets.only(top: SomayGap.field),
+              child: Text(
+                'Dữ liệu có thể chưa cập nhật. Đang hiển thị số liệu gần nhất.',
+                style: label,
+              ),
+            ),
+          if (balanceError || adviceError)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: retry,
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Thử lại'),
+              ),
+            ),
+        ],
       ),
     );
   }

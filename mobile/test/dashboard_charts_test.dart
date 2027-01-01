@@ -19,6 +19,7 @@ class _FakeDashboardRepository extends ApiRepository {
   final List<Map<String, dynamic>> bills;
   Completer<void>? statsGate;
   Object? statsError;
+  bool balancesOffline = false;
   LedgerSummary Function(Period period)? statsHandler;
   int statsCalls = 0;
 
@@ -50,6 +51,7 @@ class _FakeDashboardRepository extends ApiRepository {
     Map<String, Object?>? body,
   }) async {
     if (path == '/balances') {
+      if (balancesOffline) throw const RequestFailure('Mất kết nối');
       return {
         'total_vnd': 15612000,
         'wallets': <Map<String, dynamic>>[],
@@ -103,6 +105,74 @@ List<ChartGroup> _sampleWeeks() => [
 ];
 
 void main() {
+  testWidgets('Giữ số dư gần nhất khi mất mạng và cho thử lại', (tester) async {
+    _setViewport(tester, 390, 844);
+    final repo = _FakeDashboardRepository();
+    addTearDown(repo.dispose);
+    Future<void> refresh() async {
+      await tester.pumpWidget(MaterialApp(
+        theme: somayTheme(brightness: Brightness.dark),
+        home: Scaffold(
+          body: DashboardScreen(
+            entries: <Entry>[],
+            repository: repo,
+            openLedger: () {},
+            addEntry: () {},
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    await refresh();
+    repo.balancesOffline = true;
+    await refresh();
+    final notice = find.textContaining('Đang hiển thị số liệu gần nhất');
+    expect(notice, findsOneWidget);
+    expect(find.text('15.612.000 ₫'), findsOneWidget);
+    repo.balancesOffline = false;
+    await tester.tap(find.text('Thử lại'));
+    await tester.pumpAndSettle();
+    expect(notice, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final width in [390.0, 768.0, 1360.0, 1920.0]) {
+    testWidgets('Số dư và hạn mức đứng trước báo cáo ở $width', (tester) async {
+      _setViewport(tester, width, 844);
+      final repo = _FakeDashboardRepository();
+      addTearDown(repo.dispose);
+      var added = 0, savings = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: somayTheme(),
+          home: Scaffold(
+            body: DashboardScreen(
+              entries: const [],
+              repository: repo,
+              openLedger: () {},
+              addEntry: () => added++,
+              openSavings: () => savings++,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final report = tester.getTopLeft(find.text('Thu chi trong kỳ')).dy;
+      for (final text in ['15.612.000 ₫', '205.129 ₫', 'Thêm giao dịch']) {
+        expect(find.text(text).hitTestable(), findsOneWidget);
+        expect(tester.getBottomLeft(find.text(text)).dy, lessThan(report));
+      }
+      await tester.tap(find.text('Số dư hiện tại'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tiền mặt · Chưa xác định'), findsOneWidget);
+      await tester.tap(find.text('Hạn mức hôm nay'));
+      await tester.tap(find.text('Thêm giao dịch'));
+      expect((added, savings), (1, 1));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   test('compactMoney và formatShortAxis định dạng gọn số tiền Việt Nam', () {
     expect(compactMoney(BigInt.from(14290000)), '14,29 tr ₫');
     expect(compactMoney(BigInt.from(3000000)), '3 tr ₫');

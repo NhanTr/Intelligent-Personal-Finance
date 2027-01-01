@@ -48,7 +48,9 @@ class BalancePanel extends StatelessWidget {
                 value: data[key] == null
                     ? 'Chưa xác định'
                     : money(data[key] as int),
-                color: null,
+                color: key == 'total_vnd'
+                    ? SomayColor.of(context).accent
+                    : null,
               ),
           ],
         ),
@@ -321,7 +323,8 @@ class _BankingScreenState extends State<BankingScreen>
         final connection = result['connection'] as Map<String, dynamic>?;
         if ((connection?['completed'] as int? ?? 0) >= requested) {
           setState(
-            () => _syncMessage = 'Đã kiểm tra giao dịch từ SePay. Nếu chưa thấy khoản mới, kiểm tra giao dịch trên SePay trước.',
+            () => _syncMessage =
+                'Đã kiểm tra giao dịch từ SePay. Nếu chưa thấy khoản mới, kiểm tra giao dịch trên SePay trước.',
           );
           return;
         }
@@ -1092,7 +1095,7 @@ class _BankingScreenState extends State<BankingScreen>
     };
     bool visible(Widget item) {
       if (item is! Panel) {
-        return item is! BalancePanel || (!widget.setup && !widget.settingsOnly);
+        return true;
       }
       final section = (item.key as ValueKey<WalletSection>?)?.value;
       if (widget.settingsOnly) return section == WalletSection.account;
@@ -1128,9 +1131,7 @@ class _BankingScreenState extends State<BankingScreen>
           : 'Ví & ngân hàng',
       description: widget.setup
           ? 'Từng bước nhỏ để hiểu rõ tiền của bạn.'
-          : widget.settingsOnly
-          ? 'Không gian của bạn, theo cách bạn muốn.'
-          : 'Số dư và kết nối ngân hàng trong một nơi.',
+          : null,
       children: [
         if (widget.setup)
           GlassSurface(
@@ -1161,6 +1162,8 @@ class _BankingScreenState extends State<BankingScreen>
             ),
           ),
         if (!widget.setup && !widget.settingsOnly)
+          ...sections.whereType<BalancePanel>(),
+        if (!widget.setup && !widget.settingsOnly)
           Wrap(
             spacing: SomayGap.control,
             runSpacing: SomayGap.control,
@@ -1185,7 +1188,7 @@ class _BankingScreenState extends State<BankingScreen>
               ),
             ],
           ),
-        ...sections.where(visible),
+        ...sections.where((item) => item is! BalancePanel && visible(item)),
         if (!widget.setup &&
             !widget.settingsOnly &&
             connection != null &&

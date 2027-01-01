@@ -110,6 +110,42 @@ class PagedLedgerTestRepository extends ApiRepository {
 }
 
 void main() {
+  testWidgets('Tìm kiếm và bộ lọc nhanh giữ nguyên khi đổi chiều rộng', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final repo = LedgerTestRepository();
+    addTearDown(repo.dispose);
+    await tester.pumpWidget(MaterialApp(
+      theme: somayTheme(),
+      home: Scaffold(body: LedgerBrowser(
+        repository: repo,
+        entries: const [],
+        onChange: () {},
+        add: () async {},
+        edit: (_) async {},
+        remove: (_) async {},
+        unlink: (_) async {},
+      )),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Bộ lọc').hitTestable(), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'fast');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.tap(find.text('Chi'));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(1360, 900);
+    await tester.pumpAndSettle();
+    expect(find.text('fast'), findsOneWidget);
+    expect(repo.requests.last['q'], 'fast');
+    expect(repo.requests.last['kind'], 'expense');
+    await tester.tap(find.text('Bỏ lọc'));
+    await tester.pumpAndSettle();
+    expect(repo.requests.last.containsKey('q'), isFalse);
+    expect(repo.requests.last.containsKey('kind'), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
   test('VND filter rejects decimal and malformed grouping', () {
     expect(ledgerAmount('1.000.000'), 1000000);
     expect(ledgerAmount('1000000'), 1000000);

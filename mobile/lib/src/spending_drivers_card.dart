@@ -193,9 +193,12 @@ class _SpendingDriversCardState extends State<SpendingDriversCard> {
                           : () => _go(DateTime.utc(month.year, month.month, 0)),
                       icon: const Icon(Icons.chevron_left),
                     ),
-                    Text(
-                      _month(month),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    Flexible(
+                      child: Text(
+                        _month(month),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                     IconButton(
                       tooltip: 'Xem tháng sau',
@@ -422,7 +425,7 @@ class _AnalysisState extends State<_Analysis> {
     return Scaffold(
       appBar: AppBar(title: const Text('Phân tích chi tiêu')),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: SmoothScrollView(
           padding: const EdgeInsets.all(16),
           child: Center(
             child: ConstrainedBox(

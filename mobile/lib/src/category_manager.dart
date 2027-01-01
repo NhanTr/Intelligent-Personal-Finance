@@ -289,7 +289,7 @@ class _CategoryFormState extends State<_CategoryForm> {
           busy: _busy,
         ),
         Expanded(
-          child: SingleChildScrollView(
+          child: SmoothScrollView(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
             child: Form(
               key: _form,
