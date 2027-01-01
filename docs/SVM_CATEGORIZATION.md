@@ -11,8 +11,9 @@ Với mỗi giao dịch mới, máy xét lần lượt và dừng ở bước đ
 | 1 | Quy tắc người dùng đặt | Nội dung có `HIGHLANDS` → Ăn uống |
 | 2 | Lựa chọn cũ của họ cho **cùng người nhận** hoặc cùng nội dung; ba lần gần nhất phải giống nhau | Lần trước trả quán này là Ăn uống |
 | 3 | Dòng ngân hàng có mẫu cố định | Nạp ví, rút từ ví về, rút tiền mặt → Chuyển nội bộ; phí, lãi → Khác |
-| 4 | Mô hình SVM chung, chỉ khi vượt ngưỡng | `PHO SANG` → Ăn uống |
-| 5 | Hỏi người dùng, kèm tối đa ba gợi ý | `CHUYEN TIEN` tới một người lạ |
+| 4 | Tên danh mục người dùng tự tạo nằm trong nội dung | Có danh mục "Trả nợ", nội dung `TRA NO` → Trả nợ |
+| 5 | Mô hình SVM chung, chỉ khi vượt ngưỡng | `PHO SANG` → Ăn uống |
+| 6 | Hỏi người dùng, kèm tối đa ba gợi ý | `CHUYEN TIEN` tới một người lạ |
 
 - Nội dung chỉ ghi "chuyển tiền" **không bao giờ** được tự áp dụng từ lần trước. Trước bản này, xác nhận một khoản "NGUYEN VAN A chuyen tien" là Ăn uống
   làm mọi khoản cùng lời nhưng khác người nhận cũng tự thành Ăn uống.
@@ -21,8 +22,19 @@ Với mỗi giao dịch mới, máy xét lần lượt và dừng ở bước đ
 - Cổng thanh toán (MoMo, VNPay, ZaloPay…) không được coi là một người nhận, vì sau một cổng có nhiều cửa hàng.
 - Tên người không được đưa cho mô hình. Bỏ dấu thì tên "Thương" giống hệt chữ "thưởng".
 - Khoản **tự nhập tay** không bao giờ bị tự xếp vào Chuyển nội bộ.
+- Nội dung chỉ có **một từ** ("lương", "cafe") luôn có gợi ý. Máy chỉ tự gán khi mô hình và bộ từ khóa có sẵn cùng chọn một danh mục, vì ngưỡng chưa được kiểm trên câu một từ và nhiều từ trùng tên người ("khoa", "thương").
+- Mã giao dịch ở cuối dòng ngân hàng được bỏ mà không lấy mất chữ đứng trước: `MBCT giai tri S2AAAAA5/123456` đọc là "giai tri". Hai điểm này sửa ngày 01/01/2027, **sau** các phép đo bên dưới; chưa đo lại trên sao kê thật.
 
-Lựa chọn thủ công luôn thắng. Nếu thiếu hoặc hỏng mô hình, app dùng bộ quy tắc từ khóa cũ; lỗi mô hình không chặn đồng bộ. Chỉ giao dịch mới được tự phân loại, lịch sử giữ nguyên.
+Lựa chọn thủ công luôn thắng. Nếu thiếu hoặc hỏng mô hình, app dùng bộ quy tắc từ khóa cũ; lỗi mô hình không chặn đồng bộ. Giao dịch đã có danh mục không bị viết lại.
+
+**Danh mục tự tạo.** Mô hình SVM chỉ biết các nhóm có sẵn và không được huấn luyện lại, nên danh mục thêm sau được nhận ra theo tên và theo lựa chọn cũ:
+
+- Tự gán khi tên từ hai từ trở lên nằm trọn trong nội dung, hoặc nội dung chỉ gồm đúng tên đó, hoặc tên một từ nằm trong nội dung và mô hình cùng chọn nhóm của danh mục ấy.
+- Chỉ gợi ý khi trùng một phần tên, hoặc khi nhiều danh mục cùng khớp. Tên chỉ gồm từ chung chung ("Chi tiền") không được dùng.
+- Danh mục mới thắng lựa chọn cũ là Khác hoặc nhóm chứa nó, trừ khi người dùng đã sửa đúng danh mục đó đi.
+- Khi có danh mục, quy tắc hoặc lựa chọn mới, các khoản đang **Cần phân loại** (tối đa 300 khoản mới nhất) được xét lại; khoản nào chắc chắn thì gán luôn.
+
+Cách khớp tên chưa được đo trên sao kê thật.
 
 Nhập tay: có lựa chọn Tự phân loại, xem trước sau 400 ms, bỏ kết quả đến muộn; máy chủ tính lại trên nội dung cuối cùng.
 Thu chi: bấm danh mục để xem lý do, tối đa ba gợi ý, rồi xác nhận hoặc sửa.

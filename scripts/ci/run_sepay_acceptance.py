@@ -127,7 +127,7 @@ def main():
                 press(field)
                 expect(field).to_have_js_property('readOnly',True)
                 before=field.input_value()
-                page.keyboard.press('Control+A')
+                page.keyboard.press('ControlOrMeta+A')
                 page.keyboard.insert_text('1')
                 expect(field).to_have_value(before)
             def fill(name,value):
@@ -135,7 +135,7 @@ def main():
                 for attempt in range(3):
                     press(field)
                     page.wait_for_timeout(150)
-                    page.keyboard.press('Control+A')
+                    page.keyboard.press('ControlOrMeta+A')
                     page.keyboard.insert_text(value)
                     try:
                         expect(field).to_have_value(value,timeout=1500)

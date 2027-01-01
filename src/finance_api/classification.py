@@ -3,6 +3,8 @@ import csv
 import hashlib
 import io
 import json
+import logging
+import re
 from collections import Counter
 from datetime import datetime, timezone
 from typing import Literal
@@ -24,6 +26,8 @@ class ClassificationPreview(StrictModel):
 class Candidate(StrictModel):
     category: CategoryCode
     score: float
+    custom_category_id: str | None = None
+    custom_category_name: str | None = None
 
 
 class ClassificationResult(StrictModel):
@@ -34,6 +38,7 @@ class ClassificationResult(StrictModel):
     dataset_kind: str | None = None
     reason: str
     custom_category_id: str | None = None
+    custom_category_name: str | None = None
     candidates: list[Candidate] = Field(default_factory=list, max_length=3)
     fingerprint: str | None = None
 
@@ -63,20 +68,23 @@ def understand(content, kind, names=None):
 def recall(conn, owner, meaning, kind, exclude=None, names=None):
     """What the owner chose for the same payee or wording before, or for the closest thing to it.
 
-    Returns (exact, choices), newest choice first. The last three answers for the same key must agree
+    Returns (exact, choices, refused), newest choice first; `refused` holds the personal categories that
+    were filed for the same key and that the owner then replaced. The last three answers for the same key must agree
     before one is reused, so a changed mind wins after three transactions, not immediately. Text that
     does not say what it is for ("chuyen tien") has no key: it only gets the usual answers as suggestions.
     Something the owner typed is never filed as their own moved money because a bank line once was.
     """
     rows = conn.execute('''SELECT COALESCE(CASE WHEN d.source='sepay' THEN d.provider_content ELSE t.note END,'') AS content,
-        COALESCE(d.source,'') AS source,f.category,c.custom_category_id FROM classification_feedback f
+        COALESCE(d.source,'') AS source,f.category,c.custom_category_id,
+        json_extract(p.result_json,'$.custom_category_id') AS filed FROM classification_feedback f
+        LEFT JOIN classification_predictions p USING(user_id,transaction_id)
         JOIN transactions t USING(user_id,transaction_id) LEFT JOIN transaction_details d USING(user_id,transaction_id)
         LEFT JOIN transaction_categories c USING(user_id,transaction_id)
         LEFT JOIN custom_categories m ON m.user_id=f.user_id AND m.category_id=c.custom_category_id
         WHERE f.user_id=? AND f.type=? AND f.transaction_id IS NOT ? AND t.category=f.category AND t.type=f.type
         AND d.transfer_id IS NULL AND COALESCE(m.archived,0)=0 ORDER BY f.confirmed_at DESC,f.transaction_id''',
         (owner,kind,exclude)).fetchall()
-    exact, near, usual, tokens = [], [], Counter(), set((meaning.party if meaning.shop else meaning.words).split())
+    exact, near, usual, refused, tokens = [], [], Counter(), set(), set((meaning.party if meaning.shop else meaning.words).split())
     for row in rows:
         past = understand(row['content'], kind, names or () if row['source']=='sepay' else None)
         choice = (row['category'],row['custom_category_id'])
@@ -84,6 +92,8 @@ def recall(conn, owner, meaning, kind, exclude=None, names=None):
             continue
         if meaning.key and past.key == meaning.key:
             exact.append(choice)
+            if row['filed'] and row['filed'] != choice[1]:
+                refused.add(row['filed'])
             continue
         other = set((past.party if past.shop else past.words).split())
         if len(tokens & other) >= 2 and len(tokens & other) / len(tokens | other) >= .6:
@@ -91,12 +101,67 @@ def recall(conn, owner, meaning, kind, exclude=None, names=None):
         if not past.model_text and past.form not in OWN_MONEY + BANK_ITEMS and choice[0] != 'transfer':
             usual[choice] += 1
     if exact:
-        return True, exact[:3]
-    return False, near[:3] or ([choice for choice, _ in usual.most_common(3)] if not meaning.model_text else [])
+        return True, exact[:3], refused
+    return False, near[:3] or ([choice for choice, _ in usual.most_common(3)] if not meaning.model_text else []), refused
+
+
+# Words that say money moved but not what for. A category named only with these proves nothing.
+VAGUE = frozenset('tien khoan chi thu mua tra chuyen gui nhan phi cho cac va khac hang ngay thang'.split())
+
+
+def label_words(text):
+    words = normalize_content(re.sub(r'\b(?:chuyen tien|chuyen khoan|ck|thanh toan)\b', ' ', normalize_content(text)))
+    return [w for w in re.sub(r'\b(?:cafe|coffee)\b', 'ca phe', words).split() if not any(c.isdigit() for c in w)]
+
+
+def own_labels(conn, owner, text, kind):
+    """The owner's own categories that the text names: (certain, named, similar).
+
+    The shared model only knows the built-in groups, so a category added later is matched by its name.
+    Certain: a name of two words or more stands in the text as a whole, or the text is nothing but the name.
+    """
+    said = label_words(text)
+    if not said:
+        return [], [], []
+    line, named, similar = f" {' '.join(said)} ", [], []
+    for row in conn.execute('''SELECT category_id,name,category FROM custom_categories
+            WHERE user_id=? AND type=? AND archived=0 ORDER BY name,category_id''', (owner,kind)):
+        words = label_words(row['name'])
+        telling = [w for w in words if w not in VAGUE]
+        if not telling:
+            continue
+        label = (row['category'],row['category_id'])
+        if f" {' '.join(words)} " in line:
+            named.append((words,label))
+            continue
+        shared = [w for w in telling if w in said and len(w) >= 3]
+        if 2*len(shared) >= len(telling) or all(w in said for w in telling):
+            similar.append(label)
+    # "Trả nợ ngân hàng" says more than "Trả nợ" when both stand in the text.
+    named = [(words,label) for words,label in named
+             if not any(len(other) > len(words) and f" {' '.join(words)} " in f" {' '.join(other)} " for other,_ in named)]
+    certain = [label for words,label in named if len(words) >= 2 or words == said]
+    return certain, [label for _,label in named], similar
+
+
+def choices_first(choices, candidates=()):
+    """Suggestions without repeats, the owner's own (category, custom id) pairs before the model's."""
+    rows = {(category,custom_id): dict(category=category,score=0.0,custom_category_id=custom_id) for category,custom_id in choices}
+    for c in candidates:
+        rows.setdefault((c['category'],c.get('custom_category_id')), c)
+    return list(rows.values())[:3]
 
 
 def decide(conn, owner, content, kind, model_result=None, exclude=None, names=None):
     """`names` marks a bank line and carries the account owner's names; see `understand`."""
+    result = _decide(conn, owner, content, kind, model_result, exclude, names)
+    labels = {row['category_id']: row['name'] for row in conn.execute(
+        'SELECT category_id,name FROM custom_categories WHERE user_id=?', (owner,))}
+    return result | dict(custom_category_name=labels.get(result['custom_category_id']), candidates=[
+        c | dict(custom_category_name=labels.get(c.get('custom_category_id'))) for c in result['candidates']])
+
+
+def _decide(conn, owner, content, kind, model_result, exclude, names):
     from .wallets import normalize
     rules = conn.execute('''SELECT r.category,r.custom_category_id,r.keyword FROM category_rules r
         LEFT JOIN custom_categories c ON c.user_id=r.user_id AND c.category_id=r.custom_category_id
@@ -107,34 +172,50 @@ def decide(conn, owner, content, kind, model_result=None, exclude=None, names=No
     if any(r['keyword'] in text for r in rules):
         return general(conn, owner, content, kind, model_result, rules)
     meaning = understand(content, kind, names)
-    exact, choices = recall(conn, owner, meaning, kind, exclude, names)
-    if exact:
-        same = len(set(choices)) == 1
+    exact, choices, refused = recall(conn, owner, meaning, kind, exclude, names)
+    certain, named, similar = own_labels(conn, owner, content if names is None else meaning.model_text, kind)
+    same = len(set(choices)) == 1
+    # A category added later says more than its group or "other" chosen earlier, unless the owner already undid it.
+    sharper = (exact and same and choices[0][1] is None and len(certain) == 1
+               and certain[0][1] not in refused and choices[0][0] in ('other',certain[0][0]))
+    if exact and not sharper:
         category, custom_id = choices[0] if same else ('other', None)
         return dict(category=category, custom_category_id=custom_id, source='memory' if same else 'default',
                     needs_review=not same, model_version=None, dataset_kind=None,
                     reason=('past_choice_party' if meaning.party else 'past_choice') if same else 'different_past_choices',
-                    candidates=[] if same else [dict(category=c, score=0.0) for c in dict.fromkeys(c for c, _ in choices)])
+                    candidates=[] if same else choices_first(choices))
     if meaning.form in OWN_MONEY + BANK_ITEMS:
         # Topping up a wallet or taking out cash moves the owner's money; it is not spending yet.
         return dict(category='transfer' if meaning.form in OWN_MONEY else 'other', custom_category_id=None, source='rule',
                     needs_review=False, model_version=None, dataset_kind=None, reason=meaning.form, candidates=[])
+    if certain:
+        one = len(certain) == 1
+        return dict(category=certain[0][0] if one else 'other', custom_category_id=certain[0][1] if one else None,
+                    source='rule' if one else 'default', needs_review=not one, model_version=None, dataset_kind=None,
+                    reason='category_name' if one else 'several_category_names', candidates=[] if one else choices_first(certain))
     result = general(conn, owner, content if names is None else meaning.model_text, kind, model_result, rules)
-    if result['needs_review'] and meaning.own:
+    if not result['needs_review']:
+        # The model and a one-word name ("Xăng") agree on the group: file it under the more precise one.
+        inside = [label for label in named if label[0] == result['category']]
+        if result['source'] == 'svm' and len(inside) == 1:
+            return result | dict(custom_category_id=inside[0][1], source='rule', reason='category_name', candidates=[])
+        if result['source'] == 'svm':
+            return result | dict(candidates=choices_first([(result['category'],None),*named,*similar], result['candidates']))
+        return result
+    if meaning.own:
         # The same name is a hint, not proof, that both accounts belong to the owner.
         return result | dict(reason='own_name', candidates=[dict(category='transfer', score=0.0)])
-    if result['needs_review'] and not meaning.model_text:
-        return result | dict(reason='unclear_purpose', candidates=[dict(category=c, score=0.0) for c in dict.fromkeys(c for c, _ in choices)])
-    if choices and result['needs_review']:
-        first = list(dict.fromkeys(c for c, _ in choices))
-        rest = [c for c in result['candidates'] if c['category'] not in first]
-        result = result | dict(reason='similar_past_choice',
-                               candidates=([dict(category=c, score=0.0) for c in first] + rest)[:3])
+    if not meaning.model_text:
+        return result | dict(reason='unclear_purpose', candidates=choices_first(choices))
+    mine = [*choices,*named,*similar]
+    if mine:
+        result = result | dict(reason='similar_past_choice' if choices else 'similar_category_name',
+                               candidates=choices_first(mine, result['candidates']))
     return result
 
 
 def general(conn, owner, content, kind, model_result, rules):
-    from .wallets import classify_with_custom, normalize
+    from .wallets import DEFAULT_RULES, classify_with_custom, normalize
     if model_result is None:
         category, source, review, custom_id = classify_with_custom(conn, owner, content, kind)
         return dict(category=category, source=source, needs_review=review, custom_category_id=custom_id,
@@ -146,6 +227,12 @@ def general(conn, owner, content, kind, model_result, rules):
         return dict(category=category, custom_category_id=custom_id, source='rule' if len(matches)==1 else 'default',
                     needs_review=len(matches)!=1, model_version=None, dataset_kind=None, candidates=[],
                     reason='personal_rule' if len(matches)==1 else 'conflicting_rules')
+    words = re.findall(r'\b[a-z]{2,}\b', normalize_content(content))
+    if model_result['needs_review'] and len(words) == 1 and model_result['candidates']:
+        # One word ("luong", "cafe") is too little for the model alone; a built-in keyword has to agree.
+        first = str(model_result['candidates'][0]['category'])
+        if words[0] in DEFAULT_RULES.get(first, ()):
+            return model_result | dict(category=first, needs_review=False, reason='confident')
     return model_result
 
 
@@ -176,6 +263,59 @@ def save_confirmation(conn, owner, tid, row):
         VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id,transaction_id) DO UPDATE SET content=excluded.content,
         type=excluded.type,category=excluded.category,model_version=excluded.model_version,confirmed_at=excluded.confirmed_at''',
         (owner,tid,content,values['type'],values['category'],version,datetime.now(timezone.utc).isoformat()))
+
+
+def settle_pending(db, owner):
+    """File transactions still waiting for an answer that became certain: a new category, rule or choice.
+
+    Only rows nobody has answered are touched. It never fails the request that made the answer certain.
+    """
+    from .wallets import audit
+    try:
+        with db.connect() as conn:
+            rows = conn.execute('''SELECT t.transaction_id,t.type,d.source,
+                COALESCE(CASE WHEN d.source='sepay' THEN d.provider_content ELSE t.note END,'') AS content
+                FROM transactions t JOIN transaction_details d USING(user_id,transaction_id)
+                WHERE t.user_id=? AND d.needs_review=1 AND d.transfer_id IS NULL
+                ORDER BY t.timestamp DESC LIMIT 300''', (owner,)).fetchall()
+            if not rows:
+                return 0
+            names, ready = owner_names(conn, owner), []
+            for row in rows:
+                bank = names if row['source']=='sepay' else None
+                text = row['content'] if bank is None else understand(row['content'],row['type'],bank).model_text
+                result = decide(conn,owner,row['content'],row['type'],predict(db,text,row['type']),row['transaction_id'],bank)
+                if not result['needs_review']:
+                    ready.append((row,result))
+        if not ready:
+            return 0
+        with db.connect() as conn, conn:
+            conn.execute('BEGIN IMMEDIATE')
+            done = 0
+            for row, result in ready:
+                key, custom_id = (owner,row['transaction_id']), result['custom_category_id']
+                if custom_id and not conn.execute('SELECT 1 FROM custom_categories WHERE user_id=? AND category_id=? AND archived=0',(owner,custom_id)).fetchone():
+                    continue
+                # The owner may have answered since the rows were read.
+                if not conn.execute('''UPDATE transaction_details SET classification_source=?,needs_review=0
+                        WHERE user_id=? AND transaction_id=? AND needs_review=1''', (result['source'],*key)).rowcount:
+                    continue
+                before = conn.execute('SELECT category FROM transactions WHERE user_id=? AND transaction_id=?', key).fetchone()[0]
+                conn.execute('UPDATE transactions SET category=?,is_internal_transfer=? WHERE user_id=? AND transaction_id=?',
+                             (result['category'],int(result['category']=='transfer'),*key))
+                conn.execute('DELETE FROM transaction_categories WHERE user_id=? AND transaction_id=?', key)
+                if custom_id:
+                    conn.execute('INSERT INTO transaction_categories VALUES (?,?,?)', (*key,custom_id))
+                if before != result['category']:
+                    conn.execute('DELETE FROM anomaly_feedback WHERE user_id=? AND transaction_id=?', key)
+                save_prediction(conn,owner,row['transaction_id'],row['content'],row['type'],result)
+                audit(conn,owner,row['transaction_id'],{'category':before,'needs_review':True},
+                      {'category':result['category'],'custom_category_id':custom_id,'classification_source':result['source'],'needs_review':False})
+                done += 1
+            return done
+    except Exception:
+        logging.getLogger(__name__).exception('Could not file waiting transactions')
+        return 0
 
 
 def register_classification(app, current_user, bearer):

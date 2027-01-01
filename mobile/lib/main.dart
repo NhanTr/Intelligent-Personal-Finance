@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,6 +28,13 @@ Future<void> main() async {
   runApp(
     SomayApp(
       initialThemeMode: initialMode,
+      initialLocation: kIsWeb ? Uri.base.fragment : '',
+      onLocationChanged: kIsWeb
+          ? (location) => SystemNavigator.routeInformationUpdated(
+              uri: Uri(path: location.isEmpty ? '/' : location),
+              replace: true,
+            )
+          : null,
       onThemeModeChanged: (mode) async {
         try {
           await preferences.setString(_themeModeKey, mode.name);
@@ -43,8 +51,13 @@ class SomayApp extends StatefulWidget {
     this.offlineDemo = false,
     this.initialThemeMode = ThemeMode.light,
     this.onThemeModeChanged,
+    this.initialLocation = '',
+    this.onLocationChanged,
     super.key,
   });
+
+  final String initialLocation;
+  final ValueChanged<String>? onLocationChanged;
 
   final bool offlineDemo;
   final ThemeMode initialThemeMode;
@@ -54,10 +67,36 @@ class SomayApp extends StatefulWidget {
   State<SomayApp> createState() => _SomayAppState();
 }
 
-class _SomayAppState extends State<SomayApp> {
+class _SomayAppState extends State<SomayApp> with WidgetsBindingObserver {
   static final _lightTheme = somayTheme();
   static final _darkTheme = somayTheme(brightness: Brightness.dark);
   late ThemeMode _mode = widget.initialThemeMode;
+  late String _location = widget.initialLocation;
+
+  // Registered before MaterialApp, which has no named routes to open.
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Someone typed or pasted a page address into the open tab.
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation information) async {
+    _moved(information.uri.path);
+    return true;
+  }
+
+  void _moved(String location) {
+    setState(() => _location = location);
+    widget.onLocationChanged?.call(location);
+  }
 
   void _selectTheme(ThemeMode mode) {
     if (_mode == mode) return;
@@ -76,10 +115,19 @@ class _SomayAppState extends State<SomayApp> {
     theme: _lightTheme,
     darkTheme: _darkTheme,
     themeMode: _mode,
-    home: DemoApp(
-      offlineDemo: widget.offlineDemo,
-      themeButton: _ThemeModeButton(mode: _mode, onSelected: _selectTheme),
-    ),
+    onGenerateRoute: (_) => null,
+    // One unnamed route: a named one would reset the browser address on start,
+    // and the address is where the open page is kept across reloads.
+    onGenerateInitialRoutes: (_) => [
+      MaterialPageRoute<void>(builder: (_) => _home()),
+    ],
+  );
+
+  Widget _home() => DemoApp(
+    offlineDemo: widget.offlineDemo,
+    themeButton: _ThemeModeButton(mode: _mode, onSelected: _selectTheme),
+    location: _location,
+    onLocationChanged: _moved,
   );
 }
 

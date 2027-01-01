@@ -23,6 +23,9 @@ String? classificationReason(Map<String, dynamic> result, String kind) {
           : 'Rút tiền mặt, chưa phải chi tiêu.',
     'bank_fee' => 'Phí dịch vụ của ngân hàng.',
     'bank_interest' => 'Lãi tiền gửi ngân hàng.',
+    'category_name' => 'Nội dung có tên danh mục bạn đã tạo.',
+    'several_category_names' => 'Nội dung khớp tên nhiều danh mục bạn đã tạo.',
+    'similar_category_name' => 'Nội dung gần giống tên danh mục bạn đã tạo.',
     'own_name' => 'Tên $person giống tên bạn. Đây có phải tài khoản của bạn?',
     'unclear_purpose' => 'Nội dung không nói rõ khoản này dùng vào việc gì.',
     _ => null,
@@ -136,6 +139,12 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
     ),
   );
 
+  /// A personal category goes by its own name, a built-in one by its group.
+  String _nameOf(Map item) =>
+      item['custom_category_name'] as String? ??
+      widget.repository.categories[item['category']] ??
+      item['category'].toString();
+
   Widget _largest() {
     final labels = [
       for (final label in widget.repository.categories.values)
@@ -201,7 +210,11 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
     final reason = classificationReason(result, widget.kind);
     final options = confident && (result['source'] == 'rule' || remembered)
         ? [
-            <String, dynamic>{'category': result['category']},
+            <String, dynamic>{
+              'category': result['category'],
+              'custom_category_id': result['custom_category_id'],
+              'custom_category_name': result['custom_category_name'],
+            },
           ]
         : candidates;
     return _panel(
@@ -211,7 +224,7 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
         children: [
           Text(
             confident
-                ? 'Danh mục đề xuất: ${widget.repository.categories[result['category']] ?? result['category']}'
+                ? 'Danh mục đề xuất: ${_nameOf(result)}'
                 : 'Cần bạn xác nhận danh mục',
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
@@ -225,15 +238,11 @@ class _ClassificationSuggestionsState extends State<ClassificationSuggestions> {
             children: [
               for (final item in options)
                 ActionChip(
-                  label: Text(
-                    widget.repository.categories[item['category']] ??
-                        item['category'].toString(),
-                  ),
+                  label: Text(_nameOf(item)),
                   onPressed: () => widget.onSelected({
                     'category': item['category'],
-                    'category_id': result['source'] == 'rule' || remembered
-                        ? result['custom_category_id']
-                        : null,
+                    'category_id': item['custom_category_id'],
+                    'name': _nameOf(item),
                     'classification_fingerprint': result['fingerprint'],
                   }),
                 ),

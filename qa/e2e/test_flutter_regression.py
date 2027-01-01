@@ -251,7 +251,7 @@ def choose_period(page, button_name, start, end):
         # Flutter adds the placeholder to the accessible name while the field is empty.
         field = dialog.get_by_role("textbox", name=re.compile(f"^{name}"))
         press(field)
-        page.keyboard.press("Control+A")
+        page.keyboard.press("ControlOrMeta+A")
         page.keyboard.insert_text(value)
         expect(field).to_have_value(value)
     press(dialog.get_by_role("button", name="OK", exact=True))
@@ -685,7 +685,9 @@ def test_all_screens_and_theme_reload(make_page, base, width, height):
     expect(page.get_by_role('menuitemcheckbox', name='Tối', exact=True)).to_be_checked()
     page.keyboard.press('Escape')
     page.reload()
-    text(page, 'Tổng quan tài chính')
+    # A reload keeps both the theme and the open page.
+    expect(page.get_by_role('heading', name='Ví & ngân hàng', exact=True)).to_be_attached(timeout=20000)
+    expect(page).to_have_url(re.compile('#/vi$'))
     button(page, 'Giao diện')
     expect(page.get_by_role('menuitemcheckbox', name='Tối', exact=True)).to_be_checked()
     page.keyboard.press('Escape')

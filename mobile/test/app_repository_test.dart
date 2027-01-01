@@ -129,4 +129,29 @@ void main() {
     expect(repository.userId, 'user_002');
     expect(repository.isDemo, isTrue);
   });
+
+  test('hasNewer only reports a ledger that moved on', () async {
+    var revision = 'r1';
+    final client = MockClient((request) async {
+      if (request.url.path == '/auth/login') return loginResponse();
+      if (request.url.path == '/transactions') {
+        return http.Response(
+          jsonEncode({'items': [], 'next_cursor': null, 'revision': revision}),
+          200,
+        );
+      }
+      return http.Response('{"items":[]}', 200);
+    });
+    final repository = ApiRepository(
+      base: Uri.parse('http://local'),
+      client: client,
+      onExpired: () {},
+    );
+    addTearDown(repository.dispose);
+    await repository.signInPersonal('qa_a', 'test-password');
+    final entries = await repository.entries();
+    expect(await repository.hasNewer(entries), isFalse);
+    revision = 'r2';
+    expect(await repository.hasNewer(entries), isTrue);
+  });
 }

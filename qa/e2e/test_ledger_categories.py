@@ -100,10 +100,41 @@ def test_search_filter_classify_custom_category_and_rules(browser, tmp_path, mon
             page.set_viewport_size({'width':1360,'height':1000})
             button('Danh mục & quy tắc')
             button('Lưu trữ danh mục')
-            expect(page.get_by_role('button',name=re.compile('^Cà phê cá nhân Ăn uống · Đã lưu trữ'))).to_be_attached()
+            expect(page.get_by_role('button',name=re.compile('^Cà phê cá nhân Chi · Nhóm Ăn uống · Đã lưu trữ'))).to_be_attached()
             button('Đóng')
-            page.reload();button('Thu chi')
+            page.reload()
+            # A reload stays on the ledger.
             expect(page.get_by_role('checkbox',name='Phân loại giao dịch Cà phê cá nhân',exact=True)).to_be_attached()
+            expect(page).to_have_url(re.compile('#/thu-chi$'))
+            # A category added later files what was waiting for an answer, without asking.
+            waiting=context.request.post(base+'/transactions',headers=headers,data={
+                'transaction_id':'a-waiting','timestamp':stamp,'type':'expense','amount_vnd':20000,
+                'is_internal_transfer':False,'classification_mode':'auto','note':'tra no Lan'})
+            assert waiting.status==201 and waiting.json()['needs_review'],waiting.text()
+            button('Danh mục & quy tắc')
+            button('Tạo danh mục')
+            fill(page,'Tên danh mục','Trả nợ')
+            button('Lưu danh mục')
+            expect(page.get_by_role('button',name=re.compile('^Trả nợ Chi · Nhóm Khác'))).to_be_attached()
+            filed=context.request.get(base+'/transactions/a-waiting').json()
+            assert (filed['custom_category_name'],filed['classification_source'],filed['needs_review'])==('Trả nợ','rule',False)
+            button('Đóng')
+            expect(page.get_by_role('checkbox',name='Phân loại giao dịch Trả nợ',exact=True)).to_be_attached()
+            page.screenshot(path=output/'auto-filed.png',full_page=True)
+            # Deleting asks first, keeps the transaction and frees only that category.
+            button('Danh mục & quy tắc')
+            press(page.get_by_role('button',name='Xóa danh mục',exact=True).first)
+            expect(page.get_by_text(re.compile('1 giao dịch đang dùng sẽ được giữ lại và chuyển về nhóm Khác'))).to_be_attached()
+            button('Hủy')
+            assert len(context.request.get(base+'/custom-categories').json()['items'])==2
+            press(page.get_by_role('button',name='Xóa danh mục',exact=True).first)
+            button('Xóa')
+            expect(page.get_by_role('button',name=re.compile('^Trả nợ Chi · Nhóm Khác'))).to_have_count(0)
+            kept=context.request.get(base+'/transactions/a-waiting').json()
+            assert kept['custom_category_id'] is None and kept['category']=='other' and kept['amount_vnd']==20000
+            assert kept['needs_review']
+            assert [c['name'] for c in context.request.get(base+'/custom-categories').json()['items']]==['Cà phê cá nhân']
+            button('Đóng')
             assert not errors,errors
         except Exception:
             page.screenshot(path=output/'failure.png',full_page=True)

@@ -72,6 +72,47 @@ void main() {
     expect(selected?['category'], 'health');
   });
 
+  testWidgets('Danh mục tự tạo hiện đúng tên và được chọn đúng mã', (
+    tester,
+  ) async {
+    final repo = SuggestionRepository();
+    Map<String, dynamic>? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ClassificationSuggestions(
+            repository: repo,
+            kind: 'expense',
+            content: 'nuoc lavie',
+            onSelected: (value) => selected = value,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 401));
+    repo.pending['nuoc lavie']!.complete({
+      'category': 'food',
+      'source': 'svm',
+      'needs_review': true,
+      'reason': 'similar_category_name',
+      'candidates': [
+        {
+          'category': 'food',
+          'score': 0,
+          'custom_category_id': 'mine',
+          'custom_category_name': 'Nước uống',
+        },
+        {'category': 'food', 'score': .2},
+      ],
+    });
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ActionChip, 'Nước uống'));
+    expect(selected?['category_id'], 'mine');
+    expect(selected?['name'], 'Nước uống');
+    await tester.tap(find.widgetWithText(ActionChip, 'Ăn uống'));
+    expect(selected?['category_id'], isNull);
+  });
+
   testWidgets('A remembered choice says where it came from', (tester) async {
     final repo = SuggestionRepository();
     Map<String, dynamic>? selected;

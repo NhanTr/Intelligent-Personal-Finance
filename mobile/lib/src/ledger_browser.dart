@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
+import 'category_icons.dart';
 import 'category_manager.dart';
 import 'design.dart';
 import 'entry_amount.dart';
@@ -241,6 +242,12 @@ class LedgerBrowserState extends State<LedgerBrowser> {
           _custom = (results[1]['items'] as List).cast<Map<String, dynamic>>();
           _metadataError = null;
         });
+      // A deleted category must not keep filtering the list down to nothing.
+      final known = {for (final c in _custom) c['category_id']};
+      if (mounted && _filter.custom.any((id) => !known.contains(id))) {
+        _filter.custom.removeWhere((id) => !known.contains(id));
+        _load();
+      }
     } on RequestFailure catch (e) {
       if (mounted) setState(() => _metadataError = e.message);
     }
@@ -538,11 +545,19 @@ class LedgerBrowserState extends State<LedgerBrowser> {
       ),
     );
     final category = ActionChip(
-      backgroundColor: e.needsReview ? palette.amberWash : palette.input,
+      backgroundColor: e.needsReview
+          ? palette.amberWash
+          : e.autoFiled
+          ? palette.autoWash
+          : palette.input,
       avatar: Icon(
         e.needsReview
             ? Icons.help_outline
-            : categoryIcons[e.customCategoryIcon] ?? Icons.category_outlined,
+            : categoryIcon(
+                group: e.categoryCode,
+                icon: e.customCategoryIcon,
+                name: e.customCategoryName,
+              ),
         size: 18,
         color: categoryColors[e.customCategoryColor],
       ),

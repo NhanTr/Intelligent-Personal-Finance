@@ -7,6 +7,7 @@ import hmac
 import json
 import secrets
 import threading
+import time
 import re
 from uuid import uuid4
 
@@ -21,11 +22,20 @@ from .sepay_client import BankingError, SecretStore, provider_uuid
 from .wallets import classify, instant, stamp
 
 
+# How often to look for new bank transactions. Each look reads the whole tracked period again, so it
+# waits ten times as long as the last one took: quick for a short history, never slower than a minute.
+MIN_SYNC_SECONDS, MAX_SYNC_SECONDS = 15, 60
+
+
 class Banking:
     def __init__(self, db, client, key, now=None, public_url=None):
         self.db, self.client, self.secrets = db, client, SecretStore(key)
         self.now, self.public_url = now or instant, public_url
         self.lock = threading.RLock()
+        self.scan_seconds = {}
+
+    def _interval(self, cid):
+        return timedelta(seconds=min(MAX_SYNC_SECONDS, max(MIN_SYNC_SECONDS, 10 * self.scan_seconds.get(cid, 0))))
 
     def _connection(self, conn, user_id):
         return conn.execute("SELECT * FROM sepay_connections WHERE user_id=?", (user_id,)).fetchone()
@@ -350,15 +360,22 @@ class Banking:
                 conn.execute("UPDATE sync_jobs SET running=0")
             active = conn.execute("SELECT * FROM sepay_connections WHERE status='active'").fetchall()
             for c in active:
-                if startup or not c["last_sync_at"] or datetime.fromisoformat(c["last_sync_at"]) < now - timedelta(seconds=60):
+                if startup or not c["last_sync_at"] or datetime.fromisoformat(c["last_sync_at"]) < now - self._interval(c["connection_id"]):
                     pending = conn.execute("SELECT * FROM sync_jobs WHERE connection_id=?", (c["connection_id"],)).fetchone()
                     if not pending or pending["requested"] == pending["completed"]:
                         self._enqueue(conn, c["connection_id"])
             jobs = conn.execute("""SELECT j.* FROM sync_jobs j JOIN sepay_connections c USING(connection_id)
                 WHERE j.requested>j.completed AND j.next_attempt<=? AND c.status='active'""", (now.timestamp(),)).fetchall()
+        if startup:
+            # Lines left waiting by an older version may be certain now.
+            from .classification import settle_pending
+            for c in active:
+                settle_pending(self.db, c["user_id"])
         for job in jobs:
+            started = time.monotonic()
             try:
                 self.sync(job["connection_id"])
+                self.scan_seconds[job["connection_id"]] = time.monotonic() - started
             except Exception as exc:
                 error = exc if isinstance(exc, BankingError) else BankingError(503, "SEPAY_SYNC_FAILED", "Đồng bộ chưa hoàn tất; hệ thống sẽ thử lại.")
                 delay = error.retry_after or min(300, 2 ** min(job["attempts"] + 1, 8))

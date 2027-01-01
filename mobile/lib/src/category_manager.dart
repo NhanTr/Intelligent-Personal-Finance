@@ -1,23 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'app_repository.dart';
+import 'category_icons.dart';
 import 'classification_suggestions.dart';
 import 'design.dart';
 
-const categoryIcons = <String, IconData>{
-  'category': Icons.category_outlined,
-  'coffee': Icons.local_cafe_outlined,
-  'food': Icons.restaurant_outlined,
-  'shopping': Icons.shopping_bag_outlined,
-  'transport': Icons.directions_car_outlined,
-  'home': Icons.home_outlined,
-  'health': Icons.favorite_border,
-  'school': Icons.school_outlined,
-  'gift': Icons.card_giftcard,
-  'work': Icons.work_outline,
-  'pets': Icons.pets_outlined,
-  'travel': Icons.flight_outlined,
-};
 const categoryColors = <String, Color>{
   'blue': Color(0xFF245BC0),
   'teal': Color(0xFF13766E),
@@ -56,6 +43,13 @@ Future<T?> showLedgerSheet<T>(BuildContext context, Widget child) {
     ),
   );
 }
+
+IconData _iconOf(Map<String, dynamic> category) => categoryIcon(
+  group: category['category'] as String?,
+  icon: category['icon'] as String?,
+  // Built-in groups have their own icon; only a personal name needs reading.
+  name: category['category_id'] == null ? null : category['name'] as String?,
+);
 
 Future<List<Map<String, dynamic>>> loadCustomCategories(
   ApiRepository repo,
@@ -173,7 +167,6 @@ class _CategoryPickerState extends State<_CategoryPicker> {
                           <String, dynamic>{
                             'name': c.value,
                             'category': c.key,
-                            'icon': 'category',
                             'color': 'blue',
                           },
                     ]
@@ -193,10 +186,7 @@ class _CategoryPickerState extends State<_CategoryPicker> {
                 final c = options[i];
                 return ListTile(
                   minVerticalPadding: 12,
-                  leading: Icon(
-                    categoryIcons[c['icon']] ?? Icons.category_outlined,
-                    color: categoryColors[c['color']],
-                  ),
+                  leading: Icon(_iconOf(c), color: categoryColors[c['color']]),
                   title: Text(c['name'] as String),
                   subtitle: c['category_id'] == null
                       ? null
@@ -241,6 +231,22 @@ class _CategoryFormState extends State<_CategoryForm> {
   late String _kind = widget.original?['type'] as String? ?? widget.kind;
   late String _group = widget.original?['category'] as String? ?? 'other';
   late String _icon = widget.original?['icon'] as String? ?? 'category';
+
+  /// Until someone picks an icon, it follows the name.
+  late bool _iconPicked = _icon != 'category';
+
+  void _named(String name) {
+    if (_iconPicked) return;
+    final icon = iconKeyForName(name) ?? 'category';
+    if (icon != _icon) setState(() => _icon = icon);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_iconPicked) _icon = iconKeyForName(_name.text) ?? 'category';
+  }
+
   late String _color = widget.original?['color'] as String? ?? 'blue';
   bool _busy = false;
   String? _error;
@@ -300,6 +306,7 @@ class _CategoryFormState extends State<_CategoryForm> {
                     controller: _name,
                     maxLength: 60,
                     enabled: !_busy,
+                    onChanged: _named,
                     decoration: const InputDecoration(
                       labelText: 'Tên danh mục',
                       hintText: 'Ví dụ: Cà phê',
@@ -356,7 +363,10 @@ class _CategoryFormState extends State<_CategoryForm> {
                           selected: _icon == c.key,
                           onSelected: _busy
                               ? null
-                              : (_) => setState(() => _icon = c.key),
+                              : (_) => setState(() {
+                                  _icon = c.key;
+                                  _iconPicked = true;
+                                }),
                         ),
                     ],
                   ),
@@ -501,7 +511,7 @@ class _RuleFormState extends State<_RuleForm> {
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             children: [
               const Text(
-                'Chỉ áp dụng cho giao dịch ngân hàng nhận mới. Lịch sử đã lưu không thay đổi.',
+                'Áp dụng cho giao dịch mới và giao dịch đang chờ phân loại. Danh mục đã có được giữ nguyên.',
               ),
               const SizedBox(height: 20),
               TextField(
@@ -627,6 +637,47 @@ class _CategoryManagementState extends State<_CategoryManagement> {
     }
   }
 
+  Future<void> _delete(Map<String, dynamic> category) async {
+    final used = category['transaction_count'] as int? ?? 0;
+    final rules = category['rule_count'] as int? ?? 0;
+    final group = widget.repo.categories[category['category']];
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(
+          'Xóa danh mục ${category['type'] == 'income' ? 'Thu' : 'Chi'} “${category['name']}”?',
+        ),
+        content: Text(
+          [
+            used == 0
+                ? 'Chưa có giao dịch nào dùng danh mục này.'
+                : '$used giao dịch đang dùng sẽ được giữ lại và chuyển về nhóm $group.',
+            if (rules > 0)
+              '$rules quy tắc tự động dùng danh mục này cũng bị xóa.',
+            'Không thể hoàn tác.',
+          ].join('\n\n'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Xóa'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    await _mutate(
+      () => widget.repo.bankingRequest(
+        'DELETE',
+        '/custom-categories/${category['category_id']}',
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !_busy,
@@ -702,7 +753,7 @@ class _CategoryManagementState extends State<_CategoryManagement> {
                       const Padding(
                         padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: Text(
-                          'Quy tắc chỉ áp dụng cho giao dịch nhận mới. Danh mục đã lưu trữ sẽ ngừng áp dụng.',
+                          'Quy tắc áp dụng cho giao dịch mới và giao dịch đang chờ phân loại. Danh mục đã lưu trữ sẽ ngừng áp dụng.',
                         ),
                       ),
                       for (final r in _rules!)
@@ -780,12 +831,12 @@ class _CategoryManagementState extends State<_CategoryManagement> {
                       for (final c in _custom!)
                         ListTile(
                           leading: Icon(
-                            categoryIcons[c['icon']],
+                            _iconOf(c),
                             color: categoryColors[c['color']],
                           ),
                           title: Text(c['name'] as String),
                           subtitle: Text(
-                            '${widget.repo.categories[c['category']]}${c['archived'] == true ? ' · Đã lưu trữ' : ''}',
+                            '${c['type'] == 'income' ? 'Thu' : 'Chi'} · Nhóm ${widget.repo.categories[c['category']]}${c['archived'] == true ? ' · Đã lưu trữ' : ''}',
                           ),
                           onTap: _busy
                               ? null
@@ -797,24 +848,36 @@ class _CategoryManagementState extends State<_CategoryManagement> {
                                   );
                                   await _load();
                                 },
-                          trailing: IconButton(
-                            tooltip: c['archived'] == true
-                                ? 'Khôi phục danh mục'
-                                : 'Lưu trữ danh mục',
-                            icon: Icon(
-                              c['archived'] == true
-                                  ? Icons.unarchive_outlined
-                                  : Icons.archive_outlined,
-                            ),
-                            onPressed: _busy
-                                ? null
-                                : () => _mutate(() async {
-                                    await widget.repo.bankingRequest(
-                                      'PATCH',
-                                      '/custom-categories/${c['category_id']}',
-                                      body: {'archived': c['archived'] != true},
-                                    );
-                                  }),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: c['archived'] == true
+                                    ? 'Khôi phục danh mục'
+                                    : 'Lưu trữ danh mục',
+                                icon: Icon(
+                                  c['archived'] == true
+                                      ? Icons.unarchive_outlined
+                                      : Icons.archive_outlined,
+                                ),
+                                onPressed: _busy
+                                    ? null
+                                    : () => _mutate(() async {
+                                        await widget.repo.bankingRequest(
+                                          'PATCH',
+                                          '/custom-categories/${c['category_id']}',
+                                          body: {
+                                            'archived': c['archived'] != true,
+                                          },
+                                        );
+                                      }),
+                              ),
+                              IconButton(
+                                tooltip: 'Xóa danh mục',
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: _busy ? null : () => _delete(c),
+                              ),
+                            ],
                           ),
                         ),
                   ],

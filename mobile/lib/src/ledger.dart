@@ -628,7 +628,7 @@ class _EntryEditorState extends State<_EntryEditor> {
             (widget.repository != null ? '__auto__' : null))
       : widget.original?.category;
   bool get _automatic => _category == '__auto__' && _kind != EntryKind.transfer;
-  String? _suggestedCustomId;
+  String? _suggestedCustomId, _suggestedCustomName;
   bool get _live => widget.apiCategories.isNotEmpty;
   bool get _bank => widget.original?.bank ?? false;
   bool get _linked => widget.original?.transferId != null;
@@ -783,7 +783,12 @@ class _EntryEditorState extends State<_EntryEditor> {
                 key: ValueKey('${_kind.name}:$_category'),
                 initialValue: _category,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Danh mục'),
+                decoration: InputDecoration(
+                  labelText: 'Danh mục',
+                  helperText: _suggestedCustomId == null
+                      ? null
+                      : 'Danh mục riêng: $_suggestedCustomName',
+                ),
                 items: [
                   if (widget.original == null &&
                       widget.repository != null &&
@@ -846,6 +851,7 @@ class _EntryEditorState extends State<_EntryEditor> {
                     _category = selection['category'] as String;
                     if (_category == 'transfer') _kind = EntryKind.transfer;
                     _suggestedCustomId = selection['category_id'] as String?;
+                    _suggestedCustomName = selection['name'] as String?;
                   }),
                 ),
               ],
