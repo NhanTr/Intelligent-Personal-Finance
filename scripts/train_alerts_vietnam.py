@@ -6,9 +6,22 @@
   uv run python scripts/train_alerts_vietnam.py build     # the bundle for the app, from the judged candidate
   uv run python scripts/train_alerts_vietnam.py activate  # refuses when a condition failed, unless --despite-failed
 
-The training people are the ones of the month outlook trial (`train_month_outlook.SIMULATED`), so both
-models can come from one dataset. Nobody knows which payments of a real person were unusual. The
-comparison therefore takes real payments of two foreign banks and adds unusual payments at known places.
+DATA USED TO TRAIN v1.1.0 (all simulated, no real person's payments):
+- To learn: 300 sample Vietnamese people (30 in each of 10 groups: urban or rural, five income groups),
+  260 days from 2025-05-01, seed 20270101, about 96,000 expenses.
+- To choose the threshold: 200 other sample people, 260 days from 2025-07-01, seed 51207.
+- Both come from `finance_ml.data.vietnam.simulate_vietnam`. How much each group spends, and on what:
+  household living standards survey KSMS 2024 of the National Statistics Office (`data/reference/ksms_2024.csv`).
+  How spending spreads over the days: aggregate measurements of 2,946 Sber card customers in Russia
+  (`data/reference/spending_rhythm.json`), because the survey says nothing about days.
+- No hour and no label of unusual payments exists in these sources; the model uses neither.
+They are the people of the month outlook trial (`train_month_outlook.SIMULATED`), so both models can come
+from one dataset.
+
+DATA USED ONLY TO CHOOSE THE FEATURES AND TO JUDGE, never to fit the model: real payments of two foreign
+banks, Sber (Russia) and Berka (Czech Republic), see `PEOPLE`. Nobody knows which payments of a real
+person were unusual, so unusual payments are added at known places. The seven-day forecast in the same
+bundle is the one of v1.0.0, trained on the earlier simulated people (`finance_ml.data.synthetic`).
 """
 from __future__ import annotations
 

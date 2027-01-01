@@ -21,6 +21,19 @@ hình có thể dùng chung một bộ dữ liệu.
 Lý do phải đổi cách tính: nếu chỉ thay dữ liệu, mô hình vẫn hỏi lại nhiều khoản chỉ vì loại chi đó hiếm hoặc số tiền lớn
 tuyệt đối. Trên khách Sber phát triển, v1.0.0 hỏi lại 55% khoản y tế và 43% khoản mua sắm bình thường.
 
+## Dữ liệu huấn luyện
+
+Tất cả là **dữ liệu mô phỏng**, không có giao dịch của người thật.
+
+| Dùng để | Dữ liệu |
+|---|---|
+| Học | 300 người mẫu (30 người mỗi nhóm, 10 nhóm), 260 ngày từ 01/05/2025, khoảng 96.000 khoản chi, hạt giống 20270101 |
+| Chọn ngưỡng | 200 người mẫu khác, 260 ngày từ 01/07/2025, hạt giống 51207 |
+| Mức chi và cơ cấu chi của người mẫu | KSMS 2024 của Cục Thống kê (`data/reference/ksms_2024.csv`) |
+| Nhịp chi theo ngày của người mẫu | Số tổng hợp từ 2.946 khách Sber, Nga (`data/reference/spending_rhythm.json`) |
+
+Giao dịch thật của Sber và Berka chỉ dùng để chọn cách tính và chấm điểm, không dùng để huấn luyện.
+
 ## Cách chấm
 
 Không ai biết khoản nào của người thật là bất thường. Vì vậy lấy giao dịch thật của hai ngân hàng nước ngoài rồi cài thêm
