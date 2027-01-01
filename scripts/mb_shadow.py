@@ -12,7 +12,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
 
 from scripts import load_statement as mb
 from scripts.mb_data import reconcile, snapshot
-from scripts.mb_metrics import evaluate_events, monthly
+from scripts.mb_metrics import evaluate_events
 from scripts.mb_replay import run, check
 from finance_ml.data.vietnam import BLOCKS, DAYS_PER_MONTH
 from finance_ml.mb_shadow import simulate_rhythm
@@ -23,7 +23,6 @@ def version():
     files = [*ROOT.glob("scripts/mb_*.py"), ROOT/"scripts/load_statement.py", ROOT/"scripts/seed_showcase.py",
              *ROOT.glob("src/**/*.py"), *ROOT.glob("data/reference/*"),
              *ROOT.glob("artifacts/**/active.json"), *ROOT.glob("configs/*.yaml"),
-             ROOT/"artifacts/month_outlook/month-v1.0.0/model.joblib",
              ROOT/"artifacts/categorization/svm-demo-v2/model.joblib",
              ROOT/"artifacts/vietnam/models/v1.1.0/bundle.joblib"]
     for p in sorted(files):
@@ -71,7 +70,7 @@ def main():
         since = datetime.fromisoformat(frozen["cutoff"])
     statement = mb.read_statement(args.statement)
     labels = mb.read_labels(args.labels, statement)
-    live, budget = snapshot(args.db)
+    live = snapshot(args.db)
     events, data = reconcile(statement, labels, live)
     check(events[-1].row.moment <= start, "statement time")
     if args.phase != "future" and lock.exists():
@@ -88,14 +87,8 @@ def main():
     report["simulation"] = simulation(events, min(start, since) if args.phase == "future" else start)
     a = run(statement, events, False)
     b = run(statement, events, True)
-    scores, urgent = evaluate_events(events, a, b, since)
-    forecasts, presets = monthly(events, a, b, budget, since)
-    sensitivity, _ = monthly(events, a, b, budget, since, exclude_presets=True)
-    for config in "ABC":
-        scores[config]["F3"] = forecasts[config]
-        scores[config]["F3"]["wape_excluding_presets"] = sensitivity[config]["wape"]
-    report.update(scores=scores, checks_A=a.checks, checks_B=b.checks, protected=urgent,
-                  provisional_in_scored_months=presets,
+    scores = evaluate_events(events, a, b, since)
+    report.update(scores=scores, checks_A=a.checks, checks_B=b.checks,
                   independent_rows=sum(e.row.moment > since for e in events) if args.phase == "future" else 0)
     check(version() == fingerprint, "unchanged source")
     if args.phase == "freeze":

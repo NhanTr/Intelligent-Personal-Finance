@@ -1,4 +1,4 @@
-"""Diverse simulated spenders for the month outlook.
+"""Diverse simulated spenders for population validation.
 
 The eight v1 archetypes all pay rent on day 2 and spend very regularly. A model trained on
 them alone would expect a rent payment from everybody. This generator randomizes the things

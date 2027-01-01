@@ -6,6 +6,9 @@ from tempfile import TemporaryDirectory
 
 from scripts import load_statement as mb
 from scripts.seed_showcase import BUDGET
+from finance_api.ml_service import history_frame
+from finance_api.ml_runtime import validate_anomalies
+from finance_ml.inference.predictor import detect_anomalies
 from finance_ml.recurring import Payment, find_bills
 
 
@@ -19,21 +22,25 @@ class Trial:
         self.events = events
         self.normalized = normalized
         self.applied = set()
-        self.risk = {}
+        self.scores = {}
         self.checks = {}
 
     def after_sync(self, app, person, today, last):
-        # Score before feedback. HIGH and CRITICAL are always handled by the original policy.
-        while app.state.risk.tick():
-            pass
-        with app.state.db.connect() as conn:
-            for r in today:
-                if r.kind == "expense":
-                    score = conn.execute("""SELECT anomaly_score, anomaly_threshold, risk_level
-                        FROM transaction_risk_assessments WHERE user_id=? AND transaction_id=?""",
-                                         (mb.USER, "sepay-" + r.provider_id)).fetchone()
-                    check(score is not None and score[0] is not None, "F4.1 hybrid")
-                    self.risk[r.number] = tuple(score)
+        # Score today's expenses with F4 before applying any of today's corrections.
+        targets = {"sepay-" + r.provider_id: r.number for r in today if r.kind == "expense"}
+        if targets:
+            with app.state.db.connect() as conn:
+                frame = history_frame(conn, mb.USER)
+                # A keyword alone does not verify a transfer in the MB experiment.
+                guessed = [row[0] for row in conn.execute("""
+                    SELECT transaction_id FROM transaction_details JOIN transactions USING(user_id, transaction_id)
+                    WHERE user_id=? AND type='expense' AND source='sepay' AND is_internal_transfer=1
+                    AND transfer_id IS NULL AND classification_source!='manual'""", (mb.USER,))]
+            frame.loc[frame.transaction_id.isin(guessed), ["is_internal_transfer", "category"]] = [False, "other"]
+            result = validate_anomalies(detect_anomalies(frame, mb.USER, app.state.ml_bundle, list(targets)))
+            check(result.status == "ok", "F4")
+            for item in result.items:
+                self.scores[targets[item.transaction_id]] = (item.anomaly_score, item.threshold)
         for e in self.events:
             row = e.row
             if row.number in self.applied or not e.label or (not self.normalized and e.source != "app"):
@@ -47,7 +54,6 @@ class Trial:
             self.finish(person)
 
     def finish(self, person):
-        # This fixture must never be used for F3 warning evaluation.
         person.call("PUT", "/budget", json=BUDGET)
         budget = person.call("GET", "/budget").json()["budget"]
         check(all(budget.get(k) == v for k, v in BUDGET.items()), "F2")
@@ -65,9 +71,8 @@ class Trial:
                          e.content) for e in self.events if e.row.kind == "expense" and e.label != "transfer"]
         check(any(b.recognized and b.last.transaction_id == "control-0"
                   for b in find_bills(mixed + control)), "recurring control")
-        person.call("GET", "/risk-alerts/summary")
         self.checks = dict(budget_fixture=True, savings_options=len(savings["options"]),
-                           recurring=len(bills["items"]), synthetic_bill_detected=True, hybrid_assessed=len(self.risk))
+                           recurring=len(bills["items"]), synthetic_bill_detected=True, f4_assessed=len(self.scores))
 
 
 def run(statement, events, normalized):

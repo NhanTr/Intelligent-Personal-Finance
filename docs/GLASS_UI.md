@@ -1,6 +1,6 @@
 # Sổ Mây — kính sáng
 
-Giao diện Flutter dùng nền trắng–xanh, bề mặt kính, Inter và bốn mục Tổng quan / Thu chi / Ví / Phân tích. Dự báo, Cảnh báo và Tiết kiệm là các tab trong Phân tích. Cài đặt và hướng dẫn bắt đầu nằm ở sidebar desktop hoặc menu tài khoản mobile. Giữ lựa chọn theme cũ; người dùng chưa chọn dùng sáng.
+Giao diện Flutter dùng nền trắng–xanh, bề mặt kính, Inter và bốn mục Tổng quan / Thu chi / Ví / Phân tích. Cảnh báo và Tiết kiệm là hai tab trong Phân tích. Cài đặt và hướng dẫn bắt đầu nằm ở sidebar desktop hoặc menu tài khoản mobile. Giữ lựa chọn theme cũ; người dùng chưa chọn dùng sáng.
 
 ## Người mới
 

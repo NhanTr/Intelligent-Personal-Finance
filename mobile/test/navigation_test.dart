@@ -53,7 +53,7 @@ void main() {
     expect(Theme.of(tester.element(dashboard)).brightness, Brightness.dark);
 
     Future<void> open(String label) async {
-      if (['Dự báo', 'Cảnh báo', 'Tiết kiệm'].contains(label)) {
+      if (['Cảnh báo', 'Tiết kiệm'].contains(label)) {
         await tester.tap(
           find.widgetWithText(NavigationDestination, 'Phân tích'),
         );
@@ -79,9 +79,9 @@ void main() {
       Theme.of(tester.element(find.text('Ví & ngân hàng'))).brightness,
       Brightness.dark,
     );
-    await open('Dự báo');
-    expect(find.text('Dự báo cần máy chủ'), findsOneWidget);
     await open('Cảnh báo');
+    expect(find.text('Dự báo'), findsNothing);
+    expect(find.text('Giao dịch ngân hàng'), findsNothing);
     expect(find.text('Vì sao bị đánh dấu?'), findsOneWidget);
     await open('Tiết kiệm');
     expect(find.text('Kế hoạch tiết kiệm'), findsOneWidget);

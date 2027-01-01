@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, field_validator
 
 from finance_ml.models.categorization import normalize_content
 from .models import StrictModel
-from .month_outlook import day_and_start
+from .budget_context import day_and_start
 from .reporting import InvalidStatsPeriod
 from .reporting_models import Period
 

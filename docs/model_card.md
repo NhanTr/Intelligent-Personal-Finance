@@ -2,7 +2,7 @@
 
 > **Từ 01/01/2027:** ứng dụng dùng F4 `v1.1.0`, xem [kết quả và giới hạn](vietnam-population/ALERTS.md). Các số F4 bên dưới là của
 > `v1.0.0`. Báo cáo dưới đây lưu kết quả lịch sử tại commit `49e85e9`. Từ API `0.16.0`, cả hai gói F4 chỉ chứa bộ phát hiện bất thường.
-> Ứng dụng dùng [dự báo cuối tháng](../artifacts/month_outlook/active.json) và đã gỡ dự báo tuần.
+> Kết quả F3 bên dưới chỉ là số liệu lịch sử. API 0.19.0 đã gỡ tính năng này.
 
 ## 1. Mục tiêu và Phạm vi Sử dụng
 - **F3 (Hồi quy):** Dự báo tổng chi tiêu (VND) trong **7 ngày tiếp theo** cho người dùng có tối thiểu **28 ngày lịch sử**.

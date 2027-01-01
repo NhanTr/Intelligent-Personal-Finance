@@ -6,7 +6,7 @@ import 'finance.dart';
 
 enum DemoAccount {
   u001('U001', 'Dữ liệu mẫu đầy đủ'),
-  u002('U002', 'Mẫu dự báo thiếu lịch sử'),
+  u002('U002', 'Mẫu có ít lịch sử giao dịch'),
   u003('U003', 'Tài khoản trống');
 
   const DemoAccount(this.id, this.description);
@@ -117,8 +117,6 @@ class AlertBatch {
       items = (data['items'] as List<dynamic>)
           .cast<Map<String, dynamic>>()
           .where((item) => item['is_anomaly'] == true)
-          // F4.1 đã hỏi về khoản này ở phần Giao dịch ngân hàng.
-          .where((item) => item['risk_alert_id'] == null)
           .map(AlertSample.new)
           .toList(growable: false);
 

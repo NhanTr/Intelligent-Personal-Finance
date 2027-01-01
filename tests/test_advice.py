@@ -6,10 +6,35 @@ from datetime import date
 import pytest
 
 from finance_api.advice import savings_advice, savings_options
-from finance_api.month_outlook import full_months, spending_room
+from finance_api.repository import public_user
+from finance_api.budget_context import first_tracked_day, full_months, spending_room
 from finance_ml.recurring import Payment
 from personal_accounts import OPENED, add_wallet, env, spend  # noqa: F401
 from test_api_auth import assert_schema
+
+
+def test_history_starts_after_the_latest_active_opening_balance_or_at_the_confirmed_window(env):  # noqa: F811
+    db, clock, client, sign_in = env
+
+    def start(day=date(2026, 12, 28)):
+        with db.connect() as conn:
+            user = public_user(conn.execute("SELECT * FROM users WHERE user_id='alice'").fetchone())
+            return first_tracked_day(conn, user, day)
+
+    spend(db, "alice", date(2026, 12, 1), 50_000)
+    assert start() is None  # Spending alone never proves a complete history.
+    add_wallet(db, "alice", "cash", OPENED)
+    add_wallet(db, "alice", "bank", "2026-12-13T20:01:00+07:00")
+    assert start() == date(2026, 12, 14)  # 13 December was only partly tracked.
+    window = {"start_date": "2026-11-01", "end_date": "2026-12-28", "confirmed": True}
+    assert client.put("/tracking-window", headers=sign_in(), json=window).status_code == 200
+    assert start() == start(date(2027, 1, 20)) == date(2026, 11, 1)  # Still continued by the opening balances.
+    with db.connect() as conn, conn:
+        conn.execute("UPDATE wallets SET opening_at='2027-01-10T00:00:00+07:00' WHERE user_id='alice'")
+    assert start(date(2027, 1, 20)) == date(2027, 1, 10)  # Early January is unknown.
+    with db.connect() as conn, conn:
+        conn.execute("UPDATE wallets SET active=0 WHERE user_id='alice'")
+    assert start(date(2027, 1, 20)) is None
 
 
 def test_room_subtracts_spending_and_coming_bills():
@@ -93,6 +118,7 @@ def test_today_over_http_is_private_and_follows_the_ledger(env):  # noqa: F811
     assert reply.status_code == 200, reply.text
     assert_schema(reply, "TodayAdvice")
     data = reply.json()
+    assert "month" not in data
     assert data["bills"] == [{"label": "Tien nha", "category": "housing", "amount_vnd": 3_000_000, "due_date": "2027-01-28"}]
     assert data["room"] == {"status": "ok", "days_left": 10, "budget_vnd": 9_000_000, "spent_vnd": 1_000_000,
                             "bills_vnd": 3_000_000, "left_vnd": 5_000_000, "per_day_vnd": 500_000}

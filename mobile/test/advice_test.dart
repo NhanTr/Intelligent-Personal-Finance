@@ -128,7 +128,6 @@ void main() {
             openLedger: () => opened.add('ledger'),
             openAlerts: () => opened.add('alerts'),
             openSavings: () => opened.add('savings'),
-            openForecast: () => opened.add('forecast'),
           ),
         ),
       );

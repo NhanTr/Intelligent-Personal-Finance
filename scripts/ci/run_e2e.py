@@ -216,7 +216,7 @@ def verify_build(web: Path, current: dict) -> bool:
 def check_receipt(lane: str, receipt: dict, dirty: bool) -> bool:
     """Script exit codes alone cannot substitute for their expected observations."""
     if lane == "f1-f5":
-        return (receipt.get("forecast_vnd") == 4960000 and receipt.get("savings_months") == [10, 8, 7]
+        return (receipt.get("f4_confirmed") is True and receipt.get("savings_months") == [10, 8, 7]
                 and receipt.get("transaction_upload_ui") == "absent" and receipt.get("worktree_dirty") is dirty)
     return all(receipt.get(key) is True for key in (
         "personal_login", "cash_checkpoint_ui", "v2_sync", "hmac_webhook", "worker_background",

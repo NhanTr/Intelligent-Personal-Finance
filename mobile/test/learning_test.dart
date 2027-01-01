@@ -35,16 +35,12 @@ final full = {
     {'month': '2026-12-01', 'answered': 5, 'useful': 3},
   ],
   'bills': {'confirmed': 2, 'rejected': 1},
-  'risk': {'confirmed': 0, 'reported': 0, 'adjusted': 0},
-  'warnings': {'months': 3, 'right': 2},
 };
 
 const empty = {
   'sorting': {'months': [], 'from_your_choices': 0, 'choices_kept': 0},
   'alerts': [],
   'bills': {'confirmed': 0, 'rejected': 0},
-  'risk': {'confirmed': 0, 'reported': 0, 'adjusted': 0},
-  'warnings': {'months': 0, 'right': 0},
 };
 
 void main() {
@@ -86,7 +82,6 @@ void main() {
       'Đang nhớ 12 lựa chọn của bạn, đã dùng lại 9 lần để không phải hỏi.',
       '3/5 đáng xem',
       'Khoản định kỳ: bạn xác nhận 2, loại bỏ 1.',
-      'Báo trước vượt ngân sách: đúng 2/3 tháng đã qua.',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
@@ -109,10 +104,6 @@ void main() {
     tester,
   ) async {
     await show(tester, empty, width: 360, text: 2);
-    expect(
-      find.text('Chưa có tháng nào để so dự báo với chi tiêu thật.'),
-      findsOneWidget,
-    );
     expect(find.text('Bạn chưa đánh giá cảnh báo nào.'), findsOneWidget);
     await show(tester, full, width: 360, text: 2);
     expect(tester.takeException(), isNull);

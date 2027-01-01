@@ -1,8 +1,7 @@
 """Turn the owner's own numbers into the next step: what is left to spend, and a savings plan.
 
-Apart from the expected month total, nothing here is a model: each number is a sum the owner can
-check by hand, built on the bills found by `recurring.py` and the budget they chose. Applying a
-plan is always their decision.
+Budget figures use the owner's ledger, recurring bills and chosen budget.
+The owner decides whether to apply a savings plan.
 """
 
 from __future__ import annotations
@@ -17,12 +16,11 @@ from pydantic import Field
 from finance_ml.recurring import bills_due
 from finance_ml.schema import ESSENTIAL_CATEGORIES
 
+from .budget_context import SAVINGS_MONTHS, SpendingRoom, day_and_start, full_months, read_view
 from .ml_service import OwnedMl
 from .models import CategoryCode, ErrorResponse, StrictModel
-from .month_outlook import MonthExpectation, SpendingRoom, day_and_start, full_months, read_view
 from .recurring import read_payments
 
-MONTHS = 3
 # Spending a person can change from one month to the next. Rent, bills, health and school are left alone.
 FLEXIBLE = ("food", "transport", "shopping", "entertainment")
 DEEPEST_CUT = 0.5
@@ -38,7 +36,6 @@ class UpcomingBill(StrictModel):
 class TodayAdvice(StrictModel):
     as_of_date: date
     room: SpendingRoom
-    month: MonthExpectation | None = None
     bills: list[UpcomingBill]
     uncategorized: int = Field(ge=0)
     alerts: int = Field(ge=0)
@@ -61,7 +58,7 @@ class SavingsOption(StrictModel):
 class SavingsAdvice(StrictModel):
     status: Literal["ready", "short_history", "no_income"]
     months_used: int = Field(ge=0)
-    months_required: int = MONTHS
+    months_required: int = SAVINGS_MONTHS
     first_month: date | None = None
     last_month: date | None = None
     income_vnd: int = Field(default=0, ge=0)
@@ -96,7 +93,7 @@ def savings_options(monthly: list[dict[str, int]]) -> list[SavingsOption]:
 
 def savings_advice(start: date | None, today: date, incomes: list[tuple[date, int]], payments: list) -> SavingsAdvice:
     months = full_months(start, today) if start else []
-    if len(months) < MONTHS:
+    if len(months) < SAVINGS_MONTHS:
         return SavingsAdvice(status="short_history", months_used=len(months))
     used = {"months_used": len(months), "first_month": months[0], "last_month": months[-1]}
     income = thousands(sum(amount for day, amount in incomes if day.replace(day=1) in months) / len(months))
@@ -130,19 +127,18 @@ def register_advice(app, current_user, bearer):
     def today_advice(request: Request, response: Response, owner=Depends(current_user)) -> TodayAdvice:
         response.headers["Cache-Control"] = "no-store"
         with app.state.db.connect() as conn:
-            view = read_view(conn, owner.user, app.state.clock.now(), request.app.state.month_forecaster)
+            view = read_view(conn, owner.user, app.state.clock.now())
             uncategorized = conn.execute("SELECT COUNT(*) FROM transaction_details WHERE user_id=? AND needs_review=1",
                                          (owner.user_id,)).fetchone()[0]
             answered = {row[0] for row in conn.execute("SELECT transaction_id FROM anomaly_feedback WHERE user_id=?",
                                                        (owner.user_id,))}
         found, _ = OwnedMl(app.state.db, owner, request.app.state.ml_bundle).anomalies(None)
         return TodayAdvice(
-            as_of_date=view.today, room=view.room, month=view.expected(),
+            as_of_date=view.today, room=view.room,
             bills=[UpcomingBill(label=bill.last.content.strip(), category=bill.last.category, amount_vnd=bill.last.amount,
                                 due_date=day) for bill, day in bills_due(view.bills, view.today, 7)],
             uncategorized=uncategorized,
             alerts=sum(item.is_anomaly and item.review_group == "review" and item.transaction_id not in answered
-                       and item.risk_alert_id is None
                        for item in found.items),
             bill_questions=sum(bill.status == "suggested" and bill.active(view.today) for bill in view.bills))
 

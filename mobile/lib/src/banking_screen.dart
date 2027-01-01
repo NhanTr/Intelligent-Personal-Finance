@@ -463,7 +463,7 @@ class _BankingScreenState extends State<BankingScreen>
       builder: (context) => AlertDialog(
         title: const Text('Xác nhận lịch sử đầy đủ?'),
         content: const Text(
-          'Bạn đã nhập đủ tiền mặt và kiểm tra đồng bộ ngân hàng trong toàn bộ khoảng này, kể cả ngày không phát sinh? Dự báo cuối tháng cần ít nhất một tháng ghi đủ, từ ngày 1.',
+          'Bạn đã nhập đủ tiền mặt và kiểm tra đồng bộ ngân hàng trong toàn bộ khoảng này, kể cả ngày không phát sinh?',
         ),
         actions: [
           TextButton(
@@ -1056,7 +1056,7 @@ class _BankingScreenState extends State<BankingScreen>
       ),
       Panel(
         key: const ValueKey(WalletSection.history),
-        title: 'Lịch sử dùng cho dự báo',
+        title: 'Khoảng thời gian đã ghi đủ thu chi',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

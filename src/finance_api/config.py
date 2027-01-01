@@ -16,8 +16,6 @@ class Settings:
     app_origin: str = "http://localhost:8507"
     google_client_id: str | None = None
     google_client_secret: str | None = None
-    risk_alerts: bool = True
-    risk_policy: str | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -27,6 +25,4 @@ class Settings:
                    os.environ.get("FINANCE_SEPAY_PUBLIC_URL"),
                    os.environ.get("FINANCE_APP_ORIGIN", "http://localhost:8507").rstrip("/"),
                    os.environ.get("FINANCE_GOOGLE_CLIENT_ID"),
-                   os.environ.get("FINANCE_GOOGLE_CLIENT_SECRET"),
-                   os.environ.get("FINANCE_RISK_ALERTS_ENABLED", "1") != "0",
-                   os.environ.get("FINANCE_RISK_POLICY"))
+                   os.environ.get("FINANCE_GOOGLE_CLIENT_SECRET"))

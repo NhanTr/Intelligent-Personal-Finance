@@ -147,7 +147,6 @@ def build(target: Path, today: date, seed: int, password: str) -> dict:
     from fastapi.testclient import TestClient
     from finance_api.app import create_app
     from finance_api.db import Database
-    from finance_api.month_outlook import record_daily_outlooks
     from finance_api.security import hash_password
 
     db, clock, rows = Database(target), Clock(), purchases(today, seed)
@@ -179,15 +178,13 @@ def build(target: Path, today: date, seed: int, password: str) -> dict:
                     odd.add(key)
                 position += 1
             clock.value = datetime.combine(day, time(22), VN)
-            app = client.app
-            record_daily_outlooks(db, app.state.month_forecaster, clock.value)
             if day.weekday() == 6:
                 person.answer_alerts(min(day, today - timedelta(days=7)), odd)
             day += timedelta(days=1)
         clock.value = datetime.combine(today, time(22), VN)
         summary = {"transactions": len(rows), "from": start.isoformat(), "to": today.isoformat(),
                    "today": person.call("GET", "/advice/today").json(), "savings": person.call("GET", "/advice/savings").json(),
-                   "learning": person.call("GET", "/learning").json(), "month": person.call("GET", "/forecast/month").json()}
+                   "learning": person.call("GET", "/learning").json()}
     return summary
 
 

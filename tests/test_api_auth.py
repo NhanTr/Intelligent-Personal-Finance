@@ -82,14 +82,14 @@ def assert_schema(response, schema):
 
 def test_health_and_only_implemented_operations(client):
     response = client.get("/health")
-    assert response.json() == {"status": "ok", "contract_version": "0.18.0"}
+    assert response.json() == {"status": "ok", "contract_version": "0.19.0"}
     assert_schema(response, "Health")
     spec = client.get("/openapi.json").json()
     assert set(spec["paths"]) == set(CONTRACT["paths"])
     assert "/transactions/import" not in spec["paths"]
     assert client.post("/assistant/ask", json={}).status_code == 404
     for document in (spec, CONTRACT):
-        assert document["info"]["version"] == "0.18.0"
+        assert document["info"]["version"] == "0.19.0"
         assert "/assistant/ask" not in document["paths"]
         assert not {"Ask", "AssistantReply", "QuestionReport", "QuestionMonth"} & document["components"]["schemas"].keys()
     for path in spec["paths"]:

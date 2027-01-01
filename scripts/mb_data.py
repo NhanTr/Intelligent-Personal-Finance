@@ -46,9 +46,7 @@ def snapshot(path):
             LEFT JOIN anomaly_feedback a ON a.user_id=t.user_id AND a.transaction_id=t.transaction_id
               AND a.model_version='v1.1.0'
             WHERE t.user_id=? AND d.wallet_id=? AND d.source='sepay'""", (owner, wallet)).fetchall()
-        budget = db.execute("""SELECT essential_expense_vnd+discretionary_expense_vnd,updated_at
-            FROM budgets WHERE user_id=?""", (owner,)).fetchone()
-        return rows, (budget[0], instant(budget[1])) if budget and budget[0] else None
+        return rows
 
 
 def reconcile(statement, labels, live):
