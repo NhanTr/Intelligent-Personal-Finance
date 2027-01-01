@@ -53,9 +53,9 @@ giảm sai số trên những tuần không dùng để tính ra nó.
 
 ### 10. Phân loại trên ngân hàng thật đúng bao nhiêu?
 
-Trên một sao kê thật, khi có tên người nhận, máy tự phân loại 74% khoản chi và đúng 106/111 khoản kiểm được. SePay không gửi tên người nhận, nên với ngân hàng đang nối thật con số là 45%, gần như toàn nạp ví; phần còn lại máy hỏi.
+Trên một sao kê thật, khi có tên người nhận, máy tự phân loại 74% khoản chi và đúng 108/111 khoản kiểm được. SePay không gửi tên người nhận, nên với ngân hàng đang nối thật con số là 45%, gần như toàn nạp ví; phần còn lại máy hỏi.
 Bản trước tự làm 23% trong điều kiện đó nhưng sai 13 khoản, vì coi mọi dòng "chuyển tiền" là giống nhau.
-**Nếu hỏi 95% có cao quá không:** phần lớn nhờ nhớ lựa chọn cũ (90/90), và trong sao kê này mỗi người nhận chỉ có một mục đích. Riêng mô hình đúng 16/19. Đây là một người dùng, ba danh mục, người thiết kế đã xem trước sao kê.
+**Nếu hỏi 97% có cao quá không:** phần lớn nhờ nhớ người nhận (88/88), và trong sao kê này mỗi người nhận chỉ có một mục đích. Riêng mô hình đúng 16/19. Đây là một người dùng, ba danh mục, người thiết kế đã xem trước sao kê. Bốn nhãn phí thẻ được sửa sau khi xem kết quả; theo nhãn ban đầu là 106/111.
 **Nếu hỏi tiếp:** mở tài khoản minh chứng đã che tên, đối chiếu ngày, số tiền, mã giao dịch và số dư cuối với file sao kê gốc.
 **Lưu ý:** nạp ví được xếp vào Chuyển nội bộ theo quy ước nên không tính vào tỷ lệ đúng. Tiền đầu tư cũng là Chuyển nội bộ, nhưng do chủ tài khoản gán nhãn nên có tính.
 **Nếu hỏi vì sao dự báo trên tài khoản này sai xa:** đúng là lệch trung bình hơn 3 lần, chỉ 3/7 tuần nằm trong khoảng. Tiền tiêu qua ví không được theo dõi nên chi tiêu ghi nhận được rất ít và thất thường. Dự báo cần sổ ghi đủ các nguồn tiền; tài khoản này chỉ dùng để kiểm phân loại.

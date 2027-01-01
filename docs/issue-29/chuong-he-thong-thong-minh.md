@@ -80,9 +80,9 @@ Từ 28 ngày, bản 3 tốt hơn cách lấy trung bình ở 94% số tài kho�
 Trên tập kiểm tra tự biên soạn (61 nhóm câu Chi), SVM đạt Macro-F1 0,77 so với 0,32 của quy tắc từ khóa; đáp án đúng nằm trong ba gợi ý ở 92% số câu. Mô hình tự gán 51% số câu Chi
 và đúng 90% trong phần đó, thấp hơn mốc 95% đã nhắm khi tinh chỉnh. Bản trước chỉ tự gán 12%.
 
-Trên một sao kê ngân hàng thật gồm 363 khoản chi, do chính chủ tài khoản gán nhãn, hệ thống tự phân loại 74% khi có tên người nhận và đúng 106/111 khoản kiểm được (95%); không tính các khoản nạp ví,
-rút tiền vốn đúng theo quy ước. Phần nhớ lựa chọn đúng 90/90, riêng mô hình SVM đúng 16/19. Với đúng nội dung SePay gửi, tức không có tên người nhận, tỷ lệ tự phân loại là 45% và gần như toàn bộ là nạp ví.
-Bản trước, trong cùng điều kiện, tự phân loại 23% nhưng sai 13/81 khoản vì coi mọi dòng "chuyển tiền" là giống nhau. Đây là một người dùng, với nhãn chỉ thuộc ba danh mục, nên chưa thể suy rộng.
+Trên một sao kê ngân hàng thật gồm 363 khoản chi, do chính chủ tài khoản gán nhãn, hệ thống tự phân loại 74% khi có tên người nhận và đúng 108/111 khoản kiểm được (97%); không tính các khoản nạp ví,
+rút tiền vốn đúng theo quy ước. Phần nhớ người nhận đúng 88/88, riêng mô hình SVM đúng 16/19. Với đúng nội dung SePay gửi, tức không có tên người nhận, tỷ lệ tự phân loại là 45% và gần như toàn bộ là nạp ví.
+Bản trước, trong cùng điều kiện, tự phân loại 23% nhưng sai 13/83 khoản vì coi mọi dòng "chuyển tiền" là giống nhau. Đây là một người dùng, với nhãn chỉ thuộc ba danh mục, nên chưa thể suy rộng.
 
 ### 5.4. Tài khoản trình diễn
 

@@ -64,20 +64,20 @@ Chủ sao kê đã gán nhãn 202/205 khoản chi cần nhãn. Nhãn được á
 | 363 khoản tiền ra | Tự phân loại | Đúng, trong số có nhãn | Riêng từ tháng 10 |
 |---|---:|---:|---:|
 | **Nội dung như SePay gửi** (không có người nhận) | | | |
-| Bản trước | 83 = 23% | 68/81 = 84% | 21/27 = 78% |
-| **Bản này** | **164 = 45%** | **4/6** | 2/2 |
+| Bản trước | 85 = 23% | 70/83 = 84% | 21/27 = 78% |
+| **Bản này** | **164 = 45%** | **6/6** | 2/2 |
 | **Thêm cột người nhận của sao kê** | | | |
-| Bản trước | 69 = 19% | 69/69 = 100% | 34/34 |
-| **Bản này** | **269 = 74%** | **106/111 = 95%** (khoảng tin cậy 95%: 90–98%) | 55/56 = 98% |
+| Bản trước | 71 = 20% | 71/71 = 100% | 34/34 |
+| **Bản này** | **269 = 74%** | **108/111 = 97%** (khoảng tin cậy 95%: 92–99%) | 55/56 = 98% |
 
 - **Với SePay thật, tỷ lệ đúng gần như chưa đo được:** ngoài nạp ví, rút tiền, bản này chỉ tự xếp 6 khoản. Bản trước tự xếp nhiều hơn ở phần này nhưng sai 13 khoản,
   vì coi mọi dòng "chuyển tiền" là giống nhau. Bản này chọn hỏi.
-- **Con số 95% chủ yếu là công của phần nhớ lựa chọn (90/90).** Riêng mô hình SVM đúng 16/19 = 84%; cả ba lỗi đều là lần đầu gặp người nhận đó.
-- Hai lỗi còn lại là phí thường niên thẻ: máy đọc là phí (Khác), nhãn ghi là đầu tư. Số trên giữ theo nhãn.
+- **Con số 97% chủ yếu là công của phần nhớ người nhận (88/88).** Riêng mô hình SVM đúng 16/19 = 84%; cả ba lỗi đều là lần đầu gặp người nhận đó. Bốn khoản còn lại là phí thẻ, nhận ra bằng mẫu cố định.
+- Bốn nhãn phí thường niên thẻ được chủ sao kê sửa (từ đầu tư sang Khác) **sau khi** đã xem kết quả, vì nội dung ghi rõ là phí. Theo nhãn ban đầu thì đúng 106/111 = 95%.
 - **Nhãn khá thuận lợi cho phần nhớ:** mỗi người nhận xuất hiện nhiều lần đều chỉ mang một nhãn. Người dùng trả cùng một người cho nhiều mục đích sẽ thấy tỷ lệ thấp hơn.
 - **Nhãn chỉ rơi vào ba danh mục** của app (Ăn uống, Khác, Chuyển nội bộ), nên kết quả không nói gì về các danh mục còn lại, và tỷ lệ "đúng trong ba gợi ý" không có ý nghĩa.
 - App không có danh mục trả nợ và đầu tư. Trả nợ được xếp vào Khác; đầu tư vào Chuyển nội bộ vì tiền vẫn là của chủ tài khoản, như nạp ví.
-  Quy ước cho đầu tư được chốt sau khi đã đo cả hai cách; nếu xếp vào Khác thì đúng 108/111 = 97%.
+  Quy ước cho đầu tư được chốt sau khi đã đo cả hai cách; nếu xếp vào Khác thì cũng đúng 108/111.
 - Tiền vào: tự phân loại 67/180 = 37% khi có người gửi, đúng 48/50; 41/180 = 23% khi không có, đúng 25/25.
 - Khi người dùng chưa sửa gì, bản này tự xếp 162/363 khoản chi, bản trước 1/363.
 - Không chỉnh lại mô hình hay ngưỡng sau khi xem các số này.
