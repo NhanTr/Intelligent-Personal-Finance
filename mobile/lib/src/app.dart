@@ -414,6 +414,8 @@ class _Workspace extends StatefulWidget {
 
 class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
   final _ledger = GlobalKey<LedgerScreenState>();
+  final _alertsHub = GlobalKey<AlertsHubState>();
+  final _alerts = GlobalKey<AlertsScreenState>();
   final _analysisTabs = GlobalKey();
   _Destination _page = _Destination.dashboard;
   bool _offline = false;
@@ -536,6 +538,47 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     if (tabs != null) DefaultTabController.of(tabs).animateTo(tab);
   }
 
+  void _openLedgerWith({
+    Period? period,
+    bool clearPeriod = false,
+    String? review,
+  }) {
+    _select(_Destination.ledger);
+    final ledger = _ledger.currentState;
+    if (ledger != null) {
+      ledger.applyFilter(
+        period: period,
+        clearPeriod: clearPeriod,
+        review: review,
+      );
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _ledger.currentState?.applyFilter(
+        period: period,
+        clearPeriod: clearPeriod,
+        review: review,
+      );
+    });
+  }
+
+  void _openAlertsGroup(AlertGroup group) {
+    _openAnalysis(1);
+    final hub = _alertsHub.currentState;
+    if (hub != null) hub.showSpending();
+    final alerts = _alerts.currentState;
+    if (alerts != null) {
+      alerts.openGroup(group);
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _alertsHub.currentState?.showSpending();
+      _alerts.currentState?.openGroup(group);
+    });
+  }
+
   void _newEntry() {
     _select(_Destination.ledger);
     _ledger.currentState?.addEntry();
@@ -615,8 +658,15 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
               repository: widget.repository,
               entries: entries,
               openLedger: () => _select(_Destination.ledger),
+              openLedgerForPeriod: (period) => _openLedgerWith(
+                period: period,
+                clearPeriod: period == null,
+              ),
+              openNeedsReview: () =>
+                  _openLedgerWith(clearPeriod: true, review: 'needs_review'),
               addEntry: _newEntry,
-              openAlerts: () => _openAnalysis(1),
+              openAlerts: () => _openAlertsGroup(AlertGroup.review),
+              openRecurringAlerts: () => _openAlertsGroup(AlertGroup.monthly),
               risk: _risk,
               openRisk: _openRisk,
               openSavings: () => _openAnalysis(2),
@@ -662,12 +712,14 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                                   setState(() => _page = _Destination.banking),
                             ),
                             AlertsHub(
+                              key: _alertsHub,
                               repository: widget.repository,
                               summary: _risk,
                               revision: entries,
                               onAnswered: _loadRisk,
                               openLedger: () => _select(_Destination.ledger),
                               spending: AlertsScreen(
+                                key: _alerts,
                                 repository: widget.repository,
                                 entries: entries,
                               ),

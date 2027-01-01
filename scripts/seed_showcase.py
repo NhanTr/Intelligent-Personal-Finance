@@ -106,14 +106,14 @@ def purchases(today: date, seed: int) -> list[tuple[datetime, str, str, str, int
 class Person:
     """Uses the app like its owner would: types, corrects and answers."""
 
-    def __init__(self, client, clock, password):
-        self.client, self.clock, self.password, self.headers = client, clock, password, {}
+    def __init__(self, client, clock, password, user=USER):
+        self.client, self.clock, self.password, self.user, self.headers = client, clock, password, user, {}
         self.answered: set[str] = set()
 
     def call(self, method, path, expected=200, **options):
         reply = self.client.request(method, path, headers=self.headers, **options)
         if reply.status_code == 401:  # the session ended in simulated time
-            login = self.client.post("/auth/login", json={"user_id": USER, "password": self.password})
+            login = self.client.post("/auth/login", json={"user_id": self.user, "password": self.password})
             login.raise_for_status()
             self.headers = {"Authorization": "Bearer " + login.json()["access_token"]}
             reply = self.client.request(method, path, headers=self.headers, **options)
@@ -191,10 +191,33 @@ def build(target: Path, today: date, seed: int, password: str) -> dict:
     return summary
 
 
-def replaceable(target: Path) -> bool:
+def replaceable(target: Path, user: str = USER) -> bool:
     """Only a database made by this script may be rebuilt."""
     with closing(sqlite3.connect(target.as_uri() + "?mode=ro", uri=True)) as conn:
-        return [row[0] for row in conn.execute("SELECT user_id FROM users")] == [USER]
+        return [row[0] for row in conn.execute("SELECT user_id FROM users")] == [user]
+
+
+def remove(target: Path):
+    for name in (target, Path(f"{target}-wal"), Path(f"{target}-shm")):
+        name.unlink(missing_ok=True)
+
+
+def publish(draft: Path, target: Path):
+    """Put a finished build in place in one step."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(draft)) as old, closing(sqlite3.connect(target)) as new:
+        old.backup(new)
+
+
+def serve(target: Path, web_dir: Path, port: int, line: str, **options):
+    os.environ["FINANCE_APP_ORIGIN"] = f"http://localhost:{port}"
+    from fastapi.staticfiles import StaticFiles
+    import uvicorn
+    from finance_api.app import create_app
+    app = create_app(target, **options)
+    app.mount("/", StaticFiles(directory=web_dir.resolve(), html=True))
+    print(f"Mở http://localhost:{port} · {line}", flush=True)
+    uvicorn.run(app, host="127.0.0.1", port=port, access_log=False, log_level="warning")
 
 
 def main():
@@ -214,36 +237,25 @@ def main():
     if target.exists() and args.reset:
         if not replaceable(target):
             parser.error("This database was not made by this script; it is left untouched.")
-        for name in (target, Path(f"{target}-wal"), Path(f"{target}-shm")):
-            name.unlink(missing_ok=True)
+        remove(target)
     if target.exists():
         if not replaceable(target):
             parser.error("This database was not made by this script; choose another path.")
         print(f"Dùng lại {target}. Thêm --reset để dựng lại tới hôm nay.", flush=True)
     else:
-        target.parent.mkdir(parents=True, exist_ok=True)
         print("Đang ghi bốn tháng giao dịch mô phỏng (khoảng một phút)…", flush=True)
         # Build in a temporary folder first, so an interrupted run never leaves half an account behind.
         with TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             draft = Path(folder) / "showcase.sqlite3"
             summary = build(draft, args.today, args.seed, args.password)
-            with closing(sqlite3.connect(draft)) as old, closing(sqlite3.connect(target)) as new:
-                old.backup(new)
+            publish(draft, target)
         for month in summary["learning"]["sorting"]["months"]:
             print(f"  {month['month'][:7]}: tự chọn {month['automatic']}/{month['total']}, sửa {month['corrected']}")
         if os.environ.get("SHOWCASE_DEBUG"):
             print(json.dumps(summary, ensure_ascii=False, indent=1))
         print(f"Đã ghi {summary['transactions']} giao dịch từ {summary['from']} đến {summary['to']}.", flush=True)
-    if not args.serve:
-        return
-    os.environ["FINANCE_APP_ORIGIN"] = f"http://localhost:{args.port}"
-    from fastapi.staticfiles import StaticFiles
-    import uvicorn
-    from finance_api.app import create_app
-    app = create_app(target)
-    app.mount("/", StaticFiles(directory=args.web_dir.resolve(), html=True))
-    print(f"Mở http://localhost:{args.port} · tên đăng nhập {USER} · mật khẩu {args.password} · {NAME}", flush=True)
-    uvicorn.run(app, host="127.0.0.1", port=args.port, access_log=False, log_level="warning")
+    if args.serve:
+        serve(target, args.web_dir, args.port, f"tên đăng nhập {USER} · mật khẩu {args.password} · {NAME}")
 
 
 if __name__ == "__main__":

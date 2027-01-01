@@ -28,7 +28,7 @@ def create_auto(env, tid='auto', note='khám bệnh tại phòng khám', **chang
 
 def test_corpus_groups_normalization_and_direction():
     with (ROOT/'data/classification/demo.csv').open(encoding='utf-8',newline='') as f: rows=list(csv.DictReader(f))
-    assert len(rows)==1440
+    assert len(rows)==2220
     groups={}
     for r in rows:
         key=(r['type'],normalize_content(r['content']))
@@ -50,7 +50,7 @@ def test_auto_manual_filter_and_feedback(env):
     result=preview(env)
     assert result['category']=='health' and not result['needs_review']
     row=create_auto(env)
-    assert row['classification_source']=='svm' and row['classification_model_version']=='svm-demo-v1'
+    assert row['classification_source']=='svm' and row['classification_model_version']=='svm-demo-v2'
     assert env[5].get('/transactions',headers=env[6],params={'review_state':'automatic'}).json()['total']==1
     export=lambda:env[5].get('/classification/feedback/export',headers=env[6]).text
     assert len(export().splitlines())==1  # predictions are not ground truth
@@ -129,23 +129,23 @@ def test_v4_backup_preserves_history(tmp_path):
 
 def test_learns_from_the_owners_own_choices(env):
     client,headers=env[5:]
-    note='Highlands Coffee HD00123 ngày 05/12'
+    note='Zuka Lam Vy Tay HD00123 ngày 05/12'
     assert preview(env,note)['needs_review']
     create_auto(env,'first',note)
     # A prediction alone teaches nothing.
     assert preview(env,note)['source']!='memory'
     assert client.patch('/transactions/first',headers=headers,json={'category':'food'}).status_code==200
-    again=preview(env,'HIGHLANDS COFFEE HD00999 ngay 06/12')
+    again=preview(env,'ZUKA LAM VY TAY HD00999 ngay 06/12')
     assert (again['category'],again['source'],again['needs_review'],again['reason'])==('food','memory',False,'past_choice')
-    row=create_auto(env,'second','Highlands coffee HD00999')
+    row=create_auto(env,'second','Zuka lam vy tay HD00999')
     assert row['category']=='food' and row['classification_source']=='memory' and not row['needs_review']
     assert client.get('/transactions',headers=headers,params={'review_state':'automatic'}).json()['total']==1
     # Its own answer is not evidence when the same transaction is opened again.
     assert client.get('/transactions/first/classification',headers=headers).json()['source']!='memory'
     # Other wording is not assumed; close wording is only suggested first.
-    close=preview(env,'highlands nguyen hue')
+    close=preview(env,'zuka nguyen hue')
     assert close['source']!='memory'
-    near=preview(env,'highlands coffee hue')
+    near=preview(env,'zuka lam vy hue')
     assert near['needs_review'] and near['reason']=='similar_past_choice' and near['candidates'][0]['category']=='food'
     # Income and other people are separate.
     assert preview(env,note,'income')['source']!='memory'
@@ -153,7 +153,7 @@ def test_learns_from_the_owners_own_choices(env):
     other=client.post('/classification/preview',headers={'Authorization':'Bearer '+token},json={'content':note,'type':'expense'})
     assert other.json()['source']!='memory'
     # A rule the owner wrote still wins.
-    client.post('/category-rules',headers=headers,json={'keyword':'highlands','category':'entertainment','type':'expense'})
+    client.post('/category-rules',headers=headers,json={'keyword':'zuka lam','category':'entertainment','type':'expense'})
     assert preview(env,note)['source']=='rule'
 
 
@@ -185,3 +185,82 @@ def test_memory_keeps_the_personal_category(env):
     assert preview(env,'the coffee house')['custom_category_id']==cid
     assert client.patch('/custom-categories/'+cid,headers=headers,json={'archived':True}).status_code==200
     assert preview(env,'the coffee house')['source']!='memory'
+
+
+def bank_rows(env, *lines):
+    """Adds bank lines (made-up names), newest last, and returns the stored rows in that order."""
+    db,provider,clock,key,app,client,headers=env
+    for content,direction,amount in lines:
+        i=len(provider.rows)+50
+        provider.rows.append(tx(i,direction=direction,amount=amount,content=content) | {'transaction_date':f'2026-12-{i//24:02}T{i%24:02}:00:00+07:00'})
+    app.state.banking.tick(startup=True)
+    items={r['provider_transaction_id']:r for r in client.get('/transactions',headers=headers,params={'limit':100}).json()['items']}
+    return [items[r['id']] for r in provider.rows[-len(lines):]]
+
+
+def choose(env, row, category):
+    reply=env[5].patch('/transactions/'+row['transaction_id'],headers=env[6],json={'category':category,'is_internal_transfer':category=='transfer'})
+    assert reply.status_code==200,reply.text
+
+
+def test_one_answer_for_a_bare_transfer_never_spreads_to_others(env):
+    setup(env)
+    first,=bank_rows(env,('LE VAN MAU chuyen tien','out',35000))
+    assert first['needs_review']
+    choose(env,first,'food')
+    rows=bank_rows(env,('LE VAN MAU chuyen tien','out',1000000),('MBCT LE VAN MAU chuyen tien D 2AAAAAA/123456','out',90000))
+    assert all(r['needs_review'] and r['category']=='other' for r in rows)
+    again=env[5].get(f"/transactions/{rows[0]['transaction_id']}/classification",headers=env[6]).json()
+    assert again['reason']=='unclear_purpose' and [c['category'] for c in again['candidates']]==['food']
+
+
+def test_bank_memory_follows_the_payee(env):
+    setup(env)
+    a,b=bank_rows(env,('LE VAN MAU chuyen tien. DEN: TRAN THI BICH','out',35000),('LE VAN MAU chuyen tien. DEN: PHAM VAN CUONG','out',35000))
+    choose(env,a,'food'); choose(env,b,'transport')
+    rows=bank_rows(env,('MBCT LE VAN MAU chuyen tien D 2AAAAAA/123456. DEN: TRAN THI BICH','out',40000),
+                   ('LE VAN MAU chuyen tien. DEN: PHAM VAN CUONG','out',20000),('LE VAN MAU chuyen tien. DEN: VO THI DUNG','out',20000),
+                   ('TRAN THI BICH chuyen tien','in',20000))
+    assert [(r['category'],r['classification_source'],r['needs_review']) for r in rows]==[
+        ('food','memory',False),('transport','memory',False),('other','svm',True),('other','svm',True)]
+
+
+def test_own_money_is_not_spending_and_can_be_corrected(env):
+    setup(env)
+    client,headers=env[5:]
+    rows=bank_rows(env,('MOMO-CASHIN-0900000001-OQCIabCDefGh-100000000001','out',50000),('Chuyen tien cashbycode mobileretail','out',500000),
+                   ('MOMO-CASHOUT-0900000001-OQCOabCDefGh-100000000002','in',700000),
+                   ('HT PHI-THE-gd thu phi thuong nien 20','out',66000))
+    assert [(r['category'],r['is_internal_transfer'],r['needs_review']) for r in rows]==[('transfer',True,False)]*3+[('other',False,False)]
+    summary=client.get('/transactions',headers=headers).json()['summary']
+    assert (summary['income_vnd'],summary['expense_vnd'])==('0','66000')
+    sorting=client.get('/learning',headers=headers).json()['sorting']
+    assert sorting['months'][0]['automatic']==sorting['months'][0]['total']==4 and sorting['from_your_choices']==0
+    # The owner may see it differently; from then on their answer wins for that wallet only.
+    assert client.get(f"/transactions/{rows[0]['transaction_id']}/classification",headers=headers).json()['reason']=='wallet_topup'
+    choose(env,rows[0],'shopping')
+    momo,shopee=bank_rows(env,('MOMO-CASHIN-0900000001-OQCIzzzzzzzz-100000000009','out',10000),('AP-CASHIN-0900000001-O4CI00aaaa00-bank2wallet','out',10000))
+    assert momo['category']=='shopping' and momo['classification_source']=='memory' and shopee['category']=='transfer'
+
+
+def test_the_owners_own_name_is_asked_once(env):
+    setup(env)
+    bank_rows(env,*[('LE VAN MAU chuyen tien','out',10000)]*3)  # the owner's name is learned from their own transfers
+    first,=bank_rows(env,('LE VAN MAU chuyen tien','in',900000))
+    assert first['needs_review'] and first['category']=='other'
+    hint=env[5].get(f"/transactions/{first['transaction_id']}/classification",headers=env[6]).json()
+    assert hint['reason']=='own_name' and [c['category'] for c in hint['candidates']]==['transfer']
+    choose(env,first,'transfer')
+    second,=bank_rows(env,('LE VAN MAU chuyen tien','in',800000))
+    assert second['category']=='transfer' and second['is_internal_transfer'] and second['classification_source']=='memory'
+
+
+def test_a_typed_note_is_never_filed_as_moved_money(env):
+    setup(env)
+    row,=bank_rows(env,('gui tiet kiem online','out',500000))
+    choose(env,row,'transfer')
+    again,=bank_rows(env,('gui tiet kiem online','out',700000))
+    assert again['category']=='transfer' and again['classification_source']=='memory'
+    # The form for typing an expense has no such category, and its wording is the owner's own description.
+    note=create_auto(env,note='Gửi tiết kiệm online')
+    assert note['category']!='transfer' and not note['is_internal_transfer'] and note['classification_source']!='memory'

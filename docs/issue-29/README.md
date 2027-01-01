@@ -11,6 +11,7 @@ Dành cho ba thành viên nhóm khi chuẩn bị và trình bày trước hội 
 | Làm slide | [Nội dung từng slide](noi-dung-slide.md), [ảnh và video sáu bước](demo/) |
 | Viết báo cáo | [Chương hệ thống thông minh](chuong-he-thong-thong-minh.md) |
 | Đo phân loại trên nhãn độc lập (Nhân, Duy) | [Hướng dẫn gán nhãn](gan-nhan.md) |
+| Đối chiếu phân loại với sao kê thật (Khoa) | [Thử trên một sao kê thật](../SVM_CATEGORIZATION.md#thử-trên-một-sao-kê-thật) |
 
 ## Chia phần
 
@@ -24,4 +25,4 @@ Dành cho ba thành viên nhóm khi chuẩn bị và trình bày trước hội 
 
 1. Luôn nói số đo được **trên dữ liệu nào**: mô phỏng, tài khoản ngân hàng công khai, hay tài khoản trình diễn.
 2. Tài khoản trình diễn là **mô phỏng**. Nó cho thấy hệ thống hoạt động ra sao, không chứng minh độ chính xác thực tế.
-3. Không mở tài khoản cá nhân hay dữ liệu ngân hàng của thành viên khi trình bày.
+3. Không mở tài khoản cá nhân hay dữ liệu ngân hàng của thành viên khi trình bày. Chỉ được mở [tài khoản minh chứng đã che tên](../SVM_CATEGORIZATION.md#dựng-tài-khoản-minh-chứng), do chính chủ sao kê mở.

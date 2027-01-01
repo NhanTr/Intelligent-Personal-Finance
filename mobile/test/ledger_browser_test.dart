@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:so_may/src/app_repository.dart';
+import 'package:so_may/src/finance.dart';
 import 'package:so_may/src/ledger_browser.dart';
 import 'package:so_may/src/design.dart';
 
@@ -38,6 +39,74 @@ class LedgerTestRepository extends ApiRepository {
     'next_cursor': null,
     'summary': {'income_vnd': '0', 'expense_vnd': '0', 'net_vnd': '0'},
   };
+}
+
+class PagedLedgerTestRepository extends ApiRepository {
+  PagedLedgerTestRepository({required this.total, this.holdNext})
+    : super(onExpired: () {});
+  final int total;
+  final Completer<void>? holdNext;
+  final requests = <Map<String, dynamic>>[];
+
+  @override
+  Map<String, String> get categories => {
+    'food': 'Ăn uống',
+    'salary': 'Lương',
+    'other': 'Khác',
+    'transfer': 'Chuyển nội bộ',
+  };
+
+  @override
+  Future<Map<String, dynamic>> bankingRequest(
+    String method,
+    String path, {
+    Map<String, Object?>? body,
+  }) async => {'items': <Map<String, dynamic>>[]};
+
+  Map<String, dynamic> _item(int index) {
+    final day = 30 - (index % 28);
+    return {
+      'transaction_id': 'tx-$index',
+      'timestamp': '2026-12-${day.toString().padLeft(2, '0')}T10:00:00+07:00',
+      'type': 'expense',
+      'amount_vnd': 50000 + index * 1000,
+      'category': 'food',
+      'is_internal_transfer': false,
+      'note': 'Giao dịch số $index',
+      'source': 'cash',
+      'classification_source': 'svm',
+      'needs_review': false,
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> ledgerPage(Map<String, dynamic> query) async {
+    requests.add(Map<String, dynamic>.from(query));
+    if (query['review_state'] == 'needs_review') {
+      return {
+        'items': <Map<String, dynamic>>[],
+        'total': 0,
+        'revision': 'rev-1',
+        'next_cursor': null,
+        'summary': {'income_vnd': '0', 'expense_vnd': '0', 'net_vnd': '0'},
+      };
+    }
+    final limit = int.parse('${query['limit'] ?? 12}');
+    final cursor = query['cursor'] as String?;
+    final offset = cursor == null ? 0 : int.parse(cursor.replaceFirst('c-', ''));
+    if (cursor != null && holdNext != null && !holdNext!.isCompleted) {
+      await holdNext!.future;
+    }
+    final end = (offset + limit).clamp(0, total);
+    final items = [for (var i = offset; i < end; i++) _item(i)];
+    return {
+      'items': items,
+      'total': total,
+      'revision': 'rev-1',
+      'next_cursor': end < total ? 'c-$end' : null,
+      'summary': {'income_vnd': '0', 'expense_vnd': '1500000', 'net_vnd': '-1500000'},
+    };
+  }
 }
 
 void main() {
@@ -128,6 +197,188 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('2 giao dịch ·'), findsOneWidget);
     expect(find.textContaining('999 giao dịch'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('Initial load uses compact page size 12', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final repo = PagedLedgerTestRepository(total: 30);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: somayTheme(),
+        home: Scaffold(
+          body: LedgerBrowser(
+            repository: repo,
+            entries: const [],
+            onChange: () {},
+            add: () async {},
+            edit: (_) async {},
+            remove: (_) async {},
+            unlink: (_) async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final mainRequests = repo.requests
+        .where((r) => r['review_state'] != 'needs_review')
+        .toList();
+    expect(mainRequests, hasLength(1));
+    expect(mainRequests.first['limit'], '12');
+    expect(find.text('Xem thêm · Đang hiển thị 12/30'), findsOneWidget);
+    expect(find.text('Giao dịch số 0'), findsOneWidget);
+    expect(find.text('Giao dịch số 11'), findsOneWidget);
+    expect(find.text('Giao dịch số 12'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('Scrolling near bottom auto-loads next page once', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final gate = Completer<void>();
+    final repo = PagedLedgerTestRepository(total: 30, holdNext: gate);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: somayTheme(),
+        home: Scaffold(
+          body: LedgerBrowser(
+            repository: repo,
+            entries: const [],
+            onChange: () {},
+            add: () async {},
+            edit: (_) async {},
+            remove: (_) async {},
+            unlink: (_) async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scroll = find.byType(SingleChildScrollView).first;
+    await tester.drag(scroll, const Offset(0, -1400));
+    await tester.pump();
+    // Scroll again while the next page request is still in flight.
+    await tester.drag(scroll, const Offset(0, -600));
+    await tester.pump();
+    final inFlight = repo.requests
+        .where((r) => r['review_state'] != 'needs_review')
+        .toList();
+    expect(inFlight, hasLength(2));
+    expect(inFlight[1]['cursor'], 'c-12');
+    expect(inFlight[1]['revision'], 'rev-1');
+    expect(inFlight[1]['limit'], '12');
+    expect(find.text('Đang tải thêm…'), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Xem thêm · Đang hiển thị 24/30'), findsOneWidget);
+    expect(find.text('Giao dịch số 23'), findsOneWidget);
+    expect(find.text('Giao dịch số 24'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('Manual Xem thêm button works once on tall viewport', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1360, 2400);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final gate = Completer<void>();
+    final repo = PagedLedgerTestRepository(total: 30, holdNext: gate);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: somayTheme(),
+        home: Scaffold(
+          body: LedgerBrowser(
+            repository: repo,
+            entries: const [],
+            onChange: () {},
+            add: () async {},
+            edit: (_) async {},
+            remove: (_) async {},
+            unlink: (_) async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final loadMore = find.widgetWithText(
+      OutlinedButton,
+      'Xem thêm · Đang hiển thị 12/30',
+    );
+    expect(loadMore, findsOneWidget);
+    await tester.tap(loadMore);
+    await tester.pump();
+    final inFlight = repo.requests
+        .where((r) => r['review_state'] != 'needs_review')
+        .toList();
+    expect(inFlight, hasLength(2));
+    expect(inFlight[1]['cursor'], 'c-12');
+    expect(find.text('Đang tải thêm…'), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Xem thêm · Đang hiển thị 24/30'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('FE-02 & FE-04: applyFilter clears old search and sets target filter', (
+    tester,
+  ) async {
+    final key = GlobalKey<LedgerBrowserState>();
+    final repo = PagedLedgerTestRepository(total: 5);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: somayTheme(),
+        home: Scaffold(
+          body: LedgerBrowser(
+            key: key,
+            repository: repo,
+            entries: const [],
+            onChange: () {},
+            add: () async {},
+            edit: (_) async {},
+            remove: (_) async {},
+            unlink: (_) async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'old query');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    // FE-02: Open ledger for exact period.
+    key.currentState!.applyFilter(
+      period: Period(DateTime.utc(2026, 12, 2), DateTime.utc(2027, 1, 1)),
+    );
+    await tester.pumpAndSettle();
+    final periodReq = repo.requests
+        .where((r) => r['review_state'] != 'needs_review')
+        .last;
+    expect(periodReq['start_date'], '2026-12-02');
+    expect(periodReq['end_date'], '2027-01-01');
+    expect(periodReq['q'], isNull);
+
+    // FE-04: Open ledger for needs_review across all time.
+    key.currentState!.applyFilter(clearPeriod: true, review: 'needs_review');
+    await tester.pumpAndSettle();
+    final reviewReq = repo.requests.last;
+    expect(reviewReq['review_state'], 'needs_review');
+    expect(reviewReq['start_date'], isNull);
+    expect(reviewReq['end_date'], isNull);
+    expect(reviewReq['q'], isNull);
     await tester.pumpWidget(const SizedBox());
     repo.dispose();
   });
