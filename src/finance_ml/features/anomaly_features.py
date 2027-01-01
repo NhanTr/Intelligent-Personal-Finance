@@ -21,6 +21,16 @@ NUMERIC_ANOMALY_COLS: tuple[str, ...] = (
     "hour_of_day",
     "is_weekend",
 )
+# Only what differs from this person's own habits, and only in the direction of more. The category, the hour and
+# the size of the amount itself are left out: with them, ordinary doctor's bills were questioned for being rare.
+PERSONAL_ANOMALY_COLS: tuple[str, ...] = (
+    "above_usual",
+    "above_category_usual",
+    "above_largest",
+    "busier_than_usual",
+)
+SPREAD_MIN = 0.3  # On the log scale; otherwise someone who always pays the same is questioned for small changes.
+CATEGORY_PRIOR = 3  # A category with few payments is judged mostly by what the person usually pays.
 
 
 @dataclass
@@ -37,6 +47,7 @@ class AnomalyFeatureFitState:
 def fit_anomaly_feature_state(
     train_expense_df: pd.DataFrame,
     min_prior_tx: int = 5,
+    personal: bool = False,
 ) -> AnomalyFeatureFitState:
     if train_expense_df.empty:
         raise ValueError("Cannot fit AnomalyFeatureFitState on empty train_expense_df")
@@ -69,8 +80,21 @@ def fit_anomaly_feature_state(
         cat_medians=cat_medians,
         encoder=enc,
         min_prior_tx=min_prior_tx,
-        feature_names=(*NUMERIC_ANOMALY_COLS, *cat_feature_names),
+        feature_names=PERSONAL_ANOMALY_COLS if personal else (*NUMERIC_ANOMALY_COLS, *cat_feature_names),
     )
+
+
+def _against_own_habits(log_amount: float, prior: np.ndarray, same_category: np.ndarray, in_24h: float, days: float) -> tuple[float, ...]:
+    """The values of PERSONAL_ANOMALY_COLS; zero means nothing out of the ordinary."""
+    usual, spread = float(np.median(prior)), max(float(np.std(prior)), SPREAD_MIN)
+    weight = len(same_category) + CATEGORY_PRIOR
+    category_usual = (float(same_category.sum()) + CATEGORY_PRIOR * usual) / weight
+    category_spread = np.sqrt((float(((same_category - category_usual) ** 2).sum()) + CATEGORY_PRIOR * spread ** 2) / weight)
+    per_day = len(prior) / max(days, 7.0)
+    return (max(0.0, (log_amount - usual) / spread),
+            max(0.0, (log_amount - category_usual) / max(float(category_spread), SPREAD_MIN)),
+            max(0.0, log_amount - float(prior.max())),
+            in_24h / (per_day + 1.0))
 
 
 def transform_anomaly_features(
@@ -79,7 +103,7 @@ def transform_anomaly_features(
     history_expense_df: pd.DataFrame | None = None,
 ) -> tuple[np.ndarray, pd.DataFrame]:
     if expense_df.empty:
-        empty_ctx = pd.DataFrame(columns=["transaction_id", "user_id", "timestamp", "amount_vnd", "category", *NUMERIC_ANOMALY_COLS])
+        empty_ctx = pd.DataFrame(columns=["transaction_id", "user_id", "timestamp", "amount_vnd", "category", *NUMERIC_ANOMALY_COLS, *PERSONAL_ANOMALY_COLS])
         return np.zeros((0, len(state.feature_names)), dtype=float), empty_ctx
 
     target = expense_df.copy().reset_index(drop=True)
@@ -159,6 +183,10 @@ def transform_anomaly_features(
             c_ratio = float(amt / (cat_ref + 1.0))
             f24 = float(strict_end - left_24h)
             f7d = float(strict_end - left_7d)
+            own_habits = (0.0,) * len(PERSONAL_ANOMALY_COLS)  # Without a history nothing can be out of the ordinary.
+            if strict_end >= state.min_prior_tx:
+                own_habits = _against_own_habits(log_amt, log_arr[:strict_end], np.log1p(np.maximum(prior_cat_amts, 0.0)), f24,
+                                                 (cur_ts - ts_list[0]).total_seconds() / 86_400)
 
             ctx_rows.append(
                 {
@@ -176,10 +204,13 @@ def transform_anomaly_features(
                     "tx_freq_7d": f7d,
                     "hour_of_day": float(cur_ts.hour),
                     "is_weekend": 1.0 if cur_ts.weekday() >= 5 else 0.0,
+                    **dict(zip(PERSONAL_ANOMALY_COLS, own_habits)),
                 }
             )
 
     ctx_df = pd.DataFrame(ctx_rows).sort_values("_orig_pos", kind="mergesort").drop(columns=["_orig_pos"]).reset_index(drop=True)
+    if tuple(state.feature_names) == PERSONAL_ANOMALY_COLS:
+        return ctx_df[list(PERSONAL_ANOMALY_COLS)].to_numpy(dtype=float), ctx_df
     num_mat = ctx_df[list(NUMERIC_ANOMALY_COLS)].to_numpy(dtype=float)
     cat_mat = state.encoder.transform(ctx_df[["category"]])
     X = np.hstack([num_mat, cat_mat])

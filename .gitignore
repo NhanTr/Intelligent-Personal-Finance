@@ -47,6 +47,7 @@ artifacts/synthetic/models/*
 artifacts/synthetic/metrics/*
 !artifacts/synthetic/metrics/test_evaluation_lock.json
 !artifacts/synthetic/metrics/test_metrics.json
+!artifacts/vietnam/
 !artifacts/forecast/
 !artifacts/month_outlook/
 data/manifest.json

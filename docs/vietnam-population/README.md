@@ -121,4 +121,4 @@ uv run python scripts/validate_vietnam.py export
 ```
 
 `export` ghi 100 người (10 người mỗi nhóm, 26 tuần) vào `data/processed/vietnam/transactions.csv`, tệp này không
-đưa vào Git. Mô hình của ứng dụng chưa dùng dữ liệu này.
+đưa vào Git. Mô hình của ứng dụng chưa dùng dữ liệu này. Cảnh báo bất thường học từ dữ liệu này: [ALERTS.md](ALERTS.md).

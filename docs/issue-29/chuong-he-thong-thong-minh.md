@@ -71,7 +71,7 @@ Từ 28 ngày, bản 3 tốt hơn cách lấy trung bình ở 94% số tài kho�
 
 - So với lệnh chuyển định kỳ của ngân hàng trên 890 tài khoản: đúng 99,0% số khoản đã nhận, tìm được 94,4% số khoản thật.
 - Ba tài khoản demo: 63 cảnh báo còn 18 khoản cần xem; 45 khoản chuyển sang nhóm Định kỳ.
-- Bộ 48 khoản bất thường cài sẵn: bắt được 43 thay vì 45 (94% còn 90%); cảnh báo nhầm giảm từ 28 xuống 22.
+- Bộ 48 khoản bất thường cài sẵn, mô hình `v1.0.0`: bắt được 43 thay vì 45 (94% còn 90%); cảnh báo nhầm giảm từ 28 xuống 22.
 
 ### 5.3. Phân loại
 
@@ -122,5 +122,6 @@ không tự chuyển tiền, chặn hay xóa giao dịch.
 
 - [`docs/SMART_FORECAST.md`](../SMART_FORECAST.md) và `artifacts/forecast/personal-v3.0.0/holdout_report.json` (dự báo, khoản định kỳ)
 - [`docs/SVM_CATEGORIZATION.md`](../SVM_CATEGORIZATION.md) (phân loại)
-- `uv run python scripts/check_alert_groups.py` (cảnh báo trên khoản cài sẵn)
+- `uv run python scripts/check_alert_groups.py artifacts/synthetic/models/v1.0.0` (cảnh báo trên khoản cài sẵn; ứng dụng nay dùng `v1.1.0`, xem
+  [kết quả](../vietnam-population/ALERTS.md))
 - `scripts/seed_showcase.py` (tài khoản trình diễn)
