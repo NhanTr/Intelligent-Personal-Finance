@@ -95,7 +95,7 @@ Nếu token mất hiệu lực, trạng thái báo lỗi và giữ lịch sử; 
 
 Database schema v2 tự migration bằng `init-db`; khi nâng từ v1, tự tạo backup `.v1-<timestamp>.bak` bằng SQLite backup. Giao dịch cũ giữ nguyên, nguồn legacy, không tự gán vào ví tiền mặt. Sao lưu dữ liệu khi đã dừng cả hai server. Phục hồi: dừng server, giữ riêng DB hiện tại, copy backup sang đường dẫn DB mới và dùng phiên bản ứng dụng phù hợp (backup v1 cần phiên bản cũ hoặc chạy migration lại). Không xóa database để nâng phiên bản.
 
-ML dùng đúng bộ cột canonical cũ. Trước khi dự báo, chọn **Xác nhận khoảng lịch sử đầy đủ** sau khi kiểm tra cả tiền mặt và ngân hàng. Không tự coi ngày trống là ngày không chi tiêu. Dự báo cuối tháng cần ít nhất một tháng ghi đủ, từ ngày 1; F4/ML không tự huấn luyện hoặc thay model từ dữ liệu thật. Dữ liệu nguồn/khóa không trở thành feature.
+Sau khi kiểm tra cả tiền mặt và ngân hàng, chọn **Xác nhận khoảng lịch sử đầy đủ**. Lịch sử này dùng để so sánh chi tiêu và đề xuất tiết kiệm. Không tự coi ngày trống là ngày không chi tiêu. F4 không tự huấn luyện hoặc thay mô hình từ dữ liệu thật. Dữ liệu nguồn và khóa không trở thành đặc trưng.
 
 Kiểm thử không dùng ngân hàng thật:
 
@@ -113,8 +113,3 @@ API công khai được mô tả trong `contracts/openapi.yaml` (0.3.0), API ch�
 Hồ sơ kiểm chứng lịch sử theo SHA đã ghi: [sepay-validation.json](sepay-validation.json) (manifest có thể liệt kê file đã được gỡ ở phiên bản mới). Ảnh từ dữ liệu giả lập: [desktop 1360px](sepay-settings-1360.png), [mobile 390px](sepay-settings-390.png). Chạy kiểm thử trình duyệt bằng `uv run --no-sync python scripts/ci/run_sepay_acceptance.py --output .cache/sepay-acceptance` sau khi build Flutter Web. Bộ này kiểm tra cấu hình token/tài khoản/số dư, webhook HMAC, đồng bộ API v2, ghép chuyển nội bộ và ngắt kết nối qua giao diện thực; không truy cập ngân hàng thật.
 
 Tham khảo: [API v2](https://developer.sepay.vn/vi/sepay-api/v2/giao-dich/danh-sach), [HMAC webhook](https://developer.sepay.vn/vi/sepay-webhooks/xac-thuc), [kết nối MB](https://docs.sepay.vn/ket-noi-mb-api.html).
-
-## Cảnh báo rủi ro giao dịch
-
-Mỗi khoản tiền ra mới được chấm rủi ro sau khi đã lưu, bên ngoài webhook và bên ngoài lượt đồng bộ. Giao dịch có trước lúc xác nhận số dư
-chỉ được chấm để lưu, không báo. Xem [F4.1](F4_1_INTELLIGENT_TRANSACTION_RISK_ALERT.md).

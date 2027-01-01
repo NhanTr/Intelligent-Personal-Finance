@@ -38,7 +38,6 @@ from .security import hash_password, token_hash, verify_password
 from .ml_models import FeedbackInput
 from .ml_runtime import load_bundle
 from .ml_service import MlError, OwnedMl
-from .month_outlook import record_daily_outlooks
 from .models import TransactionId
 
 
@@ -121,27 +120,14 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
         # Prepared once, never generated in the unknown-ID login path.
         app.state.dummy_password_hash = hash_password(secrets.token_urlsafe(32))
         app.state.ml_bundle = await run_in_threadpool(load_bundle, pointer)
-        from finance_ml.models.month_outlook import load_month_forecaster, DEFAULT_POINTER as MONTH_POINTER
-        app.state.month_forecaster = await run_in_threadpool(
-            load_month_forecaster, os.environ.get('FINANCE_MONTH_POINTER', str(MONTH_POINTER)))
         stop = asyncio.Event()
-
-        async def daily_outlooks():
-            while not stop.is_set():
-                await run_in_threadpool(record_daily_outlooks, db, app.state.month_forecaster, app.state.clock.now())
-                try:
-                    await asyncio.wait_for(stop.wait(), timeout=1800)
-                except TimeoutError:
-                    pass
-
-        workers = [asyncio.create_task(app.state.banking.run(stop)), asyncio.create_task(daily_outlooks()),
-                   asyncio.create_task(app.state.risk.run(stop, settings.risk_alerts))] if start_worker else []
+        worker = asyncio.create_task(app.state.banking.run(stop)) if start_worker else None
         try:
             yield
         finally:
             stop.set()
-            if workers:
-                await asyncio.gather(*workers)
+            if worker is not None:
+                await worker
             if sepay_client is None:
                 app.state.banking.client.close()
 
@@ -164,12 +150,6 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     app.state.banking = Banking(db, sepay_client or SePayClient(settings.sepay_environment),
                                 sepay_key or settings.sepay_key, app.state.clock.now,
                                 settings.sepay_public_url)
-    from .risk.notify import provider_from_env
-    from .risk.policy import load_policy
-    from .risk.service import RiskWorker
-    db.risk_enabled = settings.risk_alerts
-    app.state.risk = RiskWorker(db, lambda: app.state.ml_bundle, app.state.clock.now,
-                                load_policy(settings.risk_policy), provider_from_env())
     app.state.login_limiter = LoginLimiter(app.state.clock.monotonic)
 
     @app.middleware("http")
@@ -402,15 +382,10 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     register_categories(app, current_user, bearer)
     from .recurring import register_recurring
     register_recurring(app, current_user, bearer)
-    from .month_outlook import register_month_outlook
-    register_month_outlook(app, current_user, bearer)
     from .advice import register_advice
     register_advice(app, current_user, bearer)
     from .learning import register_learning
     register_learning(app, current_user, bearer)
     from .classification import register_classification
     register_classification(app, current_user, bearer)
-    if settings.risk_alerts:
-        from .risk.routes import register_risk
-        register_risk(app, current_user, bearer)
     return app

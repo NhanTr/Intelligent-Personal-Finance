@@ -13,7 +13,6 @@ import 'design.dart';
 import 'finance.dart';
 import 'insights.dart';
 import 'ledger.dart';
-import 'risk_alerts.dart';
 import 'savings_screen.dart';
 
 class DemoApp extends StatefulWidget {
@@ -375,7 +374,7 @@ class _Welcome extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         const Text(
-          'Theo dõi giao dịch, xem dự báo và lập kế hoạch tiết kiệm.',
+          'Theo dõi giao dịch, xem cảnh báo và lập kế hoạch tiết kiệm.',
           style: TextStyle(color: Colors.white, height: 1.45),
         ),
       ],
@@ -414,7 +413,6 @@ class _Workspace extends StatefulWidget {
 
 class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
   final _ledger = GlobalKey<LedgerScreenState>();
-  final _alertsHub = GlobalKey<AlertsHubState>();
   final _alerts = GlobalKey<AlertsScreenState>();
   final _analysisTabs = GlobalKey();
   _Destination _page = _Destination.dashboard;
@@ -425,8 +423,6 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
 
   Timer? _poll;
   bool _refreshing = false;
-  RiskSummary? _risk;
-  Set<String>? _announced;
 
   @override
   void initState() {
@@ -441,7 +437,6 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
             repo.onboarding['tracking_mode'] != null)) {
       _setup = true;
     }
-    _loadRisk();
     if (!widget.repository.sample) {
       _poll = Timer.periodic(const Duration(seconds: 15), (_) {
         if (WidgetsBinding.instance.lifecycleState ==
@@ -479,48 +474,6 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     } finally {
       _refreshing = false;
     }
-    await _loadRisk();
-  }
-
-  Future<void> _loadRisk() async {
-    final repository = widget.repository;
-    if (repository is! ApiRepository) return;
-    final RiskSummary? risk;
-    try {
-      risk = await loadRiskSummary(repository);
-    } on RequestFailure {
-      return; // Giữ cảnh báo đang hiện; lần sau tải lại.
-    }
-    if (!mounted) return;
-    setState(() => _risk = risk);
-    final pending = risk?.pending ?? const <RiskAlert>[];
-    final before = _announced;
-    final fresh = pending.where(
-      (alert) => !(before?.contains(alert.id) ?? false),
-    );
-    _announced = {...?before, for (final alert in pending) alert.id};
-    // Lần tải đầu đã có thẻ ở Tổng quan. Sau đó mỗi cảnh báo chỉ báo một lần,
-    // không kèm số tiền vì người khác có thể nhìn thấy màn hình.
-    if (before == null || fresh.isEmpty) return;
-    final alert = fresh.first;
-    showNotice(
-      context,
-      'Có giao dịch ngân hàng cần bạn xác nhận.',
-      action: SnackBarAction(label: 'Xem', onPressed: () => _openRisk(alert)),
-      duration: const Duration(seconds: 8),
-    );
-  }
-
-  Future<void> _openRisk(RiskAlert alert) async {
-    final repository = widget.repository;
-    if (!mounted || repository is! ApiRepository) return;
-    await showRiskDetail(
-      context,
-      repository,
-      alert.id,
-      openLedger: () => _select(_Destination.ledger),
-    );
-    if (mounted) await _refresh();
   }
 
   void _select(_Destination page) {
@@ -564,9 +517,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
   }
 
   void _openAlertsGroup(AlertGroup group) {
-    _openAnalysis(1);
-    final hub = _alertsHub.currentState;
-    if (hub != null) hub.showSpending();
+    _openAnalysis(0);
     final alerts = _alerts.currentState;
     if (alerts != null) {
       alerts.openGroup(group);
@@ -574,7 +525,6 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _alertsHub.currentState?.showSpending();
       _alerts.currentState?.openGroup(group);
     });
   }
@@ -667,10 +617,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
               addEntry: _newEntry,
               openAlerts: () => _openAlertsGroup(AlertGroup.review),
               openRecurringAlerts: () => _openAlertsGroup(AlertGroup.monthly),
-              risk: _risk,
-              openRisk: _openRisk,
-              openSavings: () => _openAnalysis(2),
-              openForecast: () => _openAnalysis(0),
+              openSavings: () => _openAnalysis(1),
             ),
             LedgerScreen(
               key: _ledger,
@@ -680,7 +627,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
             ),
             BankingScreen(repository: widget.repository, onChange: _refresh),
             DefaultTabController(
-              length: 3,
+              length: 2,
               child: Column(
                 children: [
                   Padding(
@@ -688,7 +635,6 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                     child: TabBar(
                       key: _analysisTabs,
                       tabs: const [
-                        Tab(text: 'Dự báo'),
                         Tab(text: 'Cảnh báo'),
                         Tab(text: 'Tiết kiệm'),
                       ],
@@ -701,24 +647,10 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                         builder: (context, _) => IndexedStack(
                           index: DefaultTabController.of(context).index,
                           children: [
-                            ForecastScreen(
+                            AlertsScreen(
+                              key: _alerts,
                               repository: widget.repository,
                               entries: entries,
-                              onOpenWallets: () =>
-                                  setState(() => _page = _Destination.banking),
-                            ),
-                            AlertsHub(
-                              key: _alertsHub,
-                              repository: widget.repository,
-                              summary: _risk,
-                              revision: entries,
-                              onAnswered: _loadRisk,
-                              openLedger: () => _select(_Destination.ledger),
-                              spending: AlertsScreen(
-                                key: _alerts,
-                                repository: widget.repository,
-                                entries: entries,
-                              ),
                             ),
                             SavingsScreen(
                               repository: widget.repository,
@@ -821,7 +753,6 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                       })
                     : null,
                 sample: widget.repository.sample,
-                unread: _risk?.unread ?? 0,
                 logout: widget.onLogout,
               ),
             Expanded(
@@ -898,12 +829,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                   destinations: [
                     for (final page in _Destination.values)
                       NavigationDestination(
-                        icon: UnreadBadge(
-                          count: page == _Destination.analysis
-                              ? _risk?.unread ?? 0
-                              : 0,
-                          child: Icon(page.icon),
-                        ),
+                        icon: Icon(page.icon),
                         label: page.label,
                       ),
                   ],
@@ -923,7 +849,6 @@ class _Sidebar extends StatelessWidget {
     required this.settings,
     this.guide,
     this.sample = false,
-    this.unread = 0,
     required this.logout,
     required this.themeButton,
     super.key,
@@ -936,7 +861,6 @@ class _Sidebar extends StatelessWidget {
   final VoidCallback? settings;
   final VoidCallback? guide;
   final bool sample;
-  final int unread;
   final VoidCallback logout;
   final Widget themeButton;
 
@@ -973,7 +897,6 @@ class _Sidebar extends StatelessWidget {
                 icon: item.icon,
                 label: item.label,
                 selected: page == item,
-                unread: item == _Destination.analysis ? unread : 0,
                 onTap: () => select(item),
               ),
             ),
@@ -1020,14 +943,12 @@ class _SidebarItem extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.selected = false,
-    this.unread = 0,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
   final bool selected;
-  final int unread;
 
   @override
   Widget build(BuildContext context) {
@@ -1045,7 +966,7 @@ class _SidebarItem extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SomayRadius.control),
         ),
-        leading: UnreadBadge(count: unread, child: Icon(icon, size: 22)),
+        leading: Icon(icon, size: 22),
         title: Text(
           label,
           style: TextStyle(

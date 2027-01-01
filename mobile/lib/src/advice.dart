@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'app_repository.dart';
 import 'design.dart';
 import 'finance.dart';
-import 'month_outlook.dart';
 
 /// Numbers from `/advice/today`: every one is a sum of the owner's own records.
 class TodayAdvice {
@@ -14,9 +13,6 @@ class TodayAdvice {
       billsLeft = _vnd((data['room'] as Map)['bills_vnd']),
       left = _vnd((data['room'] as Map)['left_vnd']),
       perDay = _vnd((data['room'] as Map)['per_day_vnd']),
-      month = data['month'] == null
-          ? null
-          : MonthExpectation(data['month'] as Map<String, dynamic>),
       bills = [
         for (final bill in (data['bills'] as List).cast<Map>())
           (
@@ -37,7 +33,6 @@ class TodayAdvice {
   final BigInt billsLeft;
   final BigInt left;
   final BigInt perDay;
-  final MonthExpectation? month;
   final List<({String title, BigInt amount, DateTime due})> bills;
   final int uncategorized;
   final int alerts;
@@ -120,7 +115,6 @@ class TodayCard extends StatelessWidget {
     required this.openLedger,
     required this.openAlerts,
     required this.openSavings,
-    required this.openForecast,
     super.key,
   });
 
@@ -128,7 +122,6 @@ class TodayCard extends StatelessWidget {
   final VoidCallback openLedger;
   final VoidCallback openAlerts;
   final VoidCallback openSavings;
-  final VoidCallback openForecast;
 
   @override
   Widget build(BuildContext context) {
@@ -191,22 +184,6 @@ class TodayCard extends StatelessWidget {
               ],
             ),
           ),
-          if (advice.month case final month?
-              when month.level != null && month.level != 'over') ...[
-            const SizedBox(height: SomayGap.block),
-            InformationPanel(
-              title: month.title,
-              message: 'Dự kiến cả tháng ${month.range}, ${month.chanceText}.',
-              warning: month.warning,
-              icon: month.warning
-                  ? Icons.warning_amber_rounded
-                  : Icons.calendar_month_outlined,
-              action: OutlinedButton(
-                onPressed: openForecast,
-                child: const Text('Xem vì sao'),
-              ),
-            ),
-          ],
           if (tasks.isNotEmpty) ...[
             const Divider(height: SomayGap.section + 8),
             Wrap(

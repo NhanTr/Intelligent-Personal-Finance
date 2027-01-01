@@ -15,8 +15,6 @@ DATA USED TO TRAIN v1.1.0 (all simulated, no real person's payments):
   How spending spreads over the days: aggregate measurements of 2,946 Sber card customers in Russia
   (`data/reference/spending_rhythm.json`), because the survey says nothing about days.
 - No hour and no label of unusual payments exists in these sources; the model uses neither.
-They are the people of the month outlook trial (`train_month_outlook.SIMULATED`), so both models can come
-from one dataset.
 
 DATA USED ONLY TO CHOOSE THE FEATURES AND TO JUDGE, never to fit the model: real payments of two foreign
 banks, Sber (Russia) and Berka (Czech Republic), see `PEOPLE`. We add unusual payments at known positions
@@ -26,7 +24,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import hashlib
 import json
 from pathlib import Path
@@ -48,7 +46,9 @@ from finance_ml.recurring import Payment, find_bills
 from finance_ml.schema import VN_TZ
 import prepare_bank_data as berka
 import prepare_sber_data as sber
-from month_training_data import SIMULATED
+
+SIMULATED = {"train": {"seed": 20270101, "n_users": 300, "n_days": 260, "start": date(2025, 5, 1)},
+             "tune": {"seed": 51207, "n_users": 200, "n_days": 260, "start": date(2025, 7, 1)}}
 
 CONFIG = load_config(ROOT / "configs/default.yaml")
 VERSION = "v1.1.0"
@@ -58,8 +58,7 @@ TRIAL = ROOT / "data/processed/vietnam_alerts"
 REPORT = ROOT / "docs/vietnam-population/alerts_report.json"
 # The number is added to the seeds of the sample people. The first model is the candidate; the others only explain it.
 TRIED = ("vietnam_0", "vietnam_1", "vietnam_2", "earlier_people", "earlier_features")
-# Two-digit endings of Sber customer numbers. 90-99 were never used by any earlier work. Berka accounts
-# ending in 8 or 9 already judged the forecasts, never the alerts.
+# Keep the original evaluation splits fixed. Sber endings 90-99 were reserved for the final check.
 PEOPLE = {"check": {"sber": tuple(range(40, 44)), "berka": (0, 1), "sber_people": 600},
           "final": {"sber": tuple(range(90, 100)), "berka": (8, 9), "sber_people": 2000}}
 DAYS, MIN_PAYMENTS = 180, 20

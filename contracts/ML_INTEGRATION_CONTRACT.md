@@ -22,19 +22,7 @@ ML_BUNDLE = ModelBundleLoader(Path("artifacts/models/active.json"), allow_baseli
 
 ## 2. API Python Suy luận cho Khoa (`FastAPI`)
 
-### 2.1. F3 — Dự báo chi tiêu cuối tháng
-
-FastAPI nạp `month-v1.0.0` từ `artifacts/month_outlook/active.json` bằng
-`finance_ml.models.month_outlook.load_month_forecaster`. Bộ dự báo tháng hoạt động độc lập với F4.
-`GET /forecast/month` dùng tài khoản của phiên đăng nhập và mốc ngày do máy chủ xác định.
-Khi đủ lịch sử, `expected` chứa tổng chi dự kiến, khoảng thấp và cao, cùng khả năng vượt ngân sách nếu có.
-Các trạng thái `short_history`, `no_spending` và `model_unavailable` giữ nguyên phần thông tin ngân sách.
-
-Phiên bản HTTP 0.16.0 ngừng dự báo tuần cho cả tài khoản cá nhân và demo.
-Dữ liệu cũ trong `forecast_log` được giữ lại. Không còn hàm dự báo tuần trong gói Python.
-
-
-### 2.2. F4 — Chấm điểm bất thường giao dịch & Giải thích ngữ cảnh
+### 2.1. F4 — Chấm điểm bất thường giao dịch & Giải thích ngữ cảnh
 
 ```python
 from finance_ml.inference.predictor import detect_anomalies
@@ -56,12 +44,6 @@ dùng và khoản định kỳ từ `finance_ml.recurring.find_bills` (quy tắc
 - `"model_unavailable"`: File model chưa sẵn sàng; trả danh sách rỗng an toàn, không làm lỗi luồng thêm giao dịch.
 
 ---
-
-### 2.3. F4.1 dùng lại F4
-
-`finance_api.risk.service` gọi `detect_anomalies` với đúng mô hình đang chạy và chỉ dùng `is_anomaly`; `anomaly_score` và `threshold` được lưu để
-truy vết, không quy đổi thành điểm. Mô hình thiếu hoặc lỗi thì F4.1 chạy bằng luật (`rules_only`). Câu trả lời F4.1 không ghi vào
-`anomaly_feedback` và không vào file huấn luyện lại. Xem `docs/F4_1_INTELLIGENT_TRANSACTION_RISK_ALERT.md`.
 
 ## 3. Lưu Phản hồi & Huấn luyện lại (`Feedback Loop`)
 

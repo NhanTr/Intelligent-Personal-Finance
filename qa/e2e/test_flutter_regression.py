@@ -119,19 +119,19 @@ def fill_moment(page, stamp):
 def nav(page, destination):
     heading = {
         "Tổng quan": "Tổng quan tài chính", "Thu chi": "Thu chi",
-        "Dự báo": "Dự báo chi tiêu", "Cảnh báo": "Cảnh báo bất thường",
+        "Cảnh báo": "Cảnh báo bất thường",
         "Tiết kiệm": "Kế hoạch tiết kiệm",
     }[destination]
-    if destination in ("Dự báo", "Cảnh báo", "Tiết kiệm"):
+    if destination in ("Cảnh báo", "Tiết kiệm"):
         press(page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True))
     target = page.get_by_role("heading", name=heading, exact=True)
     # The bottom bar on a phone consists of tabs; the sidebar on a wide screen shows plain text.
-    is_tab = destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm') or page.viewport_size['width'] < 900
+    is_tab = destination in ('Cảnh báo', 'Tiết kiệm') or page.viewport_size['width'] < 900
     press(page.get_by_role('tab', name=destination, exact=True) if is_tab else page.get_by_text(destination, exact=True).first)
     try:
         expect(target).to_be_attached(timeout=3000)
     except AssertionError:
-        press(page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True))
+        press(page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True))
         expect(target).to_be_attached(timeout=12000)
 
 
@@ -358,7 +358,7 @@ def test_T13_T14_T42_account_isolation(make_page, base, demo_db):
 
 def test_T15_requires_session(base):
     with client(base) as api:
-        for path in ("/transactions", "/stats", "/forecast/month", "/anomalies"):
+        for path in ("/transactions", "/stats", "/advice/today", "/anomalies"):
             rejected = api.get(path)
             assert rejected.status_code == 401
             assert rejected.json()["error"]["code"] == "UNAUTHENTICATED"
@@ -430,70 +430,6 @@ def test_savings_boundaries(make_page, base, changes, label, count):
         assert api.get("/budget").json()["budget"] == saved["budget"]
 
 
-@pytest.mark.parametrize(("user", "today", "months"), [
-    ("U001", "2026-01-28", 0),
-    ("U001", "2026-02-20", 1),
-    ("U003", None, 0),
-], ids=["T21-T40-first-month", "T40-one-full-month", "T21-empty"])
-def test_forecast_boundaries(make_page, base, demo_db, user, today, months):
-    if today:
-        with sqlite3.connect(demo_db) as connection:
-            connection.execute(
-                "UPDATE users SET demo_forecast_as_of_date=? WHERE user_id='user_001'", (today,),
-            )
-    else:
-        erase_demo_history(demo_db)
-    page = make_page()
-    _, result = login_with_response(page, base, "/forecast/month", user)
-    nav(page, "Dự báo")
-    assert result["months_used"] == months
-    if months:
-        assert result["status"] == "ok" and result["expected"]["predicted_vnd"] > 0
-        text(page, "Dự kiến chi cả tháng 2")
-    else:
-        assert result["status"] == "short_history" and result["expected"] is None
-        text(page, "Chưa ước tính được cuối tháng này")
-        expect(page.get_by_text(re.compile("^Dự kiến chi cả tháng"))).to_have_count(0)
-        button(page, "Mở Ví")
-        text(page, "Ví & ngân hàng")
-    expect(page.get_by_text(re.compile("7 ngày"))).to_have_count(0)
-
-
-def test_month_outlook_warns_before_the_budget_is_exceeded(make_page, base, evidence):
-    page = make_page()
-    with client(base, login(page, base)) as api:
-        def dong(amount):
-            return f"{amount:,} ₫".replace(",", ".")
-
-        before = api.get("/forecast/month").json()
-        assert before["status"] == "ok" and before["expected"]["level"] is None
-        # Between what is spent and what is expected: not exceeded yet, but likely.
-        spent, low = before["room"]["spent_vnd"], before["expected"]["low_vnd"]
-        budget = (spent + low) // 2 // 1000 * 1000
-        assert spent < budget < low
-        plan = dict(zip(BUDGET_FIELDS, (12000000, 0, budget + 1000000, budget, 0), strict=True))
-        assert api.put("/budget", json=plan).status_code == 200
-        outlook = api.get("/forecast/month").json()
-        assert outlook["expected"]["level"] == "likely" and outlook["expected"]["chance_over"] >= .6
-        page.reload()
-        text(page, "Nhiều khả năng vượt ngân sách tháng này")
-        button(page, "Xem vì sao")
-        text(page, "Cuối tháng này")
-        text(page, dong((outlook["expected"]["predicted_vnd"] + 500) // 1000 * 1000))
-        page.screenshot(path=evidence / "likely.png")
-
-        # A demo account stays on its own day, so the payment must be on that day.
-        payment = transaction("txn_month_over", note="Khoản làm vượt ngân sách", amount=budget - spent + 1000,
-                              date=outlook["as_of_date"])
-        assert api.post("/transactions", json=payment).status_code == 201
-        assert api.get("/forecast/month").json()["expected"]["level"] == "over"
-        page.reload()
-        text(page, "Tổng quan tài chính")
-        nav(page, "Dự báo")
-        text(page, "Đã vượt ngân sách tháng này")
-        page.screenshot(path=evidence / "over.png")
-
-
 @pytest.mark.parametrize("width", [390, 1360])
 def test_dashboard_manual_entry(make_page, base, demo_db, width):
     page = make_page(viewport={"width": width, "height": 844})
@@ -518,11 +454,7 @@ def test_T23_T40_model_fallback(make_page, web_dir, demo_db, evidence, tmp_path,
         pointer.write_text("invalid model pointer", encoding="utf-8")
     with serve_flutter(web_dir, demo_db, evidence / "api.log", model_pointer=pointer) as base:
         page = make_page()
-        # The month outlook has its own model file, so it keeps working.
-        _, result = login_with_response(page, base, "/forecast/month")
-        nav(page, "Dự báo")
-        assert result["status"] == "ok"
-        text(page, "Dự kiến chi cả tháng 8")
+        login(page, base)
         nav(page, "Cảnh báo")
         result = response(page, "GET", "/anomalies", lambda: button(page, "Tải lại cảnh báo"), 200)
         assert result["status"] == "model_unavailable"
@@ -687,11 +619,11 @@ def test_all_screens_and_theme_reload(make_page, base, width, height):
     page = make_page(viewport={'width': width, 'height': height})
     login(page, base)
     for destination, title in [('Tổng quan', 'Tổng quan tài chính'), ('Thu chi', 'Thu chi'),
-                               ('Dự báo', 'Dự báo chi tiêu'), ('Cảnh báo', 'Cảnh báo bất thường'),
+                               ('Cảnh báo', 'Cảnh báo bất thường'),
                                ('Tiết kiệm', 'Kế hoạch tiết kiệm'), ('Ví', 'Ví & ngân hàng')]:
-        if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm'):
+        if destination in ('Cảnh báo', 'Tiết kiệm'):
             press(page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True))
-        press(page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Dự báo','Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True))
+        press(page.get_by_role('tab' if page.viewport_size['width'] < 900 or destination in ('Cảnh báo','Tiết kiệm') else 'button', name=destination, exact=True))
         expect(page.get_by_role('heading', name=title, exact=True)).to_be_attached()
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     button(page, 'Giao diện')

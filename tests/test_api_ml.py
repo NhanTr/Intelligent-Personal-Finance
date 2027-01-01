@@ -34,6 +34,7 @@ def test_real_anomaly_feedback_export_and_restart(client, db, clock):
     batch = client.get('/anomalies', headers=headers)
     assert batch.status_code == 200
     assert_schema(batch, 'AnomalyBatchResult')
+    assert all('risk_alert_id' not in item for item in batch.json()['items'])
     alert = next(item for item in batch.json()['items'] if item['is_anomaly'])
     detail = client.get('/anomalies', params={'transaction_id': alert['transaction_id']}, headers=headers)
     payload = {'is_confirmed_anomaly': True, 'model_version': detail.json()['model_version'],
@@ -71,7 +72,7 @@ def feedback_rows(db):
         return [tuple(r) for r in conn.execute('SELECT * FROM anomaly_feedback ORDER BY user_id,transaction_id,model_version')]
 
 
-@pytest.mark.parametrize('url', ['/forecast/month', '/anomalies', '/feedback/export'])
+@pytest.mark.parametrize('url', ['/advice/today', '/anomalies', '/feedback/export'])
 def test_get_endpoints_require_live_session(client, clock, url):
     for token in [None, 'Bearer invalid']:
         error(client.get(url, headers={'Authorization': token} if token else {}), 401, 'UNAUTHENTICATED')
@@ -99,9 +100,17 @@ def test_confirmed_zero_spending_and_new_user_anomaly(client, db):
     with db.connect() as conn, conn:
         conn.execute("DELETE FROM transactions WHERE user_id='user_001'")
     assert client.get('/anomalies', headers=headers).json()['items'] == []
-    # A confirmed zero-spending window is valid even without expense rows.
-    reply = client.get('/forecast/month', headers=headers)
-    assert (reply.json()['status'], reply.json()['expected']) == ('no_spending', None)
+    assert client.get('/advice/today', headers=headers).json()['room']['spent_vnd'] == 0
+
+
+def test_retired_routes_are_absent_even_for_authenticated_users(client):
+    routes = [('GET', '/forecast'), ('PUT', '/forecast/feedback'), ('GET', '/forecast/month'),
+              ('GET', '/risk-alerts'), ('GET', '/risk-alerts/summary'), ('GET', '/risk-alerts/123'),
+              ('POST', '/risk-alerts/123/read'), ('POST', '/risk-alerts/123/feedback'),
+              ('GET', '/transactions/123/risk')]
+    for headers in ({}, bearer(login(client))):
+        for method, path in routes:
+            assert client.request(method, path, headers=headers).status_code == 404
 
 
 def test_anomaly_new_user_with_one_expense_uses_global_model(client, db):
@@ -135,8 +144,7 @@ def test_unavailable_models_preserve_crud_and_export(db, clock, tmp_path, kind):
     with TestClient(create_app(db.path, clock=clock, model_pointer=pointer)) as client:
         headers = bearer(login(client))
         assert client.app.state.ml_bundle.fallback_only
-        # The month outlook has its own model file.
-        assert client.get('/forecast/month', headers=headers).json()['status'] == 'ok'
+        assert client.get('/advice/today', headers=headers).status_code == 200
         batch = client.get('/anomalies', headers=headers)
         assert batch.json()['status'] == 'model_unavailable'
         assert batch.json()['items'] == [] and 'Transaction-Fingerprint' not in batch.headers
@@ -367,7 +375,7 @@ def test_invalid_database_timestamp_returns_500_without_partial_inference(client
     with db.connect() as conn, conn:
         conn.execute("UPDATE transactions SET timestamp='invalid' WHERE user_id='user_001'")
     with TestClient(client.app, raise_server_exceptions=False) as safe:
-        for url in ['/anomalies', '/forecast/month']:
+        for url in ['/anomalies', '/advice/today']:
             reply = safe.get(url, headers=headers)
             error(reply, 500, 'INTERNAL_ERROR')
             assert 'invalid' not in reply.text

@@ -1,1 +1,1 @@
-"""Month outlook, Isolation Forest anomaly detector, and bundle registry."""
+"""Categorization, Isolation Forest anomaly detector, and bundle registry."""

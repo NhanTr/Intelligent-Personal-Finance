@@ -1,6 +1,6 @@
 # Từ điển Dữ liệu (Data Dictionary)
 
-Tài liệu đặc tả schema dữ liệu chuẩn dùng thống nhất cho toàn bộ pipeline làm sạch, tổng hợp ngày, huấn luyện mô hình (`F3`, `F4`), CSV import (`F1`) và API tích hợp (`K2–K3`).
+Tài liệu đặc tả schema dữ liệu chuẩn dùng thống nhất cho toàn bộ pipeline làm sạch, tổng hợp ngày, huấn luyện mô hình (`F4`), CSV import (`F1`) và API tích hợp (`K2–K3`).
 
 ---
 
@@ -46,19 +46,7 @@ Tài liệu đặc tả schema dữ liệu chuẩn dùng thống nhất cho toà
 
 ## 4. Đặc trưng Đầu vào Mô hình
 
-### 4.1. F3 — Dự báo chi tiêu cuối tháng (`month-v1.0.0`)
-
-Mô hình dùng tối đa ba tháng đã ghi đầy đủ để tính mức chi thông thường. Tại ngày dự báo, chỉ dùng giao dịch đã xảy ra.
-
-- `months_used`, `day`, `days_left` mô tả lịch sử và thời điểm trong tháng.
-- `spent`, `last_week` đo số tiền đã chi trong tháng và tối đa bảy ngày gần nhất của tháng.
-- `bills_left`, `everyday_left`, `everyday_now` tách khoản định kỳ sắp đến hạn khỏi chi tiêu thường ngày.
-- `same_days`, `same_days_low`, `same_days_high`, `month_spread` phản ánh mức chi và độ biến động của các tháng đã ghi.
-- `payments_per_week`, `quiet_days` đo tần suất chi tiêu và tỷ lệ ngày không phát sinh chi.
-
-Mô hình ước tính 11 phân vị của phần chi còn lại. Ứng dụng cộng số đã chi để dự báo tổng tháng và so với ngân sách để tính khả năng vượt.
-
-### 4.2. F4 — Phát hiện giao dịch bất thường (`IsolationForest`)
+### 4.1. F4 — Phát hiện giao dịch bất thường (`IsolationForest`)
 
 Bản `v1.1.0` dùng bốn đặc trưng so với lịch sử của chính người dùng gồm `above_usual`, `above_category_usual`, `above_largest` và `busier_than_usual`. Xem [mô hình cảnh báo hiện hành](vietnam-population/ALERTS.md).
 

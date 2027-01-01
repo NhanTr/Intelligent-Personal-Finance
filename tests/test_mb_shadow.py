@@ -1,4 +1,5 @@
 """Synthetic probes only. No personal files, app connections or final ML sets."""
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
@@ -6,8 +7,8 @@ import pytest
 
 from scripts import load_statement as mb
 from scripts.mb_data import Entry, reconcile, snapshot
-from scripts.mb_metrics import evaluate_events, ledger, monthly
-from finance_ml.mb_shadow import (Answer, alert_metrics, calibrated_rest, classification_metrics,
+from scripts.mb_metrics import evaluate_events
+from finance_ml.mb_shadow import (Answer, alert_metrics, classification_metrics,
                                   personal_threshold, simulate_rhythm, suggest)
 from finance_ml.recurring import Payment, find_bills
 
@@ -74,35 +75,27 @@ def test_corrections_and_abstentions_are_not_free_hits():
 
 
 def test_calibration_fallback_bounds_and_feedback():
-    assert calibrated_rest(.4, .6, [.1]) == .4
-    assert calibrated_rest(.4, .6, [.1, .1]) == pytest.approx(.56)
-    assert calibrated_rest(0, 0, [-2, -3]) == 0
     assert personal_threshold(.07, [(.1, False)] * 4) == .07
     assert personal_threshold(.07, [(.1, False)] * 5) == pytest.approx(.09)
     assert personal_threshold(.07, [(.1, False)] * 5 + [(.06, True)]) == .06
 
 
-def test_high_and_critical_cannot_be_suppressed_or_trained_from_future():
+def test_f4_threshold_uses_only_feedback_available_before_scoring():
     events = [Entry(event(i, AT + i * DAY), "", "app", "food", AT + i * DAY,
                     (AT + i * DAY, False)) for i in range(8)]
     trial = SimpleNamespace(decisions={i: PENDING for i in range(8)},
-                            risk={i: (.08 if i < 5 else .075, .07, level) for i, level in
-                                  enumerate(["LOW"] * 6 + ["HIGH", "CRITICAL"])})
-    scores, protected = evaluate_events(events, trial, trial, AT + 4 * DAY)
+                            scores={i: (.08 if i < 5 else .075, .07) for i in range(8)})
+    scores = evaluate_events(events, trial, trial, AT + 4 * DAY)
     assert scores["B"]["F4"]["alerts"] == 3
-    assert scores["C"]["F4"]["alerts"] == protected == 2
+    assert scores["C"]["F4"]["alerts"] == 0
+    events = [replace(e, feedback=(AT + 9 * DAY, False)) for e in events]
+    assert evaluate_events(events, trial, trial, AT + 4 * DAY)["C"]["F4"]["alerts"] == 3
 
 
-def test_transfers_and_month_end_cutoff():
-    events = [Entry(event(1), "", "app", "transfer", AT + DAY)]
-    trial = SimpleNamespace(decisions={1: dict(PENDING, category="transfer")})
-    assert len(ledger(events, trial, AT, True)) == 1
-    assert not ledger(events, trial, AT + DAY, True)
-    events = [Entry(event(m, AT.replace(month=m, day=1)), "", "manual", "food", AT.replace(month=m, day=2))
-              for m in range(1, 9)]
-    trial = SimpleNamespace(decisions={m: PENDING for m in range(1, 9)})
-    values, _ = monthly(events, trial, trial, (100000, AT.replace(month=7, day=11)), AT)
-    assert all(v["checkpoints"] == 12 and v["budget_checks"] == 2 for v in values.values())
+def test_f4_excludes_transfers_and_unpaired_scores():
+    events = [Entry(event(1), "", "app", "transfer", AT + DAY), Entry(event(2), "", "app", "food", AT + DAY)]
+    trial = SimpleNamespace(decisions={1: PENDING, 2: PENDING}, scores={1: (.08, .07)})
+    assert evaluate_events(events, trial, trial, AT - DAY)["B"]["F4"]["rows"] == 0
 
 
 def test_simulation_is_separate_and_preserves_clock_support():
@@ -132,7 +125,7 @@ def test_replay_sandbox_end_to_end_without_bank():
             entries.append(Entry(row, row.content, "manual", category, moment + timedelta(hours=1)))
     statement = mb.Statement(0, balance, tuple(e.row for e in entries))
     trial = run(statement, entries, True)
-    assert trial.checks["hybrid_assessed"] == 6
+    assert trial.checks["f4_assessed"] == 6
     assert trial.checks["recurring"] >= 1
     assert trial.checks["budget_fixture"] and trial.checks["synthetic_bill_detected"]
     assert trial.checks["savings_options"] == 3

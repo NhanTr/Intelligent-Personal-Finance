@@ -108,7 +108,7 @@ def button(page, name):
 
 
 def nav(page, label):
-    if label in ('Dự báo', 'Cảnh báo', 'Tiết kiệm'):
+    if label in ('Cảnh báo', 'Tiết kiệm'):
         press(page.get_by_text('Phân tích', exact=True).first)
         press(page.get_by_role('tab', name=label, exact=True))
         return
@@ -159,7 +159,6 @@ def screenshot(page, output, name, recording):
             "flutter-login": "Sổ Mây Flutter Web · Dữ liệu demo · Đăng nhập U001",
             "f1-manual": "F1 · Tạo, sửa, xóa giao dịch thủ công · Dữ liệu thống kê qua API",
             "f2-dashboard": "F2 · Thu 8.000.000 ₫, chi 750.000 ₫, chênh lệch 7.250.000 ₫",
-            "f3-forecast": "F3 · Dự kiến chi cả tháng 08/2026 khoảng 4.960.000 ₫",
             "f4-feedback": "F4 · Xem lý do và lưu xác nhận vào SQLite",
             "f5-savings": "F5 · Ba kịch bản tiết kiệm mất 10, 8 và 7 tháng",
         }
@@ -201,7 +200,7 @@ def measure(base, token):
     timings = {}
     with httpx.Client(base_url=base, headers={"Authorization": f"Bearer {token}"},
                       trust_env=False, timeout=15) as client:
-        for route in ("/forecast/month", "/anomalies"):
+        for route in ("/advice/today", "/anomalies"):
             assert client.get(route).status_code == 200
             samples = []
             for _ in range(20):
@@ -306,18 +305,14 @@ def exercise(page, base, db, output, record):
     text(page, "7.250.000 ₫")
     screenshot(page, output, "f2-dashboard", record)
 
-    nav(page, "Dự báo")
-    text(page, "Dự kiến chi cả tháng 8")
-    text(page, "4.960.000 ₫")
-    screenshot(page, output, "f3-forecast", record)
-
     nav(page, "Cảnh báo")
     text(page, "Vì sao bị đánh dấu?")
     with page.expect_response(lambda r: r.request.method == "POST" and
                               urlsplit(r.url).path.endswith("/feedback")) as feedback:
         button(page, "Đúng · cần xem xét")
     assert feedback.value.status == 200
-    assert feedback.value.json()["is_confirmed_anomaly"] is True
+    confirmed = feedback.value.json()["is_confirmed_anomaly"]
+    assert confirmed is True
     text(page, "Đã xác nhận cần xem xét")
     assert sql(db, "SELECT is_confirmed_anomaly, model_version FROM anomaly_feedback") == [(1, feedback.value.json()["model_version"])]
     screenshot(page, output, "f4-feedback", record)
@@ -356,9 +351,10 @@ def exercise(page, base, db, output, record):
         assert httpx.get(base + "/auth/me", headers={"Authorization": "Bearer " + signed_in["access_token"]}).status_code == 401
 
     return {
-        "flows": ["F1 auth and manual UI CRUD", "F2 statistics", "F3 forecast",
+        "flows": ["F1 auth and manual UI CRUD", "F2 statistics",
                   "F4 persistent feedback", "F5 persistent budget"],
-        "statistics_fixtures_created_via_json_api": created_fixtures, "forecast_vnd": 4960000, "savings_months": [10, 8, 7],
+        "statistics_fixtures_created_via_json_api": created_fixtures,
+        "f4_confirmed": confirmed, "savings_months": [10, 8, 7],
         "invalid_login": "rejected",
         "date_only_entry": "rejected",
         "timestamp_after_picker": updated["timestamp"],

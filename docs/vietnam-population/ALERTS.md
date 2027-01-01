@@ -15,8 +15,7 @@ hơn trên cả hai ngân hàng.
 | Nhìn vào | 8 con số và 11 loại chi | 4 con số, đều so với chính người đó |
 
 Bốn con số: cao hơn mức thường trả; cao hơn mức thường trả của loại chi đó; cao hơn khoản lớn nhất từ trước tới nay;
-dồn dập hơn thường lệ trong 24 giờ. Người mẫu là đúng nhóm đã dùng trong [thử nghiệm dự báo](TRAINING_TRIAL.md), nên hai mô
-hình có thể dùng chung một bộ dữ liệu.
+dồn dập hơn thường lệ trong 24 giờ.
 
 Lý do phải đổi cách tính: nếu chỉ thay dữ liệu, mô hình vẫn hỏi lại nhiều khoản chỉ vì loại chi đó hiếm hoặc số tiền lớn
 tuyệt đối. Trên khách Sber phát triển, v1.0.0 hỏi lại 55% khoản y tế và 43% khoản mua sắm bình thường.
@@ -84,7 +83,7 @@ khoản tăng đột biến cũng bị sót thật.
 - Sự kiện được cài thêm theo định nghĩa của nhóm. 89% không phải là "độ chính xác trên người Việt".
 - Năm khoản chi đầu tiên của người mới không bao giờ bị hỏi, vì chưa biết thói quen.
 - Sổ mới mở dễ bị hỏi nhầm hơn: trên nhóm Sber dùng để phát triển, 8,5% khoản thật trong tuần đầu bị hỏi, so với 5,8% sau 60 ngày.
-  Bản demo F4.1 có một ví dụ: bữa tối 139.000 ₫ ở ngày thứ ba. Ba cách sửa đã thử không giảm tỷ lệ chung (vẫn 6,0%) nên chưa áp dụng.
+  Ba cách sửa đã thử không giảm tỷ lệ chung (vẫn 6,0%) nên chưa áp dụng.
 - KSMS không có giờ giao dịch, nên mô hình không dùng giờ. Một khoản nhỏ lúc 3 giờ sáng sẽ không bị hỏi.
 - `scripts/retrain.py` chưa huấn luyện lại được mô hình này từ phản hồi. Nó không còn tự thay mô hình đang dùng nếu mô hình đó học từ
   bộ dữ liệu khác.
@@ -94,7 +93,6 @@ khoản tăng đột biến cũng bị sót thật.
 | Mô hình | Dùng chung người Việt mẫu? |
 |---|---|
 | Cảnh báo bất thường | Được, bản `v1.1.0` |
-| Dự báo cuối tháng | Đã thử, trượt 2 điều kiện; ứng dụng vẫn dùng `month-v1.0.0` |
 | Phân loại giao dịch | Không. Mô hình học từ nội dung giao dịch, khảo sát không có trường này |
 
 ## Chạy lại

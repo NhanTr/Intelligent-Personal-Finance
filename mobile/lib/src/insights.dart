@@ -7,40 +7,7 @@ import 'app_repository.dart';
 import 'demo_repository.dart';
 import 'design.dart';
 import 'finance.dart';
-import 'month_outlook.dart';
 import 'monthly_bills.dart';
-
-class ForecastScreen extends StatelessWidget {
-  const ForecastScreen({
-    required this.repository,
-    required this.entries,
-    this.onOpenWallets,
-    super.key,
-  });
-  final AppRepository repository;
-  final List<Entry> entries;
-  final VoidCallback? onOpenWallets;
-
-  @override
-  Widget build(BuildContext context) => ScreenContent(
-    title: 'Dự báo chi tiêu',
-    description: 'Xem tổng chi dự kiến tới cuối tháng để cân đối kế hoạch.',
-    children: [
-      if (repository case final ApiRepository repository)
-        MonthOutlookPanel(
-          repository: repository,
-          entries: entries,
-          onOpenWallets: onOpenWallets,
-        )
-      else
-        const InformationPanel(
-          title: 'Dự báo cần máy chủ',
-          message: 'Bản xem thử này chỉ dùng dữ liệu mẫu trên máy.',
-          icon: Icons.calendar_month_outlined,
-        ),
-    ],
-  );
-}
 
 enum AlertGroup {
   review('Cần xem'),

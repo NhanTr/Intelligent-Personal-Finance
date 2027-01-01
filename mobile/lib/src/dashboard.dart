@@ -7,7 +7,6 @@ import 'dashboard_charts.dart';
 import 'design.dart';
 import 'entry_amount.dart';
 import 'finance.dart';
-import 'risk_alerts.dart';
 import 'spending_drivers_card.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -19,11 +18,8 @@ class DashboardScreen extends StatefulWidget {
     this.openLedgerForPeriod,
     this.openNeedsReview,
     this.openAlerts,
-    this.risk,
-    this.openRisk,
     this.openRecurringAlerts,
     this.openSavings,
-    this.openForecast,
     super.key,
   });
 
@@ -34,11 +30,8 @@ class DashboardScreen extends StatefulWidget {
   final void Function(Period? period)? openLedgerForPeriod;
   final VoidCallback? openNeedsReview;
   final VoidCallback? openAlerts;
-  final RiskSummary? risk;
-  final ValueChanged<RiskAlert>? openRisk;
   final VoidCallback? openRecurringAlerts;
   final VoidCallback? openSavings;
-  final VoidCallback? openForecast;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -236,11 +229,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       children: [
-        if ((widget.risk, widget.openRisk) case (
-          final risk?,
-          final open?,
-        ) when risk.pending.isNotEmpty)
-          RiskBanner(summary: risk, open: open),
         if (widget.repository.sample)
           _buildOverviewBody(
             period: period,
@@ -395,7 +383,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             openRecurringAlerts:
                 widget.openRecurringAlerts ?? widget.openAlerts ?? () {},
             openSavings: widget.openSavings ?? () {},
-            openForecast: widget.openForecast ?? () {},
           )
         : _todayError
         ? RetryPanel(retry: () => setState(() => _loadStats(resetPeriod: false)))
@@ -828,7 +815,6 @@ class _AttentionCard extends StatelessWidget {
     required this.openAlerts,
     required this.openRecurringAlerts,
     required this.openSavings,
-    required this.openForecast,
   });
 
   final TodayAdvice advice;
@@ -839,7 +825,6 @@ class _AttentionCard extends StatelessWidget {
   final VoidCallback openAlerts;
   final VoidCallback openRecurringAlerts;
   final VoidCallback openSavings;
-  final VoidCallback openForecast;
 
   @override
   Widget build(BuildContext context) {
@@ -911,23 +896,6 @@ class _AttentionCard extends StatelessWidget {
       );
     }
 
-    final monthCard = switch (advice.month) {
-      final month? when month.level != null && month.level != 'over' =>
-        InformationPanel(
-          title: month.title,
-          message: 'Dự kiến cả tháng ${month.range}, ${month.chanceText}.',
-          warning: month.warning,
-          icon: month.warning
-              ? Icons.warning_amber_rounded
-              : Icons.calendar_month_outlined,
-          action: OutlinedButton(
-            onPressed: openForecast,
-            child: const Text('Xem vì sao'),
-          ),
-        ),
-      _ => null,
-    };
-
     if (advice.status == 'not_configured') {
       rows.add(
         _AttentionRow(
@@ -967,7 +935,7 @@ class _AttentionCard extends StatelessWidget {
     return Panel(
       title: 'Cần chú ý',
       icon: Icons.notifications_none_rounded,
-      child: rows.isEmpty && monthCard == null
+      child: rows.isEmpty
           ? Text(
               'Mọi khoản chi đều gọn gàng hôm nay.',
               style: TextStyle(color: palette.muted),
@@ -978,10 +946,6 @@ class _AttentionCard extends StatelessWidget {
                 for (final (index, row) in rows.indexed) ...[
                   if (index > 0) Divider(height: 1, color: palette.line),
                   row,
-                ],
-                if (monthCard != null) ...[
-                  if (rows.isNotEmpty) const SizedBox(height: SomayGap.field),
-                  monthCard,
                 ],
               ],
             ),

@@ -292,9 +292,9 @@ def test_rules_ambiguity_opening_boundary_tracking_and_bank_projection(env):
     assert next(r for r in rows if r['provider_transaction_id']==str(UUID(int=10)))['category'] == 'food'
     assert next(r for r in rows if r['provider_transaction_id']==str(UUID(int=11)))['needs_review'] is True
     # Synced payments count in this month's sums; no month has been tracked in full yet.
-    assert client.get('/forecast/month', headers=headers).json()['status'] == 'short_history'
+    assert client.get('/advice/savings', headers=headers).json()['status'] == 'short_history'
     assert client.put('/tracking-window', headers=headers,json={'start_date':'2026-12-01','end_date':'2026-12-12','confirmed':True}).status_code == 200
-    assert client.get('/forecast/month', headers=headers).status_code == 200
+    assert client.get('/advice/today', headers=headers).json()['room']['spent_vnd'] == 200000
     for amount in (True, -1, 9007199254740992):
         assert client.put(f'/wallets/{cash}/opening-balance',headers=headers,json={'amount_vnd':amount,'as_of':START}).status_code == 422
 

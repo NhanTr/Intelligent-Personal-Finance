@@ -5,7 +5,6 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime
 from math import exp, log
-from statistics import median
 
 import numpy as np
 
@@ -45,16 +44,8 @@ def suggest(at, kind, amount, decision, history):
     return {**decision, "candidates": [{"category": k, "score": v} for k, v in votes.most_common(3)]}
 
 
-def calibrated_rest(rest, same_days, past_errors):
-    """Learn a bounded residual on closed months at the same forecast horizon."""
-    if len(past_errors) < 2:
-        return rest
-    bias = float(np.clip(median(past_errors[-6:]), -.25, .25))
-    return max(0., .7 * rest + .3 * same_days + bias)
-
-
 def personal_threshold(base, answers):
-    """Only explicit F4 feedback. A 'not mine' F4.1 report is a separate concept."""
+    """Use only explicit F4 feedback."""
     if len(answers) < 5:
         return base
     normal = [score for score, unusual in answers if not unusual]
