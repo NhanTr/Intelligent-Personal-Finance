@@ -125,7 +125,9 @@ def nav(page, destination):
     if destination in ("Dự báo", "Cảnh báo", "Tiết kiệm"):
         press(page.get_by_role('tab' if page.viewport_size['width'] < 900 else 'button', name='Phân tích', exact=True))
     target = page.get_by_role("heading", name=heading, exact=True)
-    press(page.get_by_role('tab', name=destination, exact=True) if destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm') else page.get_by_text(destination, exact=True).first)
+    # The bottom bar on a phone consists of tabs; the sidebar on a wide screen shows plain text.
+    is_tab = destination in ('Dự báo', 'Cảnh báo', 'Tiết kiệm') or page.viewport_size['width'] < 900
+    press(page.get_by_role('tab', name=destination, exact=True) if is_tab else page.get_by_text(destination, exact=True).first)
     try:
         expect(target).to_be_attached(timeout=3000)
     except AssertionError:
@@ -497,6 +499,49 @@ def test_month_outlook_warns_before_the_budget_is_exceeded(make_page, base, evid
         nav(page, "Dự báo")
         text(page, "Đã vượt ngân sách tháng này")
         page.screenshot(path=evidence / "over.png")
+
+
+def say(page, sentence):
+    # While focused and empty, the field also announces its example after the label.
+    fill(page, re.compile("^Hỏi hoặc ghi một khoản"), sentence)
+    return response(page, "POST", "/assistant/ask", lambda: button(page, "Gửi câu hỏi"), 200)
+
+
+def test_assistant_records_only_after_saving(make_page, base, demo_db, evidence):
+    page = make_page(viewport={"width": 390, "height": 844})
+    login(page, base)
+    before = user_count(demo_db)
+    reply = say(page, "hôm qua ăn bún riêu 45k")
+    assert reply["status"] == "draft" and reply["draft"]["note"] == "Ăn bún riêu"
+    text(page, "45.000 ₫")
+    page.screenshot(path=evidence / "draft.png")
+    assert user_count(demo_db) == before
+    saved = response(page, "POST", "/transactions", lambda: button(page, "Lưu"), 201)
+    assert (saved["amount_vnd"], saved["note"], saved["type"]) == (45000, "Ăn bún riêu", "expense")
+    text(page, "Đã ghi vào sổ")
+    assert user_count(demo_db) == before + 1
+    nav(page, "Thu chi")
+    # Tài khoản mẫu có ngày riêng (08/2026), còn sổ mặc định lọc tháng hiện tại.
+    press(page.get_by_role("button", name=re.compile("^Chọn thời gian")))
+    press(page.get_by_role("menuitem", name="Tất cả thời gian"))
+    fill(page, "Tìm giao dịch", "bún riêu")
+    expect(page.get_by_role("button", name=re.compile("^Ăn bún riêu "))).to_be_attached()
+
+
+def test_assistant_learns_a_new_way_of_speaking_for_one_account(make_page, base, evidence):
+    page = make_page()
+    login(page, base)
+    assert say(page, "sắp cháy túi chưa")["status"] == "choose"
+    button(page, "Ý khác")
+    taught = response(page, "POST", "/assistant/ask", lambda: button(page, "Xem còn được tiêu bao nhiêu"), 200)
+    assert taught["meaning"] == "left"
+    similar = say(page, "cháy túi chưa ta")
+    assert (similar["status"], similar["meaning"], similar["learned"]) == ("answer", "left", True)
+    text(page, "Hiểu là: Xem còn được tiêu bao nhiêu. Nhờ câu bạn đã chỉ trước đó.")
+    page.screenshot(path=evidence / "learned.png")
+    other = make_page()
+    login(other, base, "U002")
+    assert say(other, "cháy túi chưa ta")["status"] == "choose"
 
 
 @pytest.mark.parametrize("variant", ("missing", "corrupt"))

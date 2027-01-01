@@ -15,10 +15,9 @@ void main() {
     () {
       Entry decodeAmount(String amount) => Entry.fromJson(
         jsonDecode(
-              '{"transaction_id":"T1","date":"2026-09-15",'
-              '"type":"expense","category":"Ăn uống","amount":$amount}',
-            )
-            as Map<String, dynamic>,
+          '{"transaction_id":"T1","date":"2026-09-15",'
+          '"type":"expense","category":"Ăn uống","amount":$amount}',
+        ) as Map<String, dynamic>,
       );
 
       expect(decodeAmount('845000').amount, 845000);

@@ -106,9 +106,7 @@ class _MonthlyBillsPanelState extends State<MonthlyBillsPanel> {
     }
     showNotice(
       context,
-      confirmed
-          ? 'Đã ghi nhớ khoản định kỳ.'
-          : 'Đã bỏ khỏi khoản định kỳ. Các lần chi này sẽ được xét như bình thường.',
+      confirmed ? 'Đã ghi nhớ khoản định kỳ.' : 'Đã bỏ khỏi khoản định kỳ. Các lần chi này sẽ được xét như bình thường.',
     );
     widget.onChanged();
   }

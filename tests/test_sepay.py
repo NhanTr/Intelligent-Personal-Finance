@@ -13,7 +13,7 @@ import httpx
 import pytest
 
 from finance_api.app import create_app
-from finance_api.db import Database, MIGRATION_1
+from finance_api.db import Database, MIGRATION_1, SCHEMA_VERSION
 from finance_api.security import hash_password
 from finance_api.sepay_client import BankingError, SePayClient, SecretStore
 from finance_api.webhook_gateway import create_gateway
@@ -315,7 +315,7 @@ def test_migration_v1_backup_and_legacy_preservation(tmp_path):
     with db.connect() as conn:
         assert conn.execute('SELECT amount_vnd FROM transactions').fetchone()[0] == 100
         assert conn.execute('SELECT count(*) FROM wallets').fetchone()[0] == 0
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 8
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == SCHEMA_VERSION
     backup = next(tmp_path.glob('*.bak'))
     with sqlite3.connect(backup) as conn:
         assert conn.execute('PRAGMA user_version').fetchone()[0] == 1

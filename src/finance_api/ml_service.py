@@ -22,6 +22,7 @@ from .models import Transaction
 from .month_outlook import month_outlook
 from .recurring import read_bills, read_payments
 from .repository import CurrentUser, public_user, transaction_record
+from .risk.repository import alert_ids
 
 logger = logging.getLogger(__name__)
 
@@ -132,8 +133,12 @@ class OwnedMl:
             bills = read_bills(conn, self.owner.user_id)
             answers = {row["transaction_id"]: bool(row["is_confirmed_anomaly"]) for row in conn.execute(
                 "SELECT * FROM anomaly_feedback WHERE user_id=? ORDER BY created_at", (self.owner.user_id,))}
+            asked = alert_ids(conn, self.owner.user_id) if self.db.risk_enabled else {}
         result = validate_anomalies(detect_anomalies(frame, self.owner.user_id, self.bundle, targets))
         result = sort_alerts(result, payments, bills, answers)
+        if asked:
+            result = result.model_copy(update={"items": [
+                item.model_copy(update={"risk_alert_id": asked.get(item.transaction_id)}) for item in result.items]})
         fingerprint = None
         if targets is not None and len(targets) == 1 and result.status == "ok" and len(result.items) == 1:
             fingerprint = transaction_fingerprint(records[0])

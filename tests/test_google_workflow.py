@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 import pytest
 from finance_api.app import create_app
-from finance_api.db import Database
+from finance_api.db import Database, SCHEMA_VERSION
 from finance_api.security import hash_password
 
 @pytest.fixture
@@ -175,7 +175,7 @@ def test_v2_migration_preserves_rows_and_backups(tmp_path):
     db=Database(path);db.initialize();db.initialize();db.validate()
     with db.connect() as c:
         assert c.execute('SELECT password_hash FROM users').fetchone()[0]=='keep'
-        assert c.execute('PRAGMA user_version').fetchone()[0]==8
+        assert c.execute('PRAGMA user_version').fetchone()[0]==SCHEMA_VERSION
     assert len(list(tmp_path.glob('old.sqlite3.v2-*.bak')))==1
 
 

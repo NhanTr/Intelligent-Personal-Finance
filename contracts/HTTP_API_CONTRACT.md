@@ -331,12 +331,24 @@ thấp nhất, không cắt quá một nửa) từ ba tháng gần nhất đã g
 báo so với chi tiêu thật. Dự báo phát hành trước (`live`) và chạy lại trên tuần cũ (`replay`) luôn tách riêng. Giao dịch người dùng
 tự chọn danh mục cũng lưu gợi ý của hệ thống tại thời điểm đó để so sánh; danh mục đã chọn không đổi.
 
+**Cập nhật 0.14.0 — Hỏi Sổ Mây:** `POST /assistant/ask` nhận một câu (`text`, tối đa 200 ký tự) và trả `answer`, `draft` hoặc
+`choose`. `draft` là khoản thu chi đã điền sẵn, **chưa** nằm trong sổ; phải gọi `POST /transactions` để ghi. `choose` kèm các ý để hỏi
+"Ý bạn là…?". Gửi lại cùng câu với `meaning` (và `question_id` của câu trả lời trước) để dạy; câu dạy chỉ dùng cho tài khoản đó, gửi lại
+với ý khác là ghi đè. Chỉ lưu câu đã dạy, không lưu câu hỏi thường. Mọi con số lấy từ cùng hàm với các màn hình khác.
+`GET /learning` có thêm `questions` (số câu hiểu ngay theo tháng) và `warnings` (số tháng đã báo trước đúng).
+
 **Cập nhật 0.13.0 — cuối tháng này:** `GET /forecast/month` trả tổng chi dự kiến của tháng (giữa, thấp, cao), khả năng vượt ngân
 sách làm tròn 5 điểm và mức `over`, `likely` (từ 60%), `watch` (đã báo trước đó và chưa xuống tới 40%), `unsure`, `unlikely` (tới
 40%). Cần ít nhất một tháng trước đã ghi đủ; chưa
 đặt ngân sách thì chỉ có tổng dự kiến. Mỗi ngày lưu lại điều đã nói; hết tháng, `reviews` so đợt báo còn liên tục tới lúc vượt với ngày thật sự
 vượt (`warned`, `missed`, `false_alarm`, `calm`), chỉ cho tháng được theo dõi ít nhất 15 ngày. Ngân sách không phải đầu vào của mô
 hình. `GET /advice/today` có thêm `month`, cùng con số với endpoint này.
+
+**Cập nhật 0.15.0 — rủi ro giao dịch ngân hàng (F4.1):** `GET /risk-alerts` (lọc `risk_level`, `status`; phân trang), `/risk-alerts/summary`,
+`/risk-alerts/{alert_id}`, `POST …/read`, `POST …/feedback` và `GET /transactions/{transaction_id}/risk`. Chỉ tiền ra từ SePay được chấm; `risk_score`
+là điểm nghiệp vụ 0–100, không phải xác suất. Gửi lại cùng câu trả lời không đổi gì; câu khác cần `change: true`, nếu không trả
+`409 RISK_ALREADY_ANSWERED`. `AnomalyItem` có thêm `risk_alert_id` (null nếu không có) để không hỏi hai lần; `/advice/today` không đếm các khoản đó.
+`GET /learning` có thêm `risk`. Khi `FINANCE_RISK_ALERTS_ENABLED=0`, các đường dẫn này trả 404.
 
 **Không tự xác nhận ngày không giao dịch là ngày chi 0.** Khoảng lịch sử đầy đủ
 start/end phải được xác nhận trong metadata seed demo (từ manifest/profile window

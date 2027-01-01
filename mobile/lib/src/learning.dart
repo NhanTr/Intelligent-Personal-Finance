@@ -65,7 +65,11 @@ class _LearningPanelState extends State<LearningPanel> {
                   const SizedBox(height: SomayGap.section),
                   ..._sorting(context, report['sorting'] as Map),
                   const Divider(height: SomayGap.section * 2),
+                  ..._questions(report['questions'] as Map),
+                  const Divider(height: SomayGap.section * 2),
                   ..._forecast(context, report['forecast'] as Map?),
+                  ..._warnings(report['warnings'] as Map),
+                  ..._risk(report['risk'] as Map?),
                   const Divider(height: SomayGap.section * 2),
                   ..._alerts(
                     context,
@@ -109,6 +113,57 @@ class _LearningPanelState extends State<LearningPanel> {
       if (kept > 0)
         _Muted(
           'Đang nhớ $kept lựa chọn của bạn, đã dùng lại $reused lần để không phải hỏi.',
+        ),
+    ];
+  }
+
+  List<Widget> _questions(Map data) {
+    final months = (data['months'] as List).cast<Map>();
+    final taught = data['sentences_taught'] as int;
+    final reused = data['from_your_sentences'] as int;
+    return [
+      const _Heading('Hỏi Sổ Mây'),
+      if (months.isEmpty)
+        const _Muted('Chưa có câu hỏi nào. Thử gõ một câu ở đầu Tổng quan.')
+      else
+        for (final month in months)
+          _Share(
+            label: monthLabel(month['month'] as String),
+            value: '${month['understood']}/${month['total']} câu hiểu ngay',
+            share: (month['understood'] as int) / (month['total'] as int),
+          ),
+      if (taught > 0)
+        _Muted(
+          'Đang nhớ $taught câu bạn đã chỉ, nhờ đó hiểu ngay thêm $reused câu.',
+        ),
+    ];
+  }
+
+  List<Widget> _risk(Map? data) {
+    final confirmed = data?['confirmed'] as int? ?? 0;
+    final reported = data?['reported'] as int? ?? 0;
+    final adjusted = data?['adjusted'] as int? ?? 0;
+    return [
+      if (confirmed + reported > 0) ...[
+        const Divider(height: SomayGap.section * 2),
+        const _Heading('Giao dịch ngân hàng cần kiểm tra'),
+        _Muted(
+          'Bạn đã nhận $confirmed giao dịch là của mình và báo $reported giao dịch không phải của mình.',
+        ),
+        if (adjusted > 0)
+          _Muted(
+            'Nhờ vậy, $adjusted giao dịch đêm quen thuộc được giảm điểm. Mức cảnh báo quan trọng không bị hạ.',
+          ),
+      ],
+    ];
+  }
+
+  List<Widget> _warnings(Map data) {
+    final months = data['months'] as int;
+    return [
+      if (months > 0)
+        _Muted(
+          'Báo trước vượt ngân sách: đúng ${data['right']}/$months tháng đã qua.',
         ),
     ];
   }

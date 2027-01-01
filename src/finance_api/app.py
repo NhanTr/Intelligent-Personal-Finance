@@ -126,6 +126,9 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
         from finance_ml.models.month_outlook import load_month_forecaster, DEFAULT_POINTER as MONTH_POINTER
         app.state.month_forecaster = await run_in_threadpool(
             load_month_forecaster, os.environ.get('FINANCE_MONTH_POINTER', str(MONTH_POINTER)))
+        from finance_ml.models.assistant import load_assistant, DEFAULT_POINTER as ASSISTANT_POINTER
+        app.state.assistant = await run_in_threadpool(
+            load_assistant, os.environ.get('FINANCE_ASSISTANT_POINTER', str(ASSISTANT_POINTER)))
         stop = asyncio.Event()
 
         async def daily_forecasts():
@@ -137,7 +140,8 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
                 except TimeoutError:
                     pass
 
-        workers = [asyncio.create_task(app.state.banking.run(stop)), asyncio.create_task(daily_forecasts())] if start_worker else []
+        workers = [asyncio.create_task(app.state.banking.run(stop)), asyncio.create_task(daily_forecasts()),
+                   asyncio.create_task(app.state.risk.run(stop, settings.risk_alerts))] if start_worker else []
         try:
             yield
         finally:
@@ -166,6 +170,12 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     app.state.banking = Banking(db, sepay_client or SePayClient(settings.sepay_environment),
                                 sepay_key or settings.sepay_key, app.state.clock.now,
                                 settings.sepay_public_url)
+    from .risk.notify import provider_from_env
+    from .risk.policy import load_policy
+    from .risk.service import RiskWorker
+    db.risk_enabled = settings.risk_alerts
+    app.state.risk = RiskWorker(db, lambda: app.state.ml_bundle, app.state.clock.now,
+                                load_policy(settings.risk_policy), provider_from_env())
     app.state.login_limiter = LoginLimiter(app.state.clock.monotonic)
 
     @app.middleware("http")
@@ -412,8 +422,13 @@ def create_app(db_path: Path | None = None, *, clock: Clock | None = None,
     register_month_outlook(app, current_user, bearer)
     from .advice import register_advice
     register_advice(app, current_user, bearer)
+    from .assistant import register_assistant
+    register_assistant(app, current_user, bearer)
     from .learning import register_learning
     register_learning(app, current_user, bearer)
     from .classification import register_classification
     register_classification(app, current_user, bearer)
+    if settings.risk_alerts:
+        from .risk.routes import register_risk
+        register_risk(app, current_user, bearer)
     return app

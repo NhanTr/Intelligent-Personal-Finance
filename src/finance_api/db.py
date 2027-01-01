@@ -6,7 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 10
 # Presence is required even for nullable columns used by auth/seed/storage.
 REQUIRED_COLUMNS = {
     "users": {"user_id", "password_hash", "created_at", "tracking_start_date",
@@ -267,12 +267,97 @@ MIGRATION_8 = (
 )
 REQUIRED_COLUMNS['month_outlook_log'] = {'user_id','as_of_date','model_version','budget_vnd','spent_vnd','predicted_vnd',
     'low_vnd','high_vnd','chance_over','level','created_at'}
+MIGRATION_9 = (
+    # What the owner said a sentence means, without accents, amounts and dates. Used for this account only.
+    '''CREATE TABLE assistant_examples (
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        sentence TEXT NOT NULL, meaning TEXT NOT NULL, taught_at TEXT NOT NULL, PRIMARY KEY(user_id,sentence))''',
+    # How often a question was understood at once. The sentence itself is not kept.
+    '''CREATE TABLE assistant_questions (
+        question_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE, asked_at TEXT NOT NULL, meaning TEXT,
+        source TEXT NOT NULL CHECK(source IN ('shared','personal','memory')),
+        outcome TEXT NOT NULL CHECK(outcome IN ('direct','asked','corrected')))''',
+    "CREATE INDEX assistant_questions_owner ON assistant_questions(user_id,asked_at)",
+)
+REQUIRED_COLUMNS['assistant_examples'] = {'user_id','sentence','meaning','taught_at'}
+REQUIRED_COLUMNS['assistant_questions'] = {'question_id','user_id','asked_at','meaning','source','outcome'}
+
+
+# F4.1. A bank expense asks for a risk check in the same commit that stores it, so a crash cannot lose one.
+ASK_RISK_CHECK = """INSERT INTO transaction_risk_jobs(user_id,transaction_id) VALUES (NEW.user_id,NEW.transaction_id)
+    ON CONFLICT(user_id,transaction_id) DO UPDATE SET requested=requested+1,attempts=0,next_attempt=0,state='pending'"""
+MIGRATION_10 = (
+    '''CREATE TABLE transaction_risk_assessments (
+        assessment_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, transaction_id TEXT NOT NULL,
+        risk_score INTEGER NOT NULL CHECK(risk_score BETWEEN 0 AND 100),
+        raw_risk_score INTEGER NOT NULL CHECK(raw_risk_score BETWEEN 0 AND 100),
+        risk_level TEXT NOT NULL CHECK(risk_level IN ('LOW','MEDIUM','HIGH','CRITICAL')),
+        personalization_applied INTEGER NOT NULL CHECK(personalization_applied IN (0,1)), personalization_reason TEXT,
+        detection_mode TEXT NOT NULL CHECK(detection_mode IN ('hybrid','rules_only')),
+        anomaly_score REAL, anomaly_threshold REAL, is_ml_anomaly INTEGER CHECK(is_ml_anomaly IN (0,1)),
+        triggered_rules_json TEXT NOT NULL, evidence_json TEXT NOT NULL, reasons_json TEXT NOT NULL,
+        model_version TEXT, risk_policy_version TEXT NOT NULL,
+        excluded INTEGER NOT NULL CHECK(excluded IN (0,1)), is_history INTEGER NOT NULL CHECK(is_history IN (0,1)),
+        assessed_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(user_id,transaction_id),
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE)''',
+    '''CREATE TABLE transaction_risk_alerts (
+        alert_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, transaction_id TEXT NOT NULL,
+        assessment_id TEXT NOT NULL REFERENCES transaction_risk_assessments(assessment_id) ON DELETE CASCADE,
+        status TEXT NOT NULL CHECK(status IN ('UNREAD','READ','CONFIRMED_LEGITIMATE','REPORTED_UNAUTHORIZED')),
+        created_at TEXT NOT NULL, read_at TEXT, resolved_at TEXT, UNIQUE(user_id,transaction_id),
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE)''',
+    "CREATE INDEX risk_alerts_owner ON transaction_risk_alerts(user_id,status,created_at)",
+    '''CREATE TABLE transaction_risk_feedback (
+        feedback_id TEXT PRIMARY KEY, user_id TEXT NOT NULL,
+        alert_id TEXT NOT NULL UNIQUE REFERENCES transaction_risk_alerts(alert_id) ON DELETE CASCADE,
+        transaction_id TEXT NOT NULL,
+        feedback_type TEXT NOT NULL CHECK(feedback_type IN ('CONFIRMED_LEGITIMATE','REPORTED_UNAUTHORIZED')),
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE)''',
+    "CREATE INDEX risk_feedback_owner ON transaction_risk_feedback(user_id,transaction_id)",
+    '''CREATE TABLE transaction_risk_jobs (
+        user_id TEXT NOT NULL, transaction_id TEXT NOT NULL, requested INTEGER NOT NULL DEFAULT 1,
+        is_history INTEGER NOT NULL DEFAULT 0 CHECK(is_history IN (0,1)),
+        state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','failed')),
+        attempts INTEGER NOT NULL DEFAULT 0, next_attempt REAL NOT NULL DEFAULT 0, last_error TEXT,
+        PRIMARY KEY(user_id,transaction_id),
+        FOREIGN KEY(user_id,transaction_id) REFERENCES transactions(user_id,transaction_id) ON DELETE CASCADE)''',
+    "CREATE INDEX risk_jobs_due ON transaction_risk_jobs(state,next_attempt)",
+    f'''CREATE TRIGGER risk_job_bank_expense AFTER INSERT ON transaction_details
+        WHEN NEW.source='sepay' AND EXISTS(SELECT 1 FROM transactions t WHERE t.user_id=NEW.user_id
+            AND t.transaction_id=NEW.transaction_id AND t.type='expense')
+        BEGIN {ASK_RISK_CHECK}; END''',
+    f'''CREATE TRIGGER risk_job_transfer_changed AFTER UPDATE OF transfer_id,classification_source ON transaction_details
+        WHEN NEW.source='sepay' AND (OLD.transfer_id IS NOT NEW.transfer_id OR OLD.classification_source<>NEW.classification_source)
+            AND EXISTS(SELECT 1 FROM transactions t WHERE t.user_id=NEW.user_id
+            AND t.transaction_id=NEW.transaction_id AND t.type='expense')
+        BEGIN {ASK_RISK_CHECK}; END''',
+    f'''CREATE TRIGGER risk_job_category_changed AFTER UPDATE OF category,is_internal_transfer ON transactions
+        WHEN NEW.type='expense' AND (OLD.category<>NEW.category OR OLD.is_internal_transfer<>NEW.is_internal_transfer)
+            AND EXISTS(SELECT 1 FROM transaction_details d WHERE d.user_id=NEW.user_id
+            AND d.transaction_id=NEW.transaction_id AND d.source='sepay')
+        BEGIN {ASK_RISK_CHECK}; END''',
+    # Payments stored before this version are checked quietly and never raise an alert.
+    '''INSERT INTO transaction_risk_jobs(user_id,transaction_id,is_history)
+        SELECT t.user_id,t.transaction_id,1 FROM transactions t JOIN transaction_details d USING(user_id,transaction_id)
+        WHERE d.source='sepay' AND t.type='expense' ''',
+)
+REQUIRED_COLUMNS['transaction_risk_assessments'] = {'assessment_id','user_id','transaction_id','risk_score','raw_risk_score',
+    'risk_level','personalization_applied','personalization_reason','detection_mode','anomaly_score','anomaly_threshold',
+    'is_ml_anomaly','triggered_rules_json','evidence_json','reasons_json','model_version','risk_policy_version','excluded',
+    'is_history','assessed_at','updated_at'}
+REQUIRED_COLUMNS['transaction_risk_alerts'] = {'alert_id','user_id','transaction_id','assessment_id','status','created_at','read_at','resolved_at'}
+REQUIRED_COLUMNS['transaction_risk_feedback'] = {'feedback_id','user_id','alert_id','transaction_id','feedback_type','created_at','updated_at'}
+REQUIRED_COLUMNS['transaction_risk_jobs'] = {'user_id','transaction_id','requested','is_history','state','attempts','next_attempt','last_error'}
 
 
 class Database:
     def __init__(self, path: Path):
         self.path = Path(path)
         self.classifier = None
+        # Set by the app when F4.1 is on, so other screens know a payment is already asked about there.
+        self.risk_enabled = False
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -331,6 +416,12 @@ class Database:
                     conn.execute(statement)
             if version < 8:
                 for statement in MIGRATION_8:
+                    conn.execute(statement)
+            if version < 9:
+                for statement in MIGRATION_9:
+                    conn.execute(statement)
+            if version < 10:
+                for statement in MIGRATION_10:
                     conn.execute(statement)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.commit()

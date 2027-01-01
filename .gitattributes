@@ -8,3 +8,4 @@
 /artifacts/synthetic/metrics/test_evaluation_lock.json -text
 /artifacts/synthetic/metrics/test_metrics.json -text
 /artifacts/synthetic/anomaly_manual_review_test.csv -text
+/data/assistant/*.csv text eol=lf

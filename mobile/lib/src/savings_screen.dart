@@ -284,8 +284,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
                   )
                 : const InformationPanel(
                     title: 'Chưa thể tính kịch bản',
-                    message:
-                        'Điền đủ năm khoản tiền rồi bấm “Lưu và so sánh kịch bản”.',
+                    message: 'Điền đủ năm khoản tiền rồi bấm “Lưu và so sánh kịch bản”.',
                     warning: true,
                   ),
           ),

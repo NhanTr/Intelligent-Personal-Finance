@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 
 import 'advice.dart';
 import 'app_repository.dart';
+import 'assistant.dart';
 import 'banking_screen.dart';
 import 'column_chart.dart';
 import 'design.dart';
 import 'entry_amount.dart';
 import 'finance.dart';
+import 'risk_alerts.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -17,8 +19,12 @@ class DashboardScreen extends StatefulWidget {
     required this.openLedger,
     required this.addEntry,
     this.openAlerts,
+    this.risk,
+    this.openRisk,
     this.openSavings,
     this.openForecast,
+    this.openWallets,
+    this.recordDraft,
     super.key,
   });
 
@@ -27,8 +33,12 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback openLedger;
   final VoidCallback addEntry;
   final VoidCallback? openAlerts;
+  final RiskSummary? risk;
+  final ValueChanged<RiskAlert>? openRisk;
   final VoidCallback? openSavings;
   final VoidCallback? openForecast;
+  final VoidCallback? openWallets;
+  final Future<bool> Function(Entry entry, {required bool edit})? recordDraft;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -119,6 +129,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       children: [
+        if ((widget.risk, widget.openRisk) case (
+          final risk?,
+          final open?,
+        ) when risk.pending.isNotEmpty)
+          RiskBanner(summary: risk, open: open),
+        if ((widget.repository, widget.recordDraft) case (
+          final ApiRepository repository,
+          final record?,
+        ))
+          AssistantCard(
+            repository: repository,
+            record: record,
+            open: (screen) => switch (screen) {
+              'wallets' => widget.openWallets,
+              'forecast' => widget.openForecast,
+              'alerts' => widget.openAlerts,
+              'savings' => widget.openSavings,
+              _ => widget.openLedger,
+            }?.call(),
+          ),
         if (_today != null)
           FutureBuilder<TodayAdvice>(
             future: _today,
@@ -256,8 +286,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (current.isEmpty)
         InformationPanel(
           title: 'Chưa có dữ liệu trong kỳ',
-          message:
-              'Nhập giao dịch tiền mặt hoặc kết nối SePay để xem tổng quan tài chính.',
+          message: 'Nhập giao dịch tiền mặt hoặc kết nối SePay để xem tổng quan tài chính.',
           icon: Icons.receipt_long_outlined,
           action: OutlinedButton(
             onPressed: widget.openLedger,

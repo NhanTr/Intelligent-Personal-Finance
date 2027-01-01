@@ -13,6 +13,7 @@ import 'design.dart';
 import 'finance.dart';
 import 'insights.dart';
 import 'ledger.dart';
+import 'risk_alerts.dart';
 import 'savings_screen.dart';
 
 class DemoApp extends StatefulWidget {
@@ -131,9 +132,7 @@ class _LoginState extends State<_Login> {
     _personal = repo is ApiRepository && repo.authConfig['mode'] == 'personal';
     _legacy = !_personal;
     final result = Uri.base.queryParameters['auth'];
-    if (result == 'failed')
-      _error =
-          'Đăng nhập Google chưa hoàn tất. Thử lại hoặc liên kết Google từ tài khoản cũ.';
+    if (result == 'failed') _error = 'Đăng nhập Google chưa hoàn tất. Thử lại hoặc liên kết Google từ tài khoản cũ.';
     if (result == 'cancelled')
       _error = 'Đã hủy đăng nhập Google. Bạn có thể thử lại.';
   }
@@ -371,10 +370,8 @@ class _Welcome extends StatelessWidget {
         const SizedBox(height: SomayGap.section),
         Text(
           'Quản lý thu chi cá nhân',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-          ),
+          style: Theme.of(context).textTheme.headlineMedium
+              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         const Text(
@@ -426,6 +423,8 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
 
   Timer? _poll;
   bool _refreshing = false;
+  RiskSummary? _risk;
+  Set<String>? _announced;
 
   @override
   void initState() {
@@ -440,6 +439,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
             repo.onboarding['tracking_mode'] != null)) {
       _setup = true;
     }
+    _loadRisk();
     if (!widget.repository.sample) {
       _poll = Timer.periodic(const Duration(seconds: 15), (_) {
         if (WidgetsBinding.instance.lifecycleState ==
@@ -477,6 +477,48 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     } finally {
       _refreshing = false;
     }
+    await _loadRisk();
+  }
+
+  Future<void> _loadRisk() async {
+    final repository = widget.repository;
+    if (repository is! ApiRepository) return;
+    final RiskSummary? risk;
+    try {
+      risk = await loadRiskSummary(repository);
+    } on RequestFailure {
+      return; // Giữ cảnh báo đang hiện; lần sau tải lại.
+    }
+    if (!mounted) return;
+    setState(() => _risk = risk);
+    final pending = risk?.pending ?? const <RiskAlert>[];
+    final before = _announced;
+    final fresh = pending.where(
+      (alert) => !(before?.contains(alert.id) ?? false),
+    );
+    _announced = {...?before, for (final alert in pending) alert.id};
+    // Lần tải đầu đã có thẻ ở Tổng quan. Sau đó mỗi cảnh báo chỉ báo một lần,
+    // không kèm số tiền vì người khác có thể nhìn thấy màn hình.
+    if (before == null || fresh.isEmpty) return;
+    final alert = fresh.first;
+    showNotice(
+      context,
+      'Có giao dịch ngân hàng cần bạn xác nhận.',
+      action: SnackBarAction(label: 'Xem', onPressed: () => _openRisk(alert)),
+      duration: const Duration(seconds: 8),
+    );
+  }
+
+  Future<void> _openRisk(RiskAlert alert) async {
+    final repository = widget.repository;
+    if (!mounted || repository is! ApiRepository) return;
+    await showRiskDetail(
+      context,
+      repository,
+      alert.id,
+      openLedger: () => _select(_Destination.ledger),
+    );
+    if (mounted) await _refresh();
   }
 
   void _select(_Destination page) {
@@ -575,8 +617,14 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
               openLedger: () => _select(_Destination.ledger),
               addEntry: _newEntry,
               openAlerts: () => _openAnalysis(1),
+              risk: _risk,
+              openRisk: _openRisk,
               openSavings: () => _openAnalysis(2),
               openForecast: () => _openAnalysis(0),
+              openWallets: () => _select(_Destination.banking),
+              recordDraft: (entry, {required edit}) async =>
+                  await _ledger.currentState?.addDraft(entry, edit: edit) ??
+                  false,
             ),
             LedgerScreen(
               key: _ledger,
@@ -613,9 +661,16 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                               onOpenWallets: () =>
                                   setState(() => _page = _Destination.banking),
                             ),
-                            AlertsScreen(
+                            AlertsHub(
                               repository: widget.repository,
-                              entries: entries,
+                              summary: _risk,
+                              revision: entries,
+                              onAnswered: _loadRisk,
+                              openLedger: () => _select(_Destination.ledger),
+                              spending: AlertsScreen(
+                                repository: widget.repository,
+                                entries: entries,
+                              ),
                             ),
                             SavingsScreen(
                               repository: widget.repository,
@@ -718,6 +773,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                       })
                     : null,
                 sample: widget.repository.sample,
+                unread: _risk?.unread ?? 0,
                 logout: widget.onLogout,
               ),
             Expanded(
@@ -794,7 +850,12 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                   destinations: [
                     for (final page in _Destination.values)
                       NavigationDestination(
-                        icon: Icon(page.icon),
+                        icon: UnreadBadge(
+                          count: page == _Destination.analysis
+                              ? _risk?.unread ?? 0
+                              : 0,
+                          child: Icon(page.icon),
+                        ),
                         label: page.label,
                       ),
                   ],
@@ -814,6 +875,7 @@ class _Sidebar extends StatelessWidget {
     required this.settings,
     this.guide,
     this.sample = false,
+    this.unread = 0,
     required this.logout,
     required this.themeButton,
     super.key,
@@ -826,6 +888,7 @@ class _Sidebar extends StatelessWidget {
   final VoidCallback? settings;
   final VoidCallback? guide;
   final bool sample;
+  final int unread;
   final VoidCallback logout;
   final Widget themeButton;
 
@@ -862,6 +925,7 @@ class _Sidebar extends StatelessWidget {
                 icon: item.icon,
                 label: item.label,
                 selected: page == item,
+                unread: item == _Destination.analysis ? unread : 0,
                 onTap: () => select(item),
               ),
             ),
@@ -908,12 +972,14 @@ class _SidebarItem extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.selected = false,
+    this.unread = 0,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
   final bool selected;
+  final int unread;
 
   @override
   Widget build(BuildContext context) {
@@ -931,7 +997,7 @@ class _SidebarItem extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SomayRadius.control),
         ),
-        leading: Icon(icon, size: 22),
+        leading: UnreadBadge(count: unread, child: Icon(icon, size: 22)),
         title: Text(
           label,
           style: TextStyle(

@@ -112,7 +112,7 @@ def test_owner_csrf_input_and_missing_model(env):
 
 
 def test_v4_backup_preserves_history(tmp_path):
-    from finance_api.db import Database,MIGRATION_1,MIGRATION_2,MIGRATION_3,MIGRATION_4
+    from finance_api.db import Database,MIGRATION_1,MIGRATION_2,MIGRATION_3,MIGRATION_4,SCHEMA_VERSION
     path=tmp_path/'old.sqlite3'
     with sqlite3.connect(path) as c:
         for statement in (*MIGRATION_1,*MIGRATION_2,*MIGRATION_3,*MIGRATION_4):c.execute(statement)
@@ -121,7 +121,7 @@ def test_v4_backup_preserves_history(tmp_path):
         c.execute('PRAGMA user_version=4')
     Database(path).initialize()
     with Database(path).connect() as c:
-        assert c.execute('PRAGMA user_version').fetchone()[0]==8
+        assert c.execute('PRAGMA user_version').fetchone()[0]==SCHEMA_VERSION
         assert tuple(c.execute('SELECT amount_vnd,category,note FROM transactions').fetchone())==(123,'food','note')
         assert c.execute('SELECT COUNT(*) FROM classification_predictions').fetchone()[0]==0
     assert list(tmp_path.glob('*.v4-*.bak'))

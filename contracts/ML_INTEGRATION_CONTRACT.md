@@ -87,6 +87,12 @@ dùng và khoản định kỳ từ `finance_ml.recurring.find_bills` (quy tắc
 
 ---
 
+### 2.3. F4.1 dùng lại F4
+
+`finance_api.risk.service` gọi `detect_anomalies` với đúng mô hình đang chạy và chỉ dùng `is_anomaly`; `anomaly_score` và `threshold` được lưu để
+truy vết, không quy đổi thành điểm. Mô hình thiếu hoặc lỗi thì F4.1 chạy bằng luật (`rules_only`). Câu trả lời F4.1 không ghi vào
+`anomaly_feedback` và không vào file huấn luyện lại. Xem `docs/F4_1_INTELLIGENT_TRANSACTION_RISK_ALERT.md`.
+
 ## 3. Lưu Phản hồi & Huấn luyện lại (`Feedback Loop`)
 
 Khi người dùng bấm xác nhận cảnh báo đúng/sai trên UI (`D3`), backend của Khoa (`K3`) lưu bảng phản hồi với đúng 5 trường:
