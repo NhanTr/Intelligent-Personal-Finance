@@ -176,7 +176,11 @@ def test_upgrade_from_version_8_keeps_data(tmp_path, monkeypatch):
     path = tmp_path / "old.sqlite3"
     Database(path).initialize()
     with sqlite3.connect(path) as conn:
-        conn.executescript("DROP TABLE assistant_examples; DROP TABLE assistant_questions; PRAGMA user_version=8")
+        # Undo everything added after version 8: F4.1 (version 10) and the assistant (version 9).
+        conn.executescript("""DROP TRIGGER risk_job_bank_expense; DROP TRIGGER risk_job_transfer_changed;
+            DROP TRIGGER risk_job_category_changed; DROP TABLE transaction_risk_feedback; DROP TABLE transaction_risk_alerts;
+            DROP TABLE transaction_risk_assessments; DROP TABLE transaction_risk_jobs;
+            DROP TABLE assistant_examples; DROP TABLE assistant_questions; PRAGMA user_version=8""")
         conn.execute("INSERT INTO users(user_id,password_hash,created_at) VALUES ('old','x','2026-01-01')")
     Database(path).initialize()
     with Database(path).connect() as conn:

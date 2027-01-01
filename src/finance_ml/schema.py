@@ -279,6 +279,8 @@ class AnomalyItem(BaseModel):
     reasons: list[str] = Field(default_factory=list)
     # Where the app shows a flagged expense. The model's own verdict above never changes.
     review_group: Literal["review", "recurring", "known"] = "review"
+    # Set when F4.1 already asks the owner about this bank payment, so it is not asked twice.
+    risk_alert_id: str | None = None
 
 
 class AnomalyBatchResult(BaseModel):

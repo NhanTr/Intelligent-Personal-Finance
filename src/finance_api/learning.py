@@ -88,12 +88,21 @@ class WarningReport(StrictModel):
     right: int = Field(ge=0)
 
 
+class RiskAnswers(StrictModel):
+    """Bank payments the owner was asked about. `adjusted`: scores lowered by confirmed habits; no model is retrained."""
+
+    confirmed: int = Field(ge=0)
+    reported: int = Field(ge=0)
+    adjusted: int = Field(ge=0)
+
+
 class LearningReport(StrictModel):
     sorting: SortingReport
     alerts: list[AlertMonth]
     bills: BillAnswers
     questions: QuestionReport
     warnings: WarningReport
+    risk: RiskAnswers
     forecast: ForecastReport | None = None
 
 
@@ -145,6 +154,13 @@ def warning_report(conn, user_id: str, today: date) -> WarningReport:
     return WarningReport(months=len(reviews), right=sum(review.result in ("warned", "calm") for review in reviews))
 
 
+def risk_answers(conn, user_id: str) -> RiskAnswers:
+    said = Counter(row[0] for row in conn.execute("SELECT feedback_type FROM transaction_risk_feedback WHERE user_id=?", (user_id,)))
+    adjusted = conn.execute("SELECT COUNT(*) FROM transaction_risk_assessments WHERE user_id=? AND personalization_applied=1",
+                            (user_id,)).fetchone()[0]
+    return RiskAnswers(confirmed=said["CONFIRMED_LEGITIMATE"], reported=said["REPORTED_UNAUTHORIZED"], adjusted=adjusted)
+
+
 def track(source: str, periods: list) -> ForecastTrack:
     spent = sum(p.actual for p in periods)
 
@@ -186,7 +202,8 @@ def register_learning(app, current_user, bearer):
             report = LearningReport(sorting=sorting_report(conn, owner.user_id), alerts=alert_report(conn, owner.user_id),
                                     bills=BillAnswers(confirmed=answers[1], rejected=answers[0]),
                                     questions=question_report(conn, owner.user_id),
-                                    warnings=warning_report(conn, owner.user_id, today))
+                                    warnings=warning_report(conn, owner.user_id, today),
+                                    risk=risk_answers(conn, owner.user_id))
         if history is not None:
             report.forecast = forecast_report(history, request.app.state.forecaster)
         return report

@@ -10,6 +10,7 @@ import 'column_chart.dart';
 import 'design.dart';
 import 'entry_amount.dart';
 import 'finance.dart';
+import 'risk_alerts.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -18,6 +19,8 @@ class DashboardScreen extends StatefulWidget {
     required this.openLedger,
     required this.addEntry,
     this.openAlerts,
+    this.risk,
+    this.openRisk,
     this.openSavings,
     this.openForecast,
     this.openWallets,
@@ -30,6 +33,8 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback openLedger;
   final VoidCallback addEntry;
   final VoidCallback? openAlerts;
+  final RiskSummary? risk;
+  final ValueChanged<RiskAlert>? openRisk;
   final VoidCallback? openSavings;
   final VoidCallback? openForecast;
   final VoidCallback? openWallets;
@@ -124,6 +129,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       children: [
+        if ((widget.risk, widget.openRisk) case (
+          final risk?,
+          final open?,
+        ) when risk.pending.isNotEmpty)
+          RiskBanner(summary: risk, open: open),
         if ((widget.repository, widget.recordDraft) case (
           final ApiRepository repository,
           final record?,

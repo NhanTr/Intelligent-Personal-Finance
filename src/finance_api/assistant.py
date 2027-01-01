@@ -33,6 +33,7 @@ from .ml_service import OwnedMl
 from .models import ErrorResponse, StrictModel
 from .month_outlook import MonthView, read_view
 from .recurring import read_payments
+from .risk.repository import pending_alerts
 from .wallets import OwnedWallets
 
 logger = logging.getLogger(__name__)
@@ -271,6 +272,13 @@ class Answers:
                     facts=[Fact(label=w["name"], value=money(w["balance_vnd"])) for w in known])
 
     def _unusual(self) -> dict:
+        with self.db.connect() as conn:
+            waiting = pending_alerts(conn, self.owner.user_id, 3) if self.db.risk_enabled else []
+        if waiting:
+            return dict(title="Có giao dịch ngân hàng cần bạn xác nhận", open="alerts", warning=True,
+                        message="Mở Cảnh báo để trả lời bạn có thực hiện hay không.",
+                        facts=[Fact(label=f"{w['bank_code']} · {short_day(date.fromisoformat(w['timestamp'][:10]))}",
+                                    value=money(w["amount_vnd"])) for w in waiting])
         found, _ = OwnedMl(self.db, self.owner, self.app.state.ml_bundle).anomalies(None)
         if found.status != "ok":
             return dict(title="Chưa kiểm tra được khoản bất thường", message="Mô hình chưa sẵn sàng.", open="alerts")
@@ -279,7 +287,7 @@ class Answers:
                                                        (self.owner.user_id,))}
         payments = {p.transaction_id: p for p in self.view.payments}
         review = [(payments[i.transaction_id], i.reasons) for i in found.items if i.is_anomaly and i.review_group == "review"
-                  and i.transaction_id not in answered and i.transaction_id in payments]
+                  and i.transaction_id not in answered and i.risk_alert_id is None and i.transaction_id in payments]
         if not review:
             return dict(title="Không có khoản nào cần xem lại", message="Mọi khoản khác thường đã được bạn trả lời hoặc là khoản định kỳ.",
                         open="alerts")

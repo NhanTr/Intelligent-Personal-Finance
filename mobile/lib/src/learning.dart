@@ -69,6 +69,7 @@ class _LearningPanelState extends State<LearningPanel> {
                   const Divider(height: SomayGap.section * 2),
                   ..._forecast(context, report['forecast'] as Map?),
                   ..._warnings(report['warnings'] as Map),
+                  ..._risk(report['risk'] as Map?),
                   const Divider(height: SomayGap.section * 2),
                   ..._alerts(
                     context,
@@ -135,6 +136,25 @@ class _LearningPanelState extends State<LearningPanel> {
         _Muted(
           'Đang nhớ $taught câu bạn đã chỉ, nhờ đó hiểu ngay thêm $reused câu.',
         ),
+    ];
+  }
+
+  List<Widget> _risk(Map? data) {
+    final confirmed = data?['confirmed'] as int? ?? 0;
+    final reported = data?['reported'] as int? ?? 0;
+    final adjusted = data?['adjusted'] as int? ?? 0;
+    return [
+      if (confirmed + reported > 0) ...[
+        const Divider(height: SomayGap.section * 2),
+        const _Heading('Giao dịch ngân hàng cần kiểm tra'),
+        _Muted(
+          'Bạn đã nhận $confirmed giao dịch là của mình và báo $reported giao dịch không phải của mình.',
+        ),
+        if (adjusted > 0)
+          _Muted(
+            'Nhờ vậy, $adjusted giao dịch đêm quen thuộc được giảm điểm. Mức cảnh báo quan trọng không bị hạ.',
+          ),
+      ],
     ];
   }
 

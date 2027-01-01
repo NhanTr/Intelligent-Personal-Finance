@@ -20,6 +20,8 @@ enum SomayColor {
     positiveWash: Color(0xFFE7F6ED),
     amber: Color(0xFF804409),
     amberWash: Color(0xFFFFF2DA),
+    orange: Color(0xFFA33A00),
+    orangeWash: Color(0xFFFFE8D9),
     rose: Color(0xFFAA1F22),
     roseWash: Color(0xFFFFEDEC),
   ),
@@ -39,6 +41,8 @@ enum SomayColor {
     positiveWash: Color(0xFF173B31),
     amber: Color(0xFFFFCB81),
     amberWash: Color(0xFF3B2B1D),
+    orange: Color(0xFFFFB07A),
+    orangeWash: Color(0xFF43281A),
     rose: Color(0xFFFFB0AE),
     roseWash: Color(0xFF44242D),
   );
@@ -59,6 +63,8 @@ enum SomayColor {
     required this.positiveWash,
     required this.amber,
     required this.amberWash,
+    required this.orange,
+    required this.orangeWash,
     required this.rose,
     required this.roseWash,
   });
@@ -78,6 +84,8 @@ enum SomayColor {
   final Color positiveWash;
   final Color amber;
   final Color amberWash;
+  final Color orange;
+  final Color orangeWash;
   final Color rose;
   final Color roseWash;
 

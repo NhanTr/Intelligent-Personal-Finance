@@ -142,6 +142,7 @@ def register_advice(app, current_user, bearer):
                                 due_date=day) for bill, day in bills_due(view.bills, view.today, HORIZON)],
             uncategorized=uncategorized,
             alerts=sum(item.is_anomaly and item.review_group == "review" and item.transaction_id not in answered
+                       and item.risk_alert_id is None
                        for item in found.items),
             bill_questions=sum(bill.status == "suggested" and bill.active(view.today) for bill in view.bills))
 
