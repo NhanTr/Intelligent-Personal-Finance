@@ -21,6 +21,7 @@ enum SomayColor {
     accentPanel: Color(0xFF0C1830),
     positive: Color(0xFF076D3F),
     positiveWash: Color(0xFFE7F6ED),
+    autoWash: Color(0xFFEFFBF3),
     amber: Color(0xFF804409),
     amberWash: Color(0xFFFFF2DA),
     orange: Color(0xFFA33A00),
@@ -42,6 +43,7 @@ enum SomayColor {
     accentPanel: Color(0xFF0C1830),
     positive: Color(0xFF84DFAB),
     positiveWash: Color(0xFF173B31),
+    autoWash: Color(0xFF17302F),
     amber: Color(0xFFFFCB81),
     amberWash: Color(0xFF3B2B1D),
     orange: Color(0xFFFFB07A),
@@ -64,6 +66,7 @@ enum SomayColor {
     required this.accentPanel,
     required this.positive,
     required this.positiveWash,
+    required this.autoWash,
     required this.amber,
     required this.amberWash,
     required this.orange,
@@ -85,6 +88,9 @@ enum SomayColor {
   final Color accentPanel;
   final Color positive;
   final Color positiveWash;
+
+  /// Danh mục do máy tự gán; nhạt hơn [positiveWash] để không lấn nội dung.
+  final Color autoWash;
   final Color amber;
   final Color amberWash;
   final Color orange;

@@ -104,6 +104,43 @@ def test_bank_rule_future_only_conflict_archive_and_manual_preservation(env):
     assert client.get('/transactions/'+original['transaction_id'],headers=headers).json()['custom_category_id'] == cid
 
 
+def test_deleting_a_category_keeps_transactions_and_drops_its_rules(env):
+    db, provider, clock, key, app, client, headers = env
+    cid = category(client, headers)
+    keep = category(client, headers, name='Trà sữa')
+    cash(client, headers, 'a', custom_category_id=cid)
+    cash(client, headers, 'b', custom_category_id=keep)
+    for word, target in (('highlands', cid), ('gongcha', keep)):
+        assert client.post('/category-rules', headers=headers, json={'keyword': word, 'category': 'food',
+            'type': 'expense', 'custom_category_id': target}).status_code == 201
+    listed = {c['category_id']: c for c in client.get('/custom-categories', headers=headers).json()['items']}
+    assert (listed[cid]['transaction_count'], listed[cid]['rule_count']) == (1, 1)
+    other = {'Authorization': 'Bearer ' + client.post('/auth/login', json={'user_id': 'bob', 'password': 'test-password'}).json()['access_token']}
+    assert client.delete('/custom-categories/' + cid, headers=other).status_code == 404
+    before = client.get('/transactions', headers=headers).json()
+    assert client.delete('/custom-categories/' + cid, headers=headers).status_code == 204
+    after = client.get('/transactions', headers=headers).json()
+    assert after['revision'] != before['revision'] and after['summary'] == before['summary']
+    rows = {r['transaction_id']: r for r in after['items']}
+    assert rows['a']['custom_category_id'] is None and rows['a']['category'] == 'food'
+    assert rows['b']['custom_category_id'] == keep
+    assert [r['keyword'] for r in client.get('/category-rules', headers=headers).json()['items']] == ['gongcha']
+    assert [c['category_id'] for c in client.get('/custom-categories', headers=headers).json()['items']] == [keep]
+    assert client.delete('/custom-categories/' + cid, headers=headers).status_code == 404
+    # The name is free again.
+    category(client, headers)
+
+
+def test_a_deleted_category_in_other_is_not_remembered_as_other(env):
+    db, provider, clock, key, app, client, headers = env
+    cid = category(client, headers, name='Cho vay', category='other')
+    cash(client, headers, 'a', category='other', custom_category_id=cid, note='Zuka Lam Vy')
+    ask = lambda: client.post('/classification/preview', headers=headers, json={'type': 'expense', 'content': 'Zuka Lam Vy'}).json()
+    assert (ask()['source'], ask()['custom_category_id']) == ('memory', cid)
+    assert client.delete('/custom-categories/' + cid, headers=headers).status_code == 204
+    assert ask()['source'] != 'memory' and ask()['needs_review']
+
+
 def test_manual_other_is_reviewed_and_note_only_does_not_classify(env):
     db, provider, clock, key, app, client, headers = env
     setup(env)

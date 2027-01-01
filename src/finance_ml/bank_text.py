@@ -77,7 +77,8 @@ _NOISE = [re.compile(pattern) for pattern in (
     r"\bct\s*tu\s*\d.*$",                                    # "CT tu <account> <name> toi <account> <owner> tai MB"
     r"-?\s*" + _loose("ma giao dich") + r".*$", r"-?\s*" + _loose("ma gd") + r"\b.*$", r"\btrace\s*\d+.*$",
     r"\bsevqr\b.*$", r"\bmbvcb[.\d\s]*", r"\bqa[a-z0-9]{6,}\s.*$",
-    r"[a-z0-9]+\s?[a-z0-9]*/\s?\d[\d\s]*",                   # "D 2VAF5VH/243373"
+    # "D 2VAF5VH/243373": a code may be split by a space, but a whole word before it ("giai tri S2AAAAA5/123456") stays.
+    r"(?:\b(?:[a-z]|[a-z]*\d[a-z0-9]*)\s)?[a-z0-9]*/\s?\d[\d\s]*",
     r"\b(?:customer|mbct|ibft|acsp|napas|cashbycode|mobileretail|qrcode|ttdv)\b", _loose("thanh toan cho giao dich"),
     r"\bthanh toan\b", r"\bqr\b",
     # The wallet company's own name, sometimes cut off after "TRU".

@@ -104,6 +104,14 @@ def test_words_with_a_meaning_survive():
     assert read("CAFE").key == "text:cafe"
 
 
+@pytest.mark.parametrize("content,text", [
+    ("MBCT giai tri S2AAAAA5/123456", "giai tri"), ("MBCT an trua D 2AAAAAA/123456", "an trua"),
+    ("MBCT LE VAN MAU chuyen tien hoc phi S2AAAAA5/123456", "hoc phi"),
+])
+def test_a_reference_code_does_not_take_the_word_before_it(content, text):
+    assert read(content).model_text == text
+
+
 def test_typed_notes_keep_their_wording_but_not_bare_transfers():
     assert read_note("Highlands Coffee HD00123 ngày 05/12").key == "text:highlands coffee"
     assert read_note("Circle K").key == "text:circle k"

@@ -209,7 +209,7 @@ class OwnedTransactions:
                                (self.owner.user_id, transaction_id)).fetchone()
             if row is None:
                 return None
-            from .classification import fingerprint, save_confirmation
+            from .classification import fingerprint, save_confirmation, settle_pending
             if payload.classification_fingerprint and fingerprint(transaction_record(row)) != payload.classification_fingerprint:
                 raise BankingError(409,'STALE_CLASSIFICATION','Giao dịch đã thay đổi. Vui lòng xem lại gợi ý.')
             original = Transaction.model_validate(transaction_record(row))
@@ -251,6 +251,8 @@ class OwnedTransactions:
             if any(getattr(original, field) != getattr(updated, field) for field in scoring_fields):
                 conn.execute("DELETE FROM anomaly_feedback WHERE user_id=? AND transaction_id=?",
                              (self.owner.user_id, transaction_id))
+        if payload.model_fields_set.intersection({"category", "is_internal_transfer", "custom_category_id"}):
+            settle_pending(self.db, self.owner.user_id)
         return self.get(transaction_id)
 
     def update_note(self, transaction_id: str, note: str | None) -> bool:

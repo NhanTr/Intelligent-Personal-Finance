@@ -373,6 +373,14 @@ class ApiRepository implements AppRepository {
     throw const RequestFailure('Danh sách đang thay đổi. Hãy tải lại.');
   }
 
+  /// A cheap look at whether the ledger moved on since [current] was read.
+  Future<bool> hasNewer(List<Entry> current) async {
+    final page = _json(
+      await _request('GET', '/transactions', query: {'limit': '1'}),
+    );
+    return page['revision'] != _revisions[current];
+  }
+
   final _revisions = Expando<String>();
   String? revisionOf(List<Entry> entries) => _revisions[entries];
 

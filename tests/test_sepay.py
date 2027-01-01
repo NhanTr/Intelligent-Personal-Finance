@@ -229,6 +229,31 @@ def test_webhook_durable_duplicate_concurrent_hmac_and_v2_only_writer(env):
     assert client.get('/transactions', headers=headers).json()['total'] == 1
 
 
+def test_new_transactions_are_looked_for_every_15_seconds_and_less_often_when_scans_are_slow(env):
+    cid, *_ = setup(env)
+    db, provider, clock, key, app, client, headers = env
+    banking = app.state.banking
+    total = lambda: client.get('/transactions', headers=headers).json()['total']
+    banking.tick()
+    provider.rows = [tx(1)]
+    clock.value += timedelta(seconds=14)
+    banking.tick()
+    assert total() == 0
+    clock.value += timedelta(seconds=2)
+    banking.tick()
+    assert total() == 1
+    banking.scan_seconds[cid] = 4
+    provider.rows.append(tx(2))
+    clock.value += timedelta(seconds=39)
+    banking.tick()
+    assert total() == 1
+    clock.value += timedelta(seconds=2)
+    banking.tick()
+    assert total() == 2
+    banking.scan_seconds[cid] = 30
+    assert banking._interval(cid) == timedelta(seconds=60)
+
+
 def test_failure_does_not_publish_partial_and_restart_catches_up(env):
     cid, *_ = setup(env)
     db, provider, clock, key, app, client, headers = env

@@ -19,11 +19,17 @@ class DemoApp extends StatefulWidget {
   const DemoApp({
     required this.offlineDemo,
     required this.themeButton,
+    required this.location,
+    required this.onLocationChanged,
     super.key,
   });
 
   final bool offlineDemo;
   final Widget themeButton;
+
+  /// The open page, kept in the browser address so a reload returns to it.
+  final String location;
+  final ValueChanged<String> onLocationChanged;
 
   @override
   State<DemoApp> createState() => _DemoAppState();
@@ -34,7 +40,6 @@ class _DemoAppState extends State<DemoApp> {
   ApiRepository? _api;
   String? _account;
   bool _closing = false;
-
   Future<AppRepository> _load() async {
     if (widget.offlineDemo)
       return FixtureRepository(await DemoRepository.load(rootBundle));
@@ -55,6 +60,7 @@ class _DemoAppState extends State<DemoApp> {
     _closing = true;
     try {
       await repository.signOut();
+      widget.onLocationChanged('');
     } on RequestFailure catch (error) {
       if (mounted) {
         showNotice(context, error.message);
@@ -98,6 +104,8 @@ class _DemoAppState extends State<DemoApp> {
               account: account,
               repository: repository,
               themeButton: widget.themeButton,
+              location: widget.location,
+              onLocationChanged: widget.onLocationChanged,
               onLogout: () => _logout(repository),
             );
     },
@@ -384,15 +392,21 @@ class _Welcome extends StatelessWidget {
 }
 
 enum _Destination {
-  dashboard('Tổng quan', Icons.dashboard_outlined),
-  ledger('Thu chi', Icons.receipt_long_outlined),
-  banking('Ví', Icons.account_balance_wallet_outlined),
-  analysis('Phân tích', Icons.insights_outlined);
+  dashboard('Tổng quan', Icons.dashboard_outlined, 'tong-quan'),
+  ledger('Thu chi', Icons.receipt_long_outlined, 'thu-chi'),
+  banking('Ví', Icons.account_balance_wallet_outlined, 'vi'),
+  analysis('Phân tích', Icons.insights_outlined, 'phan-tich');
 
-  const _Destination(this.label, this.icon);
+  const _Destination(this.label, this.icon, this.slug);
   final String label;
   final IconData icon;
+
+  /// This page's name in the browser address.
+  final String slug;
 }
+
+const _analysisSlugs = ['canh-bao', 'tiet-kiem'];
+const _settingsSlug = 'tai-khoan';
 
 class _Workspace extends StatefulWidget {
   const _Workspace({
@@ -400,10 +414,14 @@ class _Workspace extends StatefulWidget {
     required this.repository,
     required this.onLogout,
     required this.themeButton,
+    required this.location,
+    required this.onLocationChanged,
     super.key,
   });
 
   final String account;
+  final String location;
+  final ValueChanged<String> onLocationChanged;
   final AppRepository repository;
   final VoidCallback onLogout;
   final Widget themeButton;
@@ -417,6 +435,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
   final _alerts = GlobalKey<AlertsScreenState>();
   final _analysisTabs = GlobalKey();
   _Destination _page = _Destination.dashboard;
+  int _analysisTab = 0;
   bool _offline = false;
   bool _setup = false;
   bool _accountSettings = false;
@@ -429,6 +448,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _restore(widget.location);
     final repo = widget.repository;
     if (repo is ApiRepository &&
         !repo.isDemo &&
@@ -437,13 +457,16 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
         (repo.onboarding['has_wallets'] != true ||
             repo.onboarding['tracking_mode'] != null)) {
       _setup = true;
+      _accountSettings = false;
     }
     if (!widget.repository.sample) {
-      _poll = Timer.periodic(const Duration(seconds: 15), (_) {
-        if (WidgetsBinding.instance.lifecycleState ==
+      _poll = Timer.periodic(const Duration(seconds: 5), (timer) {
+        if (WidgetsBinding.instance.lifecycleState !=
             AppLifecycleState.resumed) {
-          _refresh();
+          return;
         }
+        // Everything reloads every 15 seconds, or as soon as the ledger changes.
+        timer.tick % 3 == 0 ? _refresh() : _refreshIfNewer();
       });
     }
   }
@@ -462,6 +485,18 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  Future<void> _refreshIfNewer() async {
+    final repository = widget.repository;
+    if (_refreshing || repository is! ApiRepository) return;
+    try {
+      if (await repository.hasNewer(await _entries) && mounted) {
+        await _refresh();
+      }
+    } on RequestFailure {
+      // The next full refresh tries again.
+    }
+  }
+
   Future<void> _refresh() async {
     if (_refreshing) return;
     _refreshing = true;
@@ -477,6 +512,49 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     }
   }
 
+  /// An unknown or outdated address opens the dashboard.
+  void _restore(String location) {
+    final parts = location.split('/').where((part) => part.isNotEmpty).toList();
+    if (parts.isEmpty) return;
+    if (parts.first == _settingsSlug && !widget.repository.sample) {
+      _accountSettings = true;
+      return;
+    }
+    for (final page in _Destination.values) {
+      if (page.slug == parts.first) _page = page;
+    }
+    if (_page == _Destination.analysis && parts.length > 1) {
+      final tab = _analysisSlugs.indexOf(parts[1]);
+      if (tab >= 0) _analysisTab = tab;
+    }
+  }
+
+  String get _here => _accountSettings
+      ? '/$_settingsSlug'
+      : _page == _Destination.analysis
+      ? '/${_page.slug}/${_analysisSlugs[_analysisTab]}'
+      : '/${_page.slug}';
+
+  void _reportLocation() {
+    if (_here != widget.location) widget.onLocationChanged(_here);
+  }
+
+  @override
+  void didUpdateWidget(_Workspace oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Signing out clears the address while this page is still closing.
+    if (widget.location == oldWidget.location ||
+        widget.location == _here ||
+        widget.location.isEmpty) {
+      return;
+    }
+    _page = _Destination.dashboard;
+    _setup = _accountSettings = false;
+    _restore(widget.location);
+    final tabs = _analysisTabs.currentContext;
+    if (tabs != null) DefaultTabController.of(tabs).animateTo(_analysisTab);
+  }
+
   void _select(_Destination page) {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
@@ -484,9 +562,19 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
       _setup = false;
       _accountSettings = false;
     });
+    _reportLocation();
+  }
+
+  void _openSettings() {
+    setState(() {
+      _accountSettings = true;
+      _setup = false;
+    });
+    _reportLocation();
   }
 
   void _openAnalysis(int tab) {
+    _analysisTab = tab;
     _select(_Destination.analysis);
     final tabs = _analysisTabs.currentContext;
     if (tabs != null) DefaultTabController.of(tabs).animateTo(tab);
@@ -628,6 +716,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
             BankingScreen(repository: widget.repository, onChange: _refresh),
             DefaultTabController(
               length: 2,
+              initialIndex: _analysisTab,
               child: Column(
                 children: [
                   Padding(
@@ -641,6 +730,10 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                           padding: const EdgeInsets.all(SomayGap.line),
                           child: TabBar(
                             key: _analysisTabs,
+                            onTap: (tab) {
+                              _analysisTab = tab;
+                              _reportLocation();
+                            },
                             dividerHeight: 0,
                             indicatorSize: TabBarIndicatorSize.tab,
                             indicator: ShapeDecoration(
@@ -718,10 +811,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                     if (value == 'demo') {
                       _settings();
                     } else if (value == 'settings') {
-                      setState(() {
-                        _accountSettings = true;
-                        _setup = false;
-                      });
+                      _openSettings();
                     } else if (value == 'guide') {
                       setState(() {
                         _setup = true;
@@ -768,12 +858,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                 accountDescription: accountDescription,
                 page: _accountSettings || _setup ? null : _page,
                 select: _select,
-                settings: widget.repository.sample
-                    ? _settings
-                    : () => setState(() {
-                        _accountSettings = true;
-                        _setup = false;
-                      }),
+                settings: widget.repository.sample ? _settings : _openSettings,
                 guide: personal
                     ? () => setState(() {
                         _setup = true;
