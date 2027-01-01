@@ -1,5 +1,8 @@
 # Hồ sơ bảo vệ Sổ Mây
 
+> **Số liệu F3 trong hồ sơ này là của v3, bản chính trên `develop`.** Nhánh này có thêm thử nghiệm v4, học từ giao dịch thẻ thật của Sber. Kết quả và
+> lý do không đưa v4 vào `develop` nằm ở [SMART_FORECAST.md](../SMART_FORECAST.md#thử-nghiệm-v4).
+
 Dành cho ba thành viên nhóm khi chuẩn bị và trình bày trước hội đồng. Số liệu trong thư mục này thay cho số liệu cũ ở
 `docs/issue-25` và `docs/issue-27` khi hai nơi khác nhau.
 

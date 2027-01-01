@@ -1,17 +1,19 @@
-# Dự báo chi tiêu cá nhân (F3 v3)
+# Dự báo chi tiêu cá nhân (F3 v3, kèm thử nghiệm v4)
 
 Chức năng trả lời một câu hỏi: **trong 7 ngày tới tôi sẽ chi khoảng bao nhiêu, và có vượt ngân sách không?**
 Tài liệu này mô tả cách làm, số đo và giới hạn.
 
-## Vì sao cần bản v3
+## Các bản mô hình
 
 | Bản | Học từ | Vấn đề |
 |---|---|---|
 | v1 | 8 hồ sơ mô phỏng, số tiền tuyệt đối | Cần 28 ngày lịch sử đã xác nhận; sai rất nhiều với người có mức chi khác |
 | v2 | 160 người mô phỏng, số tiền tương đối | Tốt trên mô phỏng, nhưng trên tài khoản ngân hàng thật lại **kém hơn cách lấy trung bình** |
-| **v3** | **2.700 tài khoản ngân hàng thật** và 300 người mô phỏng | Xem phần Giới hạn |
+| **v3 (bản chính, trên `develop`)** | 2.700 tài khoản ngân hàng thật và 300 người mô phỏng | Với khách hàng thật chi tiêu dày, từ 28 ngày, **không hơn cách lấy trung bình** |
+| v4 (thử nghiệm, chỉ trên nhánh này) | Như v3, thêm khoảng 3.000 khách hàng dùng thẻ thật | Chỉ hơn v3 rõ rệt ở một nhóm; xem [Thử nghiệm v4](#thử-nghiệm-v4) |
 
-Ba tài khoản demo vẫn dùng v1. Mô hình, tập kiểm tra cuối và số liệu đã báo cáo của v1 và v2 không thay đổi.
+Ba tài khoản demo vẫn dùng v1. Mô hình, tập kiểm tra cuối và số liệu đã báo cáo của v1, v2 và v3 không thay đổi.
+Các mục từ "Dữ liệu" đến "Giới hạn" mô tả v3; v4 giữ nguyên cách làm đó, trừ những điểm ghi ở mục "Thử nghiệm v4".
 
 ## Dữ liệu
 
@@ -117,7 +119,10 @@ Quy tắc nhận diện khoản định kỳ, so với lệnh chuyển định k
 - Ngày hôm nay thường chưa ghi hết nên dự báo buổi sáng có thể khác buổi tối.
 - Cần ít nhất 4 tuần vận hành mới có điều chỉnh cá nhân.
 
-## Bản v4 (đang chờ kiểm tra cuối, ứng dụng vẫn dùng v3)
+## Thử nghiệm v4
+
+**Quyết định: không đưa v4 vào `develop`.** v4 đạt các điều kiện đặt trước, nhưng chỉ hơn v3 rõ rệt ở khách Sber có từ 28 ngày lịch sử; các nhóm khác
+gần như ngang hoặc kém nhẹ, và v4 dự báo thấp nhiều hơn trên chính nhóm Sber. Nhánh này giữ mã, mô hình và báo cáo để đối chiếu; `active.json` trên nhánh trỏ tới v4.
 
 **Lý do.** Berka chỉ có khoảng 3,6 khoản chi mỗi tháng (trung vị), thưa hơn nhiều so với người ghi chi tiêu hằng ngày. v4 học thêm từ một nguồn thật dày hơn.
 
@@ -140,22 +145,28 @@ Vì nhóm Berka 8, 9 đã được xem khi đánh giá v3, với v4 nó chỉ d�
 **Khác v3:** cùng 25 đặc trưng; cây lớn hơn (63 lá) cho giá trị dự báo; người mô phỏng có trọng số 1,5 vì dữ liệu thẻ gần như không có tiền thuê nhà.
 Các lựa chọn này chỉ dựa trên nhóm tinh chỉnh.
 
-Kết quả trên **nhóm tinh chỉnh**. Đây chưa phải kết quả cuối, vì nhóm này đã được dùng để chọn mô hình:
+**Điều kiện để thay v3**, viết trước khi huấn luyện: trên Sber phải tốt hơn cả cách lấy trung bình và v3; trên Berka và mô phỏng không kém v3 quá
+2 điểm phần trăm; độ phủ 70–90% ở cả sáu nhóm. Tập kiểm tra cuối được mở đúng một lần và **cả 14 điều kiện đều đạt**.
+
+Kết quả trên tập kiểm tra cuối (867 khách Sber, 889 tài khoản Berka, 200 người mô phỏng):
 
 | WAPE | Lấy trung bình 28 ngày | v3 | v4 | Độ phủ của v4 |
 |---|---:|---:|---:|---:|
-| Sber, từ 28 ngày | 69,8% | 70,3% | **63,3%** | 76,9% |
-| Sber, 7–14 ngày | 79,5% | 68,3% | **66,7%** | 79,3% |
-| Berka, từ 28 ngày | 127,7% | 72,6% | 72,0% | 82,4% |
-| Berka, 7–14 ngày | 170,0% | 99,9% | 101,1% | 77,9% |
-| Mô phỏng, từ 28 ngày | 67,4% | **41,8%** | 43,0% | 81,7% |
-| Mô phỏng, 7–14 ngày | 86,5% | 64,3% | 64,5% | 79,3% |
+| Sber, từ 28 ngày | 71,6% | 72,3% | **64,8%** | 77,3% |
+| Sber, 7–14 ngày | 78,4% | 68,6% | **67,6%** | 79,9% |
+| Berka, từ 28 ngày | 123,3% | 74,7% | **74,5%** | 81,8% |
+| Berka, 7–14 ngày | 171,0% | **100,6%** | 101,9% | 78,5% |
+| Mô phỏng, từ 28 ngày | 58,1% | **39,2%** | 40,1% | 83,8% |
+| Mô phỏng, 7–14 ngày | 75,7% | **58,5%** | 58,9% | 81,9% |
 
-v3 không hơn cách lấy trung bình trên khách Sber từ 28 ngày, tức lợi thế của v3 không tự chuyển sang người chi tiêu dày. v4 sửa được điểm này,
-đổi lại kém v3 khoảng 1 điểm ở hai nhóm. v4 vẫn dự báo thấp: 23% trên Sber và 48% trên Berka (từ 28 ngày).
+- Trên khách Sber từ 28 ngày, v4 tốt hơn cách lấy trung bình ở **65% số người**; v3 chỉ 45%.
+- Lịch sử càng dài v4 càng lợi trên Sber: 66,9% với 28 ngày, 64,5% với 60 ngày, 62,7% với 190 ngày. v3 không có xu hướng này.
+- Đổi lại, v4 kém v3 từ 0,3 đến 1,2 điểm ở ba nhóm còn lại.
+- v4 vẫn dự báo thấp khi có từ 28 ngày: 25% trên Sber, 51% trên Berka, 16% trên người mô phỏng. Trên Sber, v3 chỉ thấp 10%.
+- Với 7–14 ngày lịch sử trên Berka, v4 vẫn không hơn việc luôn đoán 0 đồng.
 
-**Điều kiện để thay v3**, viết trước khi huấn luyện: trên Sber phải tốt hơn cả cách lấy trung bình và v3; trên Berka và mô phỏng không kém v3 quá
-2 điểm phần trăm; độ phủ 70–90% ở cả sáu nhóm. Thiếu một điều kiện thì ứng dụng giữ v3.
+Báo cáo ghi mô hình được khóa ở commit `511f3ab`. Lời nhắn của commit đó được sửa sau khi kiểm tra nên mã hiện tại là `bd97649`; nội dung tệp
+không đổi (cùng mã cây `fe28341d`), và `model_sha256` trong báo cáo khớp với tệp mô hình v4.
 
 **Giới hạn của Sber:** chỉ gồm khách có từ 700 giao dịch trong hai năm, nên không đại diện cho người ít dùng thẻ; không có thu nhập, tiền mặt hay nội dung giao dịch; là người Nga, không phải người Việt.
 
