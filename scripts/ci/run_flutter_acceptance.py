@@ -141,7 +141,7 @@ def fill(page, name, value):
     for attempt in range(3):
         field.click(force=True)
         page.wait_for_timeout(150)
-        page.keyboard.press("Control+A")
+        page.keyboard.press("ControlOrMeta+A")
         page.keyboard.insert_text(value)
         try:
             expect(field).to_have_value(value, timeout=1500)
@@ -278,6 +278,10 @@ def exercise(page, base, db, output, record):
     assert stored == [(entry["timestamp"], "QA Flutter đã sửa")]
     # Reopen the persisted record after refresh before the independent delete check.
     page.reload()
+    # A reload stays on the open page.
+    expect(page.get_by_label("Tìm giao dịch", exact=True)).to_be_attached(timeout=20000)
+    expect(page).to_have_url(re.compile("#/thu-chi$"))
+    nav(page, "Tổng quan")
     text(page, "Tổng quan tài chính")
     nav(page, "Thu chi")
     button(page, "Bỏ lọc")
