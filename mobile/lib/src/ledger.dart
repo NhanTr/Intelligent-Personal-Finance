@@ -232,7 +232,7 @@ class LedgerScreenState extends State<LedgerScreen> {
         entries: widget.entries,
         onChange: widget.onChange,
         add: addEntry,
-        edit: _edit,
+        edit: (entry) => _edit(existing: entry),
         remove: _remove,
         unlink: _unlink,
       );
