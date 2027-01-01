@@ -265,7 +265,7 @@ Lệnh gửi webhook có chữ ký như SePay. Chạy lại không có `--reset`
 
 ## 17. Kết quả kiểm thử
 
-Chạy ngày 01/01/2027 trên Windows 11, Python 3.12.
+Chạy ngày 01/01/2027 trên Windows 11, Python 3.13.12 (môi trường đang có trên máy). Dự án nhận Python 3.12 đến 3.13, CI chạy 3.12; F4.1 chưa qua CI vì chưa được đẩy lên.
 
 | Bộ kiểm thử | Kết quả |
 | --- | --- |
